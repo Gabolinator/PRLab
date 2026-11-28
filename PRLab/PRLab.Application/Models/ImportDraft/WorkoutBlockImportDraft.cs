@@ -89,6 +89,7 @@ public sealed record WorkoutBlockImportDraft
             {
                 SourceText = part.SourceText,
                 ExerciseName = part.ExerciseName,
+                ExerciseId = part.ExerciseId,
                 StepKind = WorkoutStepKind.Exercise,
                 Work = workStep?.Work,
                 Load = load,

@@ -8,6 +8,8 @@ public sealed class WorkoutImportService(
     IWorkoutImportExtractorCoordinator extractor,
     IWorkoutImportInterpreterCoordinator interpreter,
     IWorkoutImportContextFactory contextFactory,
+    IWorkoutImportDraftNormalizer normalizer,
+    IWorkoutImportDraftValidator validator,
     IAppLogger logger)
     : IWorkoutImportService
 {
@@ -17,19 +19,26 @@ public sealed class WorkoutImportService(
         WorkoutImportContext context,
         CancellationToken ct = default)
     {
-        var drafts = await interpreter.InterpretAsync(
+        var interpretedDrafts = await interpreter.InterpretAsync(
             extractedSource,
             context,
             ct);
 
+        ct.ThrowIfCancellationRequested();
+        var drafts = normalizer.Normalize(interpretedDrafts, context);
+        var validation = await validator.ValidateAsync(drafts, context, ct);
+
+        var errorCount = validation.Issues.Count(issue => issue.Severity == WorkoutImportValidationSeverity.Error);
+        var warningCount = validation.Issues.Count(issue => issue.Severity == WorkoutImportValidationSeverity.Warning);
         logger.Log(
             nameof(WorkoutImportService),
-            "Workout source interpreted successfully.");
+            $"Workout import validation completed: {errorCount} errors, {warningCount} warnings.");
         
         return new WorkoutImportResult
         {
             ExtractedSource = extractedSource,
-            Drafts = drafts
+            Drafts = drafts,
+            Validation = validation
         };
     }
     

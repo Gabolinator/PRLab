@@ -1,5 +1,6 @@
 ﻿using PRLab.Application.WorkoutImport.Model;
 using PRLab.Domain.Model.Value.Enum.Workout;
+using PRLab.Domain.Model.Value.Identifier;
 
 namespace PRLab.Application.Models.ImportDraft;
 
@@ -8,6 +9,8 @@ public sealed record WorkoutStepImportDraft
     public required string SourceText { get; init; }
 
     public string? ExerciseName { get; init; }
+
+    public ExerciseId? ExerciseId { get; init; }
 
     public WorkoutStepKind StepKind { get; init; }
 

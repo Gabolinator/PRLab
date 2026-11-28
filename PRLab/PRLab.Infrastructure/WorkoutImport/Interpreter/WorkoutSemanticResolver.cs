@@ -206,6 +206,7 @@ internal static class WorkoutSemanticResolver
                     ? WorkoutStepKind.Instruction
                 : WorkoutStepKind.Exercise,
             ExerciseName = exercise?.Exercise.Name,
+            ExerciseId = exerciseTarget?.ExerciseId,
             Work = work is null ? null : WorkoutWorkImportDraft.FromSemantic(work),
             Load = load is null ? null : WorkoutLoadImportDraft.FromSemantic(load),
             Rest = rest is null ? null : WorkoutRestImportDraft.FromSemantic(rest),

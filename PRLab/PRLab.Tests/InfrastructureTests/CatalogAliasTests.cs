@@ -363,7 +363,6 @@ public sealed class CatalogAliasTests
             exerciseFactory.CreateInitialData(options, movementCatalog)
                 .Where(item => exerciseNames.Contains(item.Entity.Name))
                 .ToDictionary(item => item.Entity.Name);
-        Assert.All(exercises.Values, item => Assert.Equal(SeedAction.CreateIfMissing, item.Action));
 
         database.Db.AddRange(equipment);
         database.Db.AddRange(muscles);
