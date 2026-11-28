@@ -2,10 +2,15 @@
 using Microsoft.Extensions.DependencyInjection;
 using PRLab.Application.WorkoutImport;
 using PRLab.Application.WorkoutImport.Config;
-using PRLab.Infrastructure.WorkoutImport;
-using PRLab.Infrastructure.WorkoutImport.Extractor;
-using PRLab.Infrastructure.WorkoutImport.Extractor.Excel;
-using PRLab.Infrastructure.WorkoutImport.Interpreter;
+using PRLab.Application.WorkoutImport.Interfaces;
+using PRLab.Application.WorkoutImport.Normalization;
+using PRLab.Application.WorkoutImport.Validation;
+using PRLab.Infrastructure.WorkoutImport.Context;
+using PRLab.Infrastructure.WorkoutImport.Extraction;
+using PRLab.Infrastructure.WorkoutImport.Extraction.Excel;
+using PRLab.Infrastructure.WorkoutImport.Interpretation;
+using PRLab.Infrastructure.WorkoutImport.Interpretation.CoachExcel;
+using PRLab.Infrastructure.WorkoutImport.Profile;
 
 namespace PRLab.Infrastructure.Modularity;
 

@@ -1,0 +1,20 @@
+﻿using PRLab.Application.WorkoutImport.Value.Enum;
+
+namespace PRLab.Application.WorkoutImport.Model.Profile;
+
+public sealed class WorkoutImportParsing
+{
+    public bool UseCompactRepLoadSyntax { get; init; }
+
+    public bool? UseRepLoadSeries { get; init; }
+
+    public bool UseZeroLoadPerSide { get; init; }
+
+    public WorkoutInstructionKind? CompactPairRepLoadInstruction { get; init; }
+
+    public bool UseCompactSetCadence { get; init; }
+
+    public IReadOnlyList<string> Separators { get; init; } = [];
+
+    public IReadOnlyList<string> IgnoredLabels { get; init; } = [];
+}

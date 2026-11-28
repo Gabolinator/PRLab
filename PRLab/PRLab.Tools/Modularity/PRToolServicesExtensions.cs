@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PRLab.Domain.Utilities.Interface;
 using PRLab.Infrastructure.Modularity;
 using PRLab.Tools.Commands;
+using PRLab.Tools.Commands.WorkoutImport;
 
 namespace PRLab.Tools.Modularity;
 

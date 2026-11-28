@@ -1,10 +1,6 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using PRLab.Application.WorkoutImport;
-using PRLab.Application.WorkoutImport.Config;
 using PRLab.Domain.Utilities.Interface;
-using PRLab.Infrastructure.WorkoutImport;
-using PRLab.Infrastructure.WorkoutImport.Extractor;
 
 namespace PRLab.Infrastructure.Modularity;
 
