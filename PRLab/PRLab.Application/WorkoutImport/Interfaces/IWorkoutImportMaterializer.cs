@@ -8,6 +8,6 @@ public interface IWorkoutImportMaterializer
 {
     Task<WorkoutImportMaterializationResult> MaterializeAsync(
         WorkoutImportDraft draft,
-        UserId? userId,
+        UserId userId,
         CancellationToken ct = default);
 }

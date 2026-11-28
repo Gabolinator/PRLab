@@ -11,5 +11,6 @@ public enum WorkoutImportMaterializationIssueCode
     InvalidSegment = 7,
     InvalidStep = 8,
     UnresolvedLoadReference = 9,
-    InaccessibleReference = 10
+    InaccessibleReference = 10,
+    NotImplemented = 11
 }

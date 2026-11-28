@@ -1,0 +1,274 @@
+using System.Globalization;
+using System.Text;
+using PRLab.Application.WorkoutImport.Model.Draft;
+using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
+using PRLab.Application.WorkoutImport.Value.Enum;
+using PRLab.Domain.Model.Value.Enum.Workout;
+using PRLab.Infrastructure.WorkoutImport.Diagnostics;
+
+namespace PRLab.Infrastructure.WorkoutImport.Materialization;
+
+public static class WorkoutImportDraftDiagnosticFormatter
+{
+    public static string Format(WorkoutImportDraft draft)
+    {
+        ArgumentNullException.ThrowIfNull(draft);
+
+        var date = draft.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var message = new StringBuilder($"Materialization plan · {date}");
+        var mappedRows = new HashSet<WorkoutImportRowDraft>(ReferenceEqualityComparer.Instance);
+        for (var index = 0; index < draft.Blocks.Count; index++)
+        {
+            var block = draft.Blocks[index];
+            var sourceRows = FindSourceRows(block, draft.Rows);
+            AppendBlock(message, block, sourceRows, index + 1);
+            if (sourceRows.Count == 1)
+            {
+                mappedRows.Add(sourceRows[0]);
+            }
+        }
+
+        var unassignedRows = draft.Rows.Where(row => !mappedRows.Contains(row)).ToList();
+        if (unassignedRows.Count > 0)
+        {
+            message.AppendLine().AppendLine().Append("Unassigned source rows");
+            foreach (var row in unassignedRows)
+            {
+                AppendUnassignedRow(message, row);
+            }
+        }
+        else if (draft.Blocks.Count == 0)
+        {
+            AppendLine(message, string.Empty, "Block grouping: UNRESOLVED (no block drafts or source rows)");
+        }
+
+        return message.ToString();
+    }
+
+    private static IReadOnlyList<WorkoutImportRowDraft> FindSourceRows(
+        WorkoutBlockImportDraft block,
+        IReadOnlyList<WorkoutImportRowDraft> rows)
+    {
+        // The interpreter creates one segment for a row with a single work window.
+        if (block.Segments.Count != 1)
+        {
+            return [];
+        }
+
+        var segment = block.Segments[0];
+        return rows
+            .Where(row => row.Order == block.Order && row.WorkWindows.Count == 1)
+            .Where(row => row.WorkWindows[0].SourceText == block.Name &&
+                segment.Name == block.Name &&
+                row.WorkWindows[0].Mode == segment.WorkMode &&
+                row.WorkWindows[0].DurationSeconds == segment.WorkWindowSeconds)
+            .ToList();
+    }
+
+    private static void AppendBlock(
+        StringBuilder message,
+        WorkoutBlockImportDraft block,
+        IReadOnlyList<WorkoutImportRowDraft> sourceRows,
+        int sequence)
+    {
+        message.AppendLine();
+        AppendLine(message, string.Empty, $"Block candidate #{sequence} · existing draft · {block.Name}");
+        var source = sourceRows.Count switch
+        {
+            0 => "UNRESOLVED",
+            1 => DescribeRowReference(sourceRows[0]),
+            _ => $"AMBIGUOUS · {string.Join(", ", sourceRows.Select(DescribeRowReference))}"
+        };
+        AppendLine(message, "  ", $"Source row: {source}");
+        AppendLine(message, "  ", $"Block type: {block.BlockType?.ToString() ?? "UNRESOLVED"}");
+        if (block.Intensity is { } intensity)
+        {
+            AppendLine(message, "  ", $"Intensity: {intensity}");
+        }
+
+        if (block.RepeatCount > 1 || block.RestBetweenRepeatsSeconds.HasValue)
+        {
+            var rest = block.RestBetweenRepeatsSeconds is { } seconds ? $" · {seconds} s rest between repeats" : string.Empty;
+            AppendLine(message, "  ", $"Block repeat prescription: {block.RepeatCount}{rest}");
+        }
+
+        AppendLine(message, "  ", $"Draft segment count: {block.Segments.Count}");
+        for (var index = 0; index < block.Segments.Count; index++)
+        {
+            AppendSegment(message, block.Segments[index], index + 1);
+        }
+    }
+
+    private static void AppendSegment(StringBuilder message, WorkoutSegmentImportDraft segment, int sequence)
+    {
+        AppendLine(message, "  ", $"Segment #{sequence} · {segment.Name}");
+        if (segment.WorkMode is { } mode)
+        {
+            AppendLine(message, "    ", $"Work mode: {WorkoutImportSemanticLog.FormatWorkMode(mode)}");
+        }
+
+        if (segment.WorkWindowSeconds is { } window)
+        {
+            AppendLine(message, "    ", $"Work window: {FormatDuration(window)}");
+        }
+
+        if (segment.TimeCapSeconds is { } cap)
+        {
+            AppendLine(message, "    ", $"Time cap: {FormatDuration(cap)}");
+        }
+
+        if (segment.IntervalSeconds is { } interval)
+        {
+            var scope = segment.IntervalScope is { } configuredScope ? configuredScope.ToString() : "UNRESOLVED";
+            AppendLine(message, "    ", $"Segment interval: {interval} s · Scope: {scope}");
+        }
+
+        AppendLine(message, "    ", $"Draft step count: {segment.Steps.Count}");
+        for (var index = 0; index < segment.Steps.Count; index++)
+        {
+            var step = segment.Steps[index];
+            AppendLine(message, "    ", $"Step #{index + 1} · {DescribeStep(step)}");
+            AppendStepDecisions(message, step, "      ");
+        }
+
+        var repeatedSources =
+            segment.Steps
+                .Where(step => step.ExerciseId.HasValue && step.Work is not null && step.Load is not null)
+                .GroupBy(step => (step.ExerciseId, step.SourceText))
+                .Where(group => group.Select(step => step.Load).Distinct().Skip(1).Any());
+        foreach (var series in repeatedSources)
+        {
+            AppendLine(message, "    ", $"{series.First().ExerciseName ?? "Exercise"} load series: {series.Count()} draft steps · Domain strategy: UNRESOLVED");
+        }
+    }
+
+    private static void AppendUnassignedRow(StringBuilder message, WorkoutImportRowDraft row)
+    {
+        AppendLine(message, "  ", $"Source row: {DescribeRowReference(row)}");
+        AppendLine(message, "    ", "Block grouping: UNRESOLVED");
+        AppendLine(message, "    ", "Segment structure: UNRESOLVED");
+        if (row.WorkWindows.Count > 0)
+        {
+            var windows =
+                row.WorkWindows.Select(window => $"{WorkoutImportSemanticLog.FormatWorkMode(window.Mode)} {FormatDuration(window.DurationSeconds)}");
+            AppendLine(message, "    ", $"Work windows: {string.Join(", ", windows)} · Segment mapping: UNRESOLVED");
+        }
+
+        var exercisePrescriptions = row.Prescriptions.ToLookup(prescription => (
+            Id: prescription.ExerciseId ?? prescription.Step.ExerciseId,
+            Reference: prescription.ExerciseSourceReference,
+            Offset: prescription.ExerciseSourceOffset));
+        foreach (var group in exercisePrescriptions)
+        {
+            if (group.Key.Id.HasValue)
+            {
+                AppendExerciseCandidate(message, group.Select(prescription => prescription.Step).ToList());
+                continue;
+            }
+
+            foreach (var prescription in group)
+            {
+                AppendLine(message, "    ", $"Step candidate: {DescribeStep(prescription.Step)}");
+                AppendStepDecisions(message, prescription.Step, "      ");
+                if (prescription.TimeCapSeconds is { } cap)
+                {
+                    AppendLine(message, "      ", $"Time cap: {FormatDuration(cap)} · Placement: UNRESOLVED");
+                }
+            }
+        }
+
+        foreach (var exercise in row.ExerciseInterpretations)
+        {
+            if (!exercisePrescriptions.Contains((exercise.Exercise.Id, exercise.Source.Reference, exercise.Source.Offset)))
+            {
+                AppendLine(message, "    ", $"Exercise candidate: {exercise.Exercise.Name} · Step prescription: UNRESOLVED");
+            }
+        }
+    }
+
+    private static void AppendExerciseCandidate(StringBuilder message, IReadOnlyList<WorkoutStepImportDraft> steps)
+    {
+        var name = steps.Select(step => step.ExerciseName).FirstOrDefault(name => !string.IsNullOrWhiteSpace(name)) ?? "Exercise";
+        var loadedWork = steps.Where(step => step is { Work: not null, Load: not null }).ToList();
+        if (loadedWork.Count > 1 && loadedWork.Select(step => step.Load).Distinct().Skip(1).Any())
+        {
+            var loads = loadedWork.Select(step => WorkoutImportSemanticLog.FormatLoad(step.Load!));
+            AppendLine(message, "    ", $"Exercise candidate: {name}");
+            AppendLine(message, "      ", $"Ordered load progression ({loadedWork.Count} entries): {string.Join(" → ", loads)}");
+            AppendLine(message, "      ", "Step count and progression strategy: UNRESOLVED");
+            foreach (var step in steps)
+            {
+                AppendStepDecisions(message, step, "      ");
+            }
+
+            return;
+        }
+
+        var work = steps.Where(step => step.Work is not null).ToList();
+        var load = steps.Where(step => step.Load is not null).ToList();
+        var rate = steps.Select(step => step.Rate).OfType<WorkoutRateImportDraft>().Distinct().ToList();
+        if (work.Count == 1 && load.Count <= 1)
+        {
+            var prescription = DescribePrescription(work[0].Work, load.FirstOrDefault()?.Load, rate.Count == 1 ? rate[0] : null);
+            AppendLine(message, "    ", $"Exercise step candidate: {name} · {prescription}");
+        }
+        else
+        {
+            AppendLine(message, "    ", $"Exercise candidate: {name} · Step count and prescription: UNRESOLVED");
+        }
+
+        foreach (var step in steps)
+        {
+            AppendStepDecisions(message, step, "      ");
+        }
+    }
+
+    private static void AppendStepDecisions(StringBuilder message, WorkoutStepImportDraft step, string indent)
+    {
+        if (step.Work?.SetCount is > 1 and var sets)
+        {
+            AppendLine(message, indent, $"Repeat strategy: UNRESOLVED · {sets} sets detected");
+        }
+
+        if (step.Cadence is { } cadence)
+        {
+            var interval = cadence.IntervalSeconds is { } seconds ? $"Every {seconds} s" : null;
+            var selfPaced = cadence.Type.HasFlag(WorkoutCadenceType.SelfPaced) ? "Self-paced" : null;
+            AppendLine(message, indent, JoinDetails("Cadence placement: UNRESOLVED", interval, selfPaced));
+        }
+    }
+
+    private static string DescribeStep(WorkoutStepImportDraft step)
+    {
+        var exercise = step.StepKind == WorkoutStepKind.Exercise ? step.ExerciseName ?? "Exercise identity: UNRESOLVED" : null;
+        var rest = step.Rest?.Seconds is { } seconds ? FormatDuration(seconds)
+            : step.Rest?.MinimumSeconds is { } minimum ? $"minimum {FormatDuration(minimum)}" : null;
+        return JoinDetails(step.StepKind.ToString(), exercise, DescribePrescription(step.Work, step.Load, step.Rate), rest);
+    }
+
+    private static string DescribePrescription(WorkoutWorkImportDraft? work, WorkoutLoadImportDraft? load, WorkoutRateImportDraft? rate)
+    {
+        var workText = work is null ? null : WorkoutImportSemanticLog.FormatWork(work with { SetCount = null });
+        var loadText = load is null ? null : WorkoutImportSemanticLog.FormatLoad(load);
+        var workAndLoad = string.Join(" @ ", new[] { workText, loadText }.OfType<string>());
+        var rateText = rate is null ? null : $"Pace {WorkoutImportSemanticLog.FormatRate(rate)}";
+
+        return JoinDetails(workAndLoad, rateText);
+    }
+
+    private static string DescribeRowReference(WorkoutImportRowDraft row)
+    {
+        var order = row.Order is { } value ? $"#{value}" : null;
+        var reference = JoinDetails(order, row.SourceReference);
+        return reference.Length == 0 ? "unavailable" : reference;
+    }
+
+    private static string FormatDuration(int seconds) =>
+        seconds >= 60 && seconds % 60 == 0 ? $"{seconds / 60} min" : $"{seconds} s";
+
+    private static string JoinDetails(params string?[] parts) =>
+        string.Join(" · ", parts.Where(part => !string.IsNullOrWhiteSpace(part)));
+
+    private static void AppendLine(StringBuilder message, string indent, string text) =>
+        message.AppendLine().Append(indent).Append(text.ReplaceLineEndings(" "));
+}

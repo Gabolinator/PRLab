@@ -27,6 +27,35 @@ public class PRLabLogger : IAppLogger
     /// <inheritdoc />
     public bool Enabled => enabled;
 
+    private readonly HashSet<IAppLogger.AppLogLevel> enabledLevels =
+    [
+        IAppLogger.AppLogLevel.Info,
+        IAppLogger.AppLogLevel.Warning,
+        IAppLogger.AppLogLevel.Error
+    ];
+
+    public IReadOnlySet<IAppLogger.AppLogLevel> EnabledLevels =>
+        enabledLevels;
+    
+    public void SetEnabledLevels(
+        params IAppLogger.AppLogLevel[] levels)
+    {
+        enabledLevels.Clear();
+
+        foreach (var level in levels)
+        {
+            enabledLevels.Add(level);
+        }
+    }
+    
+    public void EnableAllLevels()
+    {
+        SetEnabledLevels(
+            IAppLogger.AppLogLevel.Info,
+            IAppLogger.AppLogLevel.Warning,
+            IAppLogger.AppLogLevel.Error);
+    }
+    
     /// <summary>
     /// Initializes a new instance of the <see cref="PRLabLogger"/> class using the default name.
     /// </summary>
@@ -189,6 +218,14 @@ public class PRLabLogger : IAppLogger
         Color? levelColor = null)
     {
         if (!Enabled)
+        {
+            return;
+        }
+
+        var effectiveLevel =
+            level ?? IAppLogger.AppLogLevel.Info;
+
+        if (!enabledLevels.Contains(effectiveLevel))
         {
             return;
         }

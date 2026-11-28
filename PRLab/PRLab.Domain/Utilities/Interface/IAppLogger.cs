@@ -20,7 +20,23 @@ public interface IAppLogger
     /// Gets a value indicating whether logging is currently enabled.
     /// </summary>
     bool Enabled { get;}
+    
+    /// <summary>
+    /// Gets the log levels currently enabled.
+    /// </summary>
+    IReadOnlySet<AppLogLevel> EnabledLevels { get; }
 
+    /// <summary>
+    /// Enables only the supplied log levels.
+    /// </summary>
+    void SetEnabledLevels(params AppLogLevel[] levels);
+
+    /// <summary>
+    /// Enables all log levels.
+    /// </summary>
+    void EnableAllLevels();
+
+    
     /// <summary>
     /// Enable or disable color decoration
     /// </summary>

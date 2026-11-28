@@ -10,6 +10,7 @@ using PRLab.Infrastructure.WorkoutImport.Extraction;
 using PRLab.Infrastructure.WorkoutImport.Extraction.Excel;
 using PRLab.Infrastructure.WorkoutImport.Interpretation;
 using PRLab.Infrastructure.WorkoutImport.Interpretation.CoachExcel;
+using PRLab.Infrastructure.WorkoutImport.Materialization;
 using PRLab.Infrastructure.WorkoutImport.Profile;
 
 namespace PRLab.Infrastructure.Modularity;
@@ -27,6 +28,7 @@ public static class WorkoutImportModularityExtensions
             .AddScoped<IWorkoutImportContextFactory, WorkoutImportContextFactory>()
             .AddScoped<IWorkoutImportDraftNormalizer, WorkoutImportDraftNormalizer>()
             .AddScoped<IWorkoutImportDraftValidator, DeterministicWorkoutImportDraftValidator>()
+            .AddScoped<IWorkoutImportMaterializer, WorkoutImportMaterializer>()
             .AddScoped<IWorkoutImportService, WorkoutImportService>()
             .AddSourceExtraction()
             .AddSourceInterpretation();
