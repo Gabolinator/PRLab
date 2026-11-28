@@ -1,4 +1,5 @@
 using PRLab.Application.WorkoutImport.Model;
+using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 
 namespace PRLab.Infrastructure.WorkoutImport.Interpreter;
@@ -65,9 +66,7 @@ internal sealed record RawWorkoutWork(int Value, string Unit, int? SetCount, Wor
 internal sealed record ExercisePrescriptionContext(
     WorkoutImportExerciseReference Exercise, WorkTargetType? Hint, string? SourceReference, int SourceOffset)
 {
-    public bool HasExternalLoadEquipment { get; init; }
-
     public bool SupportsRepLoad =>
-        (Exercise.SupportsExternalLoad || HasExternalLoadEquipment) &&
+        Exercise.AllowedLoadTargetTypes?.Contains(LoadTargetType.ExternalLoad) != false &&
         Exercise.AllowedWorkTargetTypes?.Contains(WorkTargetType.Repetitions) == true;
 }

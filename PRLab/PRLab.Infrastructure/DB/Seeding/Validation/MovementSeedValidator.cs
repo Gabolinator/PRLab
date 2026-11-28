@@ -38,6 +38,11 @@ public static class MovementSeedValidator
                 seedDto.VisibilityScope);
 
             ValidateWorkTargetTypes(seedDto);
+            var loadTypes = seedDto.AllowedLoadTargetTypes ?? [];
+            if (loadTypes.Any(type => !Enum.IsDefined(type)) || loadTypes.Distinct().Count() != loadTypes.Count)
+            {
+                throw new InvalidOperationException("AllowedLoadTargetTypes must contain distinct, valid load target types.");
+            }
         }
         catch (Exception exception)
         {

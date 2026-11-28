@@ -2,6 +2,7 @@ using PRLab.Application.Models.DB.Seeding;
 using PRLab.Domain;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription;
+using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.System;
 
@@ -24,6 +25,8 @@ public sealed record MovementSeedJsonDto
     public WorkTargetType DefaultWorkTargetType { get; init; }
 
     public IReadOnlyList<WorkTargetType> AllowedWorkTargetTypes { get; init; } = [];
+
+    public IReadOnlyList<LoadTargetType> AllowedLoadTargetTypes { get; init; } = [];
 
     public IReadOnlyList<MovementEquipmentRequirementSeedJsonDto> EquipmentRequirements { get; init; } = [];
 
@@ -67,6 +70,7 @@ public sealed record MovementSeedJsonDto
                 .Select(allowedWorkTarget => allowedWorkTarget.TargetType)
                 .OrderBy(targetType => targetType)
                 .ToList(),
+            AllowedLoadTargetTypes = movement.AllowedLoadTargetTypes.ToArray(),
             EquipmentRequirements = movement.EquipmentRequirements
                 .GroupBy(equipmentRequirement => new
                 {

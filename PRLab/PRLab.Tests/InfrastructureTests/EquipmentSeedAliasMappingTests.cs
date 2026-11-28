@@ -104,6 +104,13 @@ public sealed class EquipmentSeedAliasMappingTests
             "20261128102212_AddEquipmentHeightConfiguration");
 
         Assert.False(db.Database.HasPendingModelChanges());
+        var loadCapabilityScript = migrator.GenerateScript(
+            "20261128103117_AddEquipmentConfigurationTypes",
+            "20261128161629_AddMovementLoadTargetTypes");
+        Assert.Contains("ADD \"AllowedLoadTargetTypes\" integer[] NOT NULL", loadCapabilityScript);
+        Assert.Contains("'squat', ARRAY[2, 3, 4]", loadCapabilityScript);
+        Assert.Contains("'benchpress', ARRAY[3]", loadCapabilityScript);
+        Assert.Contains("'standingbentoverhamstringstretch', ARRAY[2, 3]", loadCapabilityScript);
         Assert.Contains("ADD \"SupportedConfigurationTypes\" integer[] NOT NULL", script);
         Assert.Contains("SET \"SupportedConfigurationTypes\" = ARRAY[1]", script);
         Assert.Contains("WHERE \"SupportsHeightConfiguration\"", script);

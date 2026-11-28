@@ -125,6 +125,7 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
         {
             SourceText = sourceText,
             SourceReference = sourceReference ?? string.Empty,
+            OriginalSourceText = string.Join(" | ", row.Cells.Select(cell => cell.Text)),
             Order = order,
             Details = details,
             Notes = notes,
@@ -564,12 +565,6 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
 
         var detailsCell = row.GetExpectedCell(WorkoutImportProperty.Details);
         var notesCell = row.GetExpectedCell(WorkoutImportProperty.Notes);
-        var externalLoadEquipmentTargets =
-            semanticItems
-                .OfType<WorkoutEquipmentSemantic>()
-                .Where(item => WorkoutImportEquipment.SupportsExternalLoad(item.Name))
-                .Select(item => item.Origin.Target)
-                .ToHashSet();
         var remainingInputs =
             row.GetUnconsumedText()
                 .Where(input => input.Cell != notesCell && (input.Cell == detailsCell || input.Cell == exercise?.Input.Cell))
@@ -598,18 +593,6 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
                 var exerciseContext = fragment is not null
                     ? FindFragmentExercise(fragment, prescriptionSpan, token)
                     : requiresFollowingExercise ? null : fallbackContext;
-                if (exerciseContext is not null)
-                {
-                    var exerciseTarget = new WorkoutExerciseSemanticTarget(
-                        exerciseContext.Exercise.Id,
-                        exerciseContext.SourceReference,
-                        exerciseContext.SourceOffset);
-                    exerciseContext = exerciseContext with
-                    {
-                        HasExternalLoadEquipment = externalLoadEquipmentTargets.Contains(exerciseTarget)
-                    };
-                }
-
                 var gap = inputText[previousTokenEnd..token.Span.Start];
                 var cadenceWork = string.IsNullOrWhiteSpace(gap) ? repeatedWork : null;
                 var result = prescriptions.RecognizeToken(token, source, exerciseContext, instructions, cadenceWork);

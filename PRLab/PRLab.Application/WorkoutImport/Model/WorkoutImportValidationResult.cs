@@ -22,7 +22,22 @@ public sealed record WorkoutImportValidationIssue
 
     public required string Message { get; init; }
 
-    public string? SourceReference { get; init; }
+    public WorkoutImportValidationLocation? Location { get; init; }
+
+    public string? SourceReference => Location?.SourceReference;
 
     public decimal? Confidence { get; init; }
+}
+
+public sealed record WorkoutImportValidationLocation
+{
+    public DateOnly? WorkoutDate { get; init; }
+
+    public int? Order { get; init; }
+
+    public string? SourceReference { get; init; }
+
+    public string? ExerciseName { get; init; }
+
+    public string? SourceText { get; init; }
 }

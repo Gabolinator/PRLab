@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Join;
+using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Identifier;
 
 namespace PRLab.Infrastructure.DB.ModelBuilders.Entity;
@@ -36,6 +37,11 @@ public static class MovementModelBuilder
 
             movement.Property(movement => movement.NameKey)
                 .HasMaxLength(150)
+                .IsRequired();
+
+            movement.Ignore(movement => movement.AllowedLoadTargetTypes);
+            movement.PrimitiveCollection<List<LoadTargetType>>("allowedLoadTargetTypes")
+                .HasColumnName(nameof(Movement.AllowedLoadTargetTypes))
                 .IsRequired();
 
             movement.Property(movement => movement.MovementCategoryId)

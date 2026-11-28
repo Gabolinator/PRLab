@@ -14,6 +14,7 @@ using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Anatomy;
 using PRLab.Domain.Model.Value.Enum.Equipment;
 using PRLab.Domain.Model.Value.Enum.Movement;
+using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Identifier;
@@ -283,11 +284,23 @@ public sealed class CatalogAliasTests
             profiles,
             logger);
         var context = await contextFactory.CreateAsync("crossfit-coach");
+        string[] externallyLoaded = ["Squat", "Bench Press", "Standing Bent Over Hamstring Stretch"];
+        foreach (var exerciseName in externallyLoaded)
+        {
+            var exercise = Assert.Single(context.Exercises, reference => reference.Name == exerciseName);
+            Assert.Contains(LoadTargetType.ExternalLoad, exercise.AllowedLoadTargetTypes!);
+        }
+
+        var couchStretch = Assert.Single(context.Exercises, reference => reference.Name == "Couch Stretch");
+        Assert.Equal([LoadTargetType.BodyWeight], couchStretch.AllowedLoadTargetTypes);
         var sourceRows = new[]
         {
             "ghd lean back stretch 1x2'",
             "couch stretch 1x2' each side",
-            "kneeling bent arm front rack opener on box 1x90s"
+            "kneeling bent arm front rack opener on box 1x90s",
+            "speed squat 1x20-40-60-70-80",
+            "2 db bench press 1x8 15kg",
+            "standing bent over hamstring stretch 1x90s 20kg bb"
         };
         var rows =
             sourceRows
@@ -309,9 +322,12 @@ public sealed class CatalogAliasTests
         };
 
         var imported = await new CoachExcelWorkoutImportInterpreter(logger).InterpretAsync(source, context);
-        var draft = Assert.Single(imported);
+        var normalized = new WorkoutImportDraftNormalizer().Normalize(imported, context);
+        var validation = await new DeterministicWorkoutImportDraftValidator().ValidateAsync(normalized, context);
+        var draft = Assert.Single(normalized);
         Assert.Empty(draft.Warnings);
-        Assert.Equal(3, draft.Rows.Count);
+        Assert.Empty(validation.Issues);
+        Assert.Equal(6, draft.Rows.Count);
         Assert.Equal(exercises["Back Stretch"].Id, Assert.Single(draft.Rows[0].ExerciseInterpretations).Exercise.Id);
         Assert.Equal(exercises["Couch Stretch"].Id, Assert.Single(draft.Rows[1].ExerciseInterpretations).Exercise.Id);
         Assert.Equal(exercises["Kneeling Bent Arm Front Rack Opener"].Id, Assert.Single(draft.Rows[2].ExerciseInterpretations).Exercise.Id);
@@ -319,8 +335,12 @@ public sealed class CatalogAliasTests
             .SemanticItems.OfType<WorkoutEquipmentSemantic>().Single().Name);
         Assert.Equal("Plyometric Box", Assert.Single(draft.Rows[2].ExerciseInterpretations)
             .SemanticItems.OfType<WorkoutEquipmentSemantic>().Single().Name);
-        Assert.Equal(new decimal?[] { 120, 120, 90 }, draft.Rows.Select(row => Assert.Single(row.Prescriptions).Step.Work?.Value));
+        Assert.Equal(new decimal?[] { 120, 120, 90 },
+            draft.Rows.Take(3).Select(row => Assert.Single(row.Prescriptions).Step.Work?.Value));
         Assert.Equal(WorkTargetScope.PerSide, Assert.Single(draft.Rows[1].Prescriptions).Step.Work?.Scope);
+        Assert.Equal(new decimal?[] { 20, 40, 60, 70, 80 }, draft.Rows[3].Prescriptions.Select(prescription => prescription.Step.Load?.Value));
+        Assert.Equal(15m, Assert.Single(draft.Rows[4].Prescriptions, prescription => prescription.Step.Load is not null).Step.Load?.Value);
+        Assert.Equal(20m, Assert.Single(draft.Rows[5].Prescriptions, prescription => prescription.Step.Load is not null).Step.Load?.Value);
         Assert.All(draft.Rows, row => Assert.Contains(row.UnconsumedText, fragment => fragment.Text == "no vid"));
     }
 
@@ -357,7 +377,11 @@ public sealed class CatalogAliasTests
                 .ToList();
         var movementCatalog = new MovementSeedCatalog(
             new EntityCatalog<MovementId, Movement>(movements, item => item.Id, item => item.NameKey));
-        var exerciseNames = new[] { "Back Stretch", "Couch Stretch", "Kneeling Bent Arm Front Rack Opener" };
+        string[] exerciseNames =
+        [
+            "Back Stretch", "Couch Stretch", "Kneeling Bent Arm Front Rack Opener",
+            "Squat", "Bench Press", "Standing Bent Over Hamstring Stretch"
+        ];
         var exerciseFactory = new JsonExerciseSeedFactory(users, config, new ExerciseSeedRelationResolver());
         var exercises =
             exerciseFactory.CreateInitialData(options, movementCatalog)

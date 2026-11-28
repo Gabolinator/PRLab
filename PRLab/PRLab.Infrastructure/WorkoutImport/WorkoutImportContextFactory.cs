@@ -4,8 +4,6 @@ using PRLab.Application.WorkoutImport;
 using PRLab.Application.WorkoutImport.Model;
 using PRLab.Domain.Utilities.Interface;
 using PRLab.Domain.Model.Entity;
-using PRLab.Domain.Model.Value;
-using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 
 namespace PRLab.Infrastructure.WorkoutImport;
 
@@ -76,6 +74,17 @@ public sealed class WorkoutImportContextFactory(
                 .Distinct()
                 .ToArray();
 
+        var declaredLoadTypes =
+            movements
+                .Select(movement => movement.AllowedLoadTargetTypes)
+                .Where(types => types.Count > 0)
+                .Select(types => types.AsEnumerable())
+                .ToList();
+        // A movement with no declaration cannot rule out a load type.
+        var sharedLoadTypes = declaredLoadTypes.Count == 0
+            ? null
+            : declaredLoadTypes.Aggregate((shared, next) => shared.Intersect(next)).ToArray();
+
         return new WorkoutImportExerciseReference
         {
             Id = exercise.Id,
@@ -84,7 +93,7 @@ public sealed class WorkoutImportContextFactory(
             Aliases = exercise.Aliases.Select(relation => relation.Alias.Value).ToArray(),
             DefaultWorkTargetType = defaults.Count == 1 ? defaults[0] : null,
             AllowedWorkTargetTypes = sharedTypes,
-            SupportsExternalLoad = exercise.Steps.Count > 0 && exercise.Steps.All(SupportsExternalLoad),
+            AllowedLoadTargetTypes = sharedLoadTypes,
             EquipmentIds = movements
                 .SelectMany(movement => movement.EquipmentRequirements)
                 .Select(requirement => requirement.EquipmentId)
@@ -107,7 +116,4 @@ public sealed class WorkoutImportContextFactory(
         };
     }
 
-    private static bool SupportsExternalLoad(ExerciseSteps step) =>
-        step.LoadTarget.Type is LoadTargetType.ExternalLoad or LoadTargetType.AddedBodyWeightLoad ||
-        step.Movement.EquipmentRequirements.Any(requirement => WorkoutImportEquipment.SupportsExternalLoad(requirement.Equipment.NameKey));
 }

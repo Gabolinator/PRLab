@@ -37,7 +37,7 @@ public sealed class CoachExcelWorkoutImportTests
     [Fact]
     public async Task PreservesBackSquatCadenceAlongsideSetupEquipment()
     {
-        var squat = Reference("Back Squat", WorkTargetType.Repetitions) with { SupportsExternalLoad = true };
+        var squat = Reference("Back Squat", WorkTargetType.Repetitions) with { AllowedLoadTargetTypes = [LoadTargetType.ExternalLoad] };
         var draft = await ImportAsync("back squat", "on medball | belt | 16x1x90 0:50", null, [squat]);
         var row = Assert.Single(draft.Rows);
         var equipment = Assert.Single(row.ExerciseInterpretations).SemanticItems.OfType<WorkoutEquipmentSemantic>();
@@ -314,7 +314,7 @@ public sealed class CoachExcelWorkoutImportTests
     [Fact]
     public async Task PreservesTopPauseAndBothCadenceCuesInComposedSteps()
     {
-        var squat = Reference("Back Squat", WorkTargetType.Repetitions) with { SupportsExternalLoad = true };
+        var squat = Reference("Back Squat", WorkTargetType.Repetitions) with { AllowedLoadTargetTypes = [LoadTargetType.ExternalLoad] };
         var draft = await ImportAsync("back squat", "amrap40' | paused top | 16x1x90 0:50 | own time", null, [squat]);
         var row = Assert.Single(draft.Rows);
         var pause = Assert.Single(row.Prescriptions, prescription => prescription.Step.Execution?.Pause is not null);
@@ -341,7 +341,7 @@ public sealed class CoachExcelWorkoutImportTests
 
         foreach (var example in examples)
         {
-            var exercise = Reference("Squat", example.Type) with { SupportsExternalLoad = true };
+            var exercise = Reference("Squat", example.Type) with { AllowedLoadTargetTypes = [LoadTargetType.ExternalLoad] };
             var draft = await ImportAsync("squat", example.Text, null, [exercise]);
             var row = Assert.Single(draft.Rows);
             var step = Assert.Single(row.Prescriptions, prescription => prescription.Step.Work is not null).Step;

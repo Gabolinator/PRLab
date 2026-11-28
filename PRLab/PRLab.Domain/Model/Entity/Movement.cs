@@ -4,6 +4,7 @@ using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Access;
 using PRLab.Domain.Model.Value.Enum.Anatomy;
 using PRLab.Domain.Model.Value.Enum.Movement;
+using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Identifier;
@@ -88,6 +89,10 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
     public HashSet<WorkTargetType> AllowedWorkTargetTypes => AllowedWorkTargets
         .Select(allowedWorkTarget => allowedWorkTarget.TargetType)
         .ToHashSet();
+
+    private List<LoadTargetType> allowedLoadTargetTypes = [];
+
+    public IReadOnlyCollection<LoadTargetType> AllowedLoadTargetTypes => allowedLoadTargetTypes.AsReadOnly();
     
     public Description Description { get; private set; } = null!;
     
@@ -964,6 +969,11 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
         {
             hasChanged |= ReplaceAllowedWorkTargetTypes(update.AllowedWorkTargetTypes);
         }
+
+        if (update.AllowedLoadTargetTypes is not null)
+        {
+            hasChanged |= ReplaceAllowedLoadTargetTypes(update.AllowedLoadTargetTypes);
+        }
         
         if (update.EquipmentRequirements is not null)
         {
@@ -1010,6 +1020,37 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
         return hasChanged;
     }
     
+    public bool SetAllowedLoadTargetTypes(
+        IReadOnlyCollection<LoadTargetType> targetTypes,
+        User? changedBy = null)
+    {
+        if (!ReplaceAllowedLoadTargetTypes(targetTypes))
+        {
+            return false;
+        }
+
+        MarkUpdated(changedBy);
+        return true;
+    }
+
+    private bool ReplaceAllowedLoadTargetTypes(IReadOnlyCollection<LoadTargetType> targetTypes)
+    {
+        ArgumentNullException.ThrowIfNull(targetTypes);
+        if (targetTypes.Any(type => !Enum.IsDefined(type)))
+        {
+            throw new ArgumentOutOfRangeException(nameof(targetTypes), "Unknown load target type.");
+        }
+
+        var normalizedTypes = targetTypes.Distinct().Order().ToList();
+        if (allowedLoadTargetTypes.SequenceEqual(normalizedTypes))
+        {
+            return false;
+        }
+
+        allowedLoadTargetTypes = normalizedTypes;
+        return true;
+    }
+
     private bool ReplaceAllowedWorkTargetTypes(
         IReadOnlyCollection<WorkTargetType> updatedTargetTypes)
     {

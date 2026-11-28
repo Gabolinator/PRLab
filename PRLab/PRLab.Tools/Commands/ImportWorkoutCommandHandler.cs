@@ -1,3 +1,4 @@
+using System.Globalization;
 using PRLab.Application.WorkoutImport;
 using PRLab.Application.WorkoutImport.Model;
 using PRLab.Domain.Utilities.Interface;
@@ -35,8 +36,21 @@ public sealed class ImportWorkoutCommandHandler(
     private void LogValidationIssue(WorkoutImportValidationIssue issue)
     {
         const string context = "Workout import validation";
-        var source = string.IsNullOrWhiteSpace(issue.SourceReference) ? string.Empty : $"{issue.SourceReference} · ";
-        var message = $"[{issue.Code}] {source}{issue.Message}";
+        var location = issue.Location;
+        var headingParts = new[]
+        {
+            location?.WorkoutDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            location?.Order is { } order ? $"#{order}" : null,
+            location?.ExerciseName,
+            location?.SourceReference,
+            $"[{issue.Code}]"
+        };
+        var heading = string.Join(" · ", headingParts.Where(part => !string.IsNullOrWhiteSpace(part)));
+        var message = $"{heading}{Environment.NewLine}{issue.Message}";
+        if (!string.IsNullOrWhiteSpace(location?.SourceText))
+        {
+            message += $"{Environment.NewLine}  Source: {location.SourceText.ReplaceLineEndings(" ")}";
+        }
 
         switch (issue.Severity)
         {

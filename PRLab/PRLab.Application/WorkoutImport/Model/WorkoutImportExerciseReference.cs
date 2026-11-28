@@ -1,6 +1,7 @@
 ﻿using PRLab.Domain.Model.Value.Identifier;
 
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
+using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 
 namespace PRLab.Application.WorkoutImport.Model;
 
@@ -18,7 +19,7 @@ public sealed record WorkoutImportExerciseReference
 
     public IReadOnlyCollection<WorkTargetType>? AllowedWorkTargetTypes { get; init; }
 
-    public bool SupportsExternalLoad { get; init; }
+    public IReadOnlyCollection<LoadTargetType>? AllowedLoadTargetTypes { get; init; }
 
     public IReadOnlyList<EquipmentId> EquipmentIds { get; init; } = [];
 }

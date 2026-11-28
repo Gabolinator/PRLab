@@ -165,6 +165,11 @@ namespace PRLab.Infrastructure.DB.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.PrimitiveCollection<List<int>>("allowedLoadTargetTypes")
+                        .IsRequired()
+                        .HasColumnType("integer[]")
+                        .HasColumnName("AllowedLoadTargetTypes");
+
                     b.Property<string>("DefaultWorkTargetType")
                         .IsRequired()
                         .HasMaxLength(80)

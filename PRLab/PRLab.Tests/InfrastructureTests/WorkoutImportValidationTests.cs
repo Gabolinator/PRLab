@@ -32,7 +32,7 @@ public sealed class WorkoutImportValidationTests
     [Fact]
     public async Task ReportsUnknownExercisesUnsupportedWorkAndUnsupportedExternalLoads()
     {
-        var stretch = Exercise("Couch Stretch", WorkTargetType.DurationSeconds);
+        var stretch = Exercise("Couch Stretch", WorkTargetType.DurationSeconds) with { AllowedLoadTargetTypes = [LoadTargetType.BodyWeight] };
         var missing = ExerciseId.New();
         var unsupported = Prescription(stretch.Id, WorkTargetType.Repetitions, load: 80);
         var unknown = Prescription(missing, WorkTargetType.Repetitions) with { SourceReference = "Sheet!E3" };
@@ -70,7 +70,7 @@ public sealed class WorkoutImportValidationTests
     [Fact]
     public async Task WarnsAboutLoadWithoutWorkAndDetectsConflictingStandaloneLoads()
     {
-        var exercise = Exercise("Squat", WorkTargetType.Repetitions) with { SupportsExternalLoad = true };
+        var exercise = Exercise("Squat", WorkTargetType.Repetitions) with { AllowedLoadTargetTypes = [LoadTargetType.ExternalLoad] };
         var first = Prescription(exercise.Id, WorkTargetType.Repetitions, load: 20);
         var second = Prescription(exercise.Id, WorkTargetType.Repetitions, load: 40);
         var firstLoad = first with { Step = first.Step with { Work = null } };
@@ -163,6 +163,11 @@ public sealed class WorkoutImportValidationTests
         var dumbbell = Equipment("Dumbbell");
         var box = Equipment("Plyometric Box", EquipmentConfigurationType.Height);
         var matchingEquipment = EquipmentSemantic(ghd.Id, ghd.Name);
+        var sameSpan = matchingEquipment with
+        {
+            Name = "GHD",
+            Origin = matchingEquipment.Origin with { Confidence = 0.8m }
+        };
         var fromAnotherSpan = matchingEquipment with
         {
             Origin = matchingEquipment.Origin with { Source = matchingEquipment.Origin.Source with { Offset = 10 } }
@@ -170,7 +175,7 @@ public sealed class WorkoutImportValidationTests
         var interpretations = new WorkoutImportExerciseInterpretation(
             Exercise("Back Stretch", WorkTargetType.DurationSeconds),
             matchingEquipment.Origin.Source,
-            [matchingEquipment, matchingEquipment, fromAnotherSpan]);
+            [matchingEquipment, sameSpan, fromAnotherSpan]);
         var row = Row(semantics:
         [
             EquipmentSemantic(dumbbell.Id, dumbbell.Name, quantity: 1),
@@ -187,8 +192,63 @@ public sealed class WorkoutImportValidationTests
         Assert.Equal([matchingEquipment, fromAnotherSpan], Assert.Single(normalized.ExerciseInterpretations).SemanticItems);
         Assert.Equal(row.RowSemanticItems, normalized.RowSemanticItems);
         Assert.Equal(3, interpretations.SemanticItems.Count);
-        AssertIssue(validation, DuplicateEquipment, severity: WorkoutImportValidationSeverity.Warning);
+        Assert.DoesNotContain(validation.Issues, issue => issue.Code == DuplicateEquipment);
         AssertIssue(validation, ConflictingEquipment);
+    }
+
+    [Fact]
+    public async Task ValidatesLoadCapabilityOncePerExerciseAndReportsWorkoutLocation()
+    {
+        var squat = Exercise("Squat", WorkTargetType.Repetitions) with { AllowedLoadTargetTypes = [LoadTargetType.ExternalLoad] };
+        var bench = Exercise("Bench Press", WorkTargetType.Repetitions) with { AllowedLoadTargetTypes = [LoadTargetType.ExternalLoad] };
+        var hamstring = Exercise("Standing Bent Over Hamstring Stretch", WorkTargetType.DurationSeconds) with
+        {
+            AllowedLoadTargetTypes = [LoadTargetType.BodyWeight, LoadTargetType.ExternalLoad]
+        };
+        var couch = Exercise("Couch Stretch", WorkTargetType.DurationSeconds) with { AllowedLoadTargetTypes = [LoadTargetType.BodyWeight] };
+        var unknown = Exercise("Unconfigured movement", WorkTargetType.Repetitions);
+        decimal[] loads = [20, 40, 60, 70, 80];
+        var series =
+            loads
+                .Select(load => Prescription(squat.Id, WorkTargetType.Repetitions, load: load))
+                .ToList();
+        var unsupported =
+            loads
+                .Select(load => Prescription(couch.Id, WorkTargetType.DurationSeconds, load: load) with
+                {
+                    ExerciseSourceReference = "Feuille 2!D6",
+                    ExerciseSourceOffset = 0
+                })
+                .ToList();
+        var missingWorkSupport = Row([Prescription(unknown.Id, WorkTargetType.Repetitions, load: 20)]);
+        var invalid = Row(unsupported) with { Order = 3, OriginalSourceText = "couch stretch | 20-80 kg" };
+        var draft = new WorkoutImportDraft
+        {
+            Date = new DateTime(2026, 11, 23),
+            Rows =
+            [
+                Row(series),
+                Row([Prescription(bench.Id, WorkTargetType.Repetitions, load: 15)]),
+                Row([Prescription(hamstring.Id, WorkTargetType.DurationSeconds, load: 20)]),
+                missingWorkSupport,
+                invalid
+            ]
+        };
+
+        var result = await new DeterministicWorkoutImportDraftValidator()
+            .ValidateAsync([draft], Context([squat, bench, hamstring, couch, unknown]));
+        var issue = Assert.Single(result.Issues);
+
+        Assert.Equal(UnsupportedExternalLoad, issue.Code);
+        Assert.Equal(WorkoutImportValidationSeverity.Error, issue.Severity);
+        Assert.Equal(new WorkoutImportValidationLocation
+        {
+            WorkoutDate = new DateOnly(2026, 11, 23),
+            Order = 3,
+            ExerciseName = couch.Name,
+            SourceReference = "Feuille 2!D6",
+            SourceText = "couch stretch | 20-80 kg"
+        }, issue.Location);
     }
 
     [Fact]

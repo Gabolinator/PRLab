@@ -20,6 +20,9 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [
+      "ExternalLoad"
+    ],
     "EquipmentRequirements": [
       {
         "GroupKey": "equipment",
@@ -119,6 +122,7 @@
       "DistanceMeters",
       "Calories"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "machine",
@@ -202,6 +206,7 @@
     "AllowedWorkTargetTypes": [
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -253,6 +258,9 @@
     "AllowedWorkTargetTypes": [
       "Repetitions",
       "TimeUnderTensionSeconds"
+    ],
+    "AllowedLoadTargetTypes": [
+      "ExternalLoad"
     ],
     "EquipmentRequirements": [
       {
@@ -346,6 +354,9 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [
+      "ExternalLoad"
+    ],
     "EquipmentRequirements": [
       {
         "GroupKey": "equipment-1",
@@ -421,6 +432,9 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [
+      "ExternalLoad"
+    ],
     "EquipmentRequirements": [
       {
         "GroupKey": "equipment",
@@ -483,6 +497,7 @@
       "Repetitions",
       "TimeUnderTensionSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -537,6 +552,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "equipment",
@@ -612,6 +628,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "equipment",
@@ -690,6 +707,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "equipment",
@@ -766,6 +784,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "equipment",
@@ -843,6 +862,7 @@
       "DurationSeconds",
       "Calories"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -918,6 +938,7 @@
       "DistanceMeters",
       "Calories"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "equipment",
@@ -982,6 +1003,9 @@
     "DefaultWorkTargetType": "DurationSeconds",
     "AllowedWorkTargetTypes": [
       "DurationSeconds"
+    ],
+    "AllowedLoadTargetTypes": [
+      "BodyWeight"
     ],
     "EquipmentRequirements": [
       {
@@ -1057,6 +1081,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -1128,6 +1153,9 @@
     "AllowedWorkTargetTypes": [
       "Repetitions",
       "TimeUnderTensionSeconds"
+    ],
+    "AllowedLoadTargetTypes": [
+      "ExternalLoad"
     ],
     "EquipmentRequirements": [
       {
@@ -1217,6 +1245,10 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [
+      "BodyWeight",
+      "ExternalLoad"
+    ],
     "EquipmentRequirements": [
       {
         "GroupKey": "equipment",
@@ -1295,6 +1327,9 @@
     "AllowedWorkTargetTypes": [
       "Repetitions",
       "TimeUnderTensionSeconds"
+    ],
+    "AllowedLoadTargetTypes": [
+      "ExternalLoad"
     ],
     "EquipmentRequirements": [
       {
@@ -1380,6 +1415,7 @@
       "DurationSeconds",
       "Calories"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "rope",
@@ -1443,6 +1479,9 @@
     "AllowedWorkTargetTypes": [
       "Repetitions",
       "DurationSeconds"
+    ],
+    "AllowedLoadTargetTypes": [
+      "ExternalLoad"
     ],
     "EquipmentRequirements": [
       {
@@ -1528,6 +1567,9 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [
+      "ExternalLoad"
+    ],
     "EquipmentRequirements": [
       {
         "GroupKey": "equipment",
@@ -1612,6 +1654,9 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [
+      "ExternalLoad"
+    ],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -1678,6 +1723,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "equipment",
@@ -1768,6 +1814,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "equipment",
@@ -1858,6 +1905,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "equipment",
@@ -1926,6 +1974,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "equipment",
@@ -1991,6 +2040,9 @@
     "AllowedWorkTargetTypes": [
       "Repetitions",
       "TimeUnderTensionSeconds"
+    ],
+    "AllowedLoadTargetTypes": [
+      "ExternalLoad"
     ],
     "EquipmentRequirements": [
       {
@@ -2072,6 +2124,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -2141,6 +2194,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "equipment",
@@ -2213,6 +2267,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -2267,6 +2322,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "equipment",
@@ -2346,6 +2402,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "equipment",
@@ -2421,6 +2478,7 @@
     "AllowedWorkTargetTypes": [
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "support",
@@ -2482,6 +2540,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -2565,6 +2624,7 @@
       "DurationSeconds",
       "Calories"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "obstacle",
@@ -2653,6 +2713,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "equipment",
@@ -2749,6 +2810,7 @@
       "DurationSeconds",
       "TimeUnderTensionSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "equipment",
@@ -2803,6 +2865,7 @@
       "Repetitions",
       "TimeUnderTensionSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -2858,6 +2921,7 @@
     "AllowedWorkTargetTypes": [
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -2904,6 +2968,7 @@
       "DurationSeconds",
       "TimeUnderTensionSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -2954,6 +3019,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -2992,6 +3058,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -3042,6 +3109,7 @@
       "DurationSeconds",
       "TimeUnderTensionSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -3102,6 +3170,7 @@
       "DurationSeconds",
       "TimeUnderTensionSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -3158,6 +3227,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -3207,6 +3277,9 @@
     "AllowedWorkTargetTypes": [
       "Repetitions",
       "DurationSeconds"
+    ],
+    "AllowedLoadTargetTypes": [
+      "ExternalLoad"
     ],
     "EquipmentRequirements": [],
     "Muscles": [
@@ -3287,6 +3360,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "equipment",
@@ -3348,6 +3422,9 @@
     "AllowedWorkTargetTypes": [
       "Repetitions",
       "DurationSeconds"
+    ],
+    "AllowedLoadTargetTypes": [
+      "ExternalLoad"
     ],
     "EquipmentRequirements": [
       {
@@ -3432,6 +3509,9 @@
     "AllowedWorkTargetTypes": [
       "Repetitions",
       "DurationSeconds"
+    ],
+    "AllowedLoadTargetTypes": [
+      "ExternalLoad"
     ],
     "EquipmentRequirements": [
       {
@@ -3525,6 +3605,7 @@
       "Repetitions",
       "TimeUnderTensionSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "bar",
@@ -3589,6 +3670,7 @@
       "Repetitions",
       "TimeUnderTensionSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -3647,6 +3729,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "equipment",
@@ -3737,6 +3820,7 @@
       "DistanceMeters",
       "Calories"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "machine",
@@ -3820,6 +3904,7 @@
       "DistanceMeters",
       "Calories"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -3881,6 +3966,9 @@
     "AllowedWorkTargetTypes": [
       "DurationSeconds",
       "DistanceMeters"
+    ],
+    "AllowedLoadTargetTypes": [
+      "ExternalLoad"
     ],
     "EquipmentRequirements": [
       {
@@ -3960,6 +4048,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -4026,6 +4115,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -4076,6 +4166,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -4139,6 +4230,7 @@
       "DistanceMeters",
       "Calories"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "machine",
@@ -4219,6 +4311,11 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [
+      "BodyWeight",
+      "ExternalLoad",
+      "AddedBodyWeightLoad"
+    ],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -4279,6 +4376,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -4321,6 +4419,10 @@
       "DurationSeconds",
       "TimeUnderTensionSeconds"
     ],
+    "AllowedLoadTargetTypes": [
+      "BodyWeight",
+      "ExternalLoad"
+    ],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -4359,6 +4461,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "equipment",
@@ -4434,6 +4537,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "equipment",
@@ -4508,6 +4612,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [],
     "Muscles": [
       {
@@ -4560,6 +4665,7 @@
       "DurationSeconds",
       "Calories"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "ball",
@@ -4649,6 +4755,7 @@
       "Repetitions",
       "DurationSeconds"
     ],
+    "AllowedLoadTargetTypes": [],
     "EquipmentRequirements": [
       {
         "GroupKey": "equipment",

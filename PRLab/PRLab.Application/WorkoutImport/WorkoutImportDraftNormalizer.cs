@@ -1,7 +1,5 @@
 using PRLab.Application.Models.ImportDraft;
 using PRLab.Application.WorkoutImport.Model;
-using PRLab.Domain.Model.Value.Enum.Prescription.Work;
-using PRLab.Domain.Model.Value.Identifier;
 
 namespace PRLab.Application.WorkoutImport;
 
@@ -21,9 +19,12 @@ public sealed class WorkoutImportDraftNormalizer : IWorkoutImportDraftNormalizer
 
     private static WorkoutImportRowDraft NormalizeRow(WorkoutImportRowDraft row)
     {
-        var equipmentInRow = new HashSet<(
-            WorkoutSemanticOrigin Origin, EquipmentId Id, int? Quantity, WorkoutEquipmentRelation? Relation,
-            decimal? Height, WorkTargetType? WorkHint)>();
+        var equipmentInRow = new HashSet<WorkoutEquipmentOccurrence>();
+        var rowSemantics =
+            row.ExerciseInterpretations
+                .SelectMany(exercise => exercise.SemanticItems)
+                .Concat(row.RowSemanticItems);
+        var separateSettings = WorkoutEquipmentOccurrence.FindSeparateSettingsOrigins(rowSemantics);
         var exercises =
             row.ExerciseInterpretations
                 .Select(exercise => exercise with { SemanticItems = RemoveDuplicates(exercise.SemanticItems) })
@@ -36,15 +37,9 @@ public sealed class WorkoutImportDraftNormalizer : IWorkoutImportDraftNormalizer
         };
 
         WorkoutImportSemanticItem[] RemoveDuplicates(IReadOnlyList<WorkoutImportSemanticItem> semantics) =>
-            semantics.Where(item =>
-                item is not WorkoutEquipmentSemantic { EquipmentId: { } id } equipment ||
-                equipmentInRow.Add((
-                    equipment.Origin,
-                    id,
-                    equipment.Quantity,
-                    equipment.Relation,
-                    equipment.HeightCentimeters,
-                    equipment.WorkTargetHint)))
+            semantics
+                .Where(item => item is not WorkoutEquipmentSemantic equipment ||
+                    equipmentInRow.Add(WorkoutEquipmentOccurrence.From(equipment, separateSettings)))
                 .ToArray();
     }
 }

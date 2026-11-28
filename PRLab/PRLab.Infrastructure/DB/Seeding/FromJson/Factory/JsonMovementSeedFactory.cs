@@ -117,6 +117,7 @@ public sealed class JsonMovementSeedFactory(
                 createdBy: SeedUser,
                 visibilityScope: seedDto.VisibilityScope);
 
+        movement.SetAllowedLoadTargetTypes(seedDto.AllowedLoadTargetTypes ?? [], SeedUser);
         relationResolver.ApplyRelations(
             movement,
             seedDto,

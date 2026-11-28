@@ -10,6 +10,8 @@ public sealed record WorkoutImportRowDraft
 
     public required string SourceReference { get; init; }
 
+    public string? OriginalSourceText { get; init; }
+
     public int? Order { get; init; }
 
     public string? Details { get; init; }
