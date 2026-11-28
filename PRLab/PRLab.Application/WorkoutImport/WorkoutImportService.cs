@@ -1,4 +1,5 @@
 ﻿using PRLab.Application.Models.ImportDraft;
+using PRLab.Application.WorkoutImport.Model;
 using PRLab.Domain.Utilities.Interface;
 
 namespace PRLab.Application.WorkoutImport;
@@ -10,6 +11,28 @@ public sealed class WorkoutImportService(
     IAppLogger logger)
     : IWorkoutImportService
 {
+    
+    public async Task<WorkoutImportResult> InterpretAsync(
+        IExtractedWorkoutSource extractedSource,
+        WorkoutImportContext context,
+        CancellationToken ct = default)
+    {
+        var drafts = await interpreter.InterpretAsync(
+            extractedSource,
+            context,
+            ct);
+
+        logger.Log(
+            nameof(WorkoutImportService),
+            "Workout source interpreted successfully.");
+        
+        return new WorkoutImportResult
+        {
+            ExtractedSource = extractedSource,
+            Drafts = drafts
+        };
+    }
+    
     public async Task<WorkoutImportResult> ExtractAndInterpretAsync(
         string filePath,
         string? profile,
@@ -29,19 +52,6 @@ public sealed class WorkoutImportService(
             profile,
             ct);
 
-        var drafts = await interpreter.InterpretAsync(
-            extractedSource,
-            context,
-            ct);
-
-        logger.Log(
-            nameof(WorkoutImportService),
-            "Workout source interpreted successfully.");
-
-        return new WorkoutImportResult
-        {
-            ExtractedSource = extractedSource,
-            Drafts = drafts
-        };
+        return await InterpretAsync(extractedSource, context, ct);
     }
 }

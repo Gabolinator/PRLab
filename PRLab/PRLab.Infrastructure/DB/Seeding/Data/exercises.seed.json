@@ -137,6 +137,40 @@
     "Action": "Ignore"
   },
   {
+    "Id": "505f5c9c-a031-4e95-9c05-7af6a1a32e4b",
+    "Name": "Back Stretch",
+    "Aliases": [
+      "Lean Back Stretch"
+    ],
+    "NameKey": "backstretch",
+    "Description": {
+      "Content": "A spinal-extension mobility stretch that opens the anterior trunk, similar to a cobra or gentle backbend."
+    },
+    "Steps": [
+      {
+        "Id": "b4469411-b9b4-4ca7-8a3a-07bedf02ef5e",
+        "Sequence": 1,
+        "Movement": {
+          "Id": "f4209125-50b6-4902-9cda-b0c8b8b26ce1",
+          "Name": "Back Extension Stretch",
+          "NameKey": "backextensionstretch"
+        },
+        "Target": {
+          "Value": 1.00,
+          "TargetType": "DurationSeconds"
+        },
+        "LoadTarget": null,
+        "RestBetweenReps": null,
+        "TransitionAfterStep": null,
+        "ExecutionDetails": null
+      }
+    ],
+    "Origin": "BuiltIn",
+    "OwnerUserId": null,
+    "VisibilityScope": "Public",
+    "Action": "Ignore"
+  },
+  {
     "Id": "1c804cef-8cf2-49e7-b8af-5af2a5fb8bd9",
     "Name": "Barbell Bench Press",
     "Aliases": [
@@ -500,6 +534,38 @@
         "Target": {
           "Value": 1.00,
           "TargetType": "Calories"
+        },
+        "LoadTarget": null,
+        "RestBetweenReps": null,
+        "TransitionAfterStep": null,
+        "ExecutionDetails": null
+      }
+    ],
+    "Origin": "BuiltIn",
+    "OwnerUserId": null,
+    "VisibilityScope": "Public",
+    "Action": "Ignore"
+  },
+  {
+    "Id": "06bb9fef-1367-476a-afc8-7425c67ce747",
+    "Name": "Couch Stretch",
+    "Aliases": [],
+    "NameKey": "couchstretch",
+    "Description": {
+      "Content": "A unilateral hip flexor and quadriceps stretch with the rear knee bent and the rear leg supported behind the athlete."
+    },
+    "Steps": [
+      {
+        "Id": "123dd3ac-b556-4ee4-a944-616ba50e592e",
+        "Sequence": 1,
+        "Movement": {
+          "Id": "05aea9c9-b802-4680-86ad-6f00b5d95e36",
+          "Name": "Couch Stretch",
+          "NameKey": "couchstretch"
+        },
+        "Target": {
+          "Value": 1.00,
+          "TargetType": "DurationSeconds"
         },
         "LoadTarget": null,
         "RestBetweenReps": null,
@@ -1025,6 +1091,38 @@
         "Target": {
           "Value": 1.00,
           "TargetType": "Repetitions"
+        },
+        "LoadTarget": null,
+        "RestBetweenReps": null,
+        "TransitionAfterStep": null,
+        "ExecutionDetails": null
+      }
+    ],
+    "Origin": "BuiltIn",
+    "OwnerUserId": null,
+    "VisibilityScope": "Public",
+    "Action": "Ignore"
+  },
+  {
+    "Id": "f5bbefaf-3214-480b-a21a-c55254605422",
+    "Name": "Kneeling Bent Arm Front Rack Opener",
+    "Aliases": [],
+    "NameKey": "kneelingbentarmfrontrackopener",
+    "Description": {
+      "Content": "A kneeling shoulder and lat mobility drill with the bent arms supported on an elevated surface to open the front-rack and overhead positions."
+    },
+    "Steps": [
+      {
+        "Id": "b12e0c54-d878-4778-b763-e24ac76cb33d",
+        "Sequence": 1,
+        "Movement": {
+          "Id": "f88dc190-a657-4983-9dc8-7abaaa22faed",
+          "Name": "Kneeling Bent Arm Front Rack Opener",
+          "NameKey": "kneelingbentarmfrontrackopener"
+        },
+        "Target": {
+          "Value": 1.00,
+          "TargetType": "DurationSeconds"
         },
         "LoadTarget": null,
         "RestBetweenReps": null,

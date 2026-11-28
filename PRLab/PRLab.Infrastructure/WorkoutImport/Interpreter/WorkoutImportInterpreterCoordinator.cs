@@ -40,6 +40,7 @@ public sealed class WorkoutImportInterpreterCoordinator(
                 $"'{source.GetType().Name}': {interpreterNames}.");
         }
 
+        // todo , validate maybe using the llm model (tbd)
         return await matchingInterpreters[0].InterpretAsync(
             source,
             context,

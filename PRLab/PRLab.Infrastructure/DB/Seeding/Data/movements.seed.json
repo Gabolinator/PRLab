@@ -186,6 +186,55 @@
     "Action": "Ignore"
   },
   {
+    "Id": "f4209125-50b6-4902-9cda-b0c8b8b26ce1",
+    "Name": "Back Extension Stretch",
+    "Aliases": [],
+    "NameKey": "backextensionstretch",
+    "Category": {
+      "Id": "bb07a7d4-846a-402e-ac6d-8a37fec8b78e",
+      "Name": "Mobility",
+      "NameKey": "mobility"
+    },
+    "Description": {
+      "Content": "A spinal-extension mobility stretch that opens the anterior trunk, similar to a cobra or gentle backbend."
+    },
+    "DefaultWorkTargetType": "DurationSeconds",
+    "AllowedWorkTargetTypes": [
+      "DurationSeconds"
+    ],
+    "EquipmentRequirements": [],
+    "Muscles": [
+      {
+        "Id": "2d1e1afd-b9d3-43f4-990e-24b671cc416d",
+        "Name": "Spinal Erectors",
+        "NameKey": "spinalerectors",
+        "Role": "Primary"
+      },
+      {
+        "Id": "ac06083a-8ff2-4630-8d8f-eb2079c27f2b",
+        "Name": "Abs",
+        "NameKey": "abs",
+        "Role": "Secondary"
+      },
+      {
+        "Id": "a3bf61ab-66fe-46b9-a704-6a06736834b1",
+        "Name": "Glutes",
+        "NameKey": "glutes",
+        "Role": "Secondary"
+      }
+    ],
+    "PrimaryPattern": "Mobility",
+    "Patterns": [
+      "Mobility"
+    ],
+    "Laterality": "Bilateral",
+    "VariantOf": null,
+    "Origin": "BuiltIn",
+    "OwnerUserId": null,
+    "VisibilityScope": "Public",
+    "Action": "Ignore"
+  },
+  {
     "Id": "486661cf-963a-4b86-8a55-517f47ec2169",
     "Name": "Back Squat",
     "Aliases": [
@@ -911,6 +960,77 @@
     "PrimaryPattern": null,
     "Patterns": [],
     "Laterality": "Bilateral",
+    "VariantOf": null,
+    "Origin": "BuiltIn",
+    "OwnerUserId": null,
+    "VisibilityScope": "Public",
+    "Action": "Ignore"
+  },
+  {
+    "Id": "05aea9c9-b802-4680-86ad-6f00b5d95e36",
+    "Name": "Couch Stretch",
+    "Aliases": [],
+    "NameKey": "couchstretch",
+    "Category": {
+      "Id": "bb07a7d4-846a-402e-ac6d-8a37fec8b78e",
+      "Name": "Mobility",
+      "NameKey": "mobility"
+    },
+    "Description": {
+      "Content": "A unilateral hip flexor and quadriceps stretch with the rear knee bent and the rear leg supported behind the athlete."
+    },
+    "DefaultWorkTargetType": "DurationSeconds",
+    "AllowedWorkTargetTypes": [
+      "DurationSeconds"
+    ],
+    "EquipmentRequirements": [
+      {
+        "GroupKey": "rear-support",
+        "Kind": "RequiredGroup",
+        "Options": [
+          {
+            "Id": "a66c72c9-faf1-47c3-8af9-4a6121b5a8fc",
+            "Name": "Flat Bench",
+            "NameKey": "flatbench"
+          },
+          {
+            "Id": "88ca7081-d8f0-45b9-a6c1-927959dbbf5a",
+            "Name": "Plyometric Box",
+            "NameKey": "plyometricbox"
+          },
+          {
+            "Id": "9172ae24-2213-4c88-8938-9a04d74417b7",
+            "Name": "Wall",
+            "NameKey": "wall"
+          }
+        ]
+      }
+    ],
+    "Muscles": [
+      {
+        "Id": "a4d8f4cb-6359-4000-b5ad-ee01cc9afaff",
+        "Name": "Hip Flexors",
+        "NameKey": "hipflexors",
+        "Role": "Primary"
+      },
+      {
+        "Id": "41d98c0e-bf4c-4f34-9d44-72a2db91b537",
+        "Name": "Quads",
+        "NameKey": "quads",
+        "Role": "Primary"
+      },
+      {
+        "Id": "a3bf61ab-66fe-46b9-a704-6a06736834b1",
+        "Name": "Glutes",
+        "NameKey": "glutes",
+        "Role": "Secondary"
+      }
+    ],
+    "PrimaryPattern": "Mobility",
+    "Patterns": [
+      "Mobility"
+    ],
+    "Laterality": "Unilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
     "OwnerUserId": null,
@@ -2279,6 +2399,66 @@
       "Name": "Toes To Bar",
       "NameKey": "toestobar"
     },
+    "Origin": "BuiltIn",
+    "OwnerUserId": null,
+    "VisibilityScope": "Public",
+    "Action": "Ignore"
+  },
+  {
+    "Id": "f88dc190-a657-4983-9dc8-7abaaa22faed",
+    "Name": "Kneeling Bent Arm Front Rack Opener",
+    "Aliases": [],
+    "NameKey": "kneelingbentarmfrontrackopener",
+    "Category": {
+      "Id": "bb07a7d4-846a-402e-ac6d-8a37fec8b78e",
+      "Name": "Mobility",
+      "NameKey": "mobility"
+    },
+    "Description": {
+      "Content": "A kneeling shoulder and lat mobility drill with the bent arms supported on an elevated surface to open the front-rack and overhead positions."
+    },
+    "DefaultWorkTargetType": "DurationSeconds",
+    "AllowedWorkTargetTypes": [
+      "DurationSeconds"
+    ],
+    "EquipmentRequirements": [
+      {
+        "GroupKey": "support",
+        "Kind": "RequiredGroup",
+        "Options": [
+          {
+            "Id": "a66c72c9-faf1-47c3-8af9-4a6121b5a8fc",
+            "Name": "Flat Bench",
+            "NameKey": "flatbench"
+          },
+          {
+            "Id": "88ca7081-d8f0-45b9-a6c1-927959dbbf5a",
+            "Name": "Plyometric Box",
+            "NameKey": "plyometricbox"
+          }
+        ]
+      }
+    ],
+    "Muscles": [
+      {
+        "Id": "92abbb0e-960f-4c4e-a84e-76de619156eb",
+        "Name": "Lats",
+        "NameKey": "lats",
+        "Role": "Primary"
+      },
+      {
+        "Id": "4d3c3ed3-1a3d-45a8-90bd-804962949d4d",
+        "Name": "Triceps",
+        "NameKey": "triceps",
+        "Role": "Secondary"
+      }
+    ],
+    "PrimaryPattern": "Mobility",
+    "Patterns": [
+      "Mobility"
+    ],
+    "Laterality": "Bilateral",
+    "VariantOf": null,
     "Origin": "BuiltIn",
     "OwnerUserId": null,
     "VisibilityScope": "Public",

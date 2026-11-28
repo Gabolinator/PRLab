@@ -24,6 +24,6 @@ public sealed class ImportWorkoutCommandHandler(
 
         var filePath = inputData.FilePath!;
 
-        await importService.ExtractAndInterpretAsync(filePath, inputData.Profile, ct);
+       var importResult = await importService.ExtractAndInterpretAsync(filePath, inputData.Profile, ct);
     }
 }

@@ -1,10 +1,15 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using PRLab.Application.Interface.DB.Seeding;
 using PRLab.Application.Interface.UserService;
 using PRLab.Application.Models.DB.Seeding;
+using PRLab.Application.Models.DB.Seeding.Catalog;
+using PRLab.Application.Models.DB.Seeding.Catalog.Movement;
 using PRLab.Application.Models.ImportDraft;
 using PRLab.Application.WorkoutImport;
+using PRLab.Application.WorkoutImport.Config;
 using PRLab.Application.WorkoutImport.Model;
+using PRLab.Domain.Model.Catalog;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Anatomy;
 using PRLab.Domain.Model.Value.Enum.Equipment;
@@ -17,6 +22,7 @@ using PRLab.Infrastructure.DB.Repositories.Entity;
 using PRLab.Infrastructure.DB.Seeding.EntitySeeders;
 using PRLab.Infrastructure.DB.Seeding.Export.Exporter;
 using PRLab.Infrastructure.DB.Seeding.FromJson.Factory;
+using PRLab.Infrastructure.DB.Seeding.FromJson.Relations;
 using PRLab.Infrastructure.Utilities;
 using PRLab.Infrastructure.WorkoutImport;
 using PRLab.Infrastructure.WorkoutImport.Extractor.Excel;
@@ -256,6 +262,116 @@ public sealed class CatalogAliasTests
         var height = Assert.Single(equipmentItems, item => item.HeightCentimeters.HasValue);
         Assert.Equal(platform.Id, height.EquipmentId);
         Assert.Equal(61m, height.HeightCentimeters);
+    }
+
+    [Fact]
+    public async Task CatalogExercisesResolveStretchIdentityAndSeparateWorkoutDetails()
+    {
+        await using var database = await RepositoryTestDatabase.CreateAsync();
+        var users = new TestUserProvider();
+        var exercises = AddStretchCatalogToTestDatabase(users, database);
+        await database.Db.SaveChangesAsync();
+        database.Db.ChangeTracker.Clear();
+
+        var logger = new PRLabLogger();
+        logger.ToggleLogging(false);
+        var profiles = new JsonWorkoutImportProfileProvider(Options.Create(new WorkoutImportOptions()), logger);
+        var contextFactory = new WorkoutImportContextFactory(
+            new ExerciseRepository(database.Db),
+            new EquipmentRepository(database.Db),
+            users,
+            profiles,
+            logger);
+        var context = await contextFactory.CreateAsync("crossfit-coach");
+        var sourceRows = new[]
+        {
+            "ghd lean back stretch 1x2'",
+            "couch stretch 1x2' each side",
+            "kneeling bent arm front rack opener on box 1x90s"
+        };
+        var rows =
+            sourceRows
+                .Select(text => new ExtractedWorkoutRow
+                {
+                    Cells =
+                    [
+                        new() { Value = "2026-11-28" },
+                        new() { ColumnIndex = 2, Value = text },
+                        new() { ColumnIndex = 4, Value = "no vid" }
+                    ]
+                })
+                .ToArray();
+        var source = new ExtractedExcelWorkoutSource
+        {
+            SourceType = WorkoutImportSourceType.File,
+            NormalizedText = string.Empty,
+            Sheets = [new ExtractedWorkoutSheet { Name = "Coach", RawText = string.Empty, Rows = rows }]
+        };
+
+        var imported = await new CoachExcelWorkoutImportInterpreter(logger).InterpretAsync(source, context);
+        var draft = Assert.Single(imported);
+        Assert.Empty(draft.Warnings);
+        Assert.Equal(3, draft.Rows.Count);
+        Assert.Equal(exercises["Back Stretch"].Id, Assert.Single(draft.Rows[0].ExerciseInterpretations).Exercise.Id);
+        Assert.Equal(exercises["Couch Stretch"].Id, Assert.Single(draft.Rows[1].ExerciseInterpretations).Exercise.Id);
+        Assert.Equal(exercises["Kneeling Bent Arm Front Rack Opener"].Id, Assert.Single(draft.Rows[2].ExerciseInterpretations).Exercise.Id);
+        Assert.Equal("Glute Ham Developer", Assert.Single(draft.Rows[0].ExerciseInterpretations)
+            .SemanticItems.OfType<WorkoutEquipmentSemantic>().Single().Name);
+        Assert.Equal("Plyometric Box", Assert.Single(draft.Rows[2].ExerciseInterpretations)
+            .SemanticItems.OfType<WorkoutEquipmentSemantic>().Single().Name);
+        Assert.Equal(new decimal?[] { 120, 120, 90 }, draft.Rows.Select(row => Assert.Single(row.Prescriptions).Step.Work?.Value));
+        Assert.Equal(WorkTargetScope.PerSide, Assert.Single(draft.Rows[1].Prescriptions).Step.Work?.Scope);
+        Assert.All(draft.Rows, row => Assert.Contains(row.UnconsumedText, fragment => fragment.Text == "no vid"));
+    }
+
+    private static IReadOnlyDictionary<string, Exercise> AddStretchCatalogToTestDatabase(
+        TestUserProvider users,
+        RepositoryTestDatabase database)
+    {
+        var config = new AliasSeedConfig(Path.Combine(AppContext.BaseDirectory, "SeedData"));
+        var options = SeedExecutionOptions.Default;
+        var equipmentFactory = new JsonEquipmentSeedFactory(users, config);
+        var muscleFactory = new JsonMuscleSeedFactory(users, config, new MuscleAntagonistSeedRelationResolver());
+        var categoryFactory = new JsonMovementCategorySeedFactory(users, config);
+        var equipment =
+            equipmentFactory.CreateSeedItems(options)
+                .Select(item => item.Entity)
+                .ToList();
+        var muscles =
+            muscleFactory.CreateSeedItems(options)
+                .Select(item => item.Entity)
+                .ToList();
+        var categories =
+            categoryFactory.CreateSeedItems(options)
+                .Select(item => item.Entity)
+                .ToList();
+
+        var catalogs = new MovementSeedCatalogs(
+            new EquipmentSeedCatalog(new EntityCatalog<EquipmentId, Equipment>(equipment, item => item.Id, item => item.NameKey)),
+            new MuscleSeedCatalog(new EntityCatalog<MuscleId, Muscle>(muscles, item => item.Id, item => item.NameKey)),
+            new MovementCategorySeedCatalog(new EntityCatalog<MovementCategoryId, MovementCategory>(categories, item => item.Id, item => item.NameKey)));
+        var movementFactory = new JsonMovementSeedFactory(users, config, new MovementSeedRelationResolver());
+        var movements =
+            movementFactory.CreateInitialData(options, catalogs)
+                .Select(item => item.Entity)
+                .ToList();
+        var movementCatalog = new MovementSeedCatalog(
+            new EntityCatalog<MovementId, Movement>(movements, item => item.Id, item => item.NameKey));
+        var exerciseNames = new[] { "Back Stretch", "Couch Stretch", "Kneeling Bent Arm Front Rack Opener" };
+        var exerciseFactory = new JsonExerciseSeedFactory(users, config, new ExerciseSeedRelationResolver());
+        var exercises =
+            exerciseFactory.CreateInitialData(options, movementCatalog)
+                .Where(item => exerciseNames.Contains(item.Entity.Name))
+                .ToDictionary(item => item.Entity.Name);
+        Assert.All(exercises.Values, item => Assert.Equal(SeedAction.CreateIfMissing, item.Action));
+
+        database.Db.AddRange(equipment);
+        database.Db.AddRange(muscles);
+        database.Db.AddRange(categories);
+        database.Db.AddRange(movements);
+        database.Db.AddRange(exercises.Values.Select(item => item.Entity));
+
+        return exercises.ToDictionary(entry => entry.Key, entry => entry.Value.Entity);
     }
 
     private static Movement CreateMovement() =>

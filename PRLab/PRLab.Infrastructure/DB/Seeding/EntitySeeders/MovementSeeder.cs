@@ -26,7 +26,7 @@ public class MovementSeeder(
 {
     public override string Name => "DevelopmentMovementSeed";
 
-    public override string Version => "1.0.0";
+    public override string Version => "1.1.0";
 
     public override EntityType EntityType => EntityType.Movement;
 
