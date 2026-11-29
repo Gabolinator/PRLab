@@ -1,6 +1,7 @@
 using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
 using PRLab.Application.WorkoutImport.Value.Enum;
+using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
@@ -119,7 +120,7 @@ public sealed class WorkoutImportDraftDiagnosticTests
         };
         var materializer = new WorkoutImportMaterializer(new PRLabLogger());
 
-        var result = await materializer.MaterializeAsync(draft, UserId.New());
+        var result = await materializer.MaterializeAsync(draft, User.Admin());
 
         Assert.Equal(WorkoutImportMaterializationStatus.Failed, result.Status);
         var issue = Assert.Single(result.Issues);
@@ -132,7 +133,7 @@ public sealed class WorkoutImportDraftDiagnosticTests
     {
         var materializer = new WorkoutImportMaterializer(new PRLabLogger());
 
-        var result = await materializer.MaterializeAsync(new WorkoutImportDraft(), UserId.New());
+        var result = await materializer.MaterializeAsync(new WorkoutImportDraft(), User.Admin());
 
         Assert.Equal(WorkoutImportMaterializationStatus.Failed, result.Status);
         Assert.Equal(WorkoutImportMaterializationIssueCode.NotImplemented, Assert.Single(result.Issues).Code);

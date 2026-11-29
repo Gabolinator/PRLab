@@ -12,7 +12,7 @@ using PRLab.Domain.Utilities;
 
 namespace PRLab.Domain.Model.Value.WorkoutStructure;
 
-public sealed record WorkoutBlock : IAudited, IOwnedData, IVisibilityScoped
+public sealed partial record WorkoutBlock : IAudited, IOwnedData, IVisibilityScoped
 {
     public WorkoutBlockId Id { get; init; }
 

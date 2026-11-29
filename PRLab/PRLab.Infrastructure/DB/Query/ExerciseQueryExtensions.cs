@@ -62,6 +62,7 @@ public static class ExerciseQueryExtensions
     {
         return query
             .WithFullAggregate()
-            .ActiveOnly();
+            .ActiveOnly()
+            .AsTracking();
     }
 }

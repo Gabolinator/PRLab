@@ -2,49 +2,83 @@
 using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Model.Materialization;
 using PRLab.Application.WorkoutImport.Value.Enum;
-using PRLab.Domain.Model.Value.Identifier;
+using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.WorkoutStructure;
 using PRLab.Domain.Utilities.Interface;
+using PRLab.Infrastructure.DB.Context;
+using PRLab.Infrastructure.DB.Helpers;
 
 namespace PRLab.Infrastructure.WorkoutImport.Materialization;
 
-public sealed class WorkoutImportMaterializer(IAppLogger logger) : IWorkoutImportMaterializer
+public sealed class WorkoutImportMaterializer(
+    PRLabPgDBContext db,
+    IAppLogger logger)
+    : IWorkoutImportMaterializer
 {
-    public Task<WorkoutImportMaterializationResult> MaterializeAsync(
+    public async Task<WorkoutImportMaterializationResult> MaterializeAsync(
         WorkoutImportDraft draft,
-        UserId userId,
+        User user,
         CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(draft);
+        ArgumentNullException.ThrowIfNull(user);
+
         ct.ThrowIfCancellationRequested();
 
         var severeWarnings =
             draft.Warnings
-                .Where(warning => warning.Severity == WorkoutImportIssueSeverity.Error)
+                .Where(warning =>
+                    warning.Severity == WorkoutImportIssueSeverity.Error)
                 .Select(warning => new WorkoutImportMaterializationIssue(
                     WorkoutImportMaterializationIssueCode.InvalidDraft,
                     WorkoutImportMaterializationSeverity.Error,
                     warning.Message))
                 .ToList();
+
         if (severeWarnings.Count > 0)
         {
-            return Task.FromResult(WorkoutImportMaterializationResult.Failed(severeWarnings));
+            return WorkoutImportMaterializationResult.Failed(
+                severeWarnings);
         }
-        
+
         LogMaterializationPlan(draft);
-        
-        var blocks = CreateWorkoutBlocks(draft, userId);
+
+        var exerciseCatalog =
+            await SeedCatalogBuilder.CreateExerciseCatalog(
+                db,
+                ct,
+                track: true);
+
+        var blockFactory =
+            new WorkoutImportBlockFactory(exerciseCatalog);
+
+        var blocks = CreateWorkoutBlocks(
+            draft,
+            user,
+            blockFactory,
+            ct);
+
+        logger.Log(
+            nameof(WorkoutImportMaterializer),
+            $"Created {blocks.Count} workout blocks.");
+
+        // TODO: Construct the Workout aggregate
+        // and assign the materialized blocks.
 
         var pendingIssue = new WorkoutImportMaterializationIssue(
             WorkoutImportMaterializationIssueCode.NotImplemented,
             WorkoutImportMaterializationSeverity.Error,
             "Workout draft materialization is not implemented.");
-        return Task.FromResult(WorkoutImportMaterializationResult.Failed([pendingIssue]));
+
+        return WorkoutImportMaterializationResult.Failed(
+            [pendingIssue]);
     }
 
-    private IReadOnlyList<WorkoutBlock> CreateWorkoutBlocks(
+    private static IReadOnlyList<WorkoutBlock> CreateWorkoutBlocks(
         WorkoutImportDraft draft,
-        UserId userId)
+        User user,
+        WorkoutImportBlockFactory blockFactory,
+        CancellationToken ct)
     {
         var blocks = new List<WorkoutBlock>();
         var pendingRows = new List<WorkoutImportRowDraft>();
@@ -53,6 +87,8 @@ public sealed class WorkoutImportMaterializer(IAppLogger logger) : IWorkoutImpor
 
         foreach (var row in draft.Rows)
         {
+            ct.ThrowIfCancellationRequested();
+
             var matchingBlocks =
                 remainingBlockDrafts
                     .Where(block => IsBlockFromRow(block, row))
@@ -67,13 +103,14 @@ public sealed class WorkoutImportMaterializer(IAppLogger logger) : IWorkoutImpor
             FlushPendingRows(
                 blocks,
                 pendingRows,
-                userId);
+                user,
+                blockFactory);
 
             foreach (var blockDraft in matchingBlocks)
             {
-                var block = CreateWorkoutBlockFromBlockDraft(
+                var block = blockFactory.CreateFromBlockDraft(
                     blockDraft,
-                    userId);
+                    user);
 
                 blocks.Add(block);
 
@@ -84,37 +121,39 @@ public sealed class WorkoutImportMaterializer(IAppLogger logger) : IWorkoutImpor
         FlushPendingRows(
             blocks,
             pendingRows,
-            userId);
+            user,
+            blockFactory);
 
         if (remainingBlockDrafts.Count > 0)
         {
             throw new InvalidOperationException(
-                "Some explicit workout block drafts could not " +
-                "be associated with their source rows.");
+                $"{remainingBlockDrafts.Count} explicit workout block " +
+                "drafts could not be associated with their source rows.");
         }
 
         return blocks;
     }
 
-    private void FlushPendingRows(
+    private static void FlushPendingRows(
         List<WorkoutBlock> blocks,
         List<WorkoutImportRowDraft> pendingRows,
-        UserId userId)
+        User user,
+        WorkoutImportBlockFactory blockFactory)
     {
         if (pendingRows.Count == 0)
         {
             return;
         }
 
-        var block = CreateFromDraftRows(
-            pendingRows.ToList(),
-            userId);
+        var block = blockFactory.CreateFromDraftRows(
+            pendingRows.ToArray(),
+            user);
 
         blocks.Add(block);
 
         pendingRows.Clear();
     }
-    
+
     private static bool IsBlockFromRow(
         WorkoutBlockImportDraft block,
         WorkoutImportRowDraft row)
@@ -134,26 +173,18 @@ public sealed class WorkoutImportMaterializer(IAppLogger logger) : IWorkoutImpor
                workWindow.Mode == segment.WorkMode &&
                workWindow.DurationSeconds == segment.WorkWindowSeconds;
     }
-    
-    private WorkoutBlock CreateFromDraftRows(
-        IReadOnlyList<WorkoutImportRowDraft> draftRows,
-        UserId userId)
-    {
-        throw new NotImplementedException();
-    }
 
-    private WorkoutBlock CreateWorkoutBlockFromBlockDraft(
-        WorkoutBlockImportDraft block,
-        UserId userId)
+    private void LogMaterializationPlan(
+        WorkoutImportDraft draft)
     {
-        throw new NotImplementedException();
-    }
-    
-    private void LogMaterializationPlan(WorkoutImportDraft draft)
-    {
-        if (logger.Enabled)
+        if (!logger.Enabled ||
+            !logger.EnabledLevels.Contains(IAppLogger.AppLogLevel.Info))
         {
-            logger.Log(nameof(WorkoutImportMaterializer), WorkoutImportDraftDiagnosticFormatter.Format(draft));
+            return;
         }
+
+        logger.Log(
+            nameof(WorkoutImportMaterializer),
+            WorkoutImportDraftDiagnosticFormatter.Format(draft));
     }
 }

@@ -48,7 +48,7 @@ public sealed class ImportWorkoutCommandHandler(
         var materializationResults = new List<WorkoutImportMaterializationResult>(); 
         foreach (var draft in importResult.Drafts)
         { 
-           var materializationResult = await materializer.MaterializeAsync(draft, currentUser.Id, ct);
+           var materializationResult = await materializer.MaterializeAsync(draft, currentUser, ct);
            materializationResults.Add(materializationResult); 
         }
     }

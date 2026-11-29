@@ -21,6 +21,8 @@ public sealed record WorkoutSegmentImportDraft
     public IntervalScope? IntervalScope { get; init; }
 
     public int? RestAfterSegmentSeconds { get; init; }
+    
+    public WorkIntent? WorkIntent { get; init; }
 
     public IReadOnlyList<WorkoutStepImportDraft> Steps { get; init; } = [];
     

@@ -17,7 +17,10 @@ public static class SeedCatalogBuilder
         bool track = true,
         bool includeAliases = false)
     {
-        var query = db.Equipments.ForFullRead();
+        var query = track
+            ? db.Equipments.ForFullWrite()
+            : db.Equipments.ForFullRead();
+        
         if (includeAliases)
         {
             query = query.WithAliases();
@@ -103,9 +106,13 @@ public static class SeedCatalogBuilder
     public static async Task<ExerciseSeedCatalog> CreateExerciseCatalog(
         PRLabPgDBContext db,
         CancellationToken ct,
-        bool includeAliases = false)
+        bool includeAliases = false,
+        bool track = false)
     {
-        var query = db.Exercises.ForFullRead();
+        var query = track
+            ? db.Exercises.ForFullWrite()
+            : db.Exercises.ForFullRead();
+        
         if (includeAliases)
         {
             query = query.WithAliases();
