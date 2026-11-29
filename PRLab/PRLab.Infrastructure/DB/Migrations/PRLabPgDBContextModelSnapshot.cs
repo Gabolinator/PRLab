@@ -2135,6 +2135,11 @@ namespace PRLab.Infrastructure.DB.Migrations
                                     b2.Property<Guid>("WorkIntentPrescriptionWorkoutBlockSegmentId")
                                         .HasColumnType("uuid");
 
+                                    b2.Property<string>("Level")
+                                        .HasMaxLength(80)
+                                        .HasColumnType("character varying(80)")
+                                        .HasColumnName("IntentTargetIntensityLevel");
+
                                     b2.Property<string>("Type")
                                         .IsRequired()
                                         .HasMaxLength(80)
@@ -2510,6 +2515,10 @@ namespace PRLab.Infrastructure.DB.Migrations
                                                     b4.Property<int>("WorkRepeatPrescription__synthesizedOrdinal")
                                                         .HasColumnType("integer");
 
+                                                    b4.Property<string>("Level")
+                                                        .HasMaxLength(80)
+                                                        .HasColumnType("character varying(80)");
+
                                                     b4.Property<string>("Type")
                                                         .IsRequired()
                                                         .HasColumnType("text");
@@ -2665,6 +2674,10 @@ namespace PRLab.Infrastructure.DB.Migrations
                                             b3.Property<Guid>("WorkIntentPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId")
                                                 .HasColumnType("uuid")
                                                 .HasColumnName("WorkIntentPrescriptionWorkoutStepPrescriptionWorkoutBlockSegme~");
+
+                                            b3.Property<string>("Level")
+                                                .HasMaxLength(80)
+                                                .HasColumnType("character varying(80)");
 
                                             b3.Property<string>("Type")
                                                 .IsRequired()

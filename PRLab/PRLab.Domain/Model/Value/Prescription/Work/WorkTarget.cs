@@ -15,10 +15,11 @@ public sealed record WorkTarget
         // EF Core
     }
 
+    [System.Text.Json.Serialization.JsonConstructor]
     private WorkTarget(
         decimal value,
         WorkTargetType targetType,
-        WorkTargetScope scope)
+        WorkTargetScope scope = WorkTargetScope.Total)
     {
         Value = ValidateValue(value);
         TargetType = targetType;

@@ -1,7 +1,6 @@
-﻿using PRLab.Application.Models.DB.Seeding.Catalog;
+using PRLab.Application.Models.DB.Seeding.Catalog;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Join;
-using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
 using PRLab.Domain.Model.Value.Enum.Prescription.Time;
@@ -10,7 +9,6 @@ using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription.Common;
-using PRLab.Domain.Model.Value.Prescription.Intensity;
 using PRLab.Domain.Model.Value.Prescription.Load;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Domain.Model.Value.Prescription.Time;
@@ -754,7 +752,7 @@ public sealed class WorkoutSeedRelationResolver : IWorkoutSeedRelationResolver
 
         return WorkIntentPrescription.New(
             dto.WorkIntent,
-            ToTargetIntensity(dto.TargetIntensity));
+            dto.TargetIntensity?.ToTargetIntensity());
     }
 
     private static WorkIntentPrescription? ToNullableWorkIntentPrescription(
@@ -824,76 +822,8 @@ public sealed class WorkoutSeedRelationResolver : IWorkoutSeedRelationResolver
             sequence: dto.Sequence,
             workTarget: ToWorkTarget(dto.WorkTarget),
             loadTarget: ToLoadTarget(options, dto.LoadTarget),
-            targetIntensity: ToTargetIntensity(dto.TargetIntensity),
+            targetIntensity: dto.TargetIntensity?.ToTargetIntensity(),
             restAfterRepeat: ToRestTarget(dto.RestAfterRepeat),
             notes: dto.Notes);
-    }
-
-    private static TargetIntensity? ToTargetIntensity(
-        TargetIntensitySeedJsonDto? dto)
-    {
-        if (dto is null)
-        {
-            return null;
-        }
-
-        return dto.Type switch
-        {
-            IntensityMeasureType.Rpe when dto.Value.HasValue =>
-                TargetIntensity.Rpe(dto.Value.Value),
-
-            IntensityMeasureType.HeartRate when dto.Value.HasValue =>
-                TargetIntensity.HeartRate((int)dto.Value.Value),
-
-            IntensityMeasureType.PercentMaxHeartRate when dto.Value.HasValue =>
-                TargetIntensity.PercentMaxHeartRate(dto.Value.Value),
-
-            IntensityMeasureType.RepsInTheTank when dto.Value.HasValue =>
-                TargetIntensity.RepsInTheTank((int)dto.Value.Value),
-
-            IntensityMeasureType.Watts when dto.Value.HasValue =>
-                TargetIntensity.Watts(dto.Value.Value),
-
-            IntensityMeasureType.Zone when dto.Value.HasValue =>
-                TargetIntensity.Zone((int)dto.Value.Value),
-
-            IntensityMeasureType.Rpe when dto.Range is not null =>
-                TargetIntensity.RpeRange(dto.Range.MinValue, dto.Range.MaxValue),
-
-            IntensityMeasureType.HeartRate when dto.Range is not null =>
-                TargetIntensity.HeartRateRange(
-                    (int)dto.Range.MinValue,
-                    (int)dto.Range.MaxValue),
-
-            IntensityMeasureType.PercentMaxHeartRate when dto.Range is not null =>
-                TargetIntensity.PercentMaxHeartRateRange(
-                    dto.Range.MinValue,
-                    dto.Range.MaxValue),
-
-            IntensityMeasureType.Watts when dto.Range is not null =>
-                TargetIntensity.WattsRange(dto.Range.MinValue, dto.Range.MaxValue),
-
-            IntensityMeasureType.Pace when dto.PaceTarget is not null =>
-                TargetIntensity.Pace(ToPaceTarget(dto.PaceTarget)),
-
-            _ => throw new InvalidOperationException(
-                $"Target intensity '{dto.Type}' must provide a valid Value, Range, or PaceTarget.")
-        };
-    }
-
-    private static PaceTarget ToPaceTarget(
-        PaceTargetSeedJsonDto dto)
-    {
-        return dto.Unit switch
-        {
-            PaceUnit.PerKilometer => PaceTarget.PerKilometer(dto.Duration),
-
-            PaceUnit.PerMile => PaceTarget.PerMile(dto.Duration),
-
-            PaceUnit.Per500Meters => PaceTarget.Per500Meters(dto.Duration),
-
-            _ => throw new InvalidOperationException(
-                $"Unsupported pace unit '{dto.Unit}'.")
-        };
     }
 }

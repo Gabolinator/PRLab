@@ -41,7 +41,7 @@ internal sealed class WorkoutImportBlockFactory(
         {
             var segment = CreateSegmentFromRow(
                 block.Id,
-                sequence,
+                sequence+1,
                 draftRows[sequence]);
 
             block.AddSegment(segment);
@@ -76,14 +76,14 @@ internal sealed class WorkoutImportBlockFactory(
                 .OrderBy(segment => segment.Order ?? int.MaxValue)
                 .ToList();
 
-        for (var sequence = 0;
-             sequence < orderedSegments.Count;
-             sequence++)
+        for (var segmentIndex = 0;
+             segmentIndex < orderedSegments.Count;
+             segmentIndex++)
         {
             var segment = CreateSegmentFromDraft(
                 block.Id,
-                sequence,
-                orderedSegments[sequence],
+                segmentIndex + 1,
+                orderedSegments[segmentIndex],
                 defaultIntensity);
 
             block.AddSegment(segment);
@@ -126,8 +126,7 @@ internal sealed class WorkoutImportBlockFactory(
         var workIntent =
             draftSegment.WorkIntent ?? WorkIntent.Normal;
 
-        var intensity =
-            CreateIntensityFromDraftIntensity(draftSegment.DraftIntensity) ?? defaultIntensity;
+        var intensity = draftSegment.DraftIntensity ?? defaultIntensity;
 
         var segment = CreateSegment(
             blockId,
@@ -142,11 +141,6 @@ internal sealed class WorkoutImportBlockFactory(
             draftSegment.Steps);
 
         return segment;
-    }
-
-    private TargetIntensity? CreateIntensityFromDraftIntensity(TargetIntensityDraft draftIntensity)
-    {
-        throw new NotImplementedException();
     }
 
     private WorkoutBlockSegment CreateSegmentFromRow(
@@ -362,18 +356,10 @@ internal sealed class WorkoutImportBlockFactory(
     }
 
     private static TargetIntensity? ResolveBlockIntensity(
-        WorkoutBlockImportDraft draftBlock)
-    {
-        if (draftBlock.Intensity is null)
-        {
-            return null;
-        }
-
-        // TODO: Convert the block draft intensity
-        // into the domain TargetIntensity.
-
-        throw new NotImplementedException();
-    }
+        WorkoutBlockImportDraft draftBlock) =>
+        draftBlock.Intensity is { } level
+            ? TargetIntensity.Qualitative(level)
+            : null;
 
     private static IReadOnlyList<WorkoutStepImportDraft> ResolveStepsFromRow(
         WorkoutImportRowDraft draftRow)
@@ -390,16 +376,14 @@ internal sealed class WorkoutImportBlockFactory(
     private static WorkoutStepPrescription CreateWorkoutStepPrescriptionFromDraft(
         WorkoutStepImportDraft draftStep)
     {
+        //todo
         throw new NotImplementedException();
     }
 
     private static RestTarget CreateRestTargetFromDraft(
         WorkoutStepImportDraft draftStep)
     {
+        //todo
         throw new NotImplementedException();
     }
-}
-
-public class TargetIntensityDraft
-{
 }

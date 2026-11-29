@@ -7,6 +7,7 @@ using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
+using PRLab.Domain.Model.Value.Prescription.Intensity;
 using PRLab.Domain.Utilities;
 using PRLab.Infrastructure.DB.Seeding.FromJson.Dtos;
 using PRLab.Infrastructure.Utilities;
@@ -16,6 +17,7 @@ using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
 using PRLab.Application.WorkoutImport.Model.Reference;
 using PRLab.Application.WorkoutImport.Model.Semantic;
 using PRLab.Application.WorkoutImport.Value.Enum;
+using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
 using PRLab.Infrastructure.WorkoutImport.Extraction.Excel.Model;
 using PRLab.Infrastructure.WorkoutImport.Interpretation.CoachExcel;
 using PRLab.Infrastructure.WorkoutImport.Profile;
@@ -222,10 +224,13 @@ public sealed class CoachExcelWorkoutImportTests
         var segment = Assert.Single(block.Segments);
 
         Assert.Equal(WorkoutBlockType.Metcon, block.BlockType);
-        Assert.Equal(WorkoutTrainingIntensity.Low, block.Intensity);
+        Assert.Equal(IntensityLevel.Low, block.Intensity);
         Assert.Equal(2400, segment.WorkWindowSeconds);
         Assert.Equal(new decimal?[] { 30, 20 }, segment.Steps.Select(step => step.Work?.Value));
         Assert.Equal(new decimal?[] { 650, 600 }, segment.Steps.Select(step => step.Rate?.Value));
+        Assert.Equal(
+            new[] { TargetIntensity.CaloriesPerHour(650), TargetIntensity.CaloriesPerHour(600) },
+            segment.Steps.Select(step => step.Rate?.ToTargetIntensity()));
         Assert.All(segment.Steps, step =>
         {
             Assert.Equal(WorkTargetType.Calories, step.Work?.TargetType);

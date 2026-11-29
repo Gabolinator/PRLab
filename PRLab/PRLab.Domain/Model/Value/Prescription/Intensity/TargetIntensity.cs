@@ -13,6 +13,8 @@ public sealed record TargetIntensity
 
     public PaceTarget? PaceTarget { get; init; }
 
+    public IntensityLevel? Level { get; init; }
+
     private TargetIntensity()
     {
         // EF Core
@@ -22,19 +24,49 @@ public sealed record TargetIntensity
         IntensityMeasureType type,
         decimal? value,
         TargetIntensityRange? range,
-        PaceTarget? paceTarget)
+        PaceTarget? paceTarget,
+        IntensityLevel? level = null)
     {
         ValidateOrThrow(
             type,
             value,
             range,
-            paceTarget);
+            paceTarget,
+            level);
 
         Type = type;
         Value = value;
         Range = range;
         PaceTarget = paceTarget;
+        Level = level;
     }
+
+    public static TargetIntensity New(
+        IntensityMeasureType type,
+        decimal? value = null,
+        TargetIntensityRange? range = null,
+        PaceTarget? paceTarget = null,
+        IntensityLevel? level = null) =>
+        new(
+            type,
+            value,
+            range,
+            paceTarget,
+            level);
+
+    public static TargetIntensity Qualitative(IntensityLevel level) =>
+        New(
+            IntensityMeasureType.Qualitative,
+            level: level);
+
+    public static TargetIntensity CaloriesPerHour(decimal value) =>
+        NewValue(IntensityMeasureType.CaloriesPerHour, value);
+
+    public static TargetIntensity CaloriesPerHourRange(decimal minValue, decimal maxValue) =>
+        NewRange(
+            IntensityMeasureType.CaloriesPerHour,
+            minValue,
+            maxValue);
 
     public static TargetIntensity Rpe(decimal value)
     {
@@ -114,48 +146,38 @@ public sealed record TargetIntensity
 
     private static TargetIntensity NewValue(
         IntensityMeasureType type,
-        decimal value)
-    {
-        ValidateIntensityValue(type, value);
-
-        return new TargetIntensity(
+        decimal value) =>
+        New(
             type,
-            value,
-            null,
-            null);
-    }
+            value: value);
 
     private static TargetIntensity NewRange(
         IntensityMeasureType type,
         decimal minValue,
-        decimal maxValue)
-    {
-        ValidateIntensityRange(type, minValue, maxValue);
-
-        return new TargetIntensity(
+        decimal maxValue) =>
+        New(
             type,
-            null,
-            TargetIntensityRange.New(minValue, maxValue),
-            null);
-    }
+            range: TargetIntensityRange.New(minValue, maxValue));
 
     private static TargetIntensity NewPace(
         IntensityMeasureType type,
-        PaceTarget paceTarget)
-    {
-        return new TargetIntensity(
+        PaceTarget paceTarget) =>
+        New(
             type,
-            null,
-            null,
-            paceTarget);
-    }
+            paceTarget: paceTarget);
 
     private static void ValidateOrThrow(
         IntensityMeasureType type,
         decimal? value,
         TargetIntensityRange? range,
-        PaceTarget? paceTarget)
+        PaceTarget? paceTarget,
+        IntensityLevel? level)
     {
+        if (!System.Enum.IsDefined(type))
+        {
+            throw new ArgumentOutOfRangeException(nameof(type), type, "Unsupported intensity type.");
+        }
+
         var providedCount = 0;
 
         if (value is not null)
@@ -173,24 +195,45 @@ public sealed record TargetIntensity
             providedCount++;
         }
 
-        if (providedCount == 0)
+        if (level is not null)
         {
-            throw new ArgumentException("Target intensity must have a value, range, or pace target.");
+            providedCount++;
         }
 
-        if (providedCount > 1)
+        if (providedCount != 1)
         {
-            throw new ArgumentException("Target intensity cannot have more than one target shape.");
+            throw new ArgumentException("Target intensity must provide exactly one value, range, pace target, or level.");
         }
 
-        if (paceTarget is not null && !SupportsPaceTarget(type))
+        if ((type == IntensityMeasureType.Qualitative) != level.HasValue)
         {
-            throw new ArgumentException($"{type} intensity cannot use a pace target.", nameof(paceTarget));
+            throw new ArgumentException("An intensity level is required for qualitative intensity and is exclusive to it.", nameof(level));
         }
 
-        if (SupportsPaceTarget(type) && paceTarget is null)
+        if (level is { } intensityLevel && !System.Enum.IsDefined(intensityLevel))
         {
-            throw new ArgumentException($"{type} intensity requires a pace target.", nameof(paceTarget));
+            throw new ArgumentOutOfRangeException(nameof(level), level, "Unsupported intensity level.");
+        }
+
+        if (SupportsPaceTarget(type) != (paceTarget is not null))
+        {
+            throw new ArgumentException($"Invalid pace target for {type} intensity.", nameof(paceTarget));
+        }
+
+        if (paceTarget is not null &&
+            (!System.Enum.IsDefined(paceTarget.Unit) || paceTarget.Duration <= TimeSpan.Zero))
+        {
+            throw new ArgumentException("Pace target requires a defined unit and positive duration.", nameof(paceTarget));
+        }
+
+        if (value is { } numericValue)
+        {
+            ValidateIntensityValue(type, numericValue);
+        }
+
+        if (range is not null)
+        {
+            ValidateIntensityRange(type, range.MinValue, range.MaxValue);
         }
     }
 
@@ -204,11 +247,6 @@ public sealed record TargetIntensity
         decimal minValue,
         decimal maxValue)
     {
-        if (SupportsPaceTarget(type))
-        {
-            throw new ArgumentException($"{type} intensity should use PaceTarget instead of decimal range.");
-        }
-
         if (minValue > maxValue)
         {
             throw new ArgumentException("Minimum intensity cannot be greater than maximum intensity.");
@@ -222,11 +260,6 @@ public sealed record TargetIntensity
         IntensityMeasureType type,
         decimal value)
     {
-        if (SupportsPaceTarget(type))
-        {
-            throw new ArgumentException($"{type} intensity should use PaceTarget instead of decimal value.");
-        }
-
         if (value < 0)
         {
             throw new ArgumentException("Intensity value cannot be negative.", nameof(value));
@@ -255,12 +288,18 @@ public sealed record TargetIntensity
                 }
                 break;
 
-            default:
+            case IntensityMeasureType.HeartRate:
+            case IntensityMeasureType.RepsInTheTank:
+            case IntensityMeasureType.Watts:
+            case IntensityMeasureType.CaloriesPerHour:
                 if (value <= 0)
                 {
                     throw new ArgumentException("Intensity value must be greater than zero.");
                 }
                 break;
+
+            default:
+                throw new ArgumentException($"{type} does not support numeric intensity.", nameof(type));
         }
     }
 }

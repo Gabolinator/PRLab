@@ -13,14 +13,9 @@ public sealed record TargetIntensityRange
 
     private TargetIntensityRange(decimal minValue, decimal maxValue)
     {
-        if (minValue <= 0)
+        if (minValue < 0)
         {
-            throw new ArgumentException("Minimum intensity value must be greater than zero.", nameof(minValue));
-        }
-
-        if (maxValue <= 0)
-        {
-            throw new ArgumentException("Maximum intensity value must be greater than zero.", nameof(maxValue));
+            throw new ArgumentException("Minimum intensity value cannot be negative.", nameof(minValue));
         }
 
         if (minValue > maxValue)

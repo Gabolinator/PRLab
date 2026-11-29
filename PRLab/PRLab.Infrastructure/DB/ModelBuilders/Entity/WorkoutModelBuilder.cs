@@ -426,6 +426,10 @@ public static class WorkoutModelBuilder
                         intensity.Property(value => value.Type)
                             .HasConversion<string>();
 
+                        intensity.Property(value => value.Level)
+                            .HasConversion<string>()
+                            .HasMaxLength(80);
+
                         intensity.Property(value => value.Value)
                             .HasPrecision(18, 4);
 
@@ -525,6 +529,10 @@ public static class WorkoutModelBuilder
                         {
                             intensity.Property(value => value.Type)
                                 .HasConversion<string>();
+
+                            intensity.Property(value => value.Level)
+                                .HasConversion<string>()
+                                .HasMaxLength(80);
 
                             intensity.Property(value => value.Value)
                                 .HasPrecision(18, 4);
@@ -987,6 +995,11 @@ public static class WorkoutModelBuilder
                 .HasConversion<string>()
                 .HasMaxLength(80)
                 .IsRequired();
+
+            intensity.Property(value => value.Level)
+                .HasColumnName($"{prefix}Level")
+                .HasConversion<string>()
+                .HasMaxLength(80);
 
             intensity.Property(value => value.Value)
                 .HasColumnName($"{prefix}Value")

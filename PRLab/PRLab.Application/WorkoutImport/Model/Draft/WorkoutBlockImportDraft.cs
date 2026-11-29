@@ -2,6 +2,7 @@ using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
 using PRLab.Application.WorkoutImport.Model.Semantic;
 using PRLab.Application.WorkoutImport.Value.Enum;
+using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
 
 namespace PRLab.Application.WorkoutImport.Model.Draft;
 
@@ -11,7 +12,7 @@ public sealed record WorkoutBlockImportDraft
 
     public WorkoutBlockType? BlockType { get; init; }
 
-    public WorkoutTrainingIntensity? Intensity { get; init; }
+    public IntensityLevel? Intensity { get; init; }
 
     public int RepeatCount { get; init; } = 1;
 

@@ -33,6 +33,29 @@ public sealed record WorkoutStepPrescription
         // EF Core
     }
 
+    [System.Text.Json.Serialization.JsonConstructor]
+    private WorkoutStepPrescription(
+        WorkTarget? workTarget,
+        LoadTarget? loadTarget,
+        RestTarget? restAfterStep,
+        TimeConstraint? timeConstraint,
+        EstimatedDuration? estimatedStepDuration,
+        WorkPartitionPrescription? partition,
+        WorkIntentPrescription? intentOverride,
+        LateralityExecution? sideExecution,
+        string? notes)
+    {
+        WorkTarget = workTarget;
+        LoadTarget = loadTarget;
+        RestAfterStep = restAfterStep;
+        TimeConstraint = timeConstraint;
+        EstimatedStepDuration = estimatedStepDuration;
+        Partition = partition;
+        IntentOverride = intentOverride;
+        SideExecution = ValidateLateralityExecution(workTarget, sideExecution);
+        Notes = notes;
+    }
+
     public static WorkoutStepPrescription New(
         WorkTarget? workTarget = null,
         LoadTarget? loadTarget = null,
@@ -44,20 +67,16 @@ public sealed record WorkoutStepPrescription
         LateralityExecution? lateralityExecution = null,
         string? notes = null)
     {
-        return new WorkoutStepPrescription
-        {
-            WorkTarget = workTarget,
-            LoadTarget = loadTarget,
-            RestAfterStep = restAfterStep,
-            TimeConstraint = timeConstraint,
-            EstimatedStepDuration = estimatedDuration,
-            Partition = partition,
-            IntentOverride = intentOverride,
-            SideExecution = ValidateLateralityExecution(
-                workTarget,
-                lateralityExecution),
-            Notes = notes
-        };
+        return new WorkoutStepPrescription(
+            workTarget,
+            loadTarget,
+            restAfterStep,
+            timeConstraint,
+            estimatedDuration,
+            partition,
+            intentOverride,
+            lateralityExecution,
+            notes);
     }
 
     public static WorkoutStepPrescription FromExercise(Exercise exercise)

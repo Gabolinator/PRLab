@@ -59,19 +59,22 @@ public sealed class JsonWorkoutImportProfileProvider(
             json,
             serializerOptions);
 
-        if (profile == null)
+        if (profile is null)
         {
             logger.LogWarning(nameof(JsonWorkoutImportProfileProvider), $"Could not deserialize workout import profile. {resolvedProfile}");
+            throw new InvalidOperationException($"Workout import profile '{resolvedProfile}' could not be deserialized.");
         }
 
-        else
+        foreach (var mapping in profile.Mappings.Intensities)
         {
-            logger.Log(nameof(JsonWorkoutImportProfileProvider), $"Found  workout import profile: {profile.Name}");
+            if (!Enum.IsDefined(mapping.Value))
+            {
+                throw new JsonException($"Workout import profile '{profile.Name}' has an undefined intensity level for '{mapping.Key}'.");
+            }
         }
-        
-        return profile
-               ?? throw new InvalidOperationException(
-                   $"Workout import profile '{resolvedProfile}' could not be deserialized.");
+
+        logger.Log(nameof(JsonWorkoutImportProfileProvider), $"Found  workout import profile: {profile.Name}");
+        return profile;
     }
 
     private static JsonSerializerOptions CreateSerializerOptions() =>

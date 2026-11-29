@@ -1,6 +1,7 @@
 ﻿
 
 using Microsoft.EntityFrameworkCore;
+using PRLab.API.DTO.Workout;
 using PRLab.Domain.Utilities.Interface;
 using PRLab.Infrastructure.DB.Context;
 using PRLab.Infrastructure.Modularity;
@@ -29,6 +30,8 @@ public static class BuilderExtensions
        services.AddUtilities(clock, logger)
            .AddInfrastructure(configuration, builder.Environment.IsDevelopment() ,logger)
            .AddSwagger()
-           .AddControllers();
+           .AddControllers()
+           .AddJsonOptions(options =>
+               options.JsonSerializerOptions.Converters.Add(new TargetIntensityJsonConverter()));
    }
 }

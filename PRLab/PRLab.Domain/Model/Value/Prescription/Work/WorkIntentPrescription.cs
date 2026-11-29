@@ -15,6 +15,7 @@ public sealed record WorkIntentPrescription
         // EF Core
     }
 
+    [System.Text.Json.Serialization.JsonConstructor]
     private WorkIntentPrescription(
         WorkIntent workIntent,
         TargetIntensity? targetIntensity = null)

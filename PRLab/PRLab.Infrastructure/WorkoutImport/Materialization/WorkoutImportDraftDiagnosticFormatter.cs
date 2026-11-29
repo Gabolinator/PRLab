@@ -3,7 +3,9 @@ using System.Text;
 using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
 using PRLab.Application.WorkoutImport.Value.Enum;
+using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
 using PRLab.Domain.Model.Value.Enum.Workout;
+using PRLab.Domain.Model.Value.Prescription.Intensity;
 using PRLab.Infrastructure.WorkoutImport.Diagnostics;
 
 namespace PRLab.Infrastructure.WorkoutImport.Materialization;
@@ -102,6 +104,11 @@ public static class WorkoutImportDraftDiagnosticFormatter
     private static void AppendSegment(StringBuilder message, WorkoutSegmentImportDraft segment, int sequence)
     {
         AppendLine(message, "  ", $"Segment #{sequence} · {segment.Name}");
+        if (segment.DraftIntensity is { } intensity)
+        {
+            AppendLine(message, "    ", $"Intensity: {FormatIntensity(intensity)}");
+        }
+
         if (segment.WorkMode is { } mode)
         {
             AppendLine(message, "    ", $"Work mode: {WorkoutImportSemanticLog.FormatWorkMode(mode)}");
@@ -251,9 +258,33 @@ public static class WorkoutImportDraftDiagnosticFormatter
         var workText = work is null ? null : WorkoutImportSemanticLog.FormatWork(work with { SetCount = null });
         var loadText = load is null ? null : WorkoutImportSemanticLog.FormatLoad(load);
         var workAndLoad = string.Join(" @ ", new[] { workText, loadText }.OfType<string>());
-        var rateText = rate is null ? null : $"Pace {WorkoutImportSemanticLog.FormatRate(rate)}";
+        var rateText = rate switch
+        {
+            null => null,
+            { Metric: WorkoutRateMetric.Calories, Period: WorkoutRatePeriod.Hour, Value: > 0 }
+                => $"Intensity: {FormatIntensity(rate.ToTargetIntensity())}",
+            _ => $"Rate: {WorkoutImportSemanticLog.FormatRate(rate)} · Intensity mapping: UNRESOLVED"
+        };
 
         return JoinDetails(workAndLoad, rateText);
+    }
+
+    private static string FormatIntensity(TargetIntensity intensity)
+    {
+        if (intensity.Level is { } level)
+        {
+            return level.ToString();
+        }
+
+        var target = intensity.Value?.ToString(CultureInfo.InvariantCulture)
+            ?? (intensity.Range is { } range
+                ? FormattableString.Invariant($"{range.MinValue}–{range.MaxValue}")
+                : $"{intensity.PaceTarget?.Duration:c} {intensity.PaceTarget?.Unit}");
+
+        var unit = intensity.Type == IntensityMeasureType.CaloriesPerHour
+            ? "cal/h"
+            : intensity.Type.ToString();
+        return $"{target} {unit}";
     }
 
     private static string DescribeRowReference(WorkoutImportRowDraft row)

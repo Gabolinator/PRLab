@@ -23,6 +23,7 @@ public sealed record WorkRepeatPrescription
         // EF Core
     }
 
+    [System.Text.Json.Serialization.JsonConstructor]
     private WorkRepeatPrescription(
         int sequence,
         WorkTarget? workTarget,

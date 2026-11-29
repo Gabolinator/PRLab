@@ -14,6 +14,7 @@ public sealed record TimeConstraint
         // EF Core
     }
 
+    [System.Text.Json.Serialization.JsonConstructor]
     private TimeConstraint(TimeConstraintKind kind, TimeSpan? duration)
     {
         if (kind == TimeConstraintKind.RemainingSegmentTime)

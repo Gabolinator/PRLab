@@ -17,6 +17,11 @@ public sealed record PaceTarget
         PaceUnit unit,
         TimeSpan duration)
     {
+        if (!System.Enum.IsDefined(unit))
+        {
+            throw new ArgumentOutOfRangeException(nameof(unit), unit, "Unsupported pace unit.");
+        }
+
         if (duration <= TimeSpan.Zero)
         {
             throw new ArgumentException("Pace duration must be greater than zero.", nameof(duration));
@@ -25,6 +30,9 @@ public sealed record PaceTarget
         Unit = unit;
         Duration = duration;
     }
+
+    public static PaceTarget New(PaceUnit unit, TimeSpan duration) =>
+        new(unit, duration);
 
     public static PaceTarget PerKilometer(TimeSpan duration)
     {

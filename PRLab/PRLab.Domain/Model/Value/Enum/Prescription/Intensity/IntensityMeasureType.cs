@@ -13,5 +13,6 @@ public enum IntensityMeasureType
     Speed = 9,
     StrokeRate = 10,
     SplitTime = 11,
-    Zone = 12
+    Zone = 12,
+    Qualitative = 13
 }

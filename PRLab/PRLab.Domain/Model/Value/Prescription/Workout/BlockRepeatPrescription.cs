@@ -20,6 +20,7 @@ public sealed record BlockRepeatPrescription
         // EF Core
     }
 
+    [System.Text.Json.Serialization.JsonConstructor]
     private BlockRepeatPrescription(
         int repeatCount,
         TimeSpan? prepareTime,

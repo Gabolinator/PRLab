@@ -15,9 +15,10 @@ public sealed record WorkPartitionPrescription
 
     private WorkPartitionPrescription()
     {
-        // EF Core
+        RepeatDetails = new List<WorkRepeatPrescription>();
     }
 
+    [System.Text.Json.Serialization.JsonConstructor]
     private WorkPartitionPrescription(
         WorkPartitionStrategy strategy,
         int? repeatCount,

@@ -3,6 +3,7 @@ using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
+using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
@@ -40,7 +41,7 @@ public sealed class WorkoutImportDraftDiagnosticTests
                     Name = "amrap40'",
                     Order = row.Order,
                     BlockType = WorkoutBlockType.Metcon,
-                    Intensity = WorkoutTrainingIntensity.Low,
+                    Intensity = IntensityLevel.Low,
                     Segments =
                     [
                         new WorkoutSegmentImportDraft
@@ -66,7 +67,7 @@ public sealed class WorkoutImportDraftDiagnosticTests
         Assert.Contains("Work mode: AMRAP", diagnostic);
         Assert.Contains("Work window: 40 min", diagnostic);
         Assert.Contains("Draft step count: 2", diagnostic);
-        Assert.Contains("Step #1 · Exercise · C2 Bike · 30 Calories · Pace 650 cal/h", diagnostic);
+        Assert.Contains("Step #1 · Exercise · C2 Bike · 30 Calories · Intensity: 650 cal/h", diagnostic);
         Assert.Contains("Step #2 · Exercise · Ski Erg · 20 Calories", diagnostic);
         Assert.DoesNotContain("Unassigned source rows", diagnostic);
         Assert.DoesNotContain(row.SourceText, diagnostic);
