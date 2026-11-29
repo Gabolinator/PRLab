@@ -1,5 +1,6 @@
 ﻿using PRLab.Application.WorkoutImport.Interfaces;
 using PRLab.Application.WorkoutImport.Model.Draft;
+using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Model.Materialization;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Entity;
@@ -52,11 +53,29 @@ public sealed class WorkoutImportMaterializer(
         var blockFactory =
             new WorkoutImportBlockFactory(exerciseCatalog);
 
-        var blocks = CreateWorkoutBlocks(
-            draft,
-            user,
-            blockFactory,
-            ct);
+        IReadOnlyList<WorkoutBlock> blocks;
+        try
+        {
+            blocks = CreateWorkoutBlocks(draft, user, blockFactory, ct);
+        }
+        catch (WorkoutImportMaterializationException exception)
+        {
+            var issue = new WorkoutImportMaterializationIssue(
+                exception.Code,
+                WorkoutImportMaterializationSeverity.Error,
+                exception.Message);
+
+            return WorkoutImportMaterializationResult.Failed([issue]);
+        }
+        catch (NotImplementedException exception)
+        {
+            var issue = new WorkoutImportMaterializationIssue(
+                WorkoutImportMaterializationIssueCode.NotImplemented,
+                WorkoutImportMaterializationSeverity.Error,
+                exception.Message);
+
+            return WorkoutImportMaterializationResult.Failed([issue]);
+        }
 
         logger.Log(
             nameof(WorkoutImportMaterializer),
@@ -126,7 +145,8 @@ public sealed class WorkoutImportMaterializer(
 
         if (remainingBlockDrafts.Count > 0)
         {
-            throw new InvalidOperationException(
+            throw new WorkoutImportMaterializationException(
+                WorkoutImportMaterializationIssueCode.InvalidBlock,
                 $"{remainingBlockDrafts.Count} explicit workout block " +
                 "drafts could not be associated with their source rows.");
         }

@@ -18,6 +18,10 @@ public sealed class CoachExcelWorkoutImportInterpreter(
         WorkoutImportContext context,
         CancellationToken ct = default)
     {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(context);
+        ct.ThrowIfCancellationRequested();
+
         var profile = context.Profile;
         var excelProfile = profile.GetRequiredSourceProfile<ExcelWorkoutImportSourceProfile>();
         var columns = excelProfile.GetCoachColumnMapping();

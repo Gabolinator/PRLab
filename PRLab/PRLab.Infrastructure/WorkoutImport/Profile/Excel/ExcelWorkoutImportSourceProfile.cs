@@ -1,5 +1,6 @@
 ﻿using PRLab.Application.WorkoutImport.Model.Profile;
 using PRLab.Application.WorkoutImport.Value.Enum;
+using PRLab.Application.WorkoutImport.Exceptions;
 
 namespace PRLab.Infrastructure.WorkoutImport.Profile.Excel;
 
@@ -15,17 +16,30 @@ public sealed class ExcelWorkoutImportSourceProfile
         WorkoutImportProperty property,
         out int columnIndex)
     {
-        var mapping = Columns
-            .SingleOrDefault(column =>
-                column.Property == property);
+        if (Columns is null)
+        {
+            throw new WorkoutImportInterpretationException("The Excel workout import profile has a null column mapping collection.");
+        }
 
-        if (mapping is null)
+        var matchingColumns =
+            Columns
+                .Where(column => column.Property == property)
+                .Take(2)
+                .ToList();
+
+        if (matchingColumns.Count == 0)
         {
             columnIndex = -1;
             return false;
         }
 
-        columnIndex = mapping.CellIndex;
+        if (matchingColumns.Count > 1)
+        {
+            throw new WorkoutImportInterpretationException(
+                $"Multiple Excel column mappings exist for workout import property '{property}'.");
+        }
+
+        columnIndex = matchingColumns[0].CellIndex;
         return true;
     }
 
@@ -39,7 +53,7 @@ public sealed class ExcelWorkoutImportSourceProfile
             return cellIndex;
         }
 
-        throw new InvalidOperationException(
+        throw new WorkoutImportInterpretationException(
             $"No Excel column mapping exists for workout import property " +
             $"'{property}'.");
     }

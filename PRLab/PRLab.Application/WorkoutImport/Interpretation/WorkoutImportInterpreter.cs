@@ -1,5 +1,6 @@
 ﻿using PRLab.Application.WorkoutImport.Context;
 using PRLab.Application.WorkoutImport.Interfaces;
+using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Model.Source;
 
@@ -20,12 +21,15 @@ public abstract class WorkoutImportInterpreter<TExtractedSource>
         WorkoutImportContext context,
         CancellationToken ct = default)
     {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(context);
+        ct.ThrowIfCancellationRequested();
+
         if (source is not TExtractedSource typedSource)
         {
-            throw new ArgumentException(
+            throw new WorkoutImportInterpretationException(
                 $"Expected source of type '{typeof(TExtractedSource).Name}', " +
-                $"but received '{source.GetType().Name}'.",
-                nameof(source));
+                $"but received '{source.GetType().Name}'.");
         }
 
         return await InterpretAsync(

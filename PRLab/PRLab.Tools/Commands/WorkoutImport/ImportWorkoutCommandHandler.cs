@@ -1,12 +1,13 @@
 using System.Globalization;
 using PRLab.Application.Interface.UserService;
+using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Interfaces;
 using PRLab.Application.WorkoutImport.Model.Materialization;
 using PRLab.Domain.Utilities.Interface;
 using PRLab.Tools.Model;
 using PRLab.Application.WorkoutImport.Model.Validation;
 using PRLab.Application.WorkoutImport.Value.Enum;
-using PRLab.Infrastructure.WorkoutImport.Materialization;
+using PRLab.Application.WorkoutImport.Result;
 
 namespace PRLab.Tools.Commands.WorkoutImport;
 
@@ -21,6 +22,7 @@ public sealed class ImportWorkoutCommandHandler(
         CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(inputData);
+        ct.ThrowIfCancellationRequested();
 
         if (!inputData.IsValidForWorkoutImport())
         {
@@ -32,7 +34,17 @@ public sealed class ImportWorkoutCommandHandler(
 
         var filePath = inputData.FilePath!;
 
-        var importResult = await importService.ExtractAndInterpretAsync(filePath, inputData.Profile, ct);
+        WorkoutImportResult importResult;
+        try
+        {
+            importResult = await importService.ExtractAndInterpretAsync(filePath, inputData.Profile, ct);
+        }
+        catch (WorkoutImportException exception)
+        {
+            logger.LogError(nameof(ImportWorkoutCommandHandler), exception.Message);
+            return;
+        }
+
         foreach (var issue in importResult.Validation.Issues)
         {
             LogValidationIssue(issue);
@@ -45,11 +57,40 @@ public sealed class ImportWorkoutCommandHandler(
             return;
         }
 
-        var materializationResults = new List<WorkoutImportMaterializationResult>(); 
+        var materializationResults = new List<WorkoutImportMaterializationResult>();
         foreach (var draft in importResult.Drafts)
-        { 
-           var materializationResult = await materializer.MaterializeAsync(draft, currentUser, ct);
-           materializationResults.Add(materializationResult); 
+        {
+            ct.ThrowIfCancellationRequested();
+            var materializationResult = await materializer.MaterializeAsync(draft, currentUser, ct);
+            materializationResults.Add(materializationResult);
+
+            foreach (var issue in materializationResult.Issues)
+            {
+                LogMaterializationIssue(draft.Date, issue);
+            }
+        }
+
+        var succeeded = materializationResults.Count(result => result.IsSuccess);
+        var failed = materializationResults.Count - succeeded;
+        logger.Log(
+            nameof(ImportWorkoutCommandHandler),
+            $"Workout import materialization completed. {materializationResults.Count} workouts processed, " +
+            $"{succeeded} succeeded, {failed} failed.");
+    }
+
+    private void LogMaterializationIssue(DateTime date, WorkoutImportMaterializationIssue issue)
+    {
+        const string context = "Workout import materialization";
+        var workoutDate = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var message = $"{workoutDate} · [{issue.Code}] {issue.Message}";
+
+        if (issue.Severity == WorkoutImportMaterializationSeverity.Error)
+        {
+            logger.LogError(context, message);
+        }
+        else
+        {
+            logger.LogWarning(context, message);
         }
     }
 

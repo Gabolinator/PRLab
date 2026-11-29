@@ -1,5 +1,6 @@
 ﻿using PRLab.Application.WorkoutImport.Interfaces;
 using PRLab.Application.WorkoutImport.Context;
+using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Model.Source;
 
@@ -16,6 +17,7 @@ public sealed class WorkoutImportInterpreterCoordinator(
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(context);
+        ct.ThrowIfCancellationRequested();
 
         var matchingInterpreters =
             interpreters
@@ -24,7 +26,7 @@ public sealed class WorkoutImportInterpreterCoordinator(
 
         if (matchingInterpreters.Count == 0)
         {
-            throw new NotSupportedException(
+            throw new WorkoutImportInterpretationException(
                 $"No workout import interpreter supports " +
                 $"'{source.GetType().Name}'.");
         }

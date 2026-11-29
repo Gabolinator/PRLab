@@ -1,6 +1,5 @@
 ﻿using System.Drawing;
 using System.Runtime.CompilerServices;
-using System.Text;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
@@ -24,8 +23,6 @@ var clock = new Clock();
 
 builder.PRLabToolConfiguration(args);
 
-RegisterEncodingProvider();
-
 builder.Services.AddPRLabToolServices(builder.Configuration, builder.Environment.IsDevelopment() ,clock, logger);
 
 using var host = builder.Build();
@@ -42,9 +39,3 @@ var config = PRToolConfig.FromOptions(toolOptions);
 var inputData = PRToolCommandInputData.FromInput(args, config);
 
 await commandHandler.HandleAsync(inputData, config);
-
-void RegisterEncodingProvider()
-{
-    Encoding.RegisterProvider(
-        CodePagesEncodingProvider.Instance);
-}

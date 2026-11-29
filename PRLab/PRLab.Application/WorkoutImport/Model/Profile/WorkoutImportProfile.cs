@@ -1,5 +1,7 @@
 ﻿using PRLab.Domain.Model.Value.Enum;
 
+using PRLab.Application.WorkoutImport.Exceptions;
+
 namespace PRLab.Application.WorkoutImport.Model.Profile;
 
 public sealed class WorkoutImportProfile
@@ -26,13 +28,19 @@ public sealed class WorkoutImportProfile
     public TProfile GetRequiredSourceProfile<TProfile>()
         where TProfile : WorkoutImportSourceProfile
     {
-        var profile = SourceProfiles
-            .OfType<TProfile>()
-            .SingleOrDefault();
+        var matchingProfiles =
+            SourceProfiles
+                .OfType<TProfile>()
+                .Take(2)
+                .ToList();
 
-        return profile
-               ?? throw new InvalidOperationException(
-                   $"Workout import profile '{Name}' does not contain " +
-                   $"a source profile of type '{typeof(TProfile).Name}'.");
+        return matchingProfiles.Count switch
+        {
+            1 => matchingProfiles[0],
+            0 => throw new WorkoutImportInterpretationException(
+                $"Workout import profile '{Name}' does not contain a source profile of type '{typeof(TProfile).Name}'."),
+            _ => throw new WorkoutImportInterpretationException(
+                $"Workout import profile '{Name}' contains multiple source profiles of type '{typeof(TProfile).Name}'.")
+        };
     }
 }

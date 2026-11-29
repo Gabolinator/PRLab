@@ -2,6 +2,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
 using PRLab.Application.WorkoutImport.Config;
+using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Interfaces;
 using PRLab.Domain.Utilities.Interface;
 using PRLab.Application.WorkoutImport.Model.Profile;
@@ -19,10 +20,7 @@ public sealed class JsonWorkoutImportProfileProvider(
         string? profileName = null,
         CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(profileName))
-        {
-            logger.LogWarning(nameof(JsonWorkoutImportProfileProvider), "No workout import profile was specified.");
-        }
+        ct.ThrowIfCancellationRequested();
 
         var resolvedProfile = string.IsNullOrWhiteSpace(profileName)
             ? options.DefaultProfile
@@ -30,7 +28,7 @@ public sealed class JsonWorkoutImportProfileProvider(
 
         if (string.IsNullOrWhiteSpace(resolvedProfile))
         {
-            throw new InvalidOperationException(
+            throw new WorkoutImportInterpretationException(
                 "No workout import profile was specified.");
         }
 
@@ -43,38 +41,47 @@ public sealed class JsonWorkoutImportProfileProvider(
             options.ProfileDirectory,
             $"{resolvedProfile}.json");
 
-        if (!File.Exists(filePath))
+        var profile = await ReadProfileAsync(resolvedProfile, filePath, ct);
+
+        if (profile.SourceProfiles is null || profile.Mappings?.Intensities is null)
         {
-            throw new FileNotFoundException(
-                $"Workout import profile '{resolvedProfile}' was not found.",
-                filePath);
-        }
-
-        var json = await File.ReadAllTextAsync(
-            filePath,
-            ct);
-
-        var serializerOptions = CreateSerializerOptions();
-        var profile = JsonSerializer.Deserialize<WorkoutImportProfile>(
-            json,
-            serializerOptions);
-
-        if (profile is null)
-        {
-            logger.LogWarning(nameof(JsonWorkoutImportProfileProvider), $"Could not deserialize workout import profile. {resolvedProfile}");
-            throw new InvalidOperationException($"Workout import profile '{resolvedProfile}' could not be deserialized.");
+            throw new WorkoutImportInterpretationException(
+                $"Workout import profile '{profile.Name}' has a null source profile collection or intensity mapping.");
         }
 
         foreach (var mapping in profile.Mappings.Intensities)
         {
             if (!Enum.IsDefined(mapping.Value))
             {
-                throw new JsonException($"Workout import profile '{profile.Name}' has an undefined intensity level for '{mapping.Key}'.");
+                throw new WorkoutImportInterpretationException(
+                    $"Workout import profile '{profile.Name}' has an undefined intensity level for '{mapping.Key}'.");
             }
         }
 
         logger.Log(nameof(JsonWorkoutImportProfileProvider), $"Found  workout import profile: {profile.Name}");
         return profile;
+    }
+
+    private static async Task<WorkoutImportProfile> ReadProfileAsync(
+        string profileName,
+        string filePath,
+        CancellationToken ct)
+    {
+        try
+        {
+            var json = await File.ReadAllTextAsync(filePath, ct);
+            var profile = JsonSerializer.Deserialize<WorkoutImportProfile>(json, CreateSerializerOptions());
+
+            return profile ?? throw new WorkoutImportInterpretationException(
+                $"Workout import profile '{profileName}' could not be deserialized.");
+        }
+        catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException
+            or UnauthorizedAccessException or PathTooLongException or JsonException)
+        {
+            throw new WorkoutImportInterpretationException(
+                $"Could not load workout import profile '{profileName}': {exception.Message}",
+                exception);
+        }
     }
 
     private static JsonSerializerOptions CreateSerializerOptions() =>

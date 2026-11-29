@@ -1,6 +1,8 @@
 ﻿using PRLab.Application.Models.DB.Seeding.Catalog;
 using PRLab.Application.WorkoutImport.Model.Draft;
+using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
+using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
@@ -59,6 +61,13 @@ internal sealed class WorkoutImportBlockFactory(
         ArgumentNullException.ThrowIfNull(draftBlock);
         ArgumentNullException.ThrowIfNull(user);
 
+        if (string.IsNullOrWhiteSpace(draftBlock.Name))
+        {
+            throw new WorkoutImportMaterializationException(
+                WorkoutImportMaterializationIssueCode.InvalidBlock,
+                "An explicit workout block requires a name.");
+        }
+
         var type = draftBlock.BlockType ?? WorkoutBlockType.Custom;
 
         var repeatPrescription =
@@ -95,6 +104,22 @@ internal sealed class WorkoutImportBlockFactory(
     }
 
     private static BlockRepeatPrescription CreateBlockRepeatPrescription(
+        WorkoutBlockImportDraft draftBlock)
+    {
+        try
+        {
+            return CreateRepeatPrescription(draftBlock);
+        }
+        catch (ArgumentException exception)
+        {
+            throw new WorkoutImportMaterializationException(
+                WorkoutImportMaterializationIssueCode.InvalidPrescription,
+                $"Block '{draftBlock.Name}' has an invalid repeat prescription: {exception.Message}",
+                exception);
+        }
+    }
+
+    private static BlockRepeatPrescription CreateRepeatPrescription(
         WorkoutBlockImportDraft draftBlock)
     {
         var restBetweenRepeats =
@@ -206,10 +231,9 @@ internal sealed class WorkoutImportBlockFactory(
                     "Interval segment materialization is not implemented."),
 
             _ =>
-                throw new ArgumentOutOfRangeException(
-                    nameof(workMode),
-                    workMode,
-                    null)
+                throw new WorkoutImportMaterializationException(
+                    WorkoutImportMaterializationIssueCode.InvalidSegment,
+                    $"Segment '{draftSegment.Name}' has unsupported work mode '{workMode}'.")
         };
     }
 
@@ -261,10 +285,9 @@ internal sealed class WorkoutImportBlockFactory(
                     draftStep),
 
             _ =>
-                throw new ArgumentOutOfRangeException(
-                    nameof(draftStep.StepKind),
-                    draftStep.StepKind,
-                    null)
+                throw new WorkoutImportMaterializationException(
+                    WorkoutImportMaterializationIssueCode.InvalidStep,
+                    $"Step '{draftStep.SourceText}' has unsupported kind '{draftStep.StepKind}'.")
         };
     }
 
@@ -273,14 +296,14 @@ internal sealed class WorkoutImportBlockFactory(
         int sequence,
         WorkoutStepImportDraft draftStep)
     {
-        if (draftStep.ExerciseId is not { } exerciseId)
+        if (draftStep.ExerciseId is not { } exerciseId || exerciseId.Value == Guid.Empty)
         {
-            throw new InvalidOperationException(
-                "Exercise step requires a valid ExerciseId.");
+            throw new WorkoutImportMaterializationException(
+                WorkoutImportMaterializationIssueCode.InvalidDraft,
+                $"Exercise step '{draftStep.ExerciseName ?? draftStep.SourceText}' requires a valid ExerciseId.");
         }
 
-        var exercise =
-            exerciseCatalog.GetRequiredById(exerciseId);
+        var exercise = ResolveExercise(exerciseId, draftStep);
 
         var prescription =
             CreateWorkoutStepPrescriptionFromDraft(draftStep);
@@ -298,13 +321,14 @@ internal sealed class WorkoutImportBlockFactory(
         int sequence,
         WorkoutStepImportDraft draftStep)
     {
-        var rest = CreateRestTargetFromDraft(draftStep.Rest)
-                   ?? throw new InvalidOperationException(
-                       "Rest step requires a rest prescription.");
+        var rest = draftStep.Rest ?? throw new WorkoutImportMaterializationException(
+            WorkoutImportMaterializationIssueCode.InvalidPrescription,
+            $"Rest step '{draftStep.SourceText}' requires a rest prescription.");
+        var restTarget = CreateRestTarget(rest, draftStep.SourceText);
 
         return WorkoutBlockSegmentStep.NewRestStep(
             segmentId,
-            rest,
+            restTarget,
             sequence,
             notes: draftStep.Notes);
     }
@@ -316,8 +340,9 @@ internal sealed class WorkoutImportBlockFactory(
     {
         if (string.IsNullOrWhiteSpace(draftStep.Notes))
         {
-            throw new InvalidOperationException(
-                "Instruction step requires instruction text.");
+            throw new WorkoutImportMaterializationException(
+                WorkoutImportMaterializationIssueCode.InvalidStep,
+                $"Instruction step '{draftStep.SourceText}' requires instruction text.");
         }
 
         return WorkoutBlockSegmentStep.NewInstructionStep(
@@ -338,8 +363,9 @@ internal sealed class WorkoutImportBlockFactory(
             draftSegment.TimeCapSeconds.HasValue ||
             draftSegment.IntervalSeconds.HasValue)
         {
-            throw new InvalidOperationException(
-                "Segment has timing constraints but no resolved work mode.");
+            throw new WorkoutImportMaterializationException(
+                WorkoutImportMaterializationIssueCode.InvalidSegment,
+                $"Segment '{draftSegment.Name}' has timing constraints but no resolved work mode.");
         }
 
         return WorkMode.FixedWork;
@@ -374,24 +400,35 @@ internal sealed class WorkoutImportBlockFactory(
         // should become part of the exercise prescription rather than
         // automatically becoming independent steps.
 
-        throw new NotImplementedException();
+        throw new NotImplementedException(
+            $"Materializing prescriptions from row '{draftRow.SourceReference}' is not implemented.");
     }
 
     private static WorkoutStepPrescription CreateWorkoutStepPrescriptionFromDraft(
         WorkoutStepImportDraft draftStep)
     {
         //todo
-        throw new NotImplementedException();
+        throw new NotImplementedException(
+            $"Materializing the exercise prescription for '{draftStep.ExerciseName ?? draftStep.SourceText}' is not implemented.");
     }
 
-    private static RestTarget? CreateRestTargetFromDraft(
-        WorkoutRestImportDraft? draftRest)
+    private static RestTarget CreateRestTarget(WorkoutRestImportDraft draftRest, string sourceText)
     {
-        if (draftRest is null)
+        try
         {
-            return null;
+            return CreateRestTargetFromDraft(draftRest);
         }
+        catch (ArgumentException exception)
+        {
+            throw new WorkoutImportMaterializationException(
+                WorkoutImportMaterializationIssueCode.InvalidPrescription,
+                $"Rest step '{sourceText}' has an invalid {draftRest.Policy} prescription: {exception.Message}",
+                exception);
+        }
+    }
 
+    private static RestTarget CreateRestTargetFromDraft(WorkoutRestImportDraft draftRest)
+    {
         return draftRest.Policy switch
         {
             RestPolicy.None =>
@@ -441,7 +478,23 @@ internal sealed class WorkoutImportBlockFactory(
         int? value,
         string propertyName)
     {
-        return value ?? throw new InvalidOperationException(
-            $"Rest prescription requires {propertyName}.");
+        return value ?? throw new ArgumentException(
+            $"Rest prescription requires {propertyName}.",
+            propertyName);
+    }
+
+    private Exercise ResolveExercise(ExerciseId exerciseId, WorkoutStepImportDraft draftStep)
+    {
+        try
+        {
+            return exerciseCatalog.GetRequiredById(exerciseId);
+        }
+        catch (InvalidOperationException exception)
+        {
+            throw new WorkoutImportMaterializationException(
+                WorkoutImportMaterializationIssueCode.ExerciseNotFound,
+                $"Exercise '{draftStep.ExerciseName ?? draftStep.SourceText}' ({exerciseId}) could not be resolved.",
+                exception);
+        }
     }
 }

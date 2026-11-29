@@ -1,6 +1,9 @@
 ﻿using System.Globalization;
 using System.Text;
+using System.Xml;
 using ExcelDataReader;
+using ExcelDataReader.Exceptions;
+using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Interfaces;
 using PRLab.Domain.Utilities.Interface;
 using PRLab.Application.WorkoutImport.Model.Source;
@@ -19,6 +22,11 @@ public sealed class ExcelWorkoutSourceExtractor(
         ".xlsx",
         ".xlsb"
     ];
+
+    static ExcelWorkoutSourceExtractor()
+    {
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+    }
 
     public bool CanHandle(WorkoutImportSource source)
     {
@@ -43,18 +51,33 @@ public sealed class ExcelWorkoutSourceExtractor(
         CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(source);
+        ct.ThrowIfCancellationRequested();
 
         if (!CanHandle(source))
         {
-            throw new ArgumentException(
-                "Unsupported workout source.",
-                nameof(source));
+            throw new WorkoutImportExtractionException(
+                $"Excel workout extraction does not support source '{source.SourceReference ?? source.FileName ?? source.Type.ToString()}'.");
         }
 
         logger.Log(
             nameof(ExcelWorkoutSourceExtractor),
             $"Extracting workout source: {source.FileName}");
 
+        try
+        {
+            return Task.FromResult(ExtractWorkbook(source, ct));
+        }
+        catch (Exception exception) when (exception is ExcelReaderException or InvalidDataException
+            or EndOfStreamException or XmlException)
+        {
+            throw new WorkoutImportExtractionException(
+                $"Could not read Excel workout workbook '{source.SourceReference ?? source.FileName}': {exception.Message}",
+                exception);
+        }
+    }
+
+    private static IExtractedWorkoutSource ExtractWorkbook(WorkoutImportSource source, CancellationToken ct)
+    {
         using var stream = new MemoryStream(source.Content!);
         using var reader = ExcelReaderFactory.CreateReader(stream);
 
@@ -92,7 +115,7 @@ public sealed class ExcelWorkoutSourceExtractor(
         }
         while (reader.NextResult());
 
-        IExtractedWorkoutSource extractedWorkoutSource = new ExtractedExcelWorkoutSource
+        return new ExtractedExcelWorkoutSource
         {
             SourceType = WorkoutImportSourceType.File,
             SourceName = source.SourceReference ?? source.FileName,
@@ -104,8 +127,6 @@ public sealed class ExcelWorkoutSourceExtractor(
                 ["SheetCount"] = sections.Count.ToString()
             }
         };
-        
-        return Task.FromResult(extractedWorkoutSource);
     }
 
     private static ExtractedWorkoutSheet? ExtractSheet(

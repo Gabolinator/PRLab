@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using PRLab.Application.WorkoutImport.Config;
 using PRLab.Domain.Model.Value.Enum.Equipment;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
+using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
@@ -376,8 +377,8 @@ public sealed class CoachExcelWorkoutImportTests
         Assert.Null(load.Work);
         Assert.Collection(
             steps.Where(step => step.StepKind == WorkoutStepKind.Rest),
-            exact => Assert.Equal(new WorkoutRestImportDraft { Seconds = 120 }, exact.Rest),
-            minimum => Assert.Equal(new WorkoutRestImportDraft { MinimumSeconds = 120 }, minimum.Rest));
+            exact => Assert.Equal(new WorkoutRestImportDraft { Policy = RestPolicy.Fixed, Seconds = 120 }, exact.Rest),
+            minimum => Assert.Equal(new WorkoutRestImportDraft { Policy = RestPolicy.AtLeast, MinimumSeconds = 120 }, minimum.Rest));
     }
 
     private static WorkoutImportEquipmentReference EquipmentReference(string name, params string[] aliases) =>
