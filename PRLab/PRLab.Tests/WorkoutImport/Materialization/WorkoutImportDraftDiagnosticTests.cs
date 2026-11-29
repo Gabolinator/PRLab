@@ -8,6 +8,7 @@ using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Infrastructure.Utilities;
 using PRLab.Infrastructure.WorkoutImport.Materialization;
+using PRLab.Tests.InfrastructureTests;
 
 namespace PRLab.Tests.WorkoutImport.Materialization;
 
@@ -114,11 +115,15 @@ public sealed class WorkoutImportDraftDiagnosticTests
     [Fact]
     public async Task MaterializerReturnsFailureForFatalDraftWarnings()
     {
+        await using var database = await RepositoryTestDatabase.CreateAsync();
+        var materializer = new WorkoutImportMaterializer(
+            database.Db,
+            new PRLabLogger());
+
         var draft = new WorkoutImportDraft
         {
             Warnings = [new WorkoutImportWarning { Severity = WorkoutImportIssueSeverity.Error, Message = "Invalid import." }]
         };
-        var materializer = new WorkoutImportMaterializer(new PRLabLogger());
 
         var result = await materializer.MaterializeAsync(draft, User.Admin());
 
@@ -131,7 +136,11 @@ public sealed class WorkoutImportDraftDiagnosticTests
     [Fact]
     public async Task MaterializerReturnsAnExplicitFailureForAnUnimplementedPlan()
     {
-        var materializer = new WorkoutImportMaterializer(new PRLabLogger());
+        await using var database = await RepositoryTestDatabase.CreateAsync();
+        var materializer = new WorkoutImportMaterializer(
+            database.Db,
+            new PRLabLogger());
+
 
         var result = await materializer.MaterializeAsync(new WorkoutImportDraft(), User.Admin());
 

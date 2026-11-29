@@ -27,4 +27,6 @@ public sealed record WorkoutSegmentImportDraft
     public IReadOnlyList<WorkoutStepImportDraft> Steps { get; init; } = [];
     
     public int? Order { get; init; }
+    
+    public TargetIntensityDraft? DraftIntensity { get; set; }
 }

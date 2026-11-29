@@ -399,3 +399,7 @@ internal sealed class WorkoutImportBlockFactory(
         throw new NotImplementedException();
     }
 }
+
+public class TargetIntensityDraft
+{
+}
