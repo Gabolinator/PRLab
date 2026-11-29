@@ -4,6 +4,7 @@ using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Interfaces;
 using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Model.Materialization;
+using PRLab.Application.WorkoutImport.Model.Profile;
 using PRLab.Application.WorkoutImport.Model.Source;
 using PRLab.Application.WorkoutImport.Model.Validation;
 using PRLab.Application.WorkoutImport.Result;
@@ -32,7 +33,7 @@ public sealed class ImportWorkoutCommandHandlerTests
         var service = new ImportServiceStub(() => Task.FromException<WorkoutImportResult>(failure));
         var materializer = new RecordingMaterializer(_ => throw new InvalidOperationException());
         var logger = new RecordingLogger();
-        var handler = new ImportWorkoutCommandHandler(service, materializer, new CurrentUserStub(), logger);
+        var handler = new ImportWorkoutCommandHandler(service, materializer, new CurrentUserStub(), new RecordingContextFactory(), logger);
 
         await handler.HandleAsync(CreateInput());
 
@@ -62,11 +63,16 @@ public sealed class ImportWorkoutCommandHandlerTests
             [new(WorkoutImportMaterializationIssueCode.UnresolvedLoadReference, WorkoutImportMaterializationSeverity.Warning, "Check the load reference.")]);
         var materializer = new RecordingMaterializer(draft => draft.Date == firstDate ? failed : succeeded);
         var logger = new RecordingLogger();
-        var handler = new ImportWorkoutCommandHandler(service, materializer, new CurrentUserStub(), logger);
+        var contextFactory = new RecordingContextFactory();
+        var handler = new ImportWorkoutCommandHandler(service, materializer, new CurrentUserStub(), contextFactory, logger);
 
         await handler.HandleAsync(CreateInput());
 
+        Assert.Equal(1, contextFactory.CallCount);
+        Assert.Same(contextFactory.Context, service.ReceivedContext);
         Assert.Equal(new[] { firstDate, secondDate }, materializer.ProcessedDates);
+        Assert.Equal(2, materializer.ReceivedCatalogs.Count);
+        Assert.All(materializer.ReceivedCatalogs, catalogs => Assert.Same(contextFactory.Context.Catalogs, catalogs));
         Assert.Contains("2026-11-25 · [NotImplemented] Pending implementation.", Assert.Single(logger.Errors));
         Assert.Contains("2026-11-26 · [UnresolvedLoadReference] Check the load reference.", Assert.Single(logger.Warnings));
         Assert.Contains("2 workouts processed, 1 succeeded, 1 failed", Assert.Single(logger.Information));
@@ -79,7 +85,8 @@ public sealed class ImportWorkoutCommandHandlerTests
         var service = new ImportServiceStub(() => Task.FromException<WorkoutImportResult>(unexpected));
         var materializer = new RecordingMaterializer(_ => throw new InvalidOperationException());
         var logger = new RecordingLogger();
-        var handler = new ImportWorkoutCommandHandler(service, materializer, new CurrentUserStub(), logger);
+        var contextFactory = new RecordingContextFactory();
+        var handler = new ImportWorkoutCommandHandler(service, materializer, new CurrentUserStub(), contextFactory, logger);
 
         Assert.Same(unexpected, await Assert.ThrowsAsync<InvalidOperationException>(
             () => handler.HandleAsync(CreateInput())));
@@ -88,6 +95,7 @@ public sealed class ImportWorkoutCommandHandlerTests
 
         Assert.Empty(logger.Errors);
         Assert.Empty(materializer.ProcessedDates);
+        Assert.Equal(1, contextFactory.CallCount);
     }
 
     private static PRToolCommandInputData CreateInput() =>
@@ -95,11 +103,22 @@ public sealed class ImportWorkoutCommandHandlerTests
 
     private sealed class ImportServiceStub(Func<Task<WorkoutImportResult>> execute) : IWorkoutImportService
     {
+        public WorkoutImportContext? ReceivedContext { get; private set; }
+
         public Task<WorkoutImportResult> ExtractAndInterpretAsync(
             string filePath,
             string? profile,
             CancellationToken ct = default) =>
-            execute();
+            throw new InvalidOperationException("The command should use its existing import context.");
+
+        public Task<WorkoutImportResult> ExtractAndInterpretAsync(
+            string filePath,
+            WorkoutImportContext context,
+            CancellationToken ct = default)
+        {
+            ReceivedContext = context;
+            return execute();
+        }
 
         public Task<WorkoutImportResult> InterpretAsync(
             IExtractedWorkoutSource extractedSource,
@@ -113,13 +132,35 @@ public sealed class ImportWorkoutCommandHandlerTests
     {
         public List<DateTime> ProcessedDates { get; } = [];
 
+        public List<WorkoutImportCatalogs> ReceivedCatalogs { get; } = [];
+
         public Task<WorkoutImportMaterializationResult> MaterializeAsync(
             WorkoutImportDraft draft,
             User user,
+            WorkoutImportCatalogs catalogs,
             CancellationToken ct = default)
         {
             ProcessedDates.Add(draft.Date);
+            ReceivedCatalogs.Add(catalogs);
             return Task.FromResult(execute(draft));
+        }
+    }
+
+    private sealed class RecordingContextFactory : IWorkoutImportContextFactory
+    {
+        public WorkoutImportContext Context { get; } = new()
+        {
+            UserId = UserId.New(),
+            Profile = new WorkoutImportProfile { Name = "CLI test" },
+            Catalogs = WorkoutImportTestCatalogs.CreateEmpty()
+        };
+
+        public int CallCount { get; private set; }
+
+        public Task<WorkoutImportContext> CreateAsync(string? profileName = null, CancellationToken ct = default)
+        {
+            CallCount++;
+            return Task.FromResult(Context);
         }
     }
 

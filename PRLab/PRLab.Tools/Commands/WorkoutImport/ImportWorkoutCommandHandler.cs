@@ -1,5 +1,6 @@
 using System.Globalization;
 using PRLab.Application.Interface.UserService;
+using PRLab.Application.WorkoutImport.Context;
 using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Interfaces;
 using PRLab.Application.WorkoutImport.Model.Materialization;
@@ -8,6 +9,7 @@ using PRLab.Tools.Model;
 using PRLab.Application.WorkoutImport.Model.Validation;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Application.WorkoutImport.Result;
+using PRLab.Infrastructure.DB.Helpers;
 
 namespace PRLab.Tools.Commands.WorkoutImport;
 
@@ -15,6 +17,7 @@ public sealed class ImportWorkoutCommandHandler(
     IWorkoutImportService importService,
     IWorkoutImportMaterializer materializer,
     ICurrentUserService userService,
+    IWorkoutImportContextFactory contextFactory,
     IAppLogger logger)
 {
     public async Task HandleAsync(
@@ -33,11 +36,21 @@ public sealed class ImportWorkoutCommandHandler(
         }
 
         var filePath = inputData.FilePath!;
-
+        
         WorkoutImportResult importResult;
+        WorkoutImportContext context;
         try
         {
-            importResult = await importService.ExtractAndInterpretAsync(filePath, inputData.Profile, ct);
+            context = await contextFactory.CreateAsync(
+                inputData.Profile,
+                ct);
+
+            
+            importResult =
+                await importService.ExtractAndInterpretAsync(
+                    filePath,
+                    context,
+                    ct);
         }
         catch (WorkoutImportException exception)
         {
@@ -57,11 +70,14 @@ public sealed class ImportWorkoutCommandHandler(
             return;
         }
 
+        
+  
         var materializationResults = new List<WorkoutImportMaterializationResult>();
         foreach (var draft in importResult.Drafts)
         {
             ct.ThrowIfCancellationRequested();
-            var materializationResult = await materializer.MaterializeAsync(draft, currentUser, ct);
+           
+            var materializationResult = await materializer.MaterializeAsync(draft, currentUser, context.Catalogs, ct);
             materializationResults.Add(materializationResult);
 
             foreach (var issue in materializationResult.Issues)

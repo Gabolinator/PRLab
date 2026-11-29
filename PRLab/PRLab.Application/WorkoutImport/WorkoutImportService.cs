@@ -50,7 +50,20 @@ public sealed class WorkoutImportService(
         string? profile,
         CancellationToken ct = default)
     {
+        var context = await contextFactory.CreateAsync(
+            profile,
+            ct);
+        
+        return await ExtractAndInterpretAsync(filePath, context, ct);
+    }
+    
+    public async Task<WorkoutImportResult> ExtractAndInterpretAsync(
+        string filePath,
+        WorkoutImportContext context,
+        CancellationToken ct = default)
+    {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        ArgumentNullException.ThrowIfNull(context);
 
         var extractedSource = await extractor.ExtractAsync(
             filePath,
@@ -60,10 +73,9 @@ public sealed class WorkoutImportService(
             nameof(WorkoutImportService),
             "Workout source extracted successfully.");
 
-        var context = await contextFactory.CreateAsync(
-            profile,
+        return await InterpretAsync(
+            extractedSource,
+            context,
             ct);
-
-        return await InterpretAsync(extractedSource, context, ct);
     }
 }

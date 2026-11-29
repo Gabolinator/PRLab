@@ -13,4 +13,6 @@ public sealed record WorkoutImportContext
     public IReadOnlyList<WorkoutImportExerciseReference> Exercises { get; init; } = [];
 
     public IReadOnlyList<WorkoutImportEquipmentReference> Equipment { get; init; } = [];
+    
+    public required WorkoutImportCatalogs Catalogs { get; init; }
 }

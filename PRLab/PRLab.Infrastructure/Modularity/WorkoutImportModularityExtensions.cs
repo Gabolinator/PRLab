@@ -25,6 +25,7 @@ public static class WorkoutImportModularityExtensions
 
         return services
             .AddScoped<IWorkoutImportProfileProvider, JsonWorkoutImportProfileProvider>()
+            .AddScoped<IWorkoutImportCatalogProvider, WorkoutImportCatalogProvider>()
             .AddScoped<IWorkoutImportContextFactory, WorkoutImportContextFactory>()
             .AddScoped<IWorkoutImportDraftNormalizer, WorkoutImportDraftNormalizer>()
             .AddScoped<IWorkoutImportDraftValidator, DeterministicWorkoutImportDraftValidator>()

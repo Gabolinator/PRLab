@@ -9,8 +9,7 @@ using PRLab.Application.WorkoutImport.Model.Reference;
 namespace PRLab.Infrastructure.WorkoutImport.Context;
 
 public sealed class WorkoutImportContextFactory(
-    IExerciseRepository exerciseRepository,
-    IEquipmentRepository equipmentRepository,
+    IWorkoutImportCatalogProvider catalogProvider,
     ICurrentUserService currentUserService,
     IWorkoutImportProfileProvider profileProvider,
     IAppLogger logger)
@@ -24,17 +23,27 @@ public sealed class WorkoutImportContextFactory(
             profileName,
             ct);
 
-        var exercises = await exerciseRepository.ListWithAliasesAsync(ct);
-        logger.Log(nameof(WorkoutImportContextFactory), $"Retrieved exercises: {exercises.Count}");
+        var userId =
+            currentUserService.GetRequiredUserId();
 
-        var equipment = await equipmentRepository.ListWithAliasesAsync(ct);
-        logger.Log(nameof(WorkoutImportContextFactory), $"Retrieved equipment: {equipment.Count}");
+        var catalogs = await catalogProvider.GetAsync(ct);
 
-        var userId = currentUserService.GetRequiredUserId();
+        var exercises = catalogs.Exercises.GetAll();
+        var equipment = catalogs.Equipment.GetAll();
+
+        logger.Log(
+            nameof(WorkoutImportContextFactory),
+            $"Retrieved exercises: {exercises.Count}");
+
+        logger.Log(
+            nameof(WorkoutImportContextFactory),
+            $"Retrieved equipment: {equipment.Count}");
+
         var exerciseReferences =
             exercises
                 .Select(CreateExerciseReference)
                 .ToList();
+
         var equipmentReferences =
             equipment
                 .Select(CreateEquipmentReference)
@@ -45,10 +54,11 @@ public sealed class WorkoutImportContextFactory(
             UserId = userId,
             Profile = profile,
             Exercises = exerciseReferences,
-            Equipment = equipmentReferences
+            Equipment = equipmentReferences,
+            Catalogs = catalogs
         };
     }
-
+    
     private static WorkoutImportExerciseReference CreateExerciseReference(Exercise exercise)
     {
         var movements =
@@ -116,5 +126,4 @@ public sealed class WorkoutImportContextFactory(
             SupportedConfigurationTypes = equipment.SupportedConfigurationTypes.ToArray()
         };
     }
-
 }

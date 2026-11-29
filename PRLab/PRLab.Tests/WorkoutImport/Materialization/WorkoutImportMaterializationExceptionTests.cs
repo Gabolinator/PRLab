@@ -1,6 +1,8 @@
 using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
+using PRLab.Application.Models.DB.Seeding.Catalog;
 using PRLab.Application.WorkoutImport.Value.Enum;
+using PRLab.Domain.Model.Catalog;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
@@ -8,7 +10,6 @@ using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Infrastructure.Utilities;
 using PRLab.Infrastructure.WorkoutImport.Materialization;
-using PRLab.Tests.InfrastructureTests;
 
 namespace PRLab.Tests.WorkoutImport.Materialization;
 
@@ -17,14 +18,14 @@ public sealed class WorkoutImportMaterializationExceptionTests
     [Fact]
     public async Task UnassociatedBlockReturnsAnInvalidBlockIssue()
     {
-        await using var database = await RepositoryTestDatabase.CreateAsync();
-        var materializer = new WorkoutImportMaterializer(database.Db, new PRLabLogger());
+        var materializer = new WorkoutImportMaterializer(new PRLabLogger());
+        var catalogs = WorkoutImportTestCatalogs.CreateEmpty();
         var draft = new WorkoutImportDraft
         {
             Blocks = [new WorkoutBlockImportDraft { Name = "Metcon" }]
         };
 
-        var result = await materializer.MaterializeAsync(draft, User.Admin());
+        var result = await materializer.MaterializeAsync(draft, User.Admin(), catalogs);
 
         Assert.False(result.IsSuccess);
         var issue = Assert.Single(result.Issues);
@@ -36,8 +37,8 @@ public sealed class WorkoutImportMaterializationExceptionTests
     [Fact]
     public async Task UnknownExerciseReturnsAnExerciseNotFoundIssue()
     {
-        await using var database = await RepositoryTestDatabase.CreateAsync();
-        var materializer = new WorkoutImportMaterializer(database.Db, new PRLabLogger());
+        var materializer = new WorkoutImportMaterializer(new PRLabLogger());
+        var catalogs = WorkoutImportTestCatalogs.CreateEmpty();
         var draft = CreateAssociatedBlockDraft(WorkMode.FixedWork, new WorkoutStepImportDraft
         {
             SourceText = "bike",
@@ -46,7 +47,7 @@ public sealed class WorkoutImportMaterializationExceptionTests
             StepKind = WorkoutStepKind.Exercise
         });
 
-        var result = await materializer.MaterializeAsync(draft, User.Admin());
+        var result = await materializer.MaterializeAsync(draft, User.Admin(), catalogs);
 
         Assert.False(result.IsSuccess);
         var issue = Assert.Single(result.Issues);
@@ -55,10 +56,32 @@ public sealed class WorkoutImportMaterializationExceptionTests
     }
 
     [Fact]
+    public async Task ResolvesExerciseFromSuppliedCatalogBeforeBuildingItsPrescription()
+    {
+        var exercise = Exercise.NewBuiltIn("C2 Bike", "Indoor bike");
+        var exerciseCatalog = new RecordingExerciseCatalog(new EntityCatalog<ExerciseId, Exercise>(
+            [exercise],
+            item => item.Id,
+            item => item.NameKey));
+        var catalogs = WorkoutImportTestCatalogs.CreateEmpty() with { Exercises = exerciseCatalog };
+        var materializer = new WorkoutImportMaterializer(new PRLabLogger());
+        var draft = CreateAssociatedBlockDraft(WorkMode.FixedWork, new WorkoutStepImportDraft
+        {
+            SourceText = "bike",
+            ExerciseId = exercise.Id,
+            StepKind = WorkoutStepKind.Exercise
+        });
+
+        await materializer.MaterializeAsync(draft, User.Admin(), catalogs);
+
+        Assert.Same(exercise, Assert.Single(exerciseCatalog.ResolvedExercises));
+    }
+
+    [Fact]
     public async Task InvalidRestReturnsAnInvalidPrescriptionIssue()
     {
-        await using var database = await RepositoryTestDatabase.CreateAsync();
-        var materializer = new WorkoutImportMaterializer(database.Db, new PRLabLogger());
+        var materializer = new WorkoutImportMaterializer(new PRLabLogger());
+        var catalogs = WorkoutImportTestCatalogs.CreateEmpty();
         var draft = CreateAssociatedBlockDraft(WorkMode.FixedWork, new WorkoutStepImportDraft
         {
             SourceText = "rest -5s",
@@ -66,7 +89,7 @@ public sealed class WorkoutImportMaterializationExceptionTests
             Rest = new WorkoutRestImportDraft { Policy = RestPolicy.Fixed, Seconds = -5 }
         });
 
-        var result = await materializer.MaterializeAsync(draft, User.Admin());
+        var result = await materializer.MaterializeAsync(draft, User.Admin(), catalogs);
 
         Assert.False(result.IsSuccess);
         var issue = Assert.Single(result.Issues);
@@ -78,32 +101,32 @@ public sealed class WorkoutImportMaterializationExceptionTests
     [Fact]
     public async Task UnimplementedMaterializationReturnsAnIssueAndCancellationPropagates()
     {
-        await using var database = await RepositoryTestDatabase.CreateAsync();
-        var materializer = new WorkoutImportMaterializer(database.Db, new PRLabLogger());
+        var materializer = new WorkoutImportMaterializer(new PRLabLogger());
+        var catalogs = WorkoutImportTestCatalogs.CreateEmpty();
         var draft = CreateAssociatedBlockDraft(WorkMode.MaxWorkInTime);
         var user = User.Admin();
 
-        var result = await materializer.MaterializeAsync(draft, user);
+        var result = await materializer.MaterializeAsync(draft, user, catalogs);
 
         Assert.False(result.IsSuccess);
         var issue = Assert.Single(result.Issues);
         Assert.Equal(WorkoutImportMaterializationIssueCode.NotImplemented, issue.Code);
         Assert.Contains(nameof(WorkMode.MaxWorkInTime), issue.Message);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
-            () => materializer.MaterializeAsync(draft, user, new CancellationToken(canceled: true)));
+            () => materializer.MaterializeAsync(draft, user, catalogs, new CancellationToken(canceled: true)));
     }
 
     [Fact]
     public async Task UnimplementedRowPrescriptionsReturnAnIssueWithTheSourceReference()
     {
-        await using var database = await RepositoryTestDatabase.CreateAsync();
-        var materializer = new WorkoutImportMaterializer(database.Db, new PRLabLogger());
+        var materializer = new WorkoutImportMaterializer(new PRLabLogger());
+        var catalogs = WorkoutImportTestCatalogs.CreateEmpty();
         var draft = new WorkoutImportDraft
         {
             Rows = [new() { SourceText = "Back squat 3x5", SourceReference = "Sheet!D9" }]
         };
 
-        var result = await materializer.MaterializeAsync(draft, User.Admin());
+        var result = await materializer.MaterializeAsync(draft, User.Admin(), catalogs);
 
         Assert.False(result.IsSuccess);
         var issue = Assert.Single(result.Issues);
@@ -134,5 +157,17 @@ public sealed class WorkoutImportMaterializationExceptionTests
                 }
             ]
         };
+    }
+
+    private sealed class RecordingExerciseCatalog(EntityCatalog<ExerciseId, Exercise> catalog) : ExerciseSeedCatalog(catalog)
+    {
+        public List<Exercise> ResolvedExercises { get; } = [];
+
+        public override Exercise GetRequiredById(ExerciseId id)
+        {
+            var exercise = base.GetRequiredById(id);
+            ResolvedExercises.Add(exercise);
+            return exercise;
+        }
     }
 }

@@ -347,7 +347,14 @@ public sealed class WorkoutImportValidationTests
     private static WorkoutImportContext Context(
         IReadOnlyList<WorkoutImportExerciseReference>? exercises = null,
         IReadOnlyList<WorkoutImportEquipmentReference>? equipment = null) =>
-        new() { UserId = UserId.New(), Profile = new WorkoutImportProfile { Name = "Test" }, Exercises = exercises ?? [], Equipment = equipment ?? [] };
+        new()
+        {
+            UserId = UserId.New(),
+            Profile = new WorkoutImportProfile { Name = "Test" },
+            Catalogs = WorkoutImportTestCatalogs.CreateEmpty(),
+            Exercises = exercises ?? [],
+            Equipment = equipment ?? []
+        };
 
     private static void AssertIssue(
         WorkoutImportValidationResult result,

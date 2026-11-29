@@ -19,4 +19,10 @@ public interface IWorkoutImportService
         IExtractedWorkoutSource extractedSource,
         WorkoutImportContext context,
         CancellationToken ct = default);
+
+    Task<WorkoutImportResult> ExtractAndInterpretAsync(
+        string filePath,
+        WorkoutImportContext context,
+        CancellationToken ct = default);
+
 }

@@ -5,8 +5,13 @@ using PRLab.Application.Interface.UserService;
 using PRLab.Application.Models.DB.Seeding;
 using PRLab.Application.Models.DB.Seeding.Catalog;
 using PRLab.Application.Models.DB.Seeding.Catalog.Movement;
+using PRLab.Application.WorkoutImport;
 using PRLab.Application.WorkoutImport.Config;
+using PRLab.Application.WorkoutImport.Context;
 using PRLab.Application.WorkoutImport.Interfaces;
+using PRLab.Application.WorkoutImport.Model.Draft;
+using PRLab.Application.WorkoutImport.Model.Source;
+using PRLab.Application.WorkoutImport.Model.Validation;
 using PRLab.Domain.Model.Catalog;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Anatomy;
@@ -184,8 +189,10 @@ public sealed class CatalogAliasTests
         Assert.Equal([EquipmentConfigurationType.Length, EquipmentConfigurationType.Angle], reloaded.SupportedConfigurationTypes);
     }
 
-    [Fact]
-    public async Task ImportLoadsExerciseAndEquipmentAliasesWithoutProfileAliases()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ImportLoadsExerciseAndEquipmentAliasesWithoutProfileAliases(bool useExistingContext)
     {
         await using var database = await RepositoryTestDatabase.CreateAsync();
         var movement = CreateMovement();
@@ -218,19 +225,12 @@ public sealed class CatalogAliasTests
             ]
         };
         var logger = new PRLabLogger();
+        var catalogProvider = new CountingCatalogProvider(new WorkoutImportCatalogProvider(database.Db));
         var contextFactory = new WorkoutImportContextFactory(
-            new ExerciseRepository(database.Db),
-            new EquipmentRepository(database.Db),
+            catalogProvider,
             new TestUserProvider(),
             new TestProfileProvider(profile),
             logger);
-        var context = await contextFactory.CreateAsync();
-        var exerciseReference = Assert.Single(context.Exercises);
-        Assert.Equal("Knee Dip", Assert.Single(exerciseReference.Aliases));
-        Assert.Equal(platform.Id, Assert.Single(exerciseReference.EquipmentIds));
-        Assert.Equal("DB", Assert.Single(Assert.Single(context.Equipment, reference => reference.Id == equipment.Id).Aliases));
-        var platformReference = Assert.Single(context.Equipment, reference => reference.Id == platform.Id);
-        Assert.Equal([EquipmentConfigurationType.Height, EquipmentConfigurationType.Angle], platformReference.SupportedConfigurationTypes);
 
         var source = new ExtractedExcelWorkoutSource
         {
@@ -257,8 +257,40 @@ public sealed class CatalogAliasTests
                 }
             ]
         };
-        var imported = await new CoachExcelWorkoutImportInterpreter(logger).InterpretAsync(source, context);
-        var row = Assert.Single(Assert.Single(imported).Rows);
+        var interpreter = new RecordingInterpreter(new CoachExcelWorkoutImportInterpreter(logger));
+        var validator = new RecordingValidator(new DeterministicWorkoutImportDraftValidator());
+        var service = new WorkoutImportService(
+            new ExtractedSourceStub(source),
+            interpreter,
+            contextFactory,
+            new WorkoutImportDraftNormalizer(),
+            validator,
+            logger);
+        var existingContext = useExistingContext ? await contextFactory.CreateAsync(profile.Name) : null;
+
+        var result = existingContext is null
+            ? await service.ExtractAndInterpretAsync("test.xlsx", profile.Name)
+            : await service.ExtractAndInterpretAsync("test.xlsx", existingContext);
+
+        var context = Assert.IsType<WorkoutImportContext>(interpreter.Context);
+        Assert.Same(context, validator.Context);
+        if (existingContext is not null)
+        {
+            Assert.Same(existingContext, context);
+        }
+
+        Assert.Equal(1, catalogProvider.CallCount);
+        Assert.Same(catalogProvider.LoadedCatalogs, context.Catalogs);
+        Assert.Equal(exercise.Id, Assert.Single(context.Catalogs.Exercises.GetAll()).Id);
+        Assert.Equal(equipment.Id, context.Catalogs.Equipment.GetRequiredById(equipment.Id).Id);
+        var exerciseReference = Assert.Single(context.Exercises);
+        Assert.Equal("Knee Dip", Assert.Single(exerciseReference.Aliases));
+        Assert.Equal(platform.Id, Assert.Single(exerciseReference.EquipmentIds));
+        Assert.Equal("DB", Assert.Single(Assert.Single(context.Equipment, reference => reference.Id == equipment.Id).Aliases));
+        var platformReference = Assert.Single(context.Equipment, reference => reference.Id == platform.Id);
+        Assert.Equal([EquipmentConfigurationType.Height, EquipmentConfigurationType.Angle], platformReference.SupportedConfigurationTypes);
+
+        var row = Assert.Single(Assert.Single(result.Drafts).Rows);
         Assert.Equal(exercise.Id, Assert.Single(row.ExerciseParts).ExerciseId);
         var interpretation = Assert.Single(row.ExerciseInterpretations);
         var equipmentItems = interpretation.SemanticItems.OfType<WorkoutEquipmentSemantic>().ToList();
@@ -283,8 +315,7 @@ public sealed class CatalogAliasTests
         logger.ToggleLogging(false);
         var profiles = new JsonWorkoutImportProfileProvider(Options.Create(new WorkoutImportOptions()), logger);
         var contextFactory = new WorkoutImportContextFactory(
-            new ExerciseRepository(database.Db),
-            new EquipmentRepository(database.Db),
+            new WorkoutImportCatalogProvider(database.Db),
             users,
             profiles,
             logger);
@@ -434,5 +465,54 @@ public sealed class CatalogAliasTests
     {
         public Task<WorkoutImportProfile> GetAsync(string? profileName = null, CancellationToken ct = default) =>
             Task.FromResult(profile);
+    }
+
+    private sealed class CountingCatalogProvider(IWorkoutImportCatalogProvider provider) : IWorkoutImportCatalogProvider
+    {
+        public int CallCount { get; private set; }
+
+        public WorkoutImportCatalogs? LoadedCatalogs { get; private set; }
+
+        public async Task<WorkoutImportCatalogs> GetAsync(CancellationToken ct = default)
+        {
+            CallCount++;
+            var catalogs = await provider.GetAsync(ct);
+            LoadedCatalogs = catalogs;
+            return catalogs;
+        }
+    }
+
+    private sealed class ExtractedSourceStub(IExtractedWorkoutSource source) : IWorkoutImportExtractorCoordinator
+    {
+        public Task<IExtractedWorkoutSource> ExtractAsync(string? filePath, CancellationToken ct = default) =>
+            Task.FromResult(source);
+    }
+
+    private sealed class RecordingInterpreter(IWorkoutImportInterpreter interpreter) : IWorkoutImportInterpreterCoordinator
+    {
+        public WorkoutImportContext? Context { get; private set; }
+
+        public Task<IReadOnlyList<WorkoutImportDraft>> InterpretAsync(
+            IExtractedWorkoutSource source,
+            WorkoutImportContext context,
+            CancellationToken ct = default)
+        {
+            Context = context;
+            return interpreter.InterpretAsync(source, context, ct);
+        }
+    }
+
+    private sealed class RecordingValidator(IWorkoutImportDraftValidator validator) : IWorkoutImportDraftValidator
+    {
+        public WorkoutImportContext? Context { get; private set; }
+
+        public Task<WorkoutImportValidationResult> ValidateAsync(
+            IReadOnlyList<WorkoutImportDraft> drafts,
+            WorkoutImportContext context,
+            CancellationToken ct = default)
+        {
+            Context = context;
+            return validator.ValidateAsync(drafts, context, ct);
+        }
     }
 }

@@ -1,4 +1,5 @@
-﻿using PRLab.Application.WorkoutImport.Interfaces;
+﻿using PRLab.Application.WorkoutImport.Context;
+using PRLab.Application.WorkoutImport.Interfaces;
 using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Model.Materialization;
@@ -12,85 +13,85 @@ using PRLab.Infrastructure.DB.Helpers;
 namespace PRLab.Infrastructure.WorkoutImport.Materialization;
 
 public sealed class WorkoutImportMaterializer(
-    PRLabPgDBContext db,
     IAppLogger logger)
     : IWorkoutImportMaterializer
 {
-    public async Task<WorkoutImportMaterializationResult> MaterializeAsync(
+    public Task<WorkoutImportMaterializationResult> MaterializeAsync(
         WorkoutImportDraft draft,
         User user,
+        WorkoutImportCatalogs catalogs,
         CancellationToken ct = default)
     {
-        ArgumentNullException.ThrowIfNull(draft);
-        ArgumentNullException.ThrowIfNull(user);
-
-        ct.ThrowIfCancellationRequested();
-
-        var severeWarnings =
-            draft.Warnings
-                .Where(warning =>
-                    warning.Severity == WorkoutImportIssueSeverity.Error)
-                .Select(warning => new WorkoutImportMaterializationIssue(
-                    WorkoutImportMaterializationIssueCode.InvalidDraft,
-                    WorkoutImportMaterializationSeverity.Error,
-                    warning.Message))
-                .ToList();
-
-        if (severeWarnings.Count > 0)
-        {
-            return WorkoutImportMaterializationResult.Failed(
-                severeWarnings);
-        }
-
-        LogMaterializationPlan(draft);
-
-        var exerciseCatalog =
-            await SeedCatalogBuilder.CreateExerciseCatalog(
-                db,
-                ct,
-                track: true);
-
-        var blockFactory =
-            new WorkoutImportBlockFactory(exerciseCatalog);
-
-        IReadOnlyList<WorkoutBlock> blocks;
         try
         {
-            blocks = CreateWorkoutBlocks(draft, user, blockFactory, ct);
-        }
-        catch (WorkoutImportMaterializationException exception)
-        {
-            var issue = new WorkoutImportMaterializationIssue(
-                exception.Code,
-                WorkoutImportMaterializationSeverity.Error,
-                exception.Message);
+            ArgumentNullException.ThrowIfNull(draft);
+            ArgumentNullException.ThrowIfNull(user);
 
-            return WorkoutImportMaterializationResult.Failed([issue]);
-        }
-        catch (NotImplementedException exception)
-        {
-            var issue = new WorkoutImportMaterializationIssue(
+            ct.ThrowIfCancellationRequested();
+
+            var severeWarnings =
+                draft.Warnings
+                    .Where(warning =>
+                        warning.Severity == WorkoutImportIssueSeverity.Error)
+                    .Select(warning => new WorkoutImportMaterializationIssue(
+                        WorkoutImportMaterializationIssueCode.InvalidDraft,
+                        WorkoutImportMaterializationSeverity.Error,
+                        warning.Message))
+                    .ToList();
+
+            if (severeWarnings.Count > 0)
+            {
+                return Task.FromResult(WorkoutImportMaterializationResult.Failed(
+                    severeWarnings));
+            }
+
+            LogMaterializationPlan(draft);
+
+            var blockFactory =
+                new WorkoutImportBlockFactory(catalogs.Exercises);
+            IReadOnlyList<WorkoutBlock> blocks;
+            try
+            {
+                blocks = CreateWorkoutBlocks(draft, user, blockFactory, ct);
+            }
+            catch (WorkoutImportMaterializationException exception)
+            {
+                var issue = new WorkoutImportMaterializationIssue(
+                    exception.Code,
+                    WorkoutImportMaterializationSeverity.Error,
+                    exception.Message);
+
+                return Task.FromResult(WorkoutImportMaterializationResult.Failed([issue]));
+            }
+            catch (NotImplementedException exception)
+            {
+                var issue = new WorkoutImportMaterializationIssue(
+                    WorkoutImportMaterializationIssueCode.NotImplemented,
+                    WorkoutImportMaterializationSeverity.Error,
+                    exception.Message);
+
+                return Task.FromResult(WorkoutImportMaterializationResult.Failed([issue]));
+            }
+
+            logger.Log(
+                nameof(WorkoutImportMaterializer),
+                $"Created {blocks.Count} workout blocks.");
+
+            // TODO: Construct the Workout aggregate
+            // and assign the materialized blocks.
+
+            var pendingIssue = new WorkoutImportMaterializationIssue(
                 WorkoutImportMaterializationIssueCode.NotImplemented,
                 WorkoutImportMaterializationSeverity.Error,
-                exception.Message);
+                "Workout draft materialization is not implemented.");
 
-            return WorkoutImportMaterializationResult.Failed([issue]);
+            return Task.FromResult(WorkoutImportMaterializationResult.Failed(
+                [pendingIssue]));
         }
-
-        logger.Log(
-            nameof(WorkoutImportMaterializer),
-            $"Created {blocks.Count} workout blocks.");
-
-        // TODO: Construct the Workout aggregate
-        // and assign the materialized blocks.
-
-        var pendingIssue = new WorkoutImportMaterializationIssue(
-            WorkoutImportMaterializationIssueCode.NotImplemented,
-            WorkoutImportMaterializationSeverity.Error,
-            "Workout draft materialization is not implemented.");
-
-        return WorkoutImportMaterializationResult.Failed(
-            [pendingIssue]);
+        catch (Exception exception1)
+        {
+            return Task.FromException<WorkoutImportMaterializationResult>(exception1);
+        }
     }
 
     private static IReadOnlyList<WorkoutBlock> CreateWorkoutBlocks(

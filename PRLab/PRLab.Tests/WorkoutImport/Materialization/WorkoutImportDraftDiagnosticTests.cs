@@ -9,7 +9,6 @@ using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Infrastructure.Utilities;
 using PRLab.Infrastructure.WorkoutImport.Materialization;
-using PRLab.Tests.InfrastructureTests;
 
 namespace PRLab.Tests.WorkoutImport.Materialization;
 
@@ -116,17 +115,15 @@ public sealed class WorkoutImportDraftDiagnosticTests
     [Fact]
     public async Task MaterializerReturnsFailureForFatalDraftWarnings()
     {
-        await using var database = await RepositoryTestDatabase.CreateAsync();
-        var materializer = new WorkoutImportMaterializer(
-            database.Db,
-            new PRLabLogger());
+        var materializer = new WorkoutImportMaterializer(new PRLabLogger());
+        var catalogs = WorkoutImportTestCatalogs.CreateEmpty();
 
         var draft = new WorkoutImportDraft
         {
             Warnings = [new WorkoutImportWarning { Severity = WorkoutImportIssueSeverity.Error, Message = "Invalid import." }]
         };
 
-        var result = await materializer.MaterializeAsync(draft, User.Admin());
+        var result = await materializer.MaterializeAsync(draft, User.Admin(), catalogs);
 
         Assert.Equal(WorkoutImportMaterializationStatus.Failed, result.Status);
         var issue = Assert.Single(result.Issues);
@@ -137,13 +134,10 @@ public sealed class WorkoutImportDraftDiagnosticTests
     [Fact]
     public async Task MaterializerReturnsAnExplicitFailureForAnUnimplementedPlan()
     {
-        await using var database = await RepositoryTestDatabase.CreateAsync();
-        var materializer = new WorkoutImportMaterializer(
-            database.Db,
-            new PRLabLogger());
+        var materializer = new WorkoutImportMaterializer(new PRLabLogger());
+        var catalogs = WorkoutImportTestCatalogs.CreateEmpty();
 
-
-        var result = await materializer.MaterializeAsync(new WorkoutImportDraft(), User.Admin());
+        var result = await materializer.MaterializeAsync(new WorkoutImportDraft(), User.Admin(), catalogs);
 
         Assert.Equal(WorkoutImportMaterializationStatus.Failed, result.Status);
         Assert.Equal(WorkoutImportMaterializationIssueCode.NotImplemented, Assert.Single(result.Issues).Code);

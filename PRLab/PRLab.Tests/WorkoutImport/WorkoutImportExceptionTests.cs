@@ -145,6 +145,7 @@ public sealed class WorkoutImportExceptionTests
         new()
         {
             UserId = UserId.New(),
+            Catalogs = WorkoutImportTestCatalogs.CreateEmpty(),
             Profile = new WorkoutImportProfile
             {
                 Name = "Test profile",

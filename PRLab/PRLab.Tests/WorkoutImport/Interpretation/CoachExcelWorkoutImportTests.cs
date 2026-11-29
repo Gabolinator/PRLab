@@ -433,6 +433,7 @@ public sealed class CoachExcelWorkoutImportTests
         {
             UserId = new UserId(Guid.NewGuid()),
             Profile = profile,
+            Catalogs = WorkoutImportTestCatalogs.CreateEmpty(),
             Exercises = exercises,
             Equipment = equipment ?? ReadEquipmentCatalog()
         };
