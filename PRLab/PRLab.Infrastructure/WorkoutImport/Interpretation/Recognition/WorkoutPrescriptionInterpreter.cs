@@ -6,6 +6,7 @@ using PRLab.Domain.Utilities.Interface;
 using PRLab.Application.WorkoutImport.Model.Profile;
 using PRLab.Application.WorkoutImport.Model.Semantic;
 using PRLab.Application.WorkoutImport.Value.Enum;
+using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
 using PRLab.Infrastructure.WorkoutImport.Interpretation.Matching;
 using PRLab.Infrastructure.WorkoutImport.Interpretation.Parsing;
 
@@ -74,8 +75,8 @@ internal sealed class WorkoutPrescriptionInterpreter(IAppLogger logger, WorkoutI
                 load.Unit.Equals("kg", StringComparison.OrdinalIgnoreCase) ? LoadUnit.Kilogram : LoadUnit.Pound)], null),
             RawDurationToken { Role: DurationRole.TimeCap } cap => new PrescriptionRecognition(
                 [new WorkoutTimeCapSemantic(rowOrigin, cap.Seconds)], null),
-            RawDurationToken rest => new PrescriptionRecognition(
-                [new WorkoutRestSemantic(rowOrigin, rest.Seconds, rest.Role == DurationRole.MinimumRest)], null),
+            RawDurationToken rest =>
+                RecognizeRest(rest, rowOrigin),
             RawInstructionToken => new PrescriptionRecognition(
                 [new WorkoutInstructionSemantic(rowOrigin, WorkoutInstructionKind.SplitAnyhow)], null),
             _ => throw new ArgumentOutOfRangeException(nameof(token))
@@ -87,6 +88,25 @@ internal sealed class WorkoutPrescriptionInterpreter(IAppLogger logger, WorkoutI
     private static string QuoteText(string text) =>
         $"\"{text.ReplaceLineEndings("\\n")}\"";
 
+    private static PrescriptionRecognition RecognizeRest(
+        RawDurationToken token,
+        WorkoutSemanticOrigin origin)
+    {
+        var rest = token.Role == DurationRole.MinimumRest
+            ? new WorkoutRestSemantic(
+                origin,
+                RestPolicy.AtLeast,
+                MinimumSeconds: token.Seconds)
+            : new WorkoutRestSemantic(
+                origin,
+                RestPolicy.Fixed,
+                Seconds: token.Seconds);
+
+        return new PrescriptionRecognition(
+            [rest],
+            null);
+    }
+    
     private static PrescriptionRecognition RecognizePerSideHold(
         RawPerSideHoldToken token,
         WorkoutSemanticSource source,

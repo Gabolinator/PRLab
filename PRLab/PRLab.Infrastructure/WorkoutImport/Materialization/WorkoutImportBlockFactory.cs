@@ -1,6 +1,8 @@
 ﻿using PRLab.Application.Models.DB.Seeding.Catalog;
 using PRLab.Application.WorkoutImport.Model.Draft;
+using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
 using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
@@ -296,7 +298,9 @@ internal sealed class WorkoutImportBlockFactory(
         int sequence,
         WorkoutStepImportDraft draftStep)
     {
-        var rest = CreateRestTargetFromDraft(draftStep);
+        var rest = CreateRestTargetFromDraft(draftStep.Rest)
+                   ?? throw new InvalidOperationException(
+                       "Rest step requires a rest prescription.");
 
         return WorkoutBlockSegmentStep.NewRestStep(
             segmentId,
@@ -380,10 +384,64 @@ internal sealed class WorkoutImportBlockFactory(
         throw new NotImplementedException();
     }
 
-    private static RestTarget CreateRestTargetFromDraft(
-        WorkoutStepImportDraft draftStep)
+    private static RestTarget? CreateRestTargetFromDraft(
+        WorkoutRestImportDraft? draftRest)
     {
-        //todo
-        throw new NotImplementedException();
+        if (draftRest is null)
+        {
+            return null;
+        }
+
+        return draftRest.Policy switch
+        {
+            RestPolicy.None =>
+                RestTarget.None(),
+
+            RestPolicy.Fixed =>
+                RestTarget.Fixed(
+                    RequireRestValue(
+                        draftRest.Seconds,
+                        nameof(draftRest.Seconds))),
+
+            RestPolicy.NoMoreThan =>
+                RestTarget.NoMoreThan(
+                    RequireRestValue(
+                        draftRest.MaximumSeconds,
+                        nameof(draftRest.MaximumSeconds))),
+
+            RestPolicy.AtLeast =>
+                RestTarget.AtLeast(
+                    RequireRestValue(
+                        draftRest.MinimumSeconds,
+                        nameof(draftRest.MinimumSeconds))),
+
+            RestPolicy.Range =>
+                RestTarget.Range(
+                    RequireRestValue(
+                        draftRest.MinimumSeconds,
+                        nameof(draftRest.MinimumSeconds)),
+                    RequireRestValue(
+                        draftRest.MaximumSeconds,
+                        nameof(draftRest.MaximumSeconds))),
+
+            RestPolicy.AsNeeded =>
+                RestTarget.AsNeeded(),
+
+            RestPolicy.UntilRecovered =>
+                RestTarget.UntilRecovered(),
+
+            _ =>
+                throw new ArgumentOutOfRangeException(
+                    nameof(draftRest.Policy),
+                    draftRest.Policy,
+                    null)
+        };
+    }
+    private static int RequireRestValue(
+        int? value,
+        string propertyName)
+    {
+        return value ?? throw new InvalidOperationException(
+            $"Rest prescription requires {propertyName}.");
     }
 }
