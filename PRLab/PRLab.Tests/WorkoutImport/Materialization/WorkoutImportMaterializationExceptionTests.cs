@@ -137,6 +137,14 @@ public sealed class WorkoutImportMaterializationExceptionTests
     private static WorkoutImportDraft CreateAssociatedBlockDraft(WorkMode mode, params WorkoutStepImportDraft[] steps)
     {
         const string name = "Test block";
+        if (mode == WorkMode.FixedWork)
+        {
+            return new WorkoutImportDraft
+            {
+                Rows = [new() { SourceText = name, SourceReference = "Sheet!E2", Steps = steps }]
+            };
+        }
+
         return new WorkoutImportDraft
         {
             Rows =

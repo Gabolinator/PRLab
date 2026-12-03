@@ -1,4 +1,4 @@
-﻿using FluentAssertions;
+using FluentAssertions;
 using PRLab.Domain;
 using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.Prescription;
@@ -78,10 +78,18 @@ public sealed class LoadTargetTests
         loadTarget.Unit.Should().Be(unit);
     }
 
+    [Fact]
+    public void ExternalLoad_ShouldPreserveAnExplicitZero()
+    {
+        var target = LoadTarget.ExternalLoad(0, LoadUnit.Kilogram);
+        target.Type.Should().Be(LoadTargetType.ExternalLoad);
+        target.Value.Should().Be(0);
+        target.Unit.Should().Be(LoadUnit.Kilogram);
+    }
+
     [Theory]
-    [InlineData(0)]
     [InlineData(-1)]
-    public void ExternalLoad_ShouldThrow_WhenValueIsNotGreaterThanZero(decimal value)
+    public void ExternalLoad_ShouldThrow_WhenValueIsNegative(decimal value)
     {
         var unit = LoadUnit.Kilogram;
 

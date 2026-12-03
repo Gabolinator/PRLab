@@ -785,7 +785,8 @@ public sealed class WorkoutSeedRelationResolver : IWorkoutSeedRelationResolver
                     .ToList(),
                 restBetweenRepeats: ToRestTarget(dto.RestBetweenRepeats)),
 
-            WorkPartitionStrategy.SplitAnyhow => WorkPartitionPrescription.SplitAnyhow(),
+            WorkPartitionStrategy.SplitAnyhow => WorkPartitionPrescription.SplitAnyhow(
+                restBetweenRepeats: ToRestTarget(dto.RestBetweenRepeats)),
 
             WorkPartitionStrategy.Unbroken => WorkPartitionPrescription.Unbroken(),
 

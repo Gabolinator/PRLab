@@ -7,8 +7,7 @@ using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.WorkoutStructure;
 using PRLab.Domain.Utilities.Interface;
-using PRLab.Infrastructure.DB.Context;
-using PRLab.Infrastructure.DB.Helpers;
+using PRLab.Application.WorkoutImport.Model.Semantic;
 
 namespace PRLab.Infrastructure.WorkoutImport.Materialization;
 
@@ -47,7 +46,7 @@ public sealed class WorkoutImportMaterializer(
             LogMaterializationPlan(draft);
 
             var blockFactory =
-                new WorkoutImportBlockFactory(catalogs.Exercises);
+                new WorkoutImportBlockFactory(catalogs);
             
             IReadOnlyList<WorkoutBlock> blocks;
             
@@ -62,7 +61,7 @@ public sealed class WorkoutImportMaterializer(
                     WorkoutImportMaterializationSeverity.Error,
                     exception.Message);
 
-                return Task.FromResult(WorkoutImportMaterializationResult.Failed([issue]));
+                return Task.FromResult(WorkoutImportMaterializationResult.Failed([issue, .. blockFactory.Warnings]));
             }
             catch (NotImplementedException exception)
             {
@@ -71,7 +70,7 @@ public sealed class WorkoutImportMaterializer(
                     WorkoutImportMaterializationSeverity.Error,
                     exception.Message);
 
-                return Task.FromResult(WorkoutImportMaterializationResult.Failed([issue]));
+                return Task.FromResult(WorkoutImportMaterializationResult.Failed([issue, .. blockFactory.Warnings]));
             }
 
             logger.Log(
@@ -87,7 +86,7 @@ public sealed class WorkoutImportMaterializer(
                 "Workout draft materialization is not implemented.");
 
             return Task.FromResult(WorkoutImportMaterializationResult.Failed(
-                [pendingIssue]));
+                [pendingIssue, .. blockFactory.Warnings]));
         }
         catch (Exception exception1)
         {
@@ -109,6 +108,22 @@ public sealed class WorkoutImportMaterializer(
         foreach (var row in draft.Rows)
         {
             ct.ThrowIfCancellationRequested();
+
+            var equipment = row.RowSemanticItems.OfType<WorkoutEquipmentSemantic>().FirstOrDefault();
+            if (equipment is not null)
+            {
+                throw new WorkoutImportMaterializationException(
+                    WorkoutImportMaterializationIssueCode.NotImplemented,
+                    $"Row '{row.SourceReference}' has equipment '{equipment.Name}' with no resolved exercise assignment.");
+            }
+
+            var timeCap = row.RowSemanticItems.OfType<WorkoutTimeCapSemantic>().FirstOrDefault();
+            if (timeCap is not null)
+            {
+                throw new WorkoutImportMaterializationException(
+                    WorkoutImportMaterializationIssueCode.NotImplemented,
+                    $"Row '{row.SourceReference}' has a {timeCap.Seconds}-second time cap that requires segment scheduling.");
+            }
 
             var matchingBlocks =
                 remainingBlockDrafts

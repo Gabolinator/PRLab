@@ -1,4 +1,4 @@
-﻿using PRLab.Domain.Model.Value.Enum.Prescription;
+using PRLab.Domain.Model.Value.Enum.Prescription;
 using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
 
 namespace PRLab.Domain.Model.Value.Prescription.Rest;
@@ -18,6 +18,7 @@ public sealed record RestTarget
         // EF Core
     }
 
+    [System.Text.Json.Serialization.JsonConstructor]
     private RestTarget(
         RestPolicy policy,
         int? seconds,

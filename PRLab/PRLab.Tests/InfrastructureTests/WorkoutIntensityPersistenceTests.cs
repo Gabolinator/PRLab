@@ -8,6 +8,7 @@ using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Domain.Model.Value.Prescription.Work;
 using PRLab.Domain.Model.Value.Prescription.Workout;
 using PRLab.Domain.Model.Value.WorkoutStructure;
@@ -44,6 +45,26 @@ public sealed class WorkoutIntensityPersistenceTests
         Assert.True(segmentTable.FindColumn("IntentTargetIntensityLevel")!.IsNullable);
         Assert.NotNull(stepTable.FindColumn("Prescription"));
         Assert.DoesNotContain(stepTable.Columns, column => column.Name.Contains("Intensity", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void SplitAnyhowUsesTheExistingOptionalPartitionRestJsonMapping()
+    {
+        var options = new DbContextOptionsBuilder<PRLabPgDBContext>()
+            .UseNpgsql("Host=localhost;Database=unused_model_inspection")
+            .Options;
+        using var db = new PRLabPgDBContext(options);
+        var model = db.GetService<IDesignTimeModel>().Model;
+
+        var partition = Assert.Single(
+            model.GetEntityTypes(),
+            entity => entity.ClrType == typeof(WorkPartitionPrescription));
+        var rest = partition.FindNavigation(nameof(WorkPartitionPrescription.RestBetweenRepeats))!;
+        Assert.True(partition.IsMappedToJson());
+        Assert.False(rest.ForeignKey.IsRequiredDependent);
+        Assert.True(rest.TargetEntityType.IsMappedToJson());
+        Assert.NotNull(rest.TargetEntityType.FindProperty(nameof(RestTarget.Seconds)));
+        Assert.NotNull(rest.TargetEntityType.FindProperty(nameof(RestTarget.Policy)));
     }
 
     [Fact]

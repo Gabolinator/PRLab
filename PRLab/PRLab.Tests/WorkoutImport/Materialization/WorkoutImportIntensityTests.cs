@@ -15,7 +15,7 @@ public sealed class WorkoutImportIntensityTests
     public void ExplicitSegmentIntensityTakesPrecedenceOverInheritedBlockIntensity()
     {
         var catalogs = WorkoutImportTestCatalogs.CreateEmpty();
-        var factory = new WorkoutImportBlockFactory(catalogs.Exercises);
+        var factory = new WorkoutImportBlockFactory(catalogs);
         var explicitIntensity = TargetIntensity.CaloriesPerHour(650);
         var draftBlock = new WorkoutBlockImportDraft
         {

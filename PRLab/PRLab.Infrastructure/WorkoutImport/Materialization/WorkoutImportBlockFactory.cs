@@ -1,17 +1,18 @@
-using PRLab.Application.Models.DB.Seeding.Catalog;
+using PRLab.Application.WorkoutImport.Context;
 using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
+using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription.Intensity;
 using PRLab.Domain.Model.Value.Prescription.Load;
 using PRLab.Domain.Model.Value.Prescription.Work;
-using PRLab.Infrastructure.WorkoutImport.Diagnostics;
+using PRLab.Application.WorkoutImport.Model.Materialization;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Domain.Model.Value.Prescription.Workout;
 using PRLab.Domain.Model.Value.WorkoutStructure;
@@ -20,8 +21,12 @@ using PRLab.Domain.Model.Value.WorkoutValue;
 namespace PRLab.Infrastructure.WorkoutImport.Materialization;
 
 internal sealed class WorkoutImportBlockFactory(
-    ExerciseSeedCatalog exerciseCatalog)
+    WorkoutImportCatalogs catalogs)
 {
+    private readonly List<WorkoutImportMaterializationIssue> warnings = [];
+
+    public IReadOnlyList<WorkoutImportMaterializationIssue> Warnings => warnings;
+
     public WorkoutBlock CreateFromDraftRows(
         IReadOnlyList<WorkoutImportRowDraft> draftRows,
         User user)
@@ -150,8 +155,8 @@ internal sealed class WorkoutImportBlockFactory(
         WorkoutSegmentImportDraft draftSegment,
         TargetIntensity? defaultIntensity = null)
     {
-        var workMode =
-            ResolveWorkMode(draftSegment);
+        var workMode = ResolveWorkMode(draftSegment);
+        ValidateScheduling(draftSegment, workMode);
 
         var workIntent =
             draftSegment.WorkIntent ?? WorkIntent.Normal;
@@ -187,18 +192,21 @@ internal sealed class WorkoutImportBlockFactory(
                 $"Row '{draftRow.SourceReference}' has no executable steps.");
         }
 
-        var name = ResolveRowSegmentName(draftRow);
+        if (draftRow.WorkWindows.Count > 0)
+        {
+            throw new WorkoutImportMaterializationException(
+                WorkoutImportMaterializationIssueCode.InvalidSegment,
+                $"Row '{draftRow.SourceReference}' has a work window without an associated segment draft.");
+        }
 
-        var segment = WorkoutBlockSegment.FixedWork(
-            blockId,
-            name,
-            sequence,
-            WorkIntent.Normal,
-            null);
+        var segmentDraft = new WorkoutSegmentImportDraft
+        {
+            Name = ResolveRowSegmentName(draftRow),
+            WorkMode = WorkMode.FixedWork,
+            Steps = draftRow.Steps
+        };
 
-        AddSteps(segment, draftRow.Steps);
-
-        return segment;
+        return CreateSegmentFromDraft(blockId, sequence, segmentDraft);
     }
 
     private static WorkoutBlockSegment CreateSegment(
@@ -217,7 +225,11 @@ internal sealed class WorkoutImportBlockFactory(
                     draftSegment.Name,
                     sequence,
                     workIntent,
-                    intensity),
+                    intensity,
+                    scoreType: draftSegment.ScoreType ?? WorkoutScoreType.Completed,
+                    restAfterSegment: draftSegment.RestAfterSegmentSeconds is { } restSeconds
+                        ? CreateRestTarget(new WorkoutRestImportDraft { Policy = RestPolicy.Fixed, Seconds = restSeconds }, draftSegment.Name)
+                        : null),
 
             WorkMode.ForTime =>
                 throw new NotImplementedException(
@@ -256,7 +268,7 @@ internal sealed class WorkoutImportBlockFactory(
              sequence++)
         {
             var step = CreateStepFromDraft(
-                segment.Id,
+                segment,
                 sequence + 1,
                 orderedSteps[sequence]);
 
@@ -265,7 +277,7 @@ internal sealed class WorkoutImportBlockFactory(
     }
 
     private WorkoutBlockSegmentStep CreateStepFromDraft(
-        WorkoutBlockSegmentId segmentId,
+        WorkoutBlockSegment segment,
         int sequence,
         WorkoutStepImportDraft draftStep)
     {
@@ -273,19 +285,19 @@ internal sealed class WorkoutImportBlockFactory(
         {
             WorkoutStepKind.Exercise =>
                 CreateExerciseStep(
-                    segmentId,
+                    segment,
                     sequence,
                     draftStep),
 
             WorkoutStepKind.Rest =>
                 CreateRestStep(
-                    segmentId,
+                    segment.Id,
                     sequence,
                     draftStep),
 
             WorkoutStepKind.Instruction =>
                 CreateInstructionStep(
-                    segmentId,
+                    segment.Id,
                     sequence,
                     draftStep),
 
@@ -297,7 +309,7 @@ internal sealed class WorkoutImportBlockFactory(
     }
 
     private WorkoutBlockSegmentStep CreateExerciseStep(
-        WorkoutBlockSegmentId segmentId,
+        WorkoutBlockSegment segment,
         int sequence,
         WorkoutStepImportDraft draftStep)
     {
@@ -310,11 +322,22 @@ internal sealed class WorkoutImportBlockFactory(
 
         var exercise = ResolveExercise(exerciseId, draftStep);
 
-        var prescription =
-            CreateWorkoutStepPrescriptionFromDraft(draftStep);
+        WorkoutImportExerciseConfiguration.Validate(draftStep, exercise, catalogs.Equipment);
+        var prescription = CreateWorkoutStepPrescriptionFromDraft(draftStep, segment.Intent.WorkIntent);
+        if (draftStep.Cadence?.Type.HasFlag(WorkoutCadenceType.SelfPaced) == true)
+        {
+            var warning = new WorkoutImportMaterializationIssue(
+                WorkoutImportMaterializationIssueCode.NotImplemented,
+                WorkoutImportMaterializationSeverity.Warning,
+                $"'{exercise.Name}': the domain uses unscheduled timing and cannot store explicit self-paced intent.");
+            if (!warnings.Contains(warning))
+            {
+                warnings.Add(warning);
+            }
+        }
 
         return WorkoutBlockSegmentStep.NewExerciseStep(
-            segmentId,
+            segment.Id,
             exercise,
             sequence,
             prescription,
@@ -343,6 +366,13 @@ internal sealed class WorkoutImportBlockFactory(
         int sequence,
         WorkoutStepImportDraft draftStep)
     {
+        if (draftStep.Partition is not null || draftStep.Execution is not null || draftStep.Cadence is not null)
+        {
+            throw new WorkoutImportMaterializationException(
+                WorkoutImportMaterializationIssueCode.NotImplemented,
+                $"Instruction '{draftStep.SourceText}' has structured work or execution information with no resolved exercise assignment.");
+        }
+
         if (string.IsNullOrWhiteSpace(draftStep.Notes))
         {
             throw new WorkoutImportMaterializationException(
@@ -397,36 +427,22 @@ internal sealed class WorkoutImportBlockFactory(
             : null;
 
     private static WorkoutStepPrescription CreateWorkoutStepPrescriptionFromDraft(
-        WorkoutStepImportDraft draftStep)
+        WorkoutStepImportDraft draftStep,
+        WorkIntent segmentIntent)
     {
-        if (draftStep.Cadence?.IntervalSeconds is not null)
-        {
-            throw new NotImplementedException(
-                $"Interval scheduling for '{draftStep.SourceText}' is not implemented.");
-        }
-
         try
         {
             var partition = draftStep.Partition;
             var partitionRest = partition?.RestBetweenRepeats;
             var rest = partitionRest is null ? null : CreateRestTarget(partitionRest, draftStep.SourceText);
-            var notes = draftStep.Notes;
-            if (partition?.Strategy == WorkPartitionStrategy.SplitAnyhow && rest is not null)
-            {
-                // The domain does not store structured rest for split-anyhow partitions.
-                var restCue = WorkoutImportSemanticLog.FormatRest(partitionRest!);
-                notes = string.Join("\n", new[] { notes, $"Between partitions: {restCue}" }.OfType<string>());
-            }
-
             return WorkoutStepPrescription.New(
                 workTarget: CreateWorkTarget(draftStep.Work),
-                loadTarget: CreateLoadTarget(draftStep.Load),
+                loadTarget: CreateExerciseLoadTarget(draftStep),
                 restAfterStep: draftStep.Rest is null ? null : CreateRestTarget(draftStep.Rest, draftStep.SourceText),
                 partition: partition is null ? null : CreateWorkPartition(partition, rest, draftStep.SourceText),
                 intentOverride: draftStep.Rate is { } rate
-                    ? WorkIntentPrescription.New(WorkIntent.Normal, rate.ToTargetIntensity())
-                    : null,
-                notes: notes);
+                    ? WorkIntentPrescription.New(segmentIntent, CreateRateIntensity(rate))
+                    : null);
         }
         catch (ArgumentException exception)
         {
@@ -437,11 +453,72 @@ internal sealed class WorkoutImportBlockFactory(
         }
     }
 
+    private static void ValidateScheduling(WorkoutSegmentImportDraft segment, WorkMode mode)
+    {
+        var intervalStep = segment.Steps.FirstOrDefault(step =>
+            step.Cadence?.IntervalSeconds is not null ||
+            step.Cadence?.Type.HasFlag(WorkoutCadenceType.FixedInterval) == true);
+        if (intervalStep is not null || segment.IntervalSeconds.HasValue || segment.IntervalScope.HasValue)
+        {
+            throw new NotImplementedException(
+                $"Interval scheduling for '{intervalStep?.SourceText ?? segment.Name}' is not implemented.");
+        }
+
+        if (mode == WorkMode.FixedWork && (segment.TimeCapSeconds.HasValue || segment.WorkWindowSeconds.HasValue))
+        {
+            throw new WorkoutImportMaterializationException(
+                WorkoutImportMaterializationIssueCode.InvalidSegment,
+                $"Fixed work segment '{segment.Name}' has an incompatible time cap or work window.");
+        }
+    }
+
+    private static TargetIntensity CreateRateIntensity(WorkoutRateImportDraft rate) =>
+        (rate.Metric, rate.Period) switch
+        {
+            (WorkoutRateMetric.Calories, WorkoutRatePeriod.Hour) => rate.ToTargetIntensity(),
+            _ => throw new WorkoutImportMaterializationException(
+                WorkoutImportMaterializationIssueCode.NotImplemented,
+                $"No domain intensity mapping exists for {rate.Metric} per {rate.Period}.")
+        };
+
+    private static LoadTarget? CreateExerciseLoadTarget(WorkoutStepImportDraft step)
+    {
+        var flags =
+            step.Attributes
+                .Where(attribute => attribute.Type == WorkoutImportAttributeType.AddedLoad)
+                .Select(attribute => attribute.Value)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+        if (flags.Length == 0)
+        {
+            return CreateLoadTarget(step.Load);
+        }
+
+        if (flags.Length != 1 || !bool.TryParse(flags[0], out var addedLoad) || addedLoad && step.Load is null)
+        {
+            throw new ArgumentException("An added load requires an unambiguous weight and unit.");
+        }
+
+        return addedLoad && step.Load is { } load
+            ? LoadTarget.AddedBodyWeightLoad(load.Value, RequireWeightUnit(load))
+            : CreateLoadTarget(step.Load);
+    }
+
     private static WorkTarget? CreateWorkTarget(WorkoutWorkImportDraft? work) =>
-        work is null ? null : WorkTarget.New(work.Value, work.TargetType, work.Scope);
+        work switch
+        {
+            null => null,
+            { SetCount: not null and not 1 } => throw new ArgumentException("Set count must be resolved into a partition or schedule."),
+            _ => WorkTarget.New(work.Value, work.TargetType, work.Scope)
+        };
 
     private static LoadTarget? CreateLoadTarget(WorkoutLoadImportDraft? load) =>
-        load is null ? null : LoadTarget.ExternalLoad(load.Value, load.Unit);
+        load is null ? null : LoadTarget.ExternalLoad(load.Value, RequireWeightUnit(load));
+
+    private static LoadUnit RequireWeightUnit(WorkoutLoadImportDraft load) =>
+        load.Unit is LoadUnit.Kilogram or LoadUnit.Pound
+            ? load.Unit
+            : throw new ArgumentException($"Import load unit '{load.Unit}' is not an absolute weight unit.");
 
     private static WorkPartitionPrescription CreateWorkPartition(
         WorkoutWorkPartitionImportDraft partition,
@@ -449,22 +526,26 @@ internal sealed class WorkoutImportBlockFactory(
         string sourceText) =>
         partition.Strategy switch
         {
-            WorkPartitionStrategy.Repeated => WorkPartitionPrescription.Repeated(
+            WorkPartitionStrategy.Repeated when partition.RepeatDetails.Count == 0 => WorkPartitionPrescription.Repeated(
                 partition.RepeatCount ?? throw new ArgumentException("Repeated work requires a repeat count."),
                 rest),
-            WorkPartitionStrategy.SplitAnyhow => WorkPartitionPrescription.SplitAnyhow(),
-            WorkPartitionStrategy.Unbroken => WorkPartitionPrescription.Unbroken(),
-            WorkPartitionStrategy.VariableRepeats => WorkPartitionPrescription.VariableRepeats(
+            WorkPartitionStrategy.SplitAnyhow when HasNoRepeatData(partition) => WorkPartitionPrescription.SplitAnyhow(rest),
+            WorkPartitionStrategy.Unbroken when HasNoRepeatData(partition) && rest is null => WorkPartitionPrescription.Unbroken(),
+            WorkPartitionStrategy.VariableRepeats when partition.RepeatCount is null ||
+                partition.RepeatCount == partition.RepeatDetails.Count => WorkPartitionPrescription.VariableRepeats(
                 partition.RepeatDetails.Select((repeat, index) => WorkRepeatPrescription.New(
                     index + 1,
                     workTarget: CreateWorkTarget(repeat.Work),
                     loadTarget: CreateLoadTarget(repeat.Load),
-                    targetIntensity: repeat.Rate?.ToTargetIntensity(),
+                    targetIntensity: repeat.Rate is { } rate ? CreateRateIntensity(rate) : null,
                     restAfterRepeat: repeat.RestAfterRepeat is null ? null : CreateRestTarget(repeat.RestAfterRepeat, sourceText),
                     notes: repeat.Notes)).ToArray(),
                 rest),
-            _ => throw new ArgumentOutOfRangeException(nameof(partition.Strategy), partition.Strategy, null)
+            _ => throw new ArgumentException($"Invalid repeat data for partition strategy '{partition.Strategy}'.")
         };
+
+    private static bool HasNoRepeatData(WorkoutWorkPartitionImportDraft partition) =>
+        partition.RepeatCount is null && partition.RepeatDetails.Count == 0;
 
     private static RestTarget CreateRestTarget(WorkoutRestImportDraft draftRest, string sourceText)
     {
@@ -541,7 +622,7 @@ internal sealed class WorkoutImportBlockFactory(
     {
         try
         {
-            return exerciseCatalog.GetRequiredById(exerciseId);
+            return catalogs.Exercises.GetRequiredById(exerciseId);
         }
         catch (InvalidOperationException exception)
         {

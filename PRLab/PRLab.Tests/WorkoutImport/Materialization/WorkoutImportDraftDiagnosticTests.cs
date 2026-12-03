@@ -3,6 +3,7 @@ using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
+using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
 using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
@@ -110,6 +111,53 @@ public sealed class WorkoutImportDraftDiagnosticTests
         Assert.DoesNotContain("Matched:", diagnostic);
         Assert.DoesNotContain("Equipment:", diagnostic);
         Assert.DoesNotContain("Unconsumed:", diagnostic);
+    }
+
+    [Fact]
+    public void ShowsResolvedExecutionEquipmentTimingAndStructuredRestAsDraftData()
+    {
+        var step = CreateExerciseStep(ExerciseId.New(), "Shoulder Press", 45, load: 15) with
+        {
+            Partition = new WorkoutWorkPartitionImportDraft
+            {
+                Strategy = WorkPartitionStrategy.SplitAnyhow,
+                RestBetweenRepeats = new WorkoutRestImportDraft { Policy = RestPolicy.AtLeast, MinimumSeconds = 120 }
+            },
+            Cadence = WorkoutCadenceImportDraft.Create(null, true),
+            Execution = WorkoutExecutionImportDraft.Create(
+                new WorkoutHoldImportDraft { DurationSeconds = 5, Scope = WorkoutExecutionScope.Rep },
+                new WorkoutPauseImportDraft { Position = WorkoutPausePosition.Top }),
+            Attributes =
+            [
+                new() { Type = WorkoutImportAttributeType.Equipment, Value = "Dumbbell" },
+                new() { Type = WorkoutImportAttributeType.EquipmentQuantity, Value = "2" },
+                new() { Type = WorkoutImportAttributeType.EquipmentRelation, Value = "On" },
+                new() { Type = WorkoutImportAttributeType.EquipmentHeight, Value = "61" },
+                new() { Type = WorkoutImportAttributeType.EquipmentUnit, Value = "cm" },
+                new() { Type = WorkoutImportAttributeType.MovementQuality, Value = "Speed" }
+            ],
+            Notes = "Note splits"
+        };
+        var draft = new WorkoutImportDraft
+        {
+            Rows = [CreateRow(1, "Sheet!E2", []) with { Steps = [step] }]
+        };
+
+        var diagnostic = WorkoutImportDraftDiagnosticFormatter.Format(draft);
+        Assert.Contains("Shoulder Press · 45 reps @ 15 kg", diagnostic);
+        Assert.Contains("Work partition: SplitAnyhow", diagnostic);
+        Assert.Contains("Rest between partitions: minimum 2 min (120 s)", diagnostic);
+        Assert.Contains("Timing: Self-paced", diagnostic);
+        Assert.DoesNotContain("Cadence placement: UNRESOLVED", diagnostic);
+        Assert.Contains("Execution: Paused at Top", diagnostic);
+        Assert.Contains("Hold: 5 s per rep", diagnostic);
+        Assert.Contains("Equipment: Dumbbell", diagnostic);
+        Assert.Contains("Equipment quantity: 2", diagnostic);
+        Assert.Contains("Equipment configuration: On", diagnostic);
+        Assert.Contains("Equipment height: 61", diagnostic);
+        Assert.Contains("Equipment unit: cm", diagnostic);
+        Assert.Contains("Movement quality: Speed", diagnostic);
+        Assert.Contains("Notes: Note splits", diagnostic);
     }
 
     [Fact]

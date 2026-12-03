@@ -131,6 +131,11 @@ public static class WorkoutImportDraftDiagnosticFormatter
             AppendLine(message, "    ", $"Segment interval: {interval} s · Scope: {scope}");
         }
 
+        if (segment.RestAfterSegmentSeconds is { } rest)
+        {
+            AppendLine(message, "    ", $"Rest after segment: {FormatDuration(rest)}");
+        }
+
         AppendLine(message, "    ", $"Draft step count: {segment.Steps.Count}");
         for (var index = 0; index < segment.Steps.Count; index++)
         {
@@ -146,7 +151,7 @@ public static class WorkoutImportDraftDiagnosticFormatter
                 .Where(group => group.Select(step => step.Load).Distinct().Skip(1).Any());
         foreach (var series in repeatedSources)
         {
-            AppendLine(message, "    ", $"{series.First().ExerciseName ?? "Exercise"} load series: {series.Count()} draft steps · Domain strategy: UNRESOLVED");
+            AppendLine(message, "    ", $"{series.First().ExerciseName ?? "Exercise"} load series: {series.Count()} draft steps");
         }
     }
 
@@ -249,9 +254,19 @@ public static class WorkoutImportDraftDiagnosticFormatter
         {
             var repeats = partition.RepeatCount is { } count ? $"{count} repeats" : null;
             var rest = partition.RestBetweenRepeats is { } between
-                ? $"Between partitions · {WorkoutImportSemanticLog.FormatRest(between)}"
+                ? FormatPlacedRest("Rest between partitions", between)
                 : null;
             AppendLine(message, indent, JoinDetails($"Work partition: {partition.Strategy}", repeats, rest));
+            for (var index = 0; index < partition.RepeatDetails.Count; index++)
+            {
+                var repeat = partition.RepeatDetails[index];
+                var repeatRest = repeat.RestAfterRepeat is { } afterRepeat ? FormatPlacedRest("Rest after repeat", afterRepeat) : null;
+                AppendLine(message, indent, JoinDetails(
+                    $"Repeat #{index + 1}",
+                    DescribePrescription(repeat.Work, repeat.Load, repeat.Rate),
+                    repeatRest,
+                    repeat.Notes));
+            }
         }
 
         if (step.Work?.SetCount is > 1 and var sets)
@@ -262,16 +277,61 @@ public static class WorkoutImportDraftDiagnosticFormatter
         if (step.Cadence is { } cadence)
         {
             var interval = cadence.IntervalSeconds is { } seconds ? $"Every {seconds} s" : null;
-            var selfPaced = cadence.Type.HasFlag(WorkoutCadenceType.SelfPaced) ? "Self-paced" : null;
-            AppendLine(message, indent, JoinDetails("Cadence placement: UNRESOLVED", interval, selfPaced));
+            if (interval is not null || cadence.Type.HasFlag(WorkoutCadenceType.FixedInterval))
+            {
+                AppendLine(message, indent, JoinDetails("Cadence placement: UNRESOLVED", interval));
+            }
+
+            if (cadence.Type.HasFlag(WorkoutCadenceType.SelfPaced))
+            {
+                AppendLine(message, indent, "Timing: Self-paced");
+            }
+        }
+
+        if (step.StepKind == WorkoutStepKind.Exercise && step.Rest is { } afterStep)
+        {
+            AppendLine(message, indent, FormatPlacedRest("Rest after step", afterStep));
+        }
+
+        if (step.Execution?.Pause is { } pause)
+        {
+            AppendLine(message, indent, $"Execution: {WorkoutImportSemanticLog.FormatPause(pause)}");
+        }
+
+        if (step.Execution?.Hold is { } hold)
+        {
+            AppendLine(message, indent, WorkoutImportSemanticLog.FormatHold(hold));
+        }
+
+        foreach (var attribute in step.Attributes)
+        {
+            var label = attribute.Type switch
+            {
+                WorkoutImportAttributeType.MovementQuality => "Movement quality",
+                WorkoutImportAttributeType.EquipmentQuantity => "Equipment quantity",
+                WorkoutImportAttributeType.EquipmentRelation => "Equipment configuration",
+                WorkoutImportAttributeType.EquipmentHeight => "Equipment height",
+                WorkoutImportAttributeType.EquipmentUnit => "Equipment unit",
+                _ => attribute.Type.ToString()
+            };
+            AppendLine(message, indent, $"{label}: {attribute.Value}");
+        }
+
+        if (!string.IsNullOrWhiteSpace(step.Notes))
+        {
+            AppendLine(message, indent, $"Notes: {step.Notes}");
         }
     }
+
+    private static string FormatPlacedRest(string label, WorkoutRestImportDraft rest) =>
+        WorkoutImportSemanticLog.FormatRest(rest, label);
 
     private static string DescribeStep(WorkoutStepImportDraft step)
     {
         var exercise = step.StepKind == WorkoutStepKind.Exercise ? step.ExerciseName ?? "Exercise identity: UNRESOLVED" : null;
-        var rest = step.Rest?.Seconds is { } seconds ? FormatDuration(seconds)
-            : step.Rest?.MinimumSeconds is { } minimum ? $"minimum {FormatDuration(minimum)}" : null;
+        var rest = step.StepKind == WorkoutStepKind.Rest && step.Rest is { } target
+            ? WorkoutImportSemanticLog.FormatRest(target)
+            : null;
         return JoinDetails(step.StepKind.ToString(), exercise, DescribePrescription(step.Work, step.Load, step.Rate), rest);
     }
 

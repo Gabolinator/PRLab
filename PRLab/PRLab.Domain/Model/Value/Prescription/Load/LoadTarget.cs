@@ -1,4 +1,4 @@
-﻿using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 
@@ -21,6 +21,7 @@ public sealed record LoadTarget
         // EF Core
     }
 
+    [System.Text.Json.Serialization.JsonConstructor]
     private LoadTarget(
         decimal? value,
         LoadTargetType type,
@@ -130,7 +131,7 @@ public sealed record LoadTarget
         LoadReference? loadReference,
         int? referenceRepMax)
     {
-        ValidateValue(value);
+        ValidateValue(value, type);
         ValidateReferenceRepMax(referenceRepMax);
 
         switch (type)
@@ -271,9 +272,14 @@ public sealed record LoadTarget
         }
     }
 
-    private static void ValidateValue(decimal? value)
+    private static void ValidateValue(decimal? value, LoadTargetType type)
     {
-        if (value.HasValue && value.Value <= 0)
+        if (type == LoadTargetType.ExternalLoad && value < 0)
+        {
+            throw new ArgumentException("External load cannot be negative.", nameof(value));
+        }
+
+        if (type != LoadTargetType.ExternalLoad && value <= 0)
         {
             throw new ArgumentException("Load target value must be greater than zero.", nameof(value));
         }

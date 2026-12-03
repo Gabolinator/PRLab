@@ -81,20 +81,20 @@ internal static class WorkoutImportSemanticLog
         return FormattableString.Invariant($"{load.Value} {unit}");
     }
 
-    public static string FormatRest(WorkoutRestImportDraft rest) =>
+    public static string FormatRest(WorkoutRestImportDraft rest, string label = "Rest") =>
         rest.Policy switch
         {
-            RestPolicy.Fixed => $"Rest: {FormatDuration(rest.Seconds!.Value)}",
-            RestPolicy.AtLeast => $"Rest: minimum {FormatDuration(rest.MinimumSeconds!.Value)}",
-            RestPolicy.NoMoreThan => $"Rest: maximum {FormatDuration(rest.MaximumSeconds!.Value)}",
-            RestPolicy.Range => $"Rest: {FormatDuration(rest.MinimumSeconds!.Value)} to {FormatDuration(rest.MaximumSeconds!.Value)}",
-            _ => $"Rest: {rest.Policy}"
+            RestPolicy.Fixed => $"{label}: {FormatDuration(rest.Seconds!.Value)}",
+            RestPolicy.AtLeast => $"{label}: minimum {FormatDuration(rest.MinimumSeconds!.Value)}",
+            RestPolicy.NoMoreThan => $"{label}: maximum {FormatDuration(rest.MaximumSeconds!.Value)}",
+            RestPolicy.Range => $"{label}: {FormatDuration(rest.MinimumSeconds!.Value)} to {FormatDuration(rest.MaximumSeconds!.Value)}",
+            _ => $"{label}: {rest.Policy}"
         };
 
     private static string FormatCadence(WorkoutCadenceImportDraft? cadence) =>
         cadence?.IntervalSeconds is { } interval ? $"Every: {interval} s" : "Timing: Self-paced";
 
-    private static string FormatHold(WorkoutHoldImportDraft hold)
+    public static string FormatHold(WorkoutHoldImportDraft hold)
     {
         var scope = hold.Scope switch
         {
@@ -106,8 +106,11 @@ internal static class WorkoutImportSemanticLog
         return $"Hold: {hold.DurationSeconds} s{scope}";
     }
 
-    private static string FormatPause(WorkoutPauseImportDraft pause) =>
-        pause.Position is { } position ? $"Paused at {position}" : "Paused";
+    public static string FormatPause(WorkoutPauseImportDraft pause)
+    {
+        var position = pause.Position is { } knownPosition ? $"Paused at {knownPosition}" : "Paused";
+        return pause.DurationSeconds is { } seconds ? $"{position} · {FormatDuration(seconds)}" : position;
+    }
 
     public static string FormatRate(WorkoutRateImportDraft rate)
     {

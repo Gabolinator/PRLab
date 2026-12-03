@@ -1,4 +1,4 @@
-﻿using PRLab.Domain.Model.Value.Enum.Prescription.Work;
+using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 
 namespace PRLab.Domain.Model.Value.Prescription.Work;
@@ -64,11 +64,12 @@ public sealed record WorkPartitionPrescription
             repeatDetails);
     }
 
-    public static WorkPartitionPrescription SplitAnyhow()
+    public static WorkPartitionPrescription SplitAnyhow(RestTarget? restBetweenRepeats = null)
     {
         return new WorkPartitionPrescription(
             WorkPartitionStrategy.SplitAnyhow,
-            null);
+            null,
+            restBetweenRepeats);
     }
 
     public static WorkPartitionPrescription Unbroken()
@@ -100,12 +101,17 @@ public sealed record WorkPartitionPrescription
                 break;
 
             case WorkPartitionStrategy.SplitAnyhow:
+                ValidateNoRepeatData(strategy, repeatCount, repeatDetails);
+                break;
             case WorkPartitionStrategy.Unbroken:
-                ValidateNoRepeatData(
-                    strategy,
-                    repeatCount,
-                    restBetweenRepeats,
-                    repeatDetails);
+                if (restBetweenRepeats is not null)
+                {
+                    throw new ArgumentException(
+                        $"{strategy} partition should not define rest between repeats.",
+                        nameof(restBetweenRepeats));
+                }
+
+                ValidateNoRepeatData(strategy, repeatCount, repeatDetails);
                 break;
 
             default:
@@ -185,7 +191,6 @@ public sealed record WorkPartitionPrescription
     private static void ValidateNoRepeatData(
         WorkPartitionStrategy strategy,
         int? repeatCount,
-        RestTarget? restBetweenRepeats,
         IReadOnlyList<WorkRepeatPrescription> repeatDetails)
     {
         if (repeatCount.HasValue)
@@ -193,13 +198,6 @@ public sealed record WorkPartitionPrescription
             throw new ArgumentException(
                 $"{strategy} partition should not define a repeat count.",
                 nameof(repeatCount));
-        }
-
-        if (restBetweenRepeats is not null)
-        {
-            throw new ArgumentException(
-                $"{strategy} partition should not define rest between repeats.",
-                nameof(restBetweenRepeats));
         }
 
         if (repeatDetails.Count > 0)

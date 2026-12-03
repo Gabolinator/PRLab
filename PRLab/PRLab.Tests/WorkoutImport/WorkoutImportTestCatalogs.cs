@@ -8,14 +8,18 @@ namespace PRLab.Tests.WorkoutImport;
 
 internal static class WorkoutImportTestCatalogs
 {
-    public static WorkoutImportCatalogs CreateEmpty() =>
+    public static WorkoutImportCatalogs CreateEmpty() => Create();
+
+    public static WorkoutImportCatalogs Create(
+        IReadOnlyCollection<Exercise>? exercises = null,
+        IReadOnlyCollection<Equipment>? equipment = null) =>
         new(
             new ExerciseSeedCatalog(new EntityCatalog<ExerciseId, Exercise>(
-                [],
+                exercises ?? [],
                 exercise => exercise.Id,
                 exercise => exercise.NameKey)),
             new EquipmentSeedCatalog(new EntityCatalog<EquipmentId, Equipment>(
-                [],
+                equipment ?? [],
                 item => item.Id,
                 item => item.NameKey)));
 }

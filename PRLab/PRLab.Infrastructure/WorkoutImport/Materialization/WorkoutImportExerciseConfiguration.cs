@@ -1,0 +1,93 @@
+using PRLab.Application.Models.DB.Seeding.Catalog;
+using PRLab.Application.WorkoutImport.Exceptions;
+using PRLab.Application.WorkoutImport.Model.Draft;
+using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
+using PRLab.Application.WorkoutImport.Value.Enum;
+using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Value.Enum.Movement;
+using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
+using PRLab.Domain.Model.Value.Enum.Prescription.Work;
+using PRLab.Domain.Model.Value.Identifier;
+
+namespace PRLab.Infrastructure.WorkoutImport.Materialization;
+
+internal static class WorkoutImportExerciseConfiguration
+{
+    public static void Validate(
+        WorkoutStepImportDraft step,
+        Exercise exercise,
+        EquipmentSeedCatalog equipmentCatalog)
+    {
+        var unsupported = new List<string>();
+        if (step.Execution?.Pause is { } pause && !HasIntrinsicPause(exercise, pause))
+        {
+            unsupported.Add(pause.Position is { } position ? $"pause at {position}" : "pause with unspecified position");
+        }
+
+        if (step.Execution?.Hold is { } hold && !HasIntrinsicHold(exercise, hold))
+        {
+            unsupported.Add($"{hold.DurationSeconds}s hold ({hold.Scope} scope)");
+        }
+
+        foreach (var attribute in step.Attributes)
+        {
+            if (!IsRepresented(attribute, step, exercise, equipmentCatalog))
+            {
+                unsupported.Add($"{attribute.Type} = {attribute.Value}");
+            }
+        }
+
+        if (unsupported.Count > 0)
+        {
+            throw new WorkoutImportMaterializationException(
+                WorkoutImportMaterializationIssueCode.NotImplemented,
+                $"'{exercise.Name}' requires workout-specific execution or configuration that cannot be represented: " +
+                $"{string.Join(", ", unsupported)}.");
+        }
+    }
+
+    private static bool IsRepresented(
+        WorkoutImportAttributeAssignment attribute,
+        WorkoutStepImportDraft step,
+        Exercise exercise,
+        EquipmentSeedCatalog equipmentCatalog) =>
+        attribute.Type switch
+        {
+            WorkoutImportAttributeType.AddedLoad => true,
+            WorkoutImportAttributeType.DistanceUnit => step.Work?.TargetType == WorkTargetType.DistanceMeters,
+            WorkoutImportAttributeType.Technique => HasNamedTechnique(exercise, attribute.Value),
+            WorkoutImportAttributeType.MovementQuality when attribute.Value.Equals("Paused", StringComparison.OrdinalIgnoreCase) =>
+                step.Execution?.Pause is not null,
+            WorkoutImportAttributeType.PausePosition => step.Execution?.Pause?.Position?.ToString()
+                .Equals(attribute.Value, StringComparison.OrdinalIgnoreCase) == true,
+            WorkoutImportAttributeType.Equipment =>
+                equipmentCatalog.TryGetByName(attribute.Value, out var equipment) && equipment is not null &&
+                RequiresEquipment(exercise, equipment.Id),
+            _ => false
+        };
+
+    private static bool HasNamedTechnique(Exercise exercise, string technique) =>
+        exercise.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Contains(technique, StringComparer.OrdinalIgnoreCase);
+
+    private static bool RequiresEquipment(Exercise exercise, EquipmentId equipmentId) =>
+        exercise.Steps.Any(step => step.Movement?.EquipmentRequirements
+            .Where(requirement => requirement.Kind == EquipmentRequirementKind.RequiredGroup)
+            .GroupBy(requirement => requirement.GroupKey)
+            .Any(group => group.All(requirement => requirement.EquipmentId == equipmentId)) == true);
+
+    private static bool HasIntrinsicPause(Exercise exercise, WorkoutPauseImportDraft pause) =>
+        pause.Position == WorkoutPausePosition.Top &&
+        pause.Scope is WorkoutExecutionScope.Exercise or WorkoutExecutionScope.Rep &&
+        exercise.Steps.Count > 0 &&
+        exercise.Steps.All(step =>
+            pause.DurationSeconds is { } duration
+                ? step.ExecutionDetails?.TopPauseSeconds == duration
+                : step.ExecutionDetails is { TopPauseSeconds: > 0 } or { TopIntent: RepPhaseExecutionIntent.Paused });
+
+    private static bool HasIntrinsicHold(Exercise exercise, WorkoutHoldImportDraft hold) =>
+        hold.Position == WorkoutPausePosition.Top && hold.Scope == WorkoutExecutionScope.Rep &&
+        exercise.Steps.Count > 0 &&
+        exercise.Steps.All(step => step.ExecutionDetails is { TopIntent: RepPhaseExecutionIntent.IsometricHold } details &&
+            details.TopPauseSeconds == hold.DurationSeconds);
+}

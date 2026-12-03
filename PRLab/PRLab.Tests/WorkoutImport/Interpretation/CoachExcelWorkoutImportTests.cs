@@ -22,6 +22,10 @@ using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
 using PRLab.Infrastructure.WorkoutImport.Extraction.Excel.Model;
 using PRLab.Infrastructure.WorkoutImport.Interpretation.CoachExcel;
 using PRLab.Infrastructure.WorkoutImport.Profile;
+using PRLab.Infrastructure.WorkoutImport.Materialization;
+using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Value.Prescription.Rest;
+using PRLab.Domain.Model.Value.Prescription.Work;
 
 namespace PRLab.Tests.WorkoutImport.Interpretation;
 
@@ -394,11 +398,13 @@ public sealed class CoachExcelWorkoutImportTests
     [Fact]
     public async Task ResolvesSplitAnyhowWithMinimumRestIntoOneExerciseStep()
     {
+        var exercise = Exercise.NewBuiltIn("Strict Pull Up", "Strict pull-up");
+        var reference = Reference(exercise.Name, WorkTargetType.Repetitions) with { Id = exercise.Id };
         var draft = await ImportAsync(
-            "pull up",
+            "strict pull up",
             "25 split anyhow, note splits, 2'+ rest",
             null,
-            [Reference("Pull Up", WorkTargetType.Repetitions)]);
+            [reference]);
         var row = Assert.Single(draft.Rows);
         var step = Assert.Single(row.Steps);
 
@@ -410,6 +416,31 @@ public sealed class CoachExcelWorkoutImportTests
         Assert.Equal(
             new WorkoutRestImportDraft { Policy = RestPolicy.AtLeast, MinimumSeconds = 120 },
             step.Partition?.RestBetweenRepeats);
+
+        var factory = new WorkoutImportBlockFactory(WorkoutImportTestCatalogs.Create([exercise]));
+        var block = factory.CreateFromDraftRows([row], User.Admin());
+        var domainStep = Assert.Single(Assert.Single(block.Segments).Steps);
+        Assert.Equal(WorkTarget.ForReps(25), domainStep.Prescription?.WorkTarget);
+        Assert.Equal(RestTarget.AtLeast(120), domainStep.Prescription?.Partition?.RestBetweenRepeats);
+        Assert.Null(domainStep.Prescription?.RestAfterStep);
+        Assert.Equal("note splits", domainStep.Notes);
+    }
+
+    [Fact]
+    public async Task MaterializesFourSetsOfEightForAnIntrinsicStrictExercise()
+    {
+        var exercise = Exercise.NewBuiltIn("Strict Toes To Bar", "Strict toes-to-bar");
+        var reference = Reference(exercise.Name, WorkTargetType.Repetitions) with { Id = exercise.Id };
+        var draft = await ImportAsync("strict toes to bar", "4x8", null, [reference]);
+        var row = Assert.Single(draft.Rows);
+
+        var factory = new WorkoutImportBlockFactory(WorkoutImportTestCatalogs.Create([exercise]));
+        var block = factory.CreateFromDraftRows([row], User.Admin());
+        var prescription = Assert.Single(Assert.Single(block.Segments).Steps).Prescription!;
+        Assert.Equal(WorkTarget.ForReps(8), prescription.WorkTarget);
+        Assert.Equal(WorkPartitionStrategy.Repeated, prescription.Partition!.Strategy);
+        Assert.Equal(4, prescription.Partition.RepeatCount);
+        Assert.Null(Assert.Single(row.Steps).Work?.SetCount);
     }
 
     [Fact]
