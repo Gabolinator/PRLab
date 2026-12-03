@@ -1,4 +1,4 @@
-﻿using PRLab.Application.WorkoutImport.Context;
+using PRLab.Application.WorkoutImport.Context;
 using PRLab.Application.WorkoutImport.Interfaces;
 using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Exceptions;
@@ -41,15 +41,16 @@ public sealed class WorkoutImportMaterializer(
 
             if (severeWarnings.Count > 0)
             {
-                return Task.FromResult(WorkoutImportMaterializationResult.Failed(
-                    severeWarnings));
+                return Task.FromResult(WorkoutImportMaterializationResult.Failed(severeWarnings));
             }
 
             LogMaterializationPlan(draft);
 
             var blockFactory =
                 new WorkoutImportBlockFactory(catalogs.Exercises);
+            
             IReadOnlyList<WorkoutBlock> blocks;
+            
             try
             {
                 blocks = CreateWorkoutBlocks(draft, user, blockFactory, ct);
@@ -189,6 +190,7 @@ public sealed class WorkoutImportMaterializer(
         var workWindow = row.WorkWindows[0];
 
         return row.Order == block.Order &&
+               (block.SourceRowReference is null || block.SourceRowReference == row.SourceReference) &&
                workWindow.SourceText == block.Name &&
                segment.Name == block.Name &&
                workWindow.Mode == segment.WorkMode &&

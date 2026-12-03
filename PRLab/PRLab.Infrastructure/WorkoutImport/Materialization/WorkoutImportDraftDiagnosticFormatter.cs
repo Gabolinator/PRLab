@@ -59,7 +59,8 @@ public static class WorkoutImportDraftDiagnosticFormatter
 
         var segment = block.Segments[0];
         return rows
-            .Where(row => row.Order == block.Order && row.WorkWindows.Count == 1)
+            .Where(row => row.Order == block.Order && row.WorkWindows.Count == 1 &&
+                (block.SourceRowReference is null || block.SourceRowReference == row.SourceReference))
             .Where(row => row.WorkWindows[0].SourceText == block.Name &&
                 segment.Name == block.Name &&
                 row.WorkWindows[0].Mode == segment.WorkMode &&
@@ -161,6 +162,18 @@ public static class WorkoutImportDraftDiagnosticFormatter
             AppendLine(message, "    ", $"Work windows: {string.Join(", ", windows)} · Segment mapping: UNRESOLVED");
         }
 
+        if (row.Steps.Count > 0)
+        {
+            for (var index = 0; index < row.Steps.Count; index++)
+            {
+                var step = row.Steps[index];
+                AppendLine(message, "    ", $"Step #{index + 1} · {DescribeStep(step)}");
+                AppendStepDecisions(message, step, "      ");
+            }
+
+            return;
+        }
+
         var exercisePrescriptions = row.Prescriptions.ToLookup(prescription => (
             Id: prescription.ExerciseId ?? prescription.Step.ExerciseId,
             Reference: prescription.ExerciseSourceReference,
@@ -232,6 +245,15 @@ public static class WorkoutImportDraftDiagnosticFormatter
 
     private static void AppendStepDecisions(StringBuilder message, WorkoutStepImportDraft step, string indent)
     {
+        if (step.Partition is { } partition)
+        {
+            var repeats = partition.RepeatCount is { } count ? $"{count} repeats" : null;
+            var rest = partition.RestBetweenRepeats is { } between
+                ? $"Between partitions · {WorkoutImportSemanticLog.FormatRest(between)}"
+                : null;
+            AppendLine(message, indent, JoinDetails($"Work partition: {partition.Strategy}", repeats, rest));
+        }
+
         if (step.Work?.SetCount is > 1 and var sets)
         {
             AppendLine(message, indent, $"Repeat strategy: UNRESOLVED · {sets} sets detected");

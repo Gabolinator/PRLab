@@ -69,9 +69,7 @@ public sealed class ImportWorkoutCommandHandler(
             logger.LogError($"{nameof(ImportWorkoutCommandHandler)} could not find current user");
             return;
         }
-
         
-  
         var materializationResults = new List<WorkoutImportMaterializationResult>();
         foreach (var draft in importResult.Drafts)
         {

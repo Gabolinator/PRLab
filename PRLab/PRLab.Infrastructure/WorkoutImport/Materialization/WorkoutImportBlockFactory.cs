@@ -1,4 +1,4 @@
-﻿using PRLab.Application.Models.DB.Seeding.Catalog;
+using PRLab.Application.Models.DB.Seeding.Catalog;
 using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
@@ -9,6 +9,9 @@ using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Prescription.Load;
+using PRLab.Domain.Model.Value.Prescription.Work;
+using PRLab.Infrastructure.WorkoutImport.Diagnostics;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Domain.Model.Value.Prescription.Workout;
 using PRLab.Domain.Model.Value.WorkoutStructure;
@@ -177,6 +180,13 @@ internal sealed class WorkoutImportBlockFactory(
     {
         ArgumentNullException.ThrowIfNull(draftRow);
 
+        if (draftRow.Steps.Count == 0)
+        {
+            throw new WorkoutImportMaterializationException(
+                WorkoutImportMaterializationIssueCode.InvalidDraft,
+                $"Row '{draftRow.SourceReference}' has no executable steps.");
+        }
+
         var name = ResolveRowSegmentName(draftRow);
 
         var segment = WorkoutBlockSegment.FixedWork(
@@ -186,12 +196,7 @@ internal sealed class WorkoutImportBlockFactory(
             WorkIntent.Normal,
             null);
 
-        var steps =
-            ResolveStepsFromRow(draftRow);
-
-        AddSteps(
-            segment,
-            steps);
+        AddSteps(segment, draftRow.Steps);
 
         return segment;
     }
@@ -252,7 +257,7 @@ internal sealed class WorkoutImportBlockFactory(
         {
             var step = CreateStepFromDraft(
                 segment.Id,
-                sequence,
+                sequence + 1,
                 orderedSteps[sequence]);
 
             segment.AddStep(step);
@@ -391,26 +396,75 @@ internal sealed class WorkoutImportBlockFactory(
             ? TargetIntensity.Qualitative(level)
             : null;
 
-    private static IReadOnlyList<WorkoutStepImportDraft> ResolveStepsFromRow(
-        WorkoutImportRowDraft draftRow)
-    {
-        // TODO: Resolve row prescriptions into ordered step drafts.
-        //
-        // Instructions and rest associated with exercise partitions
-        // should become part of the exercise prescription rather than
-        // automatically becoming independent steps.
-
-        throw new NotImplementedException(
-            $"Materializing prescriptions from row '{draftRow.SourceReference}' is not implemented.");
-    }
-
     private static WorkoutStepPrescription CreateWorkoutStepPrescriptionFromDraft(
         WorkoutStepImportDraft draftStep)
     {
-        //todo
-        throw new NotImplementedException(
-            $"Materializing the exercise prescription for '{draftStep.ExerciseName ?? draftStep.SourceText}' is not implemented.");
+        if (draftStep.Cadence?.IntervalSeconds is not null)
+        {
+            throw new NotImplementedException(
+                $"Interval scheduling for '{draftStep.SourceText}' is not implemented.");
+        }
+
+        try
+        {
+            var partition = draftStep.Partition;
+            var partitionRest = partition?.RestBetweenRepeats;
+            var rest = partitionRest is null ? null : CreateRestTarget(partitionRest, draftStep.SourceText);
+            var notes = draftStep.Notes;
+            if (partition?.Strategy == WorkPartitionStrategy.SplitAnyhow && rest is not null)
+            {
+                // The domain does not store structured rest for split-anyhow partitions.
+                var restCue = WorkoutImportSemanticLog.FormatRest(partitionRest!);
+                notes = string.Join("\n", new[] { notes, $"Between partitions: {restCue}" }.OfType<string>());
+            }
+
+            return WorkoutStepPrescription.New(
+                workTarget: CreateWorkTarget(draftStep.Work),
+                loadTarget: CreateLoadTarget(draftStep.Load),
+                restAfterStep: draftStep.Rest is null ? null : CreateRestTarget(draftStep.Rest, draftStep.SourceText),
+                partition: partition is null ? null : CreateWorkPartition(partition, rest, draftStep.SourceText),
+                intentOverride: draftStep.Rate is { } rate
+                    ? WorkIntentPrescription.New(WorkIntent.Normal, rate.ToTargetIntensity())
+                    : null,
+                notes: notes);
+        }
+        catch (ArgumentException exception)
+        {
+            throw new WorkoutImportMaterializationException(
+                WorkoutImportMaterializationIssueCode.InvalidPrescription,
+                $"Step '{draftStep.SourceText}' has an invalid prescription: {exception.Message}",
+                exception);
+        }
     }
+
+    private static WorkTarget? CreateWorkTarget(WorkoutWorkImportDraft? work) =>
+        work is null ? null : WorkTarget.New(work.Value, work.TargetType, work.Scope);
+
+    private static LoadTarget? CreateLoadTarget(WorkoutLoadImportDraft? load) =>
+        load is null ? null : LoadTarget.ExternalLoad(load.Value, load.Unit);
+
+    private static WorkPartitionPrescription CreateWorkPartition(
+        WorkoutWorkPartitionImportDraft partition,
+        RestTarget? rest,
+        string sourceText) =>
+        partition.Strategy switch
+        {
+            WorkPartitionStrategy.Repeated => WorkPartitionPrescription.Repeated(
+                partition.RepeatCount ?? throw new ArgumentException("Repeated work requires a repeat count."),
+                rest),
+            WorkPartitionStrategy.SplitAnyhow => WorkPartitionPrescription.SplitAnyhow(),
+            WorkPartitionStrategy.Unbroken => WorkPartitionPrescription.Unbroken(),
+            WorkPartitionStrategy.VariableRepeats => WorkPartitionPrescription.VariableRepeats(
+                partition.RepeatDetails.Select((repeat, index) => WorkRepeatPrescription.New(
+                    index + 1,
+                    workTarget: CreateWorkTarget(repeat.Work),
+                    loadTarget: CreateLoadTarget(repeat.Load),
+                    targetIntensity: repeat.Rate?.ToTargetIntensity(),
+                    restAfterRepeat: repeat.RestAfterRepeat is null ? null : CreateRestTarget(repeat.RestAfterRepeat, sourceText),
+                    notes: repeat.Notes)).ToArray(),
+                rest),
+            _ => throw new ArgumentOutOfRangeException(nameof(partition.Strategy), partition.Strategy, null)
+        };
 
     private static RestTarget CreateRestTarget(WorkoutRestImportDraft draftRest, string sourceText)
     {

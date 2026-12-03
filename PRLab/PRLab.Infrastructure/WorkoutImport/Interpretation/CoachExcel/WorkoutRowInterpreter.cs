@@ -85,11 +85,6 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
         var exerciseTargets = GetExerciseTargets(exercise);
         RecognizeEquipment(equipmentInputs, exercise?.Input.Cell, detailsCell, exerciseTargets, semanticItems, warnings);
         RecognizeEquipmentHeights(equipmentInputs, exercise?.Input.Cell, detailsCell, exerciseTargets, semanticItems, warnings);
-        if (semanticItems.Count == 0 && exercise is null && warnings.Count == 0)
-        {
-            return null;
-        }
-
         if (exercise is not null && workWindows.Count > 0)
         {
             var exerciseSource = exercise.Input.Cell.SourceReference;
@@ -105,6 +100,11 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
         }
 
         warnings.AddRange(RecognizePrescriptions(row, exercise, semanticItems));
+        if (semanticItems.Count == 0 && exercise is null && warnings.Count == 0)
+        {
+            return null;
+        }
+
         var exerciseInterpretations = CreateExerciseInterpretations(exercise, semanticItems);
         var rowSemanticItems =
             semanticItems
@@ -587,7 +587,9 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
                 : null;
             var inputText = input.Text;
             var source = CreateSemanticSource(input);
-            var tokens = WorkoutPrescriptionSyntax.Scan(inputText, context.Profile.Parsing).ToList();
+            var precedesExercise = fragment?.Matches.Any(match =>
+                match.Part.ExerciseId.HasValue && fragment.Input.Span.Start + match.Span.Start == input.Span.End) == true;
+            var tokens = WorkoutPrescriptionSyntax.Scan(inputText, context.Profile.Parsing, precedesExercise).ToList();
             var instructions = tokens.OfType<RawInstructionToken>()
                 .Select(instruction => instruction.Instruction)
                 .ToHashSet();

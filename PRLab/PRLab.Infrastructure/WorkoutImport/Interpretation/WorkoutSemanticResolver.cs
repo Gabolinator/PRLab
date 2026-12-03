@@ -45,12 +45,14 @@ internal static class WorkoutSemanticResolver
                     window.Origin.Source.Reference))
                 .ToList();
 
-        return row with
+        var resolvedRow = row with
         {
             ExerciseParts = exerciseParts,
             WorkWindows = workWindows,
             Prescriptions = ResolvePrescriptions(items, exercisesByTarget)
         };
+
+        return resolvedRow.WithResolvedSteps();
     }
 
     public static IReadOnlyList<WorkoutBlockImportDraft> ResolveBlocks(
@@ -165,6 +167,7 @@ internal static class WorkoutSemanticResolver
                     WorkoutCalorieRateSemantic or
                     WorkoutRestSemantic or
                     WorkoutTimeCapSemantic or
+                    WorkoutPartitionSemantic or
                     WorkoutInstructionSemantic)
                 .OrderBy(item => item.Origin.Source.ColumnIndex)
                 .ThenBy(item => item.Origin.Source.Offset)
@@ -198,18 +201,22 @@ internal static class WorkoutSemanticResolver
         var calorieRate = group.OfType<WorkoutCalorieRateSemantic>().SingleOrDefault();
         var rest = group.OfType<WorkoutRestSemantic>().SingleOrDefault();
         var timeCap = group.OfType<WorkoutTimeCapSemantic>().SingleOrDefault();
+        var partition = group.OfType<WorkoutPartitionSemantic>().SingleOrDefault();
         var instruction = group.OfType<WorkoutInstructionSemantic>().SingleOrDefault();
 
         var step = new WorkoutStepImportDraft
         {
             SourceText = origin.Source.Text,
+            SourceReference = origin.Source.Reference,
+            SourceOffset = origin.Source.Offset,
             StepKind = rest is not null ? WorkoutStepKind.Rest
-                : instruction is not null || timeCap is not null || selfPaced || (pause is not null && work is null && load is null)
+                : partition is not null || instruction is not null || timeCap is not null || selfPaced || (pause is not null && work is null && load is null)
                     ? WorkoutStepKind.Instruction
                 : WorkoutStepKind.Exercise,
             ExerciseName = exercise?.Exercise.Name,
             ExerciseId = exerciseTarget?.ExerciseId,
             Work = work is null ? null : WorkoutWorkImportDraft.FromSemantic(work),
+            Partition = partition is null ? null : new WorkoutWorkPartitionImportDraft { Strategy = partition.Strategy },
             Load = load is null ? null : WorkoutLoadImportDraft.FromSemantic(load),
             Rest = rest is null ? null : WorkoutRestImportDraft.FromSemantic(rest),
             Cadence = WorkoutCadenceImportDraft.Create(cadence?.Seconds, selfPaced),
@@ -217,13 +224,16 @@ internal static class WorkoutSemanticResolver
                 hold is null ? null : WorkoutHoldImportDraft.FromSemantic(hold),
                 pause is null ? null : WorkoutPauseImportDraft.FromSemantic(pause)),
             Rate = calorieRate is null ? null : WorkoutRateImportDraft.FromSemantic(calorieRate),
-            Notes = instruction is null ? null : origin.Source.Text,
+            Notes = instruction is not null || partition is not null || timeCap is not null || selfPaced || pause is not null
+                ? origin.Source.Text
+                : null,
             Confidence = origin.Confidence
         };
 
         return new WorkoutImportPrescriptionDraft(origin.Source.Reference, step, timeCap?.Seconds)
         {
             ExerciseId = exerciseTarget?.ExerciseId,
+            SourceColumnIndex = origin.Source.ColumnIndex,
             ExerciseSourceReference = exerciseTarget?.SourceReference,
             ExerciseSourceOffset = exerciseTarget?.SourceOffset
         };

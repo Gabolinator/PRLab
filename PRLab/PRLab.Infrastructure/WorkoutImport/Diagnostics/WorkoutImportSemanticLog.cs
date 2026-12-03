@@ -2,6 +2,7 @@ using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
 using PRLab.Application.WorkoutImport.Model.Semantic;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
+using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 
 namespace PRLab.Infrastructure.WorkoutImport.Diagnostics;
@@ -31,7 +32,7 @@ internal static class WorkoutImportSemanticLog
             WorkoutRestSemantic rest => FormatRest(WorkoutRestImportDraft.FromSemantic(rest)),
             WorkoutTimeCapSemantic cap => $"Time cap: {FormatDuration(cap.Seconds)}",
             WorkoutWorkWindowSemantic window => $"Work window: {FormatWorkMode(window.Mode)} {FormatDuration(window.DurationSeconds)}",
-            WorkoutInstructionSemantic { Instruction: WorkoutInstructionKind.SplitAnyhow } => "Instruction: Split anyhow",
+            WorkoutPartitionSemantic partition => $"Partition: {partition.Strategy}",
             _ => item.Origin.Source.Text
         };
 
@@ -80,10 +81,15 @@ internal static class WorkoutImportSemanticLog
         return FormattableString.Invariant($"{load.Value} {unit}");
     }
 
-    private static string FormatRest(WorkoutRestImportDraft rest) =>
-        rest.MinimumSeconds is { } minimum
-            ? $"Rest: minimum {FormatDuration(minimum)}"
-            : $"Rest: {FormatDuration(rest.Seconds!.Value)}";
+    public static string FormatRest(WorkoutRestImportDraft rest) =>
+        rest.Policy switch
+        {
+            RestPolicy.Fixed => $"Rest: {FormatDuration(rest.Seconds!.Value)}",
+            RestPolicy.AtLeast => $"Rest: minimum {FormatDuration(rest.MinimumSeconds!.Value)}",
+            RestPolicy.NoMoreThan => $"Rest: maximum {FormatDuration(rest.MaximumSeconds!.Value)}",
+            RestPolicy.Range => $"Rest: {FormatDuration(rest.MinimumSeconds!.Value)} to {FormatDuration(rest.MaximumSeconds!.Value)}",
+            _ => $"Rest: {rest.Policy}"
+        };
 
     private static string FormatCadence(WorkoutCadenceImportDraft? cadence) =>
         cadence?.IntervalSeconds is { } interval ? $"Every: {interval} s" : "Timing: Self-paced";

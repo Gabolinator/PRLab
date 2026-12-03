@@ -1,4 +1,4 @@
-﻿using PRLab.Domain.Model.Value.Enum.Workout;
+using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
 
@@ -14,6 +14,9 @@ public sealed record WorkoutStepImportDraft
 
     public WorkoutStepKind StepKind { get; init; }
 
+    public string? SourceReference { get; init; }
+    public int? SourceOffset { get; init; }
+    public WorkoutWorkPartitionImportDraft? Partition { get; init; }
     public WorkoutWorkImportDraft? Work { get; init; }
 
     public WorkoutLoadImportDraft? Load { get; init; }

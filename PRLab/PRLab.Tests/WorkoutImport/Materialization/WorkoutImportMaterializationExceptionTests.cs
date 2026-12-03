@@ -117,7 +117,7 @@ public sealed class WorkoutImportMaterializationExceptionTests
     }
 
     [Fact]
-    public async Task UnimplementedRowPrescriptionsReturnAnIssueWithTheSourceReference()
+    public async Task RowsWithoutExecutableStepsReturnAnIssueWithTheSourceReference()
     {
         var materializer = new WorkoutImportMaterializer(new PRLabLogger());
         var catalogs = WorkoutImportTestCatalogs.CreateEmpty();
@@ -130,7 +130,7 @@ public sealed class WorkoutImportMaterializationExceptionTests
 
         Assert.False(result.IsSuccess);
         var issue = Assert.Single(result.Issues);
-        Assert.Equal(WorkoutImportMaterializationIssueCode.NotImplemented, issue.Code);
+        Assert.Equal(WorkoutImportMaterializationIssueCode.InvalidDraft, issue.Code);
         Assert.Contains("Sheet!D9", issue.Message);
     }
 

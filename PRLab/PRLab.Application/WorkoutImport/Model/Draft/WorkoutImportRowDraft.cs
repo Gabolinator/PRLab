@@ -24,9 +24,13 @@ public sealed record WorkoutImportRowDraft
 
     public IReadOnlyList<WorkoutImportPrescriptionDraft> Prescriptions { get; init; } = [];
 
+    public IReadOnlyList<WorkoutStepImportDraft> Steps { get; init; } = [];
     public IReadOnlyList<WorkoutWorkWindowDraft> WorkWindows { get; init; } = [];
 
     public IReadOnlyList<WorkoutImportTextFragment> UnconsumedText { get; init; } = [];
 
     public IReadOnlyList<WorkoutImportWarning> Warnings { get; init; } = [];
+
+    public WorkoutImportRowDraft WithResolvedSteps() =>
+        this with { Steps = Normalization.WorkoutImportStepResolver.Resolve(this) };
 }

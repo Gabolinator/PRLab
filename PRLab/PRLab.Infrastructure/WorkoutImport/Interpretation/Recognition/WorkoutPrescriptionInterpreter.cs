@@ -78,7 +78,7 @@ internal sealed class WorkoutPrescriptionInterpreter(IAppLogger logger, WorkoutI
             RawDurationToken rest =>
                 RecognizeRest(rest, rowOrigin),
             RawInstructionToken => new PrescriptionRecognition(
-                [new WorkoutInstructionSemantic(rowOrigin, WorkoutInstructionKind.SplitAnyhow)], null),
+                [new WorkoutPartitionSemantic(origin, WorkPartitionStrategy.SplitAnyhow)], null),
             _ => throw new ArgumentOutOfRangeException(nameof(token))
         };
 

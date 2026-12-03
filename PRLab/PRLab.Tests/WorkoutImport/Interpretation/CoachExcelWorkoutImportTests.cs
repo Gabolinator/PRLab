@@ -360,6 +360,16 @@ public sealed class CoachExcelWorkoutImportTests
             Assert.Equal(example.Sets, step.Work.SetCount);
             Assert.Equal(example.Load, step.Load?.Value);
             Assert.Equal(example.Load.HasValue ? LoadUnit.Kilogram : (LoadUnit?)null, step.Load?.Unit);
+
+            var resolved = Assert.Single(row.Steps);
+            Assert.Equal(example.Value, resolved.Work?.Value);
+            Assert.Null(resolved.Work?.SetCount);
+            Assert.Equal(example.Load, resolved.Load?.Value);
+            var expectedStrategy = example.Sets > 1 ? WorkPartitionStrategy.Repeated
+                : example.Text.Contains("split anyhow", StringComparison.Ordinal) ? WorkPartitionStrategy.SplitAnyhow
+                : (WorkPartitionStrategy?)null;
+            Assert.Equal(expectedStrategy, resolved.Partition?.Strategy);
+            Assert.Equal(example.Sets > 1 ? example.Sets : null, resolved.Partition?.RepeatCount);
         }
 
         var loadAndRest = await ImportAsync(
@@ -379,6 +389,39 @@ public sealed class CoachExcelWorkoutImportTests
             steps.Where(step => step.StepKind == WorkoutStepKind.Rest),
             exact => Assert.Equal(new WorkoutRestImportDraft { Policy = RestPolicy.Fixed, Seconds = 120 }, exact.Rest),
             minimum => Assert.Equal(new WorkoutRestImportDraft { Policy = RestPolicy.AtLeast, MinimumSeconds = 120 }, minimum.Rest));
+    }
+
+    [Fact]
+    public async Task ResolvesSplitAnyhowWithMinimumRestIntoOneExerciseStep()
+    {
+        var draft = await ImportAsync(
+            "pull up",
+            "25 split anyhow, note splits, 2'+ rest",
+            null,
+            [Reference("Pull Up", WorkTargetType.Repetitions)]);
+        var row = Assert.Single(draft.Rows);
+        var step = Assert.Single(row.Steps);
+
+        Assert.Equal(3, row.Prescriptions.Count);
+        Assert.Equal(25m, step.Work?.Value);
+        Assert.Null(step.Work?.SetCount);
+        Assert.Equal(WorkPartitionStrategy.SplitAnyhow, step.Partition?.Strategy);
+        Assert.Contains("note splits", step.Notes);
+        Assert.Equal(
+            new WorkoutRestImportDraft { Policy = RestPolicy.AtLeast, MinimumSeconds = 120 },
+            step.Partition?.RestBetweenRepeats);
+    }
+
+    [Fact]
+    public async Task KeepsRepeatedExerciseOccurrencesInSourceOrder()
+    {
+        var pullUp = Reference("Pull Up", WorkTargetType.Repetitions);
+        var pushUp = Reference("Push Up", WorkTargetType.Repetitions);
+        var draft = await ImportAsync("20 pull up + 30 push up + 10 pull up", null, null, [pullUp, pushUp]);
+
+        var steps = Assert.Single(draft.Rows).Steps;
+        Assert.Equal(new[] { pullUp.Id, pushUp.Id, pullUp.Id }, steps.Select(step => step.ExerciseId!.Value));
+        Assert.Equal(new[] { 20m, 30m, 10m }, steps.Select(step => step.Work!.Value));
     }
 
     private static WorkoutImportEquipmentReference EquipmentReference(string name, params string[] aliases) =>

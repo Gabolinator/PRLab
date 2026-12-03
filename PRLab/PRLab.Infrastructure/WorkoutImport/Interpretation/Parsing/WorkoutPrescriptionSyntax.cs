@@ -39,7 +39,10 @@ internal static class WorkoutPrescriptionSyntax
     private static readonly Regex zeroLoadPerSidePattern = CreatePattern(
         $@"(?<reps>{Count}){Times}0\s+each\s+side");
 
-    public static IEnumerable<RawPrescriptionToken> Scan(string text, WorkoutImportParsing parsing)
+    public static IEnumerable<RawPrescriptionToken> Scan(
+        string text,
+        WorkoutImportParsing parsing,
+        bool precedesExercise)
     {
         var firstContent = text.Length - text.TrimStart().Length;
         var offset = firstContent;
@@ -101,7 +104,7 @@ internal static class WorkoutPrescriptionSyntax
                 continue;
             }
 
-            var token = ReadToken(text, offset, firstContent);
+            var token = ReadToken(text, offset, firstContent, precedesExercise);
             if (token is null)
             {
                 offset++;
@@ -173,7 +176,7 @@ internal static class WorkoutPrescriptionSyntax
         return true;
     }
 
-    private static RawPrescriptionToken? ReadToken(string text, int offset, int firstContent)
+    private static RawPrescriptionToken? ReadToken(string text, int offset, int firstContent, bool precedesExercise)
     {
         var rate = calorieRatePattern.Match(text, offset);
         if (decimal.TryParse(rate.Groups["rate"].Value, NumberStyles.AllowDecimalPoint,
@@ -230,12 +233,15 @@ internal static class WorkoutPrescriptionSyntax
 
         var isBare = quantity.Unit.Length == 0 && !quantity.SetCount.HasValue && quantity.Scope == WorkTargetScope.Total;
         var workEnd = offset + work.Length;
-        if (isBare && (offset != firstContent || !bareQuantitySuffix.IsMatch(text, workEnd)))
+        var isExercisePrefix = isBare && precedesExercise &&
+            text[..offset].Trim() is "" or "+" &&
+            string.IsNullOrWhiteSpace(text[workEnd..]);
+        if (isBare && !isExercisePrefix && (offset != firstContent || !bareQuantitySuffix.IsMatch(text, workEnd)))
         {
             return null;
         }
 
-        return new RawWorkToken(GetSpan(work), quantity, RequiresFollowingExercise: false);
+        return new RawWorkToken(GetSpan(work), quantity, RequiresFollowingExercise: isExercisePrefix);
     }
 
     private static RawWorkoutWork? TryReadWork(Match match)

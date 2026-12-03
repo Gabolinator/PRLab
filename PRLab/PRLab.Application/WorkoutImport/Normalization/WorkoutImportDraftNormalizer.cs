@@ -15,8 +15,28 @@ public sealed class WorkoutImportDraftNormalizer : IWorkoutImportDraftNormalizer
         ArgumentNullException.ThrowIfNull(context);
 
         return drafts
-            .Select(draft => draft with { Rows = draft.Rows.Select(NormalizeRow).ToArray() })
+            .Select(NormalizeDraft)
             .ToArray();
+    }
+
+    private static WorkoutImportDraft NormalizeDraft(WorkoutImportDraft draft)
+    {
+        var rows = draft.Rows.Select(NormalizeRow).ToArray();
+        var rowsBySource = rows.ToLookup(row => (row.SourceReference, row.Order));
+        var blocks =
+            draft.Blocks
+                .Select(block =>
+                {
+                    var row = block.SourceRowReference is { } reference
+                        ? rowsBySource[(reference, block.Order)].SingleOrDefault()
+                        : null;
+                    return row is not null && block.Segments.Count == 1
+                        ? block with { Segments = [block.Segments[0] with { Steps = row.Steps }] }
+                        : block;
+                })
+                .ToArray();
+
+        return draft with { Rows = rows, Blocks = blocks };
     }
 
     private static WorkoutImportRowDraft NormalizeRow(WorkoutImportRowDraft row)
@@ -32,11 +52,13 @@ public sealed class WorkoutImportDraftNormalizer : IWorkoutImportDraftNormalizer
                 .Select(exercise => exercise with { SemanticItems = RemoveDuplicates(exercise.SemanticItems) })
                 .ToArray();
 
-        return row with
+        var normalizedRow = row with
         {
             ExerciseInterpretations = exercises,
             RowSemanticItems = RemoveDuplicates(row.RowSemanticItems)
         };
+
+        return normalizedRow.WithResolvedSteps();
 
         WorkoutImportSemanticItem[] RemoveDuplicates(IReadOnlyList<WorkoutImportSemanticItem> semantics) =>
             semantics
