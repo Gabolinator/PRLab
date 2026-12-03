@@ -1,4 +1,4 @@
-﻿using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription;
 using PRLab.Domain.Model.Value.Prescription.Load;
@@ -29,6 +29,15 @@ public sealed record ExerciseSteps
 
     public RepExecutionDetails ExecutionDetails { get; private set; } = null!;
 
+    private readonly List<EquipmentConfiguration>
+        equipmentConfigurations = [];
+
+    public IReadOnlyCollection<EquipmentConfiguration>
+        EquipmentConfigurations =>
+        equipmentConfigurations.AsReadOnly();
+
+    public bool EquipmentConfigurationsSpecified { get; private set; }
+
     private ExerciseSteps()
     {
         // EF Core
@@ -43,7 +52,8 @@ public sealed record ExerciseSteps
         LoadTarget loadTarget,
         RestTarget restBetweenReps,
         RestTarget transitionAfterStep,
-        RepExecutionDetails executionDetails)
+        RepExecutionDetails executionDetails,
+        IReadOnlyCollection<EquipmentConfiguration>? configurations)
     {
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(loadTarget);
@@ -60,7 +70,13 @@ public sealed record ExerciseSteps
         RestBetweenReps = restBetweenReps;
         TransitionAfterStep = transitionAfterStep;
         ExecutionDetails = executionDetails;
+
+        if (configurations is not null)
+        {
+            ReplaceEquipmentConfigurations(configurations);
+        }
     }
+
 
     public static ExerciseSteps New(
         ExerciseId exerciseId,
@@ -70,12 +86,14 @@ public sealed record ExerciseSteps
         LoadTarget? loadTarget = null,
         RestTarget? restBetweenReps = null,
         RestTarget? transitionAfterStep = null,
-        RepExecutionDetails? executionDetails = null)
+        RepExecutionDetails? executionDetails = null,
+        IReadOnlyCollection<EquipmentConfiguration>? equipmentConfigurations = null,
+        ExerciseStepsId? id = null)
     {
         ArgumentNullException.ThrowIfNull(target);
 
         return new ExerciseSteps(
-            ExerciseStepsId.New(),
+            id ?? ExerciseStepsId.New(),
             exerciseId,
             movementId,
             sequence,
@@ -83,15 +101,80 @@ public sealed record ExerciseSteps
             loadTarget ?? LoadTarget.None(),
             restBetweenReps ?? RestTarget.None(),
             transitionAfterStep ?? RestTarget.None(),
-            executionDetails ?? RepExecutionDetails.Empty()
-        );
+            executionDetails ?? RepExecutionDetails.Empty(),
+            equipmentConfigurations);
     }
+
+
 
     public void ChangeTarget(WorkTarget target)
     {
         ArgumentNullException.ThrowIfNull(target);
 
         Target = target;
+    }
+
+    public void AddEquipmentConfiguration(EquipmentConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+        if (equipmentConfigurations.Any(existing => existing.EquipmentId == configuration.EquipmentId))
+        {
+            throw new ArgumentException($"Duplicate equipment configuration for '{configuration.EquipmentId}'.", nameof(configuration));
+        }
+
+        equipmentConfigurations.Add(configuration);
+    }
+
+    public bool RemoveEquipmentConfiguration(EquipmentId equipmentId) =>
+        equipmentConfigurations.RemoveAll(configuration => configuration.EquipmentId == equipmentId) > 0;
+
+    public bool ChangeEquipmentConfiguration(
+        EquipmentConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        var index = equipmentConfigurations.FindIndex(existing =>
+            existing.EquipmentId == configuration.EquipmentId);
+
+        if (index < 0)
+        {
+            return false;
+        }
+
+        if (equipmentConfigurations[index] == configuration)
+        {
+            return false;
+        }
+
+        equipmentConfigurations[index] = configuration;
+
+        return true;
+    }
+
+    public void ReplaceEquipmentConfigurations(
+        IReadOnlyCollection<EquipmentConfiguration> configurations)
+    {
+        ArgumentNullException.ThrowIfNull(configurations);
+
+        var replacements = configurations.ToList();
+
+        var equipmentIds = new HashSet<EquipmentId>();
+
+        foreach (var configuration in replacements)
+        {
+            ArgumentNullException.ThrowIfNull(configuration);
+
+            if (!equipmentIds.Add(configuration.EquipmentId))
+            {
+                throw new ArgumentException(
+                    $"Duplicate equipment configuration for '{configuration.EquipmentId}'.",
+                    nameof(configurations));
+            }
+        }
+
+        equipmentConfigurations.Clear();
+        equipmentConfigurations.AddRange(replacements);
+        EquipmentConfigurationsSpecified = true;
     }
 
     public void ChangeLoadTarget(LoadTarget loadTarget)

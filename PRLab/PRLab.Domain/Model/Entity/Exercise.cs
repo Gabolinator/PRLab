@@ -40,6 +40,82 @@ public sealed record Exercise : IAudited, IDescribed, IOwnedData, IVisibilitySco
         aliases.Add(ExerciseAlias.New(Id, alias));
     }
 
+    public void AddStepEquipmentConfiguration(
+        ExerciseStepsId exerciseStepsId,
+        EquipmentConfiguration configuration,
+        User? changedBy = null)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        var step = GetStepOrDefault(exerciseStepsId);
+
+        if (step is null)
+        {
+            return;
+        }
+
+        step.AddEquipmentConfiguration(configuration);
+
+        MarkUpdated(changedBy);
+    }
+
+    public void ChangeStepEquipmentConfiguration(
+        ExerciseStepsId exerciseStepsId,
+        EquipmentConfiguration configuration,
+        User? changedBy = null)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        var step = GetStepOrDefault(exerciseStepsId);
+
+        if (step is null)
+        {
+            return;
+        }
+
+        if (step.ChangeEquipmentConfiguration(configuration))
+        {
+            MarkUpdated(changedBy);
+        }
+    }
+
+    public void RemoveStepEquipmentConfiguration(
+        ExerciseStepsId exerciseStepsId,
+        EquipmentId equipmentId,
+        User? changedBy = null)
+    {
+        var step = GetStepOrDefault(exerciseStepsId);
+
+        if (step is null)
+        {
+            return;
+        }
+
+        if (step.RemoveEquipmentConfiguration(equipmentId))
+        {
+            MarkUpdated(changedBy);
+        }
+    }
+
+    public void ReplaceStepEquipmentConfigurations(
+        ExerciseStepsId exerciseStepsId,
+        IReadOnlyCollection<EquipmentConfiguration> configurations,
+        User? changedBy = null)
+    {
+        ArgumentNullException.ThrowIfNull(configurations);
+
+        var step = GetStepOrDefault(exerciseStepsId);
+
+        if (step is null)
+        {
+            return;
+        }
+
+        step.ReplaceEquipmentConfigurations(configurations);
+
+        MarkUpdated(changedBy);
+    }
+
     public bool RemoveAlias(string value)
     {
         var valueKey = Alias.GetValueKey(value);
@@ -268,7 +344,8 @@ public bool UpdateVisibility(
         LoadTarget? loadTarget = null,
         RestTarget? restBetweenReps = null,
         RestTarget? transitionAfterStep = null,
-        RepExecutionDetails? executionDetails = null)
+        RepExecutionDetails? executionDetails = null,
+        IReadOnlyCollection<EquipmentConfiguration>? equipmentConfigurations = null)
     {
         ArgumentNullException.ThrowIfNull(movement);
         ArgumentNullException.ThrowIfNull(owner);
@@ -286,12 +363,17 @@ public bool UpdateVisibility(
             restBetweenReps: restBetweenReps,
             transitionAfterStep: transitionAfterStep,
             executionDetails: executionDetails,
+            equipmentConfigurations: equipmentConfigurations,
             changedBy: owner);
 
         return exercise;
     }
 
-    public static Exercise FromMovementBuiltIn(Movement movement)
+    public static Exercise FromMovementBuiltIn(Movement movement) => FromMovementBuiltIn(movement, null);
+
+    public static Exercise FromMovementBuiltIn(
+        Movement movement,
+        IReadOnlyCollection<EquipmentConfiguration>? equipmentConfigurations)
     {
         ArgumentNullException.ThrowIfNull(movement);
 
@@ -304,7 +386,8 @@ public bool UpdateVisibility(
         exercise.AddStep(
             movementId: movement.Id,
             target: WorkTarget.FromDefaultWorkType(targetType),
-            loadTarget: LoadTarget.FromMovement(movement));
+            loadTarget: LoadTarget.FromMovement(movement),
+            equipmentConfigurations: equipmentConfigurations);
 
         return exercise;
     }
@@ -318,7 +401,8 @@ public bool UpdateVisibility(
         LoadTarget? loadTarget = null,
         RestTarget? restBetweenReps = null,
         RestTarget? transitionAfterStep = null,
-        RepExecutionDetails? executionDetails = null)
+        RepExecutionDetails? executionDetails = null,
+        IReadOnlyCollection<EquipmentConfiguration>? equipmentConfigurations = null)
     {
         ArgumentNullException.ThrowIfNull(movement);
 
@@ -334,6 +418,7 @@ public bool UpdateVisibility(
             restBetweenReps: restBetweenReps,
             transitionAfterStep: transitionAfterStep,
             executionDetails: executionDetails,
+            equipmentConfigurations: equipmentConfigurations,
             changedBy: createdBy);
 
         return exercise;
@@ -406,25 +491,68 @@ public bool UpdateVisibility(
     
     private void ReplaceSteps(IReadOnlyCollection<ExerciseStepUpdate> updatedSteps)
     {
-        steps.Clear();
-
-        foreach (var updatedStep in updatedSteps.OrderBy(Step => Step.Sequence))
+        var available = steps.ToDictionary(step => step.Id);
+        var replacements = new List<(ExerciseSteps? Existing, ExerciseSteps Replacement)>();
+        var explicitIds = updatedSteps.Select(step => step.Id).OfType<ExerciseStepsId>().ToHashSet();
+        foreach (var update in updatedSteps.OrderBy(step => step.Sequence))
         {
-            steps.Add(
-                ExerciseSteps.New(
-                    exerciseId: Id,
-                    movementId: updatedStep.MovementId,
-                    sequence: updatedStep.Sequence,
-                    target: updatedStep.Target,
-                    loadTarget: updatedStep.LoadTarget,
-                    restBetweenReps: updatedStep.RestBetweenReps,
-                    transitionAfterStep: updatedStep.TransitionAfterStep,
-                    executionDetails: updatedStep.ExecutionDetails
-                )
-            );
+            var existing = update.Id is { } id
+                ? available.GetValueOrDefault(id) ?? throw new ArgumentException($"Exercise step '{id}' is not available.")
+                : FindMatchingStep(update, available.Values, explicitIds);
+            if (existing is not null)
+            {
+                if (existing.MovementId != update.MovementId)
+                {
+                    throw new ArgumentException("An existing exercise step cannot change its movement identity.");
+                }
+
+                available.Remove(existing.Id);
+            }
+
+            var replacement = ExerciseSteps.New(
+                Id,
+                update.MovementId,
+                update.Sequence,
+                update.Target,
+                update.LoadTarget,
+                update.RestBetweenReps,
+                update.TransitionAfterStep,
+                update.ExecutionDetails,
+                update.EquipmentConfigurations ?? existing?.EquipmentConfigurations);
+            replacements.Add((existing, replacement));
+        }
+
+        steps.RemoveAll(step => available.ContainsKey(step.Id));
+        foreach (var (existing, replacement) in replacements)
+        {
+            if (existing is null)
+            {
+                steps.Add(replacement);
+                continue;
+            }
+
+            existing.ChangeSequence(replacement.Sequence);
+            existing.ChangeTarget(replacement.Target);
+            existing.ChangeLoadTarget(replacement.LoadTarget);
+            existing.ChangeRestBetweenReps(replacement.RestBetweenReps);
+            existing.ChangeTransitionAfterStep(replacement.TransitionAfterStep);
+            existing.ChangeExecutionDetails(replacement.ExecutionDetails);
+            existing.ReplaceEquipmentConfigurations(replacement.EquipmentConfigurations);
         }
 
         ResequenceSteps();
+    }
+
+    private static ExerciseSteps? FindMatchingStep(
+        ExerciseStepUpdate update,
+        IEnumerable<ExerciseSteps> available,
+        HashSet<ExerciseStepsId> explicitIds)
+    {
+        var candidates = available
+            .Where(step => step.MovementId == update.MovementId && !explicitIds.Contains(step.Id))
+            .ToArray();
+        return candidates.FirstOrDefault(step => step.Sequence == update.Sequence)
+            ?? (candidates.Length == 1 ? candidates[0] : null);
     }
 
     public void AddStep(
@@ -433,6 +561,10 @@ public bool UpdateVisibility(
         int? atSequence = null)
     {
         ArgumentNullException.ThrowIfNull(steps);
+        if (steps.ExerciseId != Id || this.steps.Any(step => step.Id == steps.Id))
+        {
+            throw new ArgumentException("The step must belong to the exercise and have a unique identity.", nameof(steps));
+        }
 
         var targetSequence = NormalizeInsertSequence(atSequence ?? steps.Sequence);
 
@@ -453,7 +585,8 @@ public bool UpdateVisibility(
         RestTarget? transitionAfterStep = null,
         RepExecutionDetails? executionDetails = null,
         User? changedBy = null,
-        int? atSequence = null)
+        int? atSequence = null,
+        IReadOnlyCollection<EquipmentConfiguration>? equipmentConfigurations = null)
     {
         ArgumentNullException.ThrowIfNull(target);
 
@@ -465,7 +598,8 @@ public bool UpdateVisibility(
             loadTarget: loadTarget,
             restBetweenReps: restBetweenReps,
             transitionAfterStep: transitionAfterStep,
-            executionDetails: executionDetails
+            executionDetails: executionDetails,
+            equipmentConfigurations: equipmentConfigurations
         );
 
         AddStep(
@@ -483,7 +617,8 @@ public bool UpdateVisibility(
         RestTarget? transitionAfterStep = null,
         RepExecutionDetails? executionDetails = null,
         User? changedBy = null,
-        int? atSequence = null)
+        int? atSequence = null,
+        IReadOnlyCollection<EquipmentConfiguration>? equipmentConfigurations = null)
     {
         AddStep(
             movementId: movementId,
@@ -492,6 +627,7 @@ public bool UpdateVisibility(
             restBetweenReps: restBetweenReps,
             transitionAfterStep: transitionAfterStep,
             executionDetails: executionDetails,
+            equipmentConfigurations: equipmentConfigurations,
             changedBy: changedBy,
             atSequence: atSequence);
     }
