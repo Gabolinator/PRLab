@@ -1,4 +1,6 @@
-﻿using PRLab.Domain.Model.Value.Enum.Prescription.Work;
+using PRLab.Application.Models.DB.Seeding.Catalog;
+using ExerciseEntity = PRLab.Domain.Model.Entity.Exercise;
+using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Prescription.Workout;
 
 namespace PRLab.Infrastructure.DB.Seeding.FromJson.Dtos.WorkoutJsons.Prescription;
@@ -23,8 +25,12 @@ public sealed record WorkoutStepPrescriptionSeedJsonDto
 
     public string? Notes { get; init; }
 
+    public IReadOnlyList<EquipmentConfigurationSeedJsonDto>? EquipmentConfigurationOverrides { get; init; }
+
     public static WorkoutStepPrescriptionSeedJsonDto? FromPrescription(
-        WorkoutStepPrescription? prescription)
+        WorkoutStepPrescription? prescription,
+        ExerciseEntity? exercise = null,
+        EquipmentSeedCatalog? equipment = null)
     {
         if (prescription is null)
         {
@@ -45,6 +51,14 @@ public sealed record WorkoutStepPrescriptionSeedJsonDto
             Partition = WorkPartitionPrescriptionSeedJsonDto.FromPartition(
                 prescription.Partition),
             SideExecution = prescription.SideExecution,
+            EquipmentConfigurationOverrides = prescription.EquipmentConfigurationOverrides
+                .Select(item => EquipmentConfigurationSeedJsonDto.FromConfiguration(item.Configuration, equipment) with
+                {
+                    ExerciseStepSequence = item.ExerciseStepId is { } id
+                        ? exercise?.Steps.SingleOrDefault(step => step.Id == id)?.Sequence
+                            ?? throw new InvalidOperationException($"Cannot export equipment override for missing exercise step '{id}'.")
+                        : null
+                }).ToArray(),
             Notes = prescription.Notes
         };
     }

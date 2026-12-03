@@ -1,7 +1,9 @@
 using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
+using PRLab.Application.WorkoutImport.Model.Semantic;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
+using PRLab.Domain.Model.Value.Enum.Equipment;
 using PRLab.Domain.Model.Value.Enum.Workout;
 
 namespace PRLab.Application.WorkoutImport.Normalization;
@@ -22,19 +24,20 @@ internal static class WorkoutImportStepResolver
                     .Where(fragment => IsForExercise(fragment.Draft, exercise) ||
                         (exercises.Length == 1 && fragment.Draft.ExerciseId is null && fragment.Draft.Step.Partition is not null))
                     .ToArray();
-            var column =
+            var interpretation =
                 row.ExerciseInterpretations
                     .FirstOrDefault(item => item.Exercise.Id == exercise.ExerciseId &&
                         item.Source.Reference == exercise.SourceReference &&
-                        item.Source.Offset == exercise.SourceOffset)
-                    ?.Source.ColumnIndex;
+                        item.Source.Offset == exercise.SourceOffset);
+            var column = interpretation?.Source.ColumnIndex;
+            var equipment = ResolveEquipment(interpretation?.SemanticItems ?? []);
             var position = (column ?? associated.FirstOrDefault()?.Draft.SourceColumnIndex ?? 0, exercise.SourceOffset ?? 0);
             foreach (var step in ResolveExerciseSteps(row, exercise, associated, fragments, consumed))
             {
                 var stepPosition = step.SourceReference == exercise.SourceReference && step.SourceOffset is { } offset
                     ? (position.Item1, offset)
                     : position;
-                steps.Add(new PositionedStep(step, stepPosition));
+                steps.Add(new PositionedStep(step with { EquipmentConfigurations = equipment }, stepPosition));
             }
         }
 
@@ -49,6 +52,76 @@ internal static class WorkoutImportStepResolver
             .OrderBy(entry => entry.Position)
             .Select(entry => entry.Step)
             .ToArray();
+    }
+
+    private static IReadOnlyList<WorkoutEquipmentConfigurationDraft> ResolveEquipment(
+        IReadOnlyList<WorkoutImportSemanticItem> semantics)
+    {
+        var equipment = semantics.OfType<WorkoutEquipmentSemantic>().ToLookup(item => item.Origin);
+        var settings = semantics
+            .Where(item => item is WorkoutEquipmentQuantitySemantic or WorkoutEquipmentHeightSemantic or WorkoutEquipmentUnitSemantic)
+            .ToLookup(item => item.Origin);
+        var configurations = new List<WorkoutEquipmentConfigurationDraft>();
+
+        foreach (var origin in equipment.Select(group => group.Key).Concat(settings.Select(group => group.Key)).Distinct())
+        {
+            var occurrences = equipment[origin].DistinctBy(item => (item.EquipmentId, item.Name, item.Quantity, item.HeightCentimeters, item.Relation)).ToArray();
+            var qualifiers = settings[origin];
+            var quantities = qualifiers.OfType<WorkoutEquipmentQuantitySemantic>().Select(item => (int?)item.Quantity).ToArray();
+            var heights = qualifiers.OfType<WorkoutEquipmentHeightSemantic>().Select(item => (decimal?)item.Height).ToArray();
+            var units = qualifiers.OfType<WorkoutEquipmentUnitSemantic>().Select(item => item.Unit)
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+
+            if (occurrences.Length != 1)
+            {
+                if (qualifiers.Any())
+                {
+                    configurations.Add(new(null, origin.Source.Text, origin,
+                        AssociationIssue: "Equipment settings do not identify a single equipment occurrence."));
+                    continue;
+                }
+
+                configurations.AddRange(occurrences.Select(item => new WorkoutEquipmentConfigurationDraft(
+                    item.EquipmentId, item.Name, origin, item.Quantity, item.HeightCentimeters,
+                    item.HeightCentimeters.HasValue ? EquipmentMeasurementUnit.Centimeters : null, item.Relation)));
+                continue;
+            }
+
+            var equipmentItem = occurrences[0];
+            var distinctQuantities = quantities.Append(equipmentItem.Quantity).OfType<int>().Distinct().ToArray();
+            var distinctHeights = heights.Append(equipmentItem.HeightCentimeters).OfType<decimal>().Distinct().ToArray();
+            if (distinctQuantities.Length > 1 || distinctHeights.Length > 1 || units.Length > 1 ||
+                equipmentItem.HeightCentimeters.HasValue && units.Any(unit => !unit.Equals("cm", StringComparison.OrdinalIgnoreCase)))
+            {
+                configurations.Add(new(equipmentItem.EquipmentId, equipmentItem.Name, origin,
+                    AssociationIssue: "Conflicting equipment settings in the same occurrence."));
+                continue;
+            }
+
+            var unit = (units.SingleOrDefault()?.ToLowerInvariant(), equipmentItem.HeightCentimeters.HasValue) switch
+            {
+                ("cm", _) or (null, true) => EquipmentMeasurementUnit.Centimeters,
+                ("in", _) => EquipmentMeasurementUnit.Inches,
+                _ => (EquipmentMeasurementUnit?)null
+            };
+            if (distinctHeights.Length == 1 && unit is null || distinctHeights.Length == 0 && units.Length != 0)
+            {
+                configurations.Add(new(equipmentItem.EquipmentId, equipmentItem.Name, origin,
+                    AssociationIssue: "Equipment height requires a supported unit and a measurement."));
+                continue;
+            }
+
+            configurations.Add(new(
+                equipmentItem.EquipmentId,
+                equipmentItem.Name,
+                origin,
+                distinctQuantities.Length == 1 ? distinctQuantities[0] : null,
+                distinctHeights.Length == 1 ? distinctHeights[0] : null,
+                unit,
+                equipmentItem.Relation));
+        }
+
+        return configurations;
     }
 
     private static bool IsForExercise(WorkoutImportPrescriptionDraft fragment, WorkoutImportExercisePart exercise) =>

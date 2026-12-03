@@ -323,7 +323,8 @@ internal sealed class WorkoutImportBlockFactory(
         var exercise = ResolveExercise(exerciseId, draftStep);
 
         WorkoutImportExerciseConfiguration.Validate(draftStep, exercise, catalogs.Equipment);
-        var prescription = CreateWorkoutStepPrescriptionFromDraft(draftStep, segment.Intent.WorkIntent);
+        var equipment = WorkoutImportEquipmentMapper.Resolve(draftStep, exercise, catalogs.Equipment);
+        var prescription = CreateWorkoutStepPrescriptionFromDraft(draftStep, segment.Intent.WorkIntent, equipment);
         if (draftStep.Cadence?.Type.HasFlag(WorkoutCadenceType.SelfPaced) == true)
         {
             var warning = new WorkoutImportMaterializationIssue(
@@ -428,7 +429,8 @@ internal sealed class WorkoutImportBlockFactory(
 
     private static WorkoutStepPrescription CreateWorkoutStepPrescriptionFromDraft(
         WorkoutStepImportDraft draftStep,
-        WorkIntent segmentIntent)
+        WorkIntent segmentIntent,
+        IReadOnlyList<PRLab.Domain.Model.Value.EquipmentConfigurationOverride> equipment)
     {
         try
         {
@@ -442,7 +444,8 @@ internal sealed class WorkoutImportBlockFactory(
                 partition: partition is null ? null : CreateWorkPartition(partition, rest, draftStep.SourceText),
                 intentOverride: draftStep.Rate is { } rate
                     ? WorkIntentPrescription.New(segmentIntent, CreateRateIntensity(rate))
-                    : null);
+                    : null,
+                equipmentConfigurationOverrides: equipment);
         }
         catch (ArgumentException exception)
         {

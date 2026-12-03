@@ -3,6 +3,7 @@ using PRLab.Application.Interface.DB.Seeding;
 using PRLab.Application.Interface.DB.Seeding.Factory.Entity.Exercise;
 using PRLab.Application.Interface.UserService;
 using PRLab.Application.Models.DB.Seeding;
+using PRLab.Application.Models.DB.Seeding.Catalog;
 using PRLab.Application.Models.DB.Seeding.Catalog.Movement;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.System;
@@ -32,21 +33,21 @@ public sealed class JsonExerciseSeedFactory(
 
     public IReadOnlyList<SeedItem<Exercise>> CreateInitialData(
         SeedExecutionOptions options,
-        MovementSeedCatalog catalog)
+        MovementSeedCatalog catalog, EquipmentSeedCatalog? equipment = null)
     {
         ArgumentNullException.ThrowIfNull(catalog);
 
         var seedDtos = LoadSeedDtos();
 
         return seedDtos
-            .Select(seedDto => ToSeedItem(options,seedDto, catalog))
+            .Select(seedDto => ToSeedItem(options, seedDto, catalog, equipment))
             .ToList();
     }
 
     private SeedItem<Exercise> ToSeedItem(
         SeedExecutionOptions options,
         ExerciseSeedJsonDto seedDto,
-        MovementSeedCatalog catalog)
+        MovementSeedCatalog catalog, EquipmentSeedCatalog? equipment = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(seedDto);
@@ -68,7 +69,8 @@ public sealed class JsonExerciseSeedFactory(
             seedDto,
             catalog,
             options,
-            SeedUser);
+            SeedUser,
+            equipment);
 
         foreach (var alias in seedDto.Aliases ?? [])
         {

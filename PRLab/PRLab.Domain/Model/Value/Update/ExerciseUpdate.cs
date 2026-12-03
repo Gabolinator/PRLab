@@ -1,4 +1,4 @@
-﻿using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Utilities;
 
 namespace PRLab.Domain.Model.Value.Update;
@@ -16,7 +16,8 @@ public sealed class ExerciseUpdate
     public static ExerciseUpdate FromExercise(
         Exercise exercise,
         LocalizationHelper.Language? language,
-        User? user)
+        User? user,
+        bool preserveStepIdentities = true)
     {
         ArgumentNullException.ThrowIfNull(exercise);
 
@@ -28,7 +29,7 @@ public sealed class ExerciseUpdate
                 language,
                 user),
             Steps = exercise.Steps
-                .Select(ExerciseStepUpdate.FromExerciseStep)
+                .Select(step => ExerciseStepUpdate.FromExerciseStep(step, preserveStepIdentities))
                 .ToList(),
             UpdatedBy = user
         };

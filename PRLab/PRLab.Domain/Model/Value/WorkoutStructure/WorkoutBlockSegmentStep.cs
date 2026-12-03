@@ -1,4 +1,4 @@
-﻿using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription;
@@ -83,6 +83,10 @@ public sealed record WorkoutBlockSegmentStep
         string? notes = null)
     {
         ArgumentNullException.ThrowIfNull(exercise);
+        if (prescription?.EquipmentConfigurationOverrides.Count > 0)
+        {
+            PRLab.Domain.Policies.ExerciseEquipmentResolver.Resolve(exercise, prescription.EquipmentConfigurationOverrides);
+        }
     
         return new WorkoutBlockSegmentStep(
             WorkoutBlockSegmentStepId.New(),

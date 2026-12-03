@@ -23,7 +23,7 @@ public class ExerciseSeeder(
 {
     public override string Name => "DevelopmentExerciseSeed";
 
-    public override string Version => "1.1.0";
+    public override string Version => "1.2.0";
 
     public override EntityType EntityType => EntityType.Exercise;
 
@@ -33,7 +33,8 @@ public class ExerciseSeeder(
     {
         var movementCatalog = await SeedCatalogBuilder.CreateMovementCatalog(db, ct);
 
-        var exerciseSeedItems = seedFactory.CreateInitialData(options, movementCatalog);
+        var equipment = await SeedCatalogBuilder.CreateEquipmentCatalog(db, ct);
+        var exerciseSeedItems = seedFactory.CreateInitialData(options, movementCatalog, equipment);
 
         var changes = new List<SeedChange>();
 
@@ -94,7 +95,11 @@ public class ExerciseSeeder(
             ExerciseUpdate.FromExercise(
                 seedExercise,
                 (LocalizationHelper.Language?) null,
-                SeedUser));
+                SeedUser,
+                preserveStepIdentities: false));
+
+        await PRLab.Infrastructure.DB.Repositories.Entity.EquipmentConfigurationReferences
+            .ValidateRemovedExerciseStepsAsync(db, existingExercise, ct);
 
         var aliasesChanged = SeedAliases.AddMissing(
             existingExercise.Aliases.Select(relation => relation.Alias),

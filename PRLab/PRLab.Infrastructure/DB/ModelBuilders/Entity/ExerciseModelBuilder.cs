@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Identifier;
@@ -115,6 +115,7 @@ public static class ExerciseModelBuilder
         modelBuilder.Entity<ExerciseSteps>(exerciseBlock =>
         {
             exerciseBlock.ToTable("ExerciseBlock");
+            exerciseBlock.Ignore(step => step.EquipmentConfigurationsSpecified);
 
             exerciseBlock.HasKey(exerciseBlock => exerciseBlock.Id);
 
@@ -148,6 +149,29 @@ public static class ExerciseModelBuilder
                 .WithMany()
                 .HasForeignKey(exerciseBlock => exerciseBlock.MovementId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            exerciseBlock.OwnsMany(step => step.EquipmentConfigurations, configuration =>
+            {
+                configuration.ToTable("ExerciseStepEquipmentConfiguration");
+                configuration.WithOwner().HasForeignKey("ExerciseStepId");
+                configuration.Property<Guid>("Id").ValueGeneratedOnAdd();
+                configuration.HasKey("Id");
+                configuration.Property(value => value.EquipmentId).HasConversion(
+                    id => id.Value,
+                    value => EquipmentId.FromGuid(value));
+                configuration.HasIndex("ExerciseStepId", nameof(EquipmentConfiguration.EquipmentId)).IsUnique();
+                configuration.HasOne<Equipment>().WithMany().HasForeignKey(value => value.EquipmentId)
+                    .OnDelete(DeleteBehavior.Restrict);
+                configuration.Property(value => value.Usage).HasConversion<string>();
+                configuration.OwnsOne(value => value.Measurement, measurement =>
+                {
+                    measurement.Property(value => value.Type).HasConversion<string>();
+                    measurement.Property(value => value.Unit).HasConversion<string>();
+                    measurement.Property(value => value.Value).HasPrecision(18, 4);
+                });
+            });
+            exerciseBlock.Navigation(step => step.EquipmentConfigurations).HasField("equipmentConfigurations")
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
 
             exerciseBlock.OwnsOne(exerciseBlock => exerciseBlock.Target, target =>
             {

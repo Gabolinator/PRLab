@@ -1,4 +1,4 @@
-﻿using PRLab.Application.Models.DB.Seeding.Catalog;
+using PRLab.Application.Models.DB.Seeding.Catalog;
 using PRLab.Domain.Model.Entity;
 using PRLab.Infrastructure.DB.Seeding.FromJson.Dtos.WorkoutJsons;
 
@@ -11,5 +11,6 @@ public interface IWorkoutSeedRelationResolver
         WorkoutSeedJsonDto seedDto,
         ExerciseSeedCatalog catalog,
         SeedExecutionOptions options,
-        User seedUser);
+        User seedUser,
+        EquipmentSeedCatalog? equipment = null);
 }

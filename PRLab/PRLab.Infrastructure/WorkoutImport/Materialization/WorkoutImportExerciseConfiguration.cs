@@ -60,6 +60,9 @@ internal static class WorkoutImportExerciseConfiguration
                 step.Execution?.Pause is not null,
             WorkoutImportAttributeType.PausePosition => step.Execution?.Pause?.Position?.ToString()
                 .Equals(attribute.Value, StringComparison.OrdinalIgnoreCase) == true,
+            WorkoutImportAttributeType.Equipment or WorkoutImportAttributeType.EquipmentQuantity or
+                WorkoutImportAttributeType.EquipmentHeight or WorkoutImportAttributeType.EquipmentUnit or
+                WorkoutImportAttributeType.EquipmentRelation when step.EquipmentConfigurations.Count > 0 => true,
             WorkoutImportAttributeType.Equipment =>
                 equipmentCatalog.TryGetByName(attribute.Value, out var equipment) && equipment is not null &&
                 RequiresEquipment(exercise, equipment.Id),

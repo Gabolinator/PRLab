@@ -1,4 +1,4 @@
-﻿using PRLab.API.DTO.Exercise;
+using PRLab.API.DTO.Exercise;
 using PRLab.API.DTO.Exercise.Relation;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Update;
@@ -21,8 +21,7 @@ public static class ExerciseUpdateMapper
             Description = payload.Description is null
                 ? null
                 : DescriptionUpdateMapper.ToUpdate(payload.Description),
-            Steps = payload.Blocks
-                .OrderBy(block => block.Sequence)
+            Steps = payload.Blocks?.OrderBy(block => block.Sequence)
                 .Select(ToBlockUpdate)
                 .ToList(),
             UpdatedBy = activeUser
@@ -41,7 +40,9 @@ public static class ExerciseUpdateMapper
             LoadTarget = ExerciseMapper.ToLoadTarget(payload.LoadTarget),
             RestBetweenReps = ExerciseMapper.ToRestTarget(payload.RestBetweenReps),
             TransitionAfterStep = ExerciseMapper.ToRestTarget(payload.TransitionAfterStep),
-            ExecutionDetails = ExerciseMapper.ToRepExecutionDetails(payload.ExecutionDetails)
+            ExecutionDetails = ExerciseMapper.ToRepExecutionDetails(payload.ExecutionDetails),
+            Id = payload.Id,
+            EquipmentConfigurations = payload.EquipmentConfigurations?.Select(configuration => configuration.ToDomain()).ToArray()
         };
     }
 }

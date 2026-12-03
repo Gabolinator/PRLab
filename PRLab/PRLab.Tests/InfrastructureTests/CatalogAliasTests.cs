@@ -420,7 +420,7 @@ public sealed class CatalogAliasTests
         ];
         var exerciseFactory = new JsonExerciseSeedFactory(users, config, new ExerciseSeedRelationResolver());
         var exercises =
-            exerciseFactory.CreateInitialData(options, movementCatalog)
+            exerciseFactory.CreateInitialData(options, movementCatalog, catalogs.Equipment)
                 .Where(item => exerciseNames.Contains(item.Entity.Name))
                 .ToDictionary(item => item.Entity.Name);
 

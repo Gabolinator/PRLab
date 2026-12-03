@@ -48,7 +48,10 @@ public sealed class EquipmentSeedAliasMappingTests
             ("Squat Rack", ["Squat Stand"]),
             ("Wall", []),
             ("Wall Ball", ["Wallball"]),
-            ("Medicine Ball", ["Med Ball", "Medball", "Medicineball"])
+            ("Medicine Ball", ["Med Ball", "Medball", "Medicineball"]),
+            ("Stick", ["Dowel", "PVC Pipe"]),
+            ("Weightlifting Belt", ["Lifting Belt"]),
+            ("Weightlifting Shoes", ["Oly Shoes", "Lifting Shoes"])
         ];
 
         Assert.Equal(expectedEntries.Length, seedEntries.Length);

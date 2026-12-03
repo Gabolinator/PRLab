@@ -303,6 +303,16 @@ public static class WorkoutImportDraftDiagnosticFormatter
             AppendLine(message, indent, WorkoutImportSemanticLog.FormatHold(hold));
         }
 
+        foreach (var equipment in step.EquipmentConfigurations)
+        {
+            var quantity = equipment.Quantity is { } count ? $"quantity {count}" : null;
+            var height = equipment.Height is { } measurement
+                ? FormattableString.Invariant($"height {measurement} {equipment.HeightUnit}")
+                : null;
+            AppendLine(message, indent, JoinDetails(
+                $"Equipment draft: {equipment.Name}", quantity, height, equipment.Relation?.ToString(), equipment.AssociationIssue));
+        }
+
         foreach (var attribute in step.Attributes)
         {
             var label = attribute.Type switch

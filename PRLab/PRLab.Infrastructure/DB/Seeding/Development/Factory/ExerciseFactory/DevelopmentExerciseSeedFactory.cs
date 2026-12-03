@@ -1,8 +1,9 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using PRLab.Application.Interface.DB;
 using PRLab.Application.Interface.DB.Seeding.Factory.Entity.Exercise;
 using PRLab.Application.Interface.UserService;
 using PRLab.Application.Models.DB.Seeding;
+using PRLab.Application.Models.DB.Seeding.Catalog;
 using PRLab.Application.Models.DB.Seeding.Catalog.Movement;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value;
@@ -21,7 +22,7 @@ public sealed class DevelopmentExerciseSeedFactory(
 
     public IReadOnlyList<SeedItem<Exercise>> CreateInitialData(
         SeedExecutionOptions options,
-        MovementSeedCatalog catalog)
+        MovementSeedCatalog catalog, EquipmentSeedCatalog? equipment = null)
     {
         
         //ignore options
@@ -78,7 +79,7 @@ public sealed class DevelopmentExerciseSeedFactory(
         }
     }
 
-    private IReadOnlyList<SeedItem<Exercise>> CreateExerciseFromExistingMovements(MovementSeedCatalog catalog)
+    private IReadOnlyList<SeedItem<Exercise>> CreateExerciseFromExistingMovements(MovementSeedCatalog catalog, EquipmentSeedCatalog? equipment = null)
     {
         var movements = catalog.GetAll();
         var exercises = movements.Select(Exercise.FromMovementBuiltIn);

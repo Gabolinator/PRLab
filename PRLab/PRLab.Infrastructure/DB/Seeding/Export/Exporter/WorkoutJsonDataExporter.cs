@@ -1,4 +1,4 @@
-﻿using PRLab.Application.Interface.DB.Seeding;
+using PRLab.Application.Interface.DB.Seeding;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Infrastructure.DB.Context;
 using PRLab.Infrastructure.DB.Helpers;
@@ -16,10 +16,11 @@ public class WorkoutJsonDataExporter(
     {
         var workoutCatalog = await SeedCatalogBuilder.CreateWorkoutCatalog(db, ct);
 
+        var equipment = await SeedCatalogBuilder.CreateEquipmentCatalog(db, ct);
         return workoutCatalog
             .GetAll()
             .OrderBy(workout => workout.Name)
-            .Select(WorkoutSeedJsonDto.FromWorkout)
+            .Select(workout => WorkoutSeedJsonDto.FromWorkout(workout, equipment))
             .ToList();
     }
 }

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using PRLab.Domain.Model.Entity;
 
 namespace PRLab.Infrastructure.DB.Query;
@@ -26,8 +26,17 @@ public static class WorkoutQueryExtensions
             .ThenInclude(workoutBlock => workoutBlock.Segments)
             .ThenInclude(segment => segment.Steps)
             .ThenInclude(step => step.Exercise)
-            .ThenInclude(exercise => exercise.Description)
-            .ThenInclude(description => description.Translations);
+            .ThenInclude(exercise => exercise!.Description)
+            .ThenInclude(description => description.Translations)
+
+            .Include(workout => workout.Blocks)
+            .ThenInclude(assignment => assignment.WorkoutBlock)
+            .ThenInclude(block => block.Segments)
+            .ThenInclude(segment => segment.Steps)
+            .ThenInclude(step => step.Exercise)
+            .ThenInclude(exercise => exercise!.Steps)
+            .ThenInclude(step => step.Movement)
+            .ThenInclude(movement => movement.EquipmentRequirements);
     }
 
     public static IQueryable<Workout> ActiveOnly(

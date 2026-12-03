@@ -1,4 +1,4 @@
-﻿using PRLab.API.DTO.Exercise;
+using PRLab.API.DTO.Exercise;
 using PRLab.API.DTO.Exercise.Relation;
 using PRLab.API.DTO.Movement;
 using PRLab.Domain.Model.Entity;
@@ -107,7 +107,8 @@ public static class ExerciseMapper
                 restBetweenReps: ToRestTarget(Step.RestBetweenReps),
                 transitionAfterStep: ToRestTarget(Step.TransitionAfterStep),
                 executionDetails: ToRepExecutionDetails(Step.ExecutionDetails),
-                changedBy: createdBy
+                changedBy: createdBy,
+                equipmentConfigurations: Step.EquipmentConfigurations?.Select(configuration => configuration.ToDomain()).ToArray()
             );
         }
 
@@ -131,7 +132,8 @@ public static class ExerciseMapper
             ToLoadTargetGetDTO(steps.LoadTarget),
             ToRestTargetGetDTO(steps.RestBetweenReps),
             ToRestTargetGetDTO(steps.TransitionAfterStep),
-            ToRepExecutionDetailsGetDTO(steps.ExecutionDetails)
+            ToRepExecutionDetailsGetDTO(steps.ExecutionDetails),
+            steps.EquipmentConfigurations.Select(EquipmentConfigurationDTO.FromDomain).ToArray()
         );
     }
 

@@ -1,4 +1,4 @@
-﻿using System.Linq.Expressions;
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PRLab.Domain.Model.Entity;
@@ -338,6 +338,27 @@ public static class WorkoutModelBuilder
             step.OwnsOne(step => step.Prescription, prescription =>
             {
                 prescription.ToJson("Prescription");
+                prescription.OwnsMany(value => value.EquipmentConfigurationOverrides, equipmentOverride =>
+                {
+                    equipmentOverride.Property(value => value.ExerciseStepId).HasConversion(
+                        id => id!.Value.Value,
+                        value => ExerciseStepsId.FromGuid(value));
+                    equipmentOverride.OwnsOne(value => value.Configuration, configuration =>
+                    {
+                        configuration.Property(value => value.EquipmentId).HasConversion(
+                            id => id.Value,
+                            value => EquipmentId.FromGuid(value));
+                        configuration.Property(value => value.Usage).HasConversion<string>();
+                        configuration.OwnsOne(value => value.Measurement, measurement =>
+                        {
+                            measurement.Property(value => value.Type).HasConversion<string>();
+                            measurement.Property(value => value.Unit).HasConversion<string>();
+                        });
+                    });
+                    equipmentOverride.Navigation(value => value.Configuration).IsRequired();
+                });
+                prescription.Navigation(value => value.EquipmentConfigurationOverrides)
+                    .HasField("equipmentConfigurationOverrides").UsePropertyAccessMode(PropertyAccessMode.Field);
 
                 prescription.OwnsOne(value => value.WorkTarget, workTarget =>
                 {

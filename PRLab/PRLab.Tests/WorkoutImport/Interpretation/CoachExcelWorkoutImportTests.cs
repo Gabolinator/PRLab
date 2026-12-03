@@ -25,6 +25,7 @@ using PRLab.Infrastructure.WorkoutImport.Profile;
 using PRLab.Infrastructure.WorkoutImport.Materialization;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Prescription.Rest;
+using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Prescription.Work;
 
 namespace PRLab.Tests.WorkoutImport.Interpretation;
@@ -62,6 +63,10 @@ public sealed class CoachExcelWorkoutImportTests
         Assert.Null(step.Execution);
         Assert.Null(step.Rate);
         Assert.Null(step.Rest);
+        var resolved = Assert.Single(row.Steps);
+        Assert.Contains(resolved.EquipmentConfigurations, item => item is
+            { Name: "Medicine Ball", Relation: WorkoutEquipmentRelation.On });
+        Assert.Contains(resolved.EquipmentConfigurations, item => item is { Name: "Weightlifting Belt" });
     }
 
     [Fact]
@@ -92,6 +97,9 @@ public sealed class CoachExcelWorkoutImportTests
             Assert.Equal(pause, step.Execution?.Pause);
             Assert.Equal(WorkoutCadenceType.SelfPaced, step.Cadence?.Type);
             Assert.Null(step.Cadence?.IntervalSeconds);
+            Assert.Contains(step.EquipmentConfigurations, item => item is
+                { Name: "Medicine Ball", Relation: WorkoutEquipmentRelation.On });
+            Assert.Contains(step.EquipmentConfigurations, item => item is { Name: "Weightlifting Shoes" });
         });
         Assert.DoesNotContain(row.UnconsumedText, fragment => fragment.Text.Contains("max speed up", StringComparison.Ordinal));
     }
@@ -132,7 +140,10 @@ public sealed class CoachExcelWorkoutImportTests
         const string details = "61cm | 1db | 16x0 each side, own time";
         var catalog = ReadEquipmentCatalog();
         var box = catalog.Single(equipment => equipment.Name == "Plyometric Box");
-        var boxStep = Reference(exercise, WorkTargetType.Repetitions) with { EquipmentIds = [box.Id] };
+        var domainExercise = Exercise.NewBuiltIn(exercise, "Fixture");
+        domainExercise.AddStep(MovementId.New(), WorkTarget.ForReps(1), equipmentConfigurations:
+            [EquipmentConfiguration.New(box.Id, 1)]);
+        var boxStep = Reference(exercise, WorkTargetType.Repetitions) with { Id = domainExercise.Id, EquipmentIds = [box.Id] };
         var draft = await ImportAsync(exercise, details, null, [boxStep], catalog);
         var row = Assert.Single(draft.Rows);
         var equipment = Assert.Single(row.ExerciseInterpretations).SemanticItems.OfType<WorkoutEquipmentSemantic>();
@@ -149,8 +160,87 @@ public sealed class CoachExcelWorkoutImportTests
         });
         Assert.Contains(row.Prescriptions, entry => entry.Step.Cadence?.Type == WorkoutCadenceType.SelfPaced);
 
+        var resolved = Assert.Single(row.Steps);
+        Assert.Contains(resolved.EquipmentConfigurations, item => item is { Name: "Dumbbell", Quantity: 1, Height: null });
+        Assert.Contains(resolved.EquipmentConfigurations, item => item is { Name: "Plyometric Box", Height: 61, HeightUnit: EquipmentMeasurementUnit.Centimeters, Quantity: null });
+        var equipmentEntities = catalog.Select(reference => Equipment.NewBuiltInWithId(
+            reference.Id, reference.Name, Description.New("Fixture"),
+            supportedConfigurationTypes: reference.SupportedConfigurationTypes)).ToArray();
+        var factory = new WorkoutImportBlockFactory(WorkoutImportTestCatalogs.Create([domainExercise], equipmentEntities));
+        var materialized = Assert.Single(Assert.Single(factory.CreateFromDraftRows([row], User.Admin()).Segments).Steps);
+        var prescription = materialized.Prescription!;
+        Assert.Equal(0, prescription.LoadTarget?.Value);
+        Assert.Equal(WorkTargetScope.PerSide, prescription.WorkTarget?.Scope);
+        Assert.Contains(prescription.EquipmentConfigurationOverrides,
+            item => item.Configuration.EquipmentId == box.Id && item.Configuration.Measurement?.Value == 61
+                && item.Configuration.Quantity is null);
+        Assert.Contains(prescription.EquipmentConfigurationOverrides,
+            item => item.Configuration.EquipmentId == catalog.Single(reference => reference.Name == "Dumbbell").Id
+                && item.Configuration.Quantity == 1 && item.Configuration.Measurement is null);
+        Assert.Null(Assert.Single(Assert.Single(domainExercise.Steps).EquipmentConfigurations).Measurement);
+
         var withoutBox = await ImportAsync(exercise, "61cm", null, [boxStep with { EquipmentIds = [] }]);
         Assert.Contains(Assert.Single(withoutBox.Rows).UnconsumedText, fragment => fragment.Text == "61cm");
+    }
+
+    [Fact]
+    public async Task ReusesIntrinsicDumbbellQuantityWhileReportingAnIndependentPause()
+    {
+        const string name = "Double Dumbbell Shoulder Press";
+        var equipmentCatalog = ReadEquipmentCatalog();
+        var dumbbell = equipmentCatalog.Single(item => item.Name == "Dumbbell");
+        var exercise = Exercise.NewBuiltIn(name, "Fixture");
+        exercise.AddStep(MovementId.New(), WorkTarget.ForReps(1), equipmentConfigurations:
+            [EquipmentConfiguration.New(dumbbell.Id, 2, isQuantityFixed: true)]);
+        var reference = Reference(name, WorkTargetType.Repetitions) with
+        {
+            Id = exercise.Id,
+            EquipmentIds = [dumbbell.Id],
+            AllowedLoadTargetTypes = [LoadTargetType.ExternalLoad]
+        };
+        var draft = await ImportAsync("double dumbbell shoulder press", "paused top | 45x15 split anyhow", null, [reference], equipmentCatalog);
+        var row = Assert.Single(draft.Rows);
+        var step = Assert.Single(row.Steps);
+        Assert.Contains(step.EquipmentConfigurations, item => item.Name == "Dumbbell" && item.Quantity == 2);
+        var equipment = Equipment.NewBuiltInWithId(dumbbell.Id, dumbbell.Name, Description.New("Fixture"));
+        var catalogs = WorkoutImportTestCatalogs.Create([exercise], [equipment]);
+        Assert.Empty(WorkoutImportEquipmentMapper.Resolve(step, exercise, catalogs.Equipment));
+        var factory = new WorkoutImportBlockFactory(catalogs);
+        var failure = Assert.Throws<PRLab.Application.WorkoutImport.Exceptions.WorkoutImportMaterializationException>(
+            () => factory.CreateFromDraftRows([row], User.Admin()));
+        Assert.Contains("pause at Top", failure.Message);
+        Assert.DoesNotContain("EquipmentQuantity", failure.Message);
+    }
+
+    [Fact]
+    public async Task AddsDoubleDumbbellsToGenericBenchPressAndDeduplicatesGhdMentions()
+    {
+        var equipmentReferences = ReadEquipmentCatalog();
+        var dumbbell = equipmentReferences.Single(item => item.Name == "Dumbbell");
+        var ghd = equipmentReferences.Single(item => item.Name == "Glute Ham Developer");
+        var benchPress = Exercise.NewBuiltIn("Bench Press", "Fixture");
+        var backStretch = Exercise.NewBuiltIn("Back Stretch", "Fixture");
+        var bench = Reference(benchPress.Name, WorkTargetType.Repetitions) with
+        {
+            Id = benchPress.Id,
+            AllowedLoadTargetTypes = [LoadTargetType.ExternalLoad]
+        };
+        var stretch = Reference(backStretch.Name, WorkTargetType.DurationSeconds) with { Id = backStretch.Id };
+        var benchDraft = await ImportAsync("double dumbbell bench press", "50x17.5 split anyhow", null, [bench], equipmentReferences);
+        var ghdDraft = await ImportAsync("ghd lean back stretch", "1x1' | ghd", null, [stretch], equipmentReferences);
+        var catalogs = WorkoutImportTestCatalogs.Create([benchPress, backStretch],
+        [
+            Equipment.NewBuiltInWithId(dumbbell.Id, dumbbell.Name, Description.New("Fixture")),
+            Equipment.NewBuiltInWithId(ghd.Id, ghd.Name, Description.New("Fixture"))
+        ]);
+
+        var benchEquipment = Assert.Single(WorkoutImportEquipmentMapper.Resolve(
+            Assert.Single(Assert.Single(benchDraft.Rows).Steps), benchPress, catalogs.Equipment));
+        Assert.Equal(dumbbell.Id, benchEquipment.Configuration.EquipmentId);
+        Assert.Equal(2, benchEquipment.Configuration.Quantity);
+        var ghdEquipment = Assert.Single(WorkoutImportEquipmentMapper.Resolve(
+            Assert.Single(Assert.Single(ghdDraft.Rows).Steps), backStretch, catalogs.Equipment));
+        Assert.Equal(ghd.Id, ghdEquipment.Configuration.EquipmentId);
     }
 
     [Fact]

@@ -1,4 +1,5 @@
-﻿using PRLab.Application.Models.DB.Seeding.Catalog.Movement;
+using PRLab.Application.Models.DB.Seeding.Catalog;
+using PRLab.Application.Models.DB.Seeding.Catalog.Movement;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.Prescription;
@@ -22,7 +23,8 @@ public sealed class ExerciseSeedRelationResolver : IExerciseSeedRelationResolver
         ExerciseSeedJsonDto seedDto,
         MovementSeedCatalog catalog,
         SeedExecutionOptions options,
-        User seedUser)
+        User seedUser,
+        EquipmentSeedCatalog? equipment = null)
     {
         ArgumentNullException.ThrowIfNull(exercise);
         ArgumentNullException.ThrowIfNull(seedDto);
@@ -72,15 +74,29 @@ public sealed class ExerciseSeedRelationResolver : IExerciseSeedRelationResolver
             var executionDetails = ToRepExecutionDetails(
                 stepDto.ExecutionDetails);
 
-            exercise.AddStep(
+            var configurations = stepDto.EquipmentConfigurations?.Select(configuration =>
+            {
+                if (configuration.ExerciseStepSequence.HasValue)
+                {
+                    throw new ArgumentException("An exercise configuration is already scoped by its owning step.");
+                }
+
+                return configuration.ToDomain(equipment, options.IgnoreReferenceIds);
+            }).ToArray();
+
+            var step = ExerciseSteps.New(
+                exerciseId: exercise.Id,
                 movementId: movement.Id,
+                sequence: stepDto.Sequence,
                 target: target,
                 loadTarget: loadTarget,
                 restBetweenReps: restBetweenReps,
                 transitionAfterStep: transitionAfterStep,
                 executionDetails: executionDetails,
-                changedBy: seedUser,
-                atSequence: stepDto.Sequence);
+                equipmentConfigurations: configurations,
+                id: !options.IgnoreTopLevelIds && stepDto.Id is { } id ? ExerciseStepsId.FromGuid(id) : null);
+            PRLab.Domain.Policies.ExerciseEquipmentResolver.ValidateExerciseStep(step, movement);
+            exercise.AddStep(step, seedUser, atSequence: stepDto.Sequence);
         }
     }
     private static void ValidateStepSequences(

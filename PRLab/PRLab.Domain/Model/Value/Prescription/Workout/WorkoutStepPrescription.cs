@@ -1,4 +1,4 @@
-﻿using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Prescription.Common;
 using PRLab.Domain.Model.Value.Prescription.Load;
@@ -28,6 +28,10 @@ public sealed record WorkoutStepPrescription
 
     public string? Notes { get; init; }
 
+    private readonly List<EquipmentConfigurationOverride> equipmentConfigurationOverrides = [];
+
+    public IReadOnlyList<EquipmentConfigurationOverride> EquipmentConfigurationOverrides => equipmentConfigurationOverrides.AsReadOnly();
+
     private WorkoutStepPrescription()
     {
         // EF Core
@@ -43,7 +47,8 @@ public sealed record WorkoutStepPrescription
         WorkPartitionPrescription? partition,
         WorkIntentPrescription? intentOverride,
         LateralityExecution? sideExecution,
-        string? notes)
+        string? notes,
+        IReadOnlyList<EquipmentConfigurationOverride>? equipmentConfigurationOverrides = null)
     {
         WorkTarget = workTarget;
         LoadTarget = loadTarget;
@@ -54,6 +59,18 @@ public sealed record WorkoutStepPrescription
         IntentOverride = intentOverride;
         SideExecution = ValidateLateralityExecution(workTarget, sideExecution);
         Notes = notes;
+        var overrides = equipmentConfigurationOverrides?.ToArray() ?? [];
+        foreach (var configuration in overrides)
+        {
+            ArgumentNullException.ThrowIfNull(configuration);
+        }
+
+        if (overrides.Select(item => (item.ExerciseStepId, item.Configuration.EquipmentId)).Distinct().Count() != overrides.Length)
+        {
+            throw new ArgumentException("Duplicate equipment override in the same scope.", nameof(equipmentConfigurationOverrides));
+        }
+
+        this.equipmentConfigurationOverrides.AddRange(overrides);
     }
 
     public static WorkoutStepPrescription New(
@@ -65,7 +82,8 @@ public sealed record WorkoutStepPrescription
         WorkPartitionPrescription? partition = null,
         WorkIntentPrescription? intentOverride = null,
         LateralityExecution? lateralityExecution = null,
-        string? notes = null)
+        string? notes = null,
+        IReadOnlyList<EquipmentConfigurationOverride>? equipmentConfigurationOverrides = null)
     {
         return new WorkoutStepPrescription(
             workTarget,
@@ -76,7 +94,8 @@ public sealed record WorkoutStepPrescription
             partition,
             intentOverride,
             lateralityExecution,
-            notes);
+            notes,
+            equipmentConfigurationOverrides);
     }
 
     public static WorkoutStepPrescription FromExercise(Exercise exercise)
@@ -136,6 +155,39 @@ public sealed record WorkoutStepPrescription
     public WorkoutStepPrescription AsWeakSideFirst()
     {
         return WithLateralityExecution(LateralityExecution.WeakSideFirst);
+    }
+
+    public bool Equals(WorkoutStepPrescription? other) =>
+        other is not null &&
+        WorkTarget == other.WorkTarget &&
+        LoadTarget == other.LoadTarget &&
+        RestAfterStep == other.RestAfterStep &&
+        TimeConstraint == other.TimeConstraint &&
+        EstimatedStepDuration == other.EstimatedStepDuration &&
+        IntentOverride == other.IntentOverride &&
+        Partition == other.Partition &&
+        SideExecution == other.SideExecution &&
+        Notes == other.Notes &&
+        EquipmentConfigurationOverrides.SequenceEqual(other.EquipmentConfigurationOverrides);
+
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        hash.Add(WorkTarget);
+        hash.Add(LoadTarget);
+        hash.Add(RestAfterStep);
+        hash.Add(TimeConstraint);
+        hash.Add(EstimatedStepDuration);
+        hash.Add(IntentOverride);
+        hash.Add(Partition);
+        hash.Add(SideExecution);
+        hash.Add(Notes);
+        foreach (var configuration in EquipmentConfigurationOverrides)
+        {
+            hash.Add(configuration);
+        }
+
+        return hash.ToHashCode();
     }
 
     private static LateralityExecution? ValidateLateralityExecution(

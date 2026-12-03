@@ -43,7 +43,7 @@ public sealed class WorkoutImportMaterializer(
                 return Task.FromResult(WorkoutImportMaterializationResult.Failed(severeWarnings));
             }
 
-            LogMaterializationPlan(draft);
+            LogMaterializationPlan(draft, catalogs);
 
             var blockFactory =
                 new WorkoutImportBlockFactory(catalogs);
@@ -213,7 +213,8 @@ public sealed class WorkoutImportMaterializer(
     }
 
     private void LogMaterializationPlan(
-        WorkoutImportDraft draft)
+        WorkoutImportDraft draft,
+        WorkoutImportCatalogs catalogs)
     {
         if (!logger.Enabled ||
             !logger.EnabledLevels.Contains(IAppLogger.AppLogLevel.Info))
@@ -224,5 +225,58 @@ public sealed class WorkoutImportMaterializer(
         logger.Log(
             nameof(WorkoutImportMaterializer),
             WorkoutImportDraftDiagnosticFormatter.Format(draft));
+
+        var exercises = catalogs.Exercises.GetAll().ToDictionary(exercise => exercise.Id);
+        var equipmentNames = catalogs.Equipment.GetAll().ToDictionary(equipment => equipment.Id, equipment => equipment.Name);
+        var equipmentSteps = draft.Rows.SelectMany(row => row.Steps)
+            .Concat(draft.Blocks.SelectMany(block => block.Segments).SelectMany(segment => segment.Steps))
+            .Where(step => step.EquipmentConfigurations.Count > 0)
+            .Distinct();
+        foreach (var step in equipmentSteps)
+        {
+            if (step.ExerciseId is not { } id || !exercises.TryGetValue(id, out var exercise))
+            {
+                continue;
+            }
+
+            try
+            {
+                var overrides = WorkoutImportEquipmentMapper.Resolve(step, exercise, catalogs.Equipment);
+                var catalog = PRLab.Domain.Policies.ExerciseEquipmentResolver.Resolve(exercise);
+                var effective = PRLab.Domain.Policies.ExerciseEquipmentResolver.Resolve(exercise, overrides);
+                var inherited = catalog.Steps.SelectMany(item => item.Configurations).Select(Describe);
+                var configured = overrides.Select(item =>
+                {
+                    var inheritedEquipment = catalog.Steps
+                        .Where(scope => item.ExerciseStepId is null || scope.ExerciseStepId == item.ExerciseStepId)
+                        .SelectMany(scope => scope.Configurations)
+                        .Any(configuration => configuration.EquipmentId == item.Configuration.EquipmentId);
+                    return $"{(inheritedEquipment ? "override" : "addition")} {Describe(item.Configuration)}";
+                });
+                var combined = effective.ExerciseWide.Concat(effective.Steps.SelectMany(item => item.Configurations)).Select(Describe);
+                logger.Log(nameof(WorkoutImportMaterializer),
+                    $"{exercise.Name} equipment plan · Catalog [{string.Join(", ", inherited)}] " +
+                    $"· Workout [{string.Join(", ", configured)}] · Effective [{string.Join(", ", combined)}]");
+            }
+            catch (WorkoutImportMaterializationException exception)
+            {
+                logger.LogWarning(nameof(WorkoutImportMaterializer), exception.Message);
+            }
+        }
+
+        string Describe(PRLab.Domain.Model.Value.EquipmentConfiguration configuration)
+        {
+            var name = equipmentNames.GetValueOrDefault(configuration.EquipmentId, configuration.EquipmentId.ToString());
+            var parts = new[]
+            {
+                name,
+                configuration.Quantity is { } quantity ? $"× {quantity}" : null,
+                configuration.Measurement is { } measurement
+                    ? FormattableString.Invariant($"{measurement.Type} {measurement.Value} {measurement.Unit}")
+                    : null,
+                configuration.Usage?.ToString()
+            };
+            return string.Join(" ", parts.OfType<string>());
+        }
     }
 }

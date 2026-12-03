@@ -19,10 +19,11 @@ public class ExerciseJsonDataExporter(
     {
         var exerciseCatalog = await SeedCatalogBuilder.CreateExerciseCatalog(db, ct, includeAliases: true);
 
+        var equipment = await SeedCatalogBuilder.CreateEquipmentCatalog(db, ct);
         return exerciseCatalog
             .GetAll()
             .OrderBy(exercise => exercise.Name)
-            .Select(ExerciseSeedJsonDto.FromExercise)
+            .Select(exercise => ExerciseSeedJsonDto.FromExercise(exercise, equipment))
             .ToList();
     }
 }

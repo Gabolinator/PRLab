@@ -1,3 +1,4 @@
+using PRLab.Application.Models.DB.Seeding.Catalog;
 using PRLab.Application.Models.DB.Seeding;
 using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.Prescription;
@@ -34,7 +35,7 @@ public sealed record ExerciseSeedJsonDto
 
     public SeedAction Action { get; init; } = SeedAction.Ignore;
 
-    public static ExerciseSeedJsonDto FromExercise(Domain.Model.Entity.Exercise exercise)
+    public static ExerciseSeedJsonDto FromExercise(Domain.Model.Entity.Exercise exercise, EquipmentSeedCatalog? equipment = null)
     {
         ArgumentNullException.ThrowIfNull(exercise);
 
@@ -52,7 +53,7 @@ public sealed record ExerciseSeedJsonDto
                 : DescriptionSeedJsonDto.FromDescription(exercise.Description),
             Steps = exercise.Steps
                 .OrderBy(block => block.Sequence)
-                .Select(ExerciseStepsSeedJsonDto.FromExerciseStep)
+                .Select(step => ExerciseStepsSeedJsonDto.FromExerciseStep(step, equipment))
                 .ToList(),
             Origin = exercise.Ownership.Origin,
             OwnerUserId = exercise.Ownership.OwnerUserId?.Value,
@@ -78,9 +79,11 @@ public sealed record ExerciseStepsSeedJsonDto
 
     public RestTargetSeedJsonDto? TransitionAfterStep { get; init; }
 
+    public IReadOnlyList<EquipmentConfigurationSeedJsonDto>? EquipmentConfigurations { get; init; }
+
     public RepExecutionDetailsSeedJsonDto? ExecutionDetails { get; init; }
 
-    public static ExerciseStepsSeedJsonDto FromExerciseStep(ExerciseSteps exerciseSteps)
+    public static ExerciseStepsSeedJsonDto FromExerciseStep(ExerciseSteps exerciseSteps, EquipmentSeedCatalog? equipment = null)
     {
         ArgumentNullException.ThrowIfNull(exerciseSteps);
 
@@ -104,6 +107,8 @@ public sealed record ExerciseStepsSeedJsonDto
             TransitionAfterStep = exerciseSteps.TransitionAfterStep.IsEmpty()
                 ? null
                 : RestTargetSeedJsonDto.FromRestTarget(exerciseSteps.TransitionAfterStep),
+            EquipmentConfigurations = exerciseSteps.EquipmentConfigurations
+                .Select(item => EquipmentConfigurationSeedJsonDto.FromConfiguration(item, equipment)).ToArray(),
             ExecutionDetails = exerciseSteps.ExecutionDetails.IsEmpty()
                 ? null
                 : RepExecutionDetailsSeedJsonDto.FromRepExecutionDetails(exerciseSteps.ExecutionDetails),

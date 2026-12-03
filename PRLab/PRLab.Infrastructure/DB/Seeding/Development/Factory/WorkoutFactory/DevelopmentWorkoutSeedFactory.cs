@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using PRLab.Application.Interface.DB;
 using PRLab.Application.Interface.DB.Seeding.Factory.Entity.Workout;
 using PRLab.Application.Interface.UserService;
@@ -28,7 +28,7 @@ public class DevelopmentWorkoutSeedFactory(
 {
     private User SeedUser => userService.GetSystemAdminUser("Seed");
 
-    public IReadOnlyList<SeedItem<Workout>> CreateInitialData(SeedExecutionOptions options, ExerciseSeedCatalog catalog)
+    public IReadOnlyList<SeedItem<Workout>> CreateInitialData(SeedExecutionOptions options, ExerciseSeedCatalog catalog, EquipmentSeedCatalog? equipment = null)
     {
         //ingore options
         var run = catalog.GetRequiredByNameKey("running");

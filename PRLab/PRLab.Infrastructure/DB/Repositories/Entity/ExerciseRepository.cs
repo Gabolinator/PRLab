@@ -100,6 +100,7 @@ public sealed class ExerciseRepository(
             exercise.Id,
             nameof(exercise.Id));
 
+        await EquipmentConfigurationReferences.ValidateExerciseAsync(db, exercise, ct);
         await db.Exercises.AddAsync(
             exercise,
             ct);
@@ -126,6 +127,8 @@ public sealed class ExerciseRepository(
                 "before it can be updated.");
         }
 
+        await EquipmentConfigurationReferences.ValidateRemovedExerciseStepsAsync(db, exercise, ct);
+        await EquipmentConfigurationReferences.ValidateExerciseAsync(db, exercise, ct);
         await db.SaveChangesAsync(ct);
 
         return exercise;

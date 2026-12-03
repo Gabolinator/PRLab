@@ -1,4 +1,4 @@
-﻿using PRLab.API.DTO.Description;
+using PRLab.API.DTO.Description;
 using PRLab.API.DTO.Exercise.Relation;
 
 namespace PRLab.API.DTO.Exercise;
@@ -9,5 +9,5 @@ public sealed record ExercisePutDTO
 
     public DescriptionPutDTO? Description { get; init; }
 
-    public IReadOnlyList<ExerciseStepPutDTO> Blocks { get; init; } = [];
+    public IReadOnlyList<ExerciseStepPutDTO>? Blocks { get; init; }
 }

@@ -1,5 +1,6 @@
 using PRLab.Application.Models.DB.Seeding.Catalog;
 using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Join;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
@@ -32,7 +33,8 @@ public sealed class WorkoutSeedRelationResolver : IWorkoutSeedRelationResolver
         WorkoutSeedJsonDto seedDto,
         ExerciseSeedCatalog catalog,
         SeedExecutionOptions options,
-        User seedUser)
+        User seedUser,
+        EquipmentSeedCatalog? equipment = null)
     {
         ArgumentNullException.ThrowIfNull(workout);
         ArgumentNullException.ThrowIfNull(seedDto);
@@ -57,7 +59,8 @@ public sealed class WorkoutSeedRelationResolver : IWorkoutSeedRelationResolver
                 seedDto.Origin,
                 assignmentDto.Sequence,
                 catalog,
-                seedUser);
+                seedUser,
+                equipment);
 
             workout.AddBlock(
                 WorkoutBlockAssignment.New(
@@ -74,7 +77,8 @@ public sealed class WorkoutSeedRelationResolver : IWorkoutSeedRelationResolver
         DataOrigin workoutOrigin,
         int blockSequence,
         ExerciseSeedCatalog catalog,
-        User seedUser)
+        User seedUser,
+        EquipmentSeedCatalog? equipment)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(blockDto);
@@ -117,7 +121,8 @@ public sealed class WorkoutSeedRelationResolver : IWorkoutSeedRelationResolver
                 block.Id,
                 catalog,
                 workoutName,
-                blockDto.Name);
+                blockDto.Name,
+                equipment);
 
             block.AddSegment(segment);
         }
@@ -131,7 +136,8 @@ public sealed class WorkoutSeedRelationResolver : IWorkoutSeedRelationResolver
     WorkoutBlockId workoutBlockId,
     ExerciseSeedCatalog catalog,
     string workoutName,
-    string blockName)
+    string blockName,
+    EquipmentSeedCatalog? equipment)
 {
     ArgumentNullException.ThrowIfNull(options);
     ArgumentNullException.ThrowIfNull(segmentDto);
@@ -181,7 +187,8 @@ public sealed class WorkoutSeedRelationResolver : IWorkoutSeedRelationResolver
             catalog,
             workoutName,
             blockName,
-            segmentDto.Name);
+            segmentDto.Name,
+            equipment);
 
         segment.AddStep(step);
     }
@@ -254,7 +261,8 @@ public sealed class WorkoutSeedRelationResolver : IWorkoutSeedRelationResolver
         ExerciseSeedCatalog catalog,
         string workoutName,
         string blockName,
-        string segmentName)
+        string segmentName,
+        EquipmentSeedCatalog? equipment)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(stepDto);
@@ -274,7 +282,8 @@ public sealed class WorkoutSeedRelationResolver : IWorkoutSeedRelationResolver
                 catalog,
                 workoutName,
                 blockName,
-                segmentName),
+                segmentName,
+                equipment),
 
             WorkoutStepKind.Rest => ToRestStep(
                 stepDto,
@@ -302,7 +311,8 @@ public sealed class WorkoutSeedRelationResolver : IWorkoutSeedRelationResolver
         ExerciseSeedCatalog catalog,
         string workoutName,
         string blockName,
-        string segmentName)
+        string segmentName,
+        EquipmentSeedCatalog? equipment)
     {
         if (stepDto.Exercise is null)
         {
@@ -325,13 +335,17 @@ public sealed class WorkoutSeedRelationResolver : IWorkoutSeedRelationResolver
             segmentName,
             stepDto.Sequence);
 
+        var prescription = ToWorkoutStepPrescription(options, stepDto.Prescription, exercise, equipment);
+        if (prescription.EquipmentConfigurationOverrides.Count > 0)
+        {
+            PRLab.Domain.Policies.ExerciseEquipmentResolver.Resolve(exercise, prescription.EquipmentConfigurationOverrides);
+        }
+
         return WorkoutBlockSegmentStep.NewExerciseStep(
             segmentId: segmentId,
             exerciseId: exercise.Id,
             sequence: stepDto.Sequence,
-            prescription: ToWorkoutStepPrescription(
-                options,
-                stepDto.Prescription),
+            prescription: prescription,
             notes: stepDto.Notes);
     }
     
@@ -425,8 +439,18 @@ public sealed class WorkoutSeedRelationResolver : IWorkoutSeedRelationResolver
 
     private static WorkoutStepPrescription ToWorkoutStepPrescription(
         SeedExecutionOptions options,
-        WorkoutStepPrescriptionSeedJsonDto dto)
+        WorkoutStepPrescriptionSeedJsonDto dto,
+        Exercise exercise,
+        EquipmentSeedCatalog? equipment)
     {
+        var equipmentOverrides = dto.EquipmentConfigurationOverrides?.Select(configuration =>
+        {
+            var target = configuration.ExerciseStepSequence is { } sequence
+                ? exercise.Steps.SingleOrDefault(step => step.Sequence == sequence)?.Id
+                    ?? throw new ArgumentException($"Exercise '{exercise.Name}' has no step {sequence}.")
+                : (ExerciseStepsId?)null;
+            return new EquipmentConfigurationOverride(configuration.ToDomain(equipment, options.IgnoreReferenceIds), target);
+        }).ToArray();
         var prescription = WorkoutStepPrescription.New(
             workTarget: ToWorkTarget(dto.WorkTarget),
             loadTarget: ToLoadTarget(options, dto.LoadTarget),
@@ -435,7 +459,8 @@ public sealed class WorkoutSeedRelationResolver : IWorkoutSeedRelationResolver
             estimatedDuration: ToEstimatedDuration(dto.EstimatedStepDuration),
             intentOverride: ToNullableWorkIntentPrescription(dto.IntentOverride),
             partition: ToWorkPartitionPrescription(options, dto.Partition),
-            notes: dto.Notes);
+            notes: dto.Notes,
+            equipmentConfigurationOverrides: equipmentOverrides);
 
         return dto.SideExecution.HasValue
             ? prescription.WithLateralityExecution(dto.SideExecution.Value)

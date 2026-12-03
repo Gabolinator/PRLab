@@ -1,4 +1,4 @@
-﻿using PRLab.API.DTO.Movement;
+using PRLab.API.DTO.Movement;
 using PRLab.Domain.Model.Value.Identifier;
 
 namespace PRLab.API.DTO.Exercise.Relation;
@@ -11,4 +11,5 @@ public sealed record ExerciseStepGetDTO(
     LoadTargetGetDTO LoadTarget,
     RestTargetGetDTO RestBetweenReps,
     RestTargetGetDTO TransitionAfterBlock,
-    RepExecutionDetailsGetDTO ExecutionDetails);
+    RepExecutionDetailsGetDTO ExecutionDetails,
+    IReadOnlyList<EquipmentConfigurationDTO>? EquipmentConfigurations = null);

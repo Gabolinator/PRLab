@@ -1,4 +1,5 @@
-﻿using PRLab.Application.Models.DB.Seeding;
+using PRLab.Application.Models.DB.Seeding.Catalog;
+using PRLab.Application.Models.DB.Seeding;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Infrastructure.DB.Seeding.FromJson.Dtos.WorkoutJsons.Prescription;
@@ -28,7 +29,7 @@ public sealed record WorkoutSeedJsonDto
 
     public SeedAction Action { get; init; } = SeedAction.Ignore;
 
-    public static WorkoutSeedJsonDto FromWorkout(Workout workout)
+    public static WorkoutSeedJsonDto FromWorkout(Workout workout, EquipmentSeedCatalog? equipment = null)
     {
         ArgumentNullException.ThrowIfNull(workout);
 
@@ -44,7 +45,7 @@ public sealed record WorkoutSeedJsonDto
                 workout.EstimatedDuration),
             Blocks = workout.Blocks
                 .OrderBy(assignment => assignment.Sequence)
-                .Select(WorkoutBlockAssignmentSeedJsonDto.FromAssignment)
+                .Select(assignment => WorkoutBlockAssignmentSeedJsonDto.FromAssignment(assignment, equipment))
                 .ToList(),
             Origin = workout.Ownership.Origin,
             OwnerUserId = workout.Ownership.OwnerUserId?.Value,

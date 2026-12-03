@@ -1,4 +1,5 @@
-﻿using PRLab.Domain.Model.Value.Enum.System;
+using PRLab.Application.Models.DB.Seeding.Catalog;
+using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.WorkoutStructure;
 using PRLab.Domain.Model.Value.WorkoutValue;
@@ -26,7 +27,7 @@ public sealed record WorkoutBlockSeedJsonDto
     
     public VisibilityScope? VisibilityScope { get; init; }
 
-    public static WorkoutBlockSeedJsonDto FromWorkoutBlock(WorkoutBlock workoutBlock)
+    public static WorkoutBlockSeedJsonDto FromWorkoutBlock(WorkoutBlock workoutBlock, EquipmentSeedCatalog? equipment = null)
     {
         ArgumentNullException.ThrowIfNull(workoutBlock);
 
@@ -41,7 +42,7 @@ public sealed record WorkoutBlockSeedJsonDto
                     workoutBlock.BlockRepeatPrescription),
             Segments = workoutBlock.Segments
                 .OrderBy(segment => segment.Sequence)
-                .Select(WorkoutBlockSegmentSeedJsonDto.FromSegment)
+                .Select(segment => WorkoutBlockSegmentSeedJsonDto.FromSegment(segment, equipment))
                 .ToList(),
             Origin = workoutBlock.Ownership.Origin,
             OwnerUserId = workoutBlock.Ownership.OwnerUserId?.Value,

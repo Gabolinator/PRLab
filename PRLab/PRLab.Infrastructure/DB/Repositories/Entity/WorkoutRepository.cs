@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using PRLab.Application.Interface.DB;
 using PRLab.Application.Interface.DB.Repositories.Entity;
 using PRLab.Application.Models.DB.Querying;
@@ -84,6 +84,7 @@ public class WorkoutRepository(PRLabPgDBContext db) : IWorkoutRepository
     {
         ArgumentNullException.ThrowIfNull(workout);
        
+        await EquipmentConfigurationReferences.ValidateWorkoutAsync(db, workout, ct);
         await db.Workouts.AddAsync(workout, ct);
         await db.SaveChangesAsync(ct);
 
@@ -96,6 +97,7 @@ public class WorkoutRepository(PRLabPgDBContext db) : IWorkoutRepository
 
         DomainGuard.ValidRequiredId(workout.Id, nameof(Movement));
 
+        await EquipmentConfigurationReferences.ValidateWorkoutAsync(db, workout, ct);
         await db.SaveChangesAsync(ct);
 
         return workout;

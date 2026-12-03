@@ -1,4 +1,4 @@
-﻿using PRLab.Application.Interface.DB;
+using PRLab.Application.Interface.DB;
 using PRLab.Application.Interface.DB.Seeding;
 using PRLab.Application.Interface.DB.Seeding.Factory.Entity.Workout;
 using PRLab.Application.Interface.UserService;
@@ -33,21 +33,21 @@ public sealed class JsonWorkoutSeedFactory(
 
     public IReadOnlyList<SeedItem<Workout>> CreateInitialData(
         SeedExecutionOptions options,
-        ExerciseSeedCatalog catalog)
+        ExerciseSeedCatalog catalog, EquipmentSeedCatalog? equipment = null)
     {
         ArgumentNullException.ThrowIfNull(catalog);
 
         var seedDtos = LoadSeedDtos();
 
         return seedDtos
-            .Select(seedDto => ToSeedItem(options, seedDto, catalog))
+            .Select(seedDto => ToSeedItem(options, seedDto, catalog, equipment))
             .ToList();
     }
 
     private SeedItem<Workout> ToSeedItem(
         SeedExecutionOptions options,
         WorkoutSeedJsonDto seedDto,
-        ExerciseSeedCatalog catalog)
+        ExerciseSeedCatalog catalog, EquipmentSeedCatalog? equipment = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(seedDto);
@@ -73,7 +73,8 @@ public sealed class JsonWorkoutSeedFactory(
             seedDto,
             catalog,
             options,
-            SeedUser);
+            SeedUser,
+            equipment);
 
         return new SeedItem<Workout>(
             SeedKeyGenerator.GenerateWorkoutKey(workout),

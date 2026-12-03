@@ -7,6 +7,7 @@
       "AssaultBike"
     ],
     "NameKey": "assaultbike",
+    "SupportedConfigurationTypes": [],
     "Description": {
       "Content": "Air-resistance bike used for conditioning, intervals, and calorie-based work."
     },
@@ -23,6 +24,7 @@
       "BB"
     ],
     "NameKey": "barbell",
+    "SupportedConfigurationTypes": [],
     "Description": {
       "Content": "Long metal bar used for loaded strength training."
     },
@@ -39,6 +41,7 @@
       "Concept2 BikeErg"
     ],
     "NameKey": "c2bike",
+    "SupportedConfigurationTypes": [],
     "Description": {
       "Content": "Stationary cycle ergometer used for calorie, distance, and time work."
     },
@@ -55,6 +58,7 @@
       "Dumb Bell"
     ],
     "NameKey": "dumbbell",
+    "SupportedConfigurationTypes": [],
     "Description": {
       "Content": "Short handheld weight used for unilateral exercises, bilateral strength work, presses, rows, curls, and accessory training."
     },
@@ -70,6 +74,7 @@
       "Flat Weight Bench"
     ],
     "NameKey": "flatbench",
+    "SupportedConfigurationTypes": [],
     "Description": {
       "Content": "Flat support for presses and supported floor-height or elevated positions."
     },
@@ -83,6 +88,7 @@
     "Name": "Floor Line",
     "Aliases": [],
     "NameKey": "floorline",
+    "SupportedConfigurationTypes": [],
     "Description": {
       "Content": "Marked line used as a crossing reference."
     },
@@ -99,6 +105,7 @@
       "Glute-Ham Developer"
     ],
     "NameKey": "glutehamdeveloper",
+    "SupportedConfigurationTypes": [],
     "Description": {
       "Content": "Adjustable support for GHD sit-ups and hip extensions."
     },
@@ -115,6 +122,7 @@
       "Rings"
     ],
     "NameKey": "gymnasticrings",
+    "SupportedConfigurationTypes": [],
     "Description": {
       "Content": "Pair of suspended rings for bodyweight movements."
     },
@@ -131,7 +139,9 @@
       "Speed Rope"
     ],
     "NameKey": "jumprope",
-    "SupportedConfigurationTypes": ["Length"],
+    "SupportedConfigurationTypes": [
+      "Length"
+    ],
     "Description": {
       "Content": "Lightweight rope with handles used for conditioning, coordination, footwork, agility, and jumping movements such as single unders and double unders."
     },
@@ -148,6 +158,7 @@
       "Kettle Bell"
     ],
     "NameKey": "kettlebell",
+    "SupportedConfigurationTypes": [],
     "Description": {
       "Content": "A kettlebell is a compact cast-iron or steel weight with a handle, used for strength, power, conditioning, and dynamic full-body movements such as swings, cleans, presses, squats, and carries."
     },
@@ -164,6 +175,7 @@
       "Medicineball"
     ],
     "NameKey": "medicineball",
+    "SupportedConfigurationTypes": [],
     "Description": {
       "Content": "Weighted exercise ball used for throws, rotational drills, and conditioning."
     },
@@ -180,6 +192,7 @@
       "P-Bars"
     ],
     "NameKey": "parallelbars",
+    "SupportedConfigurationTypes": [],
     "Description": {
       "Content": "Parallel supports for dips and other bodyweight movements."
     },
@@ -196,7 +209,9 @@
       "Plyo Box"
     ],
     "NameKey": "plyometricbox",
-    "SupportedConfigurationTypes": ["Height"],
+    "SupportedConfigurationTypes": [
+      "Height"
+    ],
     "Description": {
       "Content": "Stable elevated platform for jumps and step-ups."
     },
@@ -213,6 +228,7 @@
       "Pull Up Bar"
     ],
     "NameKey": "pullupbar",
+    "SupportedConfigurationTypes": [],
     "Description": {
       "Content": "Fixed or mounted bar used for pull-ups, hangs, and other bodyweight pulling movements."
     },
@@ -229,7 +245,9 @@
       "Exercise Band"
     ],
     "NameKey": "resistanceband",
-    "SupportedConfigurationTypes": ["Resistance"],
+    "SupportedConfigurationTypes": [
+      "Resistance"
+    ],
     "Description": {
       "Content": "Elastic training band used to add variable resistance, assistance, or mobility work to strength and conditioning movements."
     },
@@ -248,6 +266,7 @@
       "RowErg"
     ],
     "NameKey": "rowerg",
+    "SupportedConfigurationTypes": [],
     "Description": {
       "Content": "Indoor rowing machine used for rowing distance, calorie, duration, and interval work."
     },
@@ -263,6 +282,7 @@
       "Sand Bag"
     ],
     "NameKey": "sandbag",
+    "SupportedConfigurationTypes": [],
     "Description": {
       "Content": "Flexible weighted bag used for loaded carries."
     },
@@ -280,6 +300,7 @@
       "SkiErg"
     ],
     "NameKey": "skierg",
+    "SupportedConfigurationTypes": [],
     "Description": {
       "Content": "Ski ergometer used for upper-body dominant conditioning, calories, distance, and interval work."
     },
@@ -295,8 +316,26 @@
       "Squat Stand"
     ],
     "NameKey": "squatrack",
+    "SupportedConfigurationTypes": [],
     "Description": {
       "Content": "Rack used to support a loaded barbell for squats and other strength movements."
+    },
+    "Origin": "BuiltIn",
+    "OwnerUserId": null,
+    "VisibilityScope": "Public",
+    "Action": "Ignore"
+  },
+  {
+    "Id": "58f1111c-bc7f-49ac-a9c6-c94e042ede0f",
+    "Name": "Stick",
+    "Aliases": [
+      "Dowel",
+      "PVC Pipe"
+    ],
+    "NameKey": "stick",
+    "SupportedConfigurationTypes": [],
+    "Description": {
+      "Content": "Light dowel used as a positioning or mobility aid."
     },
     "Origin": "BuiltIn",
     "OwnerUserId": null,
@@ -308,6 +347,7 @@
     "Name": "Wall",
     "Aliases": [],
     "NameKey": "wall",
+    "SupportedConfigurationTypes": [],
     "Description": {
       "Content": "Vertical surface used for supported movements."
     },
@@ -323,8 +363,42 @@
       "Wallball"
     ],
     "NameKey": "wallball",
+    "SupportedConfigurationTypes": [],
     "Description": {
       "Content": "Weighted medicine ball used for wall ball shots, throws, squats, and conditioning movements."
+    },
+    "Origin": "BuiltIn",
+    "OwnerUserId": null,
+    "VisibilityScope": "Public",
+    "Action": "Ignore"
+  },
+  {
+    "Id": "dc5e7ce2-64de-4379-b9af-3f467d8a0cfc",
+    "Name": "Weightlifting Belt",
+    "Aliases": [
+      "Lifting Belt"
+    ],
+    "NameKey": "weightliftingbelt",
+    "SupportedConfigurationTypes": [],
+    "Description": {
+      "Content": "Belt worn during lifting."
+    },
+    "Origin": "BuiltIn",
+    "OwnerUserId": null,
+    "VisibilityScope": "Public",
+    "Action": "Ignore"
+  },
+  {
+    "Id": "bb576ffe-b756-42de-99f8-db8483d46979",
+    "Name": "Weightlifting Shoes",
+    "Aliases": [
+      "Lifting Shoes",
+      "Oly Shoes"
+    ],
+    "NameKey": "weightliftingshoes",
+    "SupportedConfigurationTypes": [],
+    "Description": {
+      "Content": "Shoes designed for weightlifting."
     },
     "Origin": "BuiltIn",
     "OwnerUserId": null,

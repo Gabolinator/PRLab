@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using PRLab.Application.Interface.DB;
 using PRLab.Application.Interface.DB.Seeding;
 using PRLab.Application.Interface.DB.Seeding.Factory.Entity.Workout;
@@ -22,7 +22,7 @@ public class WorkoutSeeder(
 {
     public override string Name => "DevelopmentWorkoutSeed";
 
-    public override string Version => "1.0.0";
+    public override string Version => "1.1.0";
 
     public override EntityType EntityType => EntityType.Workout;
 
@@ -31,7 +31,8 @@ public class WorkoutSeeder(
     protected override async Task<IReadOnlyList<SeedChange>> SeedEntityAsync(SeedExecutionOptions options, CancellationToken ct)
     {
         var catalog = await SeedCatalogBuilder.CreateExerciseCatalog(db, ct);
-        var workoutSeedItems = seedFactory.CreateInitialData(options, catalog);
+        var equipment = await SeedCatalogBuilder.CreateEquipmentCatalog(db, ct);
+        var workoutSeedItems = seedFactory.CreateInitialData(options, catalog, equipment);
 
         var changes = new List<SeedChange>();
 

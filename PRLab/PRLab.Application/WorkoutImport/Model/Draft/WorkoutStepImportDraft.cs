@@ -31,6 +31,7 @@ public sealed record WorkoutStepImportDraft
 
     public string? Notes { get; init; }
 
+    public IReadOnlyList<WorkoutEquipmentConfigurationDraft> EquipmentConfigurations { get; init; } = [];
     public IReadOnlyList<WorkoutImportAttributeAssignment> Attributes { get; init; } = [];
 
     public decimal Confidence { get; init; }

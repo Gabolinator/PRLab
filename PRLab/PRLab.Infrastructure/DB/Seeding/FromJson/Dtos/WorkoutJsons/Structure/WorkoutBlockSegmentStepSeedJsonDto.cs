@@ -1,4 +1,5 @@
-﻿using PRLab.Domain.Model.Value.Enum.Workout;
+using PRLab.Application.Models.DB.Seeding.Catalog;
+using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.WorkoutValue;
 using PRLab.Infrastructure.DB.Seeding.FromJson.Dtos.WorkoutJsons.Prescription;
 
@@ -21,7 +22,7 @@ public sealed record WorkoutBlockSegmentStepSeedJsonDto
     public string? Notes { get; init; }
 
     public static WorkoutBlockSegmentStepSeedJsonDto FromStep(
-        WorkoutBlockSegmentStep step)
+        WorkoutBlockSegmentStep step, EquipmentSeedCatalog? equipment = null)
     {
         ArgumentNullException.ThrowIfNull(step);
 
@@ -39,7 +40,9 @@ public sealed record WorkoutBlockSegmentStepSeedJsonDto
                     NameKey = step.Exercise.NameKey
                 },
             Prescription = WorkoutStepPrescriptionSeedJsonDto.FromPrescription(
-                step.Prescription),
+                step.Prescription,
+                step.Exercise,
+                equipment),
             Rest = RestTargetSeedJsonDto.FromRestTarget(step.Rest),
             Notes = step.Notes
         };
