@@ -8,6 +8,7 @@ using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.WorkoutStructure;
 using PRLab.Domain.Utilities.Interface;
 using PRLab.Application.WorkoutImport.Model.Semantic;
+using PRLab.Infrastructure.WorkoutImport.Materialization.Factories;
 
 namespace PRLab.Infrastructure.WorkoutImport.Materialization;
 

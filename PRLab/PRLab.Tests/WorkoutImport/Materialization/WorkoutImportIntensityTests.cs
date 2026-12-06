@@ -6,6 +6,7 @@ using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Prescription.Intensity;
 using PRLab.Infrastructure.WorkoutImport.Materialization;
+using PRLab.Infrastructure.WorkoutImport.Materialization.Factories;
 
 namespace PRLab.Tests.WorkoutImport.Materialization;
 

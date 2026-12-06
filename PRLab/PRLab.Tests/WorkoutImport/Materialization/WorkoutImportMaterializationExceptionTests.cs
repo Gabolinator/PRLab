@@ -134,6 +134,43 @@ public sealed class WorkoutImportMaterializationExceptionTests
         Assert.Contains("Sheet!D9", issue.Message);
     }
 
+    [Fact]
+    public async Task DeduplicatesWarningsBeforeALaterFailureAndIsolatesMaterializationCalls()
+    {
+        var exercise = Exercise.NewBuiltIn("Squat", "Fixture");
+        var catalogs = WorkoutImportTestCatalogs.Create([exercise]);
+        var materializer = new WorkoutImportMaterializer(new PRLabLogger());
+        var selfPaced = new WorkoutStepImportDraft
+        {
+            SourceText = "Squat own time",
+            ExerciseId = exercise.Id,
+            StepKind = WorkoutStepKind.Exercise,
+            Cadence = WorkoutCadenceImportDraft.Create(null, true)
+        };
+        var invalidRest = new WorkoutStepImportDraft { SourceText = "Unspecified rest", StepKind = WorkoutStepKind.Rest };
+        var failingDraft = new WorkoutImportDraft
+        {
+            Rows = [new() { SourceText = "Training", SourceReference = "Sheet!E2", Steps = [selfPaced, selfPaced, invalidRest] }]
+        };
+
+        var result = await materializer.MaterializeAsync(failingDraft, User.Admin(), catalogs);
+        var nextResult = await materializer.MaterializeAsync(new WorkoutImportDraft(), User.Admin(), catalogs);
+
+        Assert.Collection(result.Issues,
+            error =>
+            {
+                Assert.Equal(WorkoutImportMaterializationIssueCode.InvalidPrescription, error.Code);
+                Assert.Contains("requires a rest prescription", error.Message);
+            },
+            warning =>
+            {
+                Assert.Equal(WorkoutImportMaterializationSeverity.Warning, warning.Severity);
+                Assert.Equal(WorkoutImportMaterializationIssueCode.NotImplemented, warning.Code);
+                Assert.Equal("'Squat': the domain uses unscheduled timing and cannot store explicit self-paced intent.", warning.Message);
+            });
+        Assert.False(nextResult.HasWarnings);
+    }
+
     private static WorkoutImportDraft CreateAssociatedBlockDraft(WorkMode mode, params WorkoutStepImportDraft[] steps)
     {
         const string name = "Test block";

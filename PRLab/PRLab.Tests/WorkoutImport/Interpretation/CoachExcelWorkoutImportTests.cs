@@ -27,6 +27,7 @@ using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Prescription.Work;
+using PRLab.Infrastructure.WorkoutImport.Materialization.Factories;
 
 namespace PRLab.Tests.WorkoutImport.Interpretation;
 

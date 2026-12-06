@@ -24,6 +24,7 @@ using PRLab.Infrastructure.DB.Seeding.FromJson.Dtos.WorkoutJsons;
 using PRLab.Infrastructure.DB.Seeding.FromJson.Relations;
 using PRLab.Infrastructure.Utilities;
 using PRLab.Infrastructure.WorkoutImport.Materialization;
+using PRLab.Infrastructure.WorkoutImport.Materialization.Factories;
 
 namespace PRLab.Tests.WorkoutImport.Materialization;
 
