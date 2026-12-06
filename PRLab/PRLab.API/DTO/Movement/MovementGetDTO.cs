@@ -1,4 +1,4 @@
-﻿using PRLab.API.DTO.Description;
+using PRLab.API.DTO.Description;
 using PRLab.API.DTO.Movement.Relation;
 using PRLab.API.DTO.MovementCategory;
 using PRLab.API.DTO.Muscle;
@@ -25,5 +25,7 @@ public sealed record MovementGetDTO(
     MovementSummaryDTO? VariantOfMovement,
     VisibilityScope Visibility)
 {
+    public MovementTechnique? Technique { get; init; }
+
     public IReadOnlyList<string> Aliases { get; init; } = [];
 }

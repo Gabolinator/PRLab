@@ -36,6 +36,8 @@ public sealed record MovementSeedJsonDto
 
     public IReadOnlyList<MovementPattern> Patterns { get; init; } = [];
     
+    public MovementTechnique? Technique { get; init; }
+
     public MovementLaterality Laterality { get; init; } = MovementLaterality.Bilateral;
 
     public SeedEntityReferenceJsonDto? VariantOf { get; init; }
@@ -101,6 +103,7 @@ public sealed record MovementSeedJsonDto
                 .OrderBy(pattern => pattern)
                 .ToList(),
             Laterality = movement.Laterality,
+            Technique = movement.Technique,
             VariantOf = movement.VariantOf is not null
                 ? SeedEntityReferenceJsonDto.FromMovement(movement.VariantOf)
                 : null,

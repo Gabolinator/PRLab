@@ -3,6 +3,7 @@ using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
 using PRLab.Application.WorkoutImport.Value.Enum;
+using PRLab.Application.WorkoutImport.Model.Semantic;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
@@ -18,6 +19,7 @@ internal static class WorkoutImportExerciseConfiguration
         Exercise exercise,
         EquipmentSeedCatalog equipmentCatalog)
     {
+        ValidateTechnique(step, exercise);
         var unsupported = new List<string>();
         if (step.Execution?.Pause is { } pause && !HasIntrinsicPause(exercise, pause))
         {
@@ -55,7 +57,7 @@ internal static class WorkoutImportExerciseConfiguration
         {
             WorkoutImportAttributeType.AddedLoad => true,
             WorkoutImportAttributeType.DistanceUnit => step.Work?.TargetType == WorkTargetType.DistanceMeters,
-            WorkoutImportAttributeType.Technique => HasNamedTechnique(exercise, attribute.Value),
+            WorkoutImportAttributeType.Technique => true,
             WorkoutImportAttributeType.MovementQuality when attribute.Value.Equals("Paused", StringComparison.OrdinalIgnoreCase) =>
                 step.Execution?.Pause is not null,
             WorkoutImportAttributeType.PausePosition => step.Execution?.Pause?.Position?.ToString()
@@ -69,9 +71,32 @@ internal static class WorkoutImportExerciseConfiguration
             _ => false
         };
 
-    private static bool HasNamedTechnique(Exercise exercise, string technique) =>
-        exercise.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-            .Contains(technique, StringComparer.OrdinalIgnoreCase);
+    private static void ValidateTechnique(WorkoutStepImportDraft step, Exercise exercise)
+    {
+        var requirements = step.TechniqueRequirements.Count > 0
+            ? step.TechniqueRequirements.Select(item => (item.Technique, item.RequiredTechnique))
+            : step.Attributes.Where(item => item.Type == WorkoutImportAttributeType.Technique)
+                .Select(item => (Technique: item.Value, RequiredTechnique: WorkoutTechniqueSemantic.ParseTechnique(item.Value)));
+        foreach (var (text, technique) in requirements.Distinct())
+        {
+            if (technique is { } required && exercise.HasTechnique(required))
+            {
+                continue;
+            }
+
+            var movements = exercise.Steps.Select(item => item.Movement).OfType<Movement>().ToArray();
+            var detail = technique is null
+                ? $"Unknown source technique '{text}'."
+                : movements.Length != exercise.Steps.Count || movements.Length == 0 || movements.All(item => item.Technique is null)
+                    ? "Catalog movement technique is unspecified."
+                    : movements.Length > 1 && movements.Select(item => item.Technique).Distinct().Skip(1).Any()
+                        ? "The exercise contains different movement techniques and the source does not identify an internal movement occurrence."
+                        : $"Selected movement: {string.Join(", ", movements.Select(item => $"{item.Name} ({item.Technique?.ToString() ?? "unspecified"})"))}. No compatible exercise variant was resolved.";
+            throw new WorkoutImportMaterializationException(
+                WorkoutImportMaterializationIssueCode.InvalidPrescription,
+                $"'{exercise.Name}' requires technique '{text}' in '{step.SourceText}'. {detail}");
+        }
+    }
 
     private static bool RequiresEquipment(Exercise exercise, EquipmentId equipmentId) =>
         exercise.Steps.Any(step => step.Movement?.EquipmentRequirements

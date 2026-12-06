@@ -54,6 +54,8 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
 
     public MovementLaterality Laterality { get; private set; }
     
+    public MovementTechnique? Technique { get; private set; }
+
     public MovementId? VariantOfId { get; private set; }
 
     public Movement? VariantOf { get; private set; }
@@ -139,8 +141,10 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
         VisibilityInfo visibility,
         WorkTargetType defaultWorkTargetType,
         MovementLaterality laterality = MovementLaterality.Bilateral,
-        IReadOnlyCollection<WorkTargetType>? allowedWorkTargetTypes = null)
+        IReadOnlyCollection<WorkTargetType>? allowedWorkTargetTypes = null,
+        MovementTechnique? technique = null)
     {
+        ValidateTechnique(technique);
         DomainGuard.NotEmptyId(
             id.Value,
             nameof(id));
@@ -168,6 +172,7 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
         MovementCategory = movementCategory;
         MovementCategoryId = movementCategory.Id;
         Laterality = laterality;
+        Technique = technique;
         Description = description;
         Audit = audit;
         Ownership = ownership;
@@ -188,8 +193,10 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
         VisibilityInfo visibility,
         WorkTargetType defaultWorkTargetType,
         MovementLaterality laterality = MovementLaterality.Bilateral,
-        IReadOnlyCollection<WorkTargetType>? allowedWorkTargetTypes = null)
+        IReadOnlyCollection<WorkTargetType>? allowedWorkTargetTypes = null,
+        MovementTechnique? technique = null)
     {
+        ValidateTechnique(technique);
         DomainGuard.NotEmptyId(
             id.Value,
             nameof(id));
@@ -215,6 +222,7 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
         SetName(name);
         MovementCategoryId = movementCategoryId;
         Laterality = laterality;
+        Technique = technique;
         Description = description;
         Audit = audit;
         Ownership = ownership;
@@ -233,7 +241,8 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
         MovementLaterality laterality,
         IReadOnlyCollection<WorkTargetType>? allowedWorkTargetTypes = null,
         User? createdBy = null,
-        VisibilityScope? visibilityScope = null)
+        VisibilityScope? visibilityScope = null,
+        MovementTechnique? technique = null)
     {
         var ownership = OwnershipInfo.BuiltIn();
 
@@ -247,7 +256,8 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
             VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope),
             defaultWorkTargetType,
             laterality,
-            allowedWorkTargetTypes
+            allowedWorkTargetTypes,
+            technique
         );
     }
 
@@ -259,7 +269,8 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
         MovementLaterality laterality,
         IReadOnlyCollection<WorkTargetType>? allowedWorkTargetTypes = null,
         User? createdBy = null,
-        VisibilityScope? visibilityScope = null)
+        VisibilityScope? visibilityScope = null,
+        MovementTechnique? technique = null)
     {
         var ownership = OwnershipInfo.BuiltIn();
 
@@ -273,7 +284,8 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
             VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope),
             defaultWorkTargetType,
             laterality,
-            allowedWorkTargetTypes
+            allowedWorkTargetTypes,
+            technique
         );
     }
 
@@ -286,7 +298,8 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
         MovementLaterality laterality,
         IReadOnlyCollection<WorkTargetType>? allowedWorkTargetTypes = null,
         User? createdBy = null,
-        VisibilityScope? visibilityScope = null)
+        VisibilityScope? visibilityScope = null,
+        MovementTechnique? technique = null)
     {
         var ownership = OwnershipInfo.BuiltIn();
 
@@ -300,7 +313,8 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
             VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope),
             defaultWorkTargetType,
             laterality,
-            allowedWorkTargetTypes
+            allowedWorkTargetTypes,
+            technique
         );
     }
 
@@ -312,7 +326,8 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
         WorkTargetType defaultWorkTargetType,
         MovementLaterality laterality,
         IReadOnlyCollection<WorkTargetType>? allowedWorkTargetTypes = null,
-        VisibilityScope? visibilityScope = null)
+        VisibilityScope? visibilityScope = null,
+        MovementTechnique? technique = null)
     {
         ArgumentNullException.ThrowIfNull(owner);
 
@@ -328,7 +343,8 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
             VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope),
             defaultWorkTargetType,
             laterality,
-            allowedWorkTargetTypes
+            allowedWorkTargetTypes,
+            technique
         );
     }
 
@@ -340,7 +356,8 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
         WorkTargetType defaultWorkTargetType,
         MovementLaterality laterality,
         IReadOnlyCollection<WorkTargetType>? allowedWorkTargetTypes = null,
-        VisibilityScope? visibilityScope = null)
+        VisibilityScope? visibilityScope = null,
+        MovementTechnique? technique = null)
     {
         ArgumentNullException.ThrowIfNull(owner);
 
@@ -356,7 +373,8 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
             VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope),
             defaultWorkTargetType,
             laterality,
-            allowedWorkTargetTypes
+            allowedWorkTargetTypes,
+            technique
         );
     }
 
@@ -368,7 +386,8 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
         WorkTargetType defaultWorkTargetType,
         MovementLaterality laterality = MovementLaterality.Bilateral,
         IReadOnlyCollection<WorkTargetType>? allowedWorkTargetTypes = null,
-        VisibilityScope? visibilityScope = null)
+        VisibilityScope? visibilityScope = null,
+        MovementTechnique? technique = null)
     {
         ArgumentNullException.ThrowIfNull(coach);
 
@@ -384,7 +403,8 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
             VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope),
             defaultWorkTargetType,
             laterality,
-            allowedWorkTargetTypes
+            allowedWorkTargetTypes,
+            technique
         );
     }
 
@@ -396,7 +416,8 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
         WorkTargetType defaultWorkTargetType,
         MovementLaterality laterality = MovementLaterality.Bilateral,
         IReadOnlyCollection<WorkTargetType>? allowedWorkTargetTypes = null,
-        VisibilityScope? visibilityScope = null)
+        VisibilityScope? visibilityScope = null,
+        MovementTechnique? technique = null)
     {
         ArgumentNullException.ThrowIfNull(owner);
 
@@ -412,7 +433,8 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
             VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope),
             defaultWorkTargetType,
             laterality,
-            allowedWorkTargetTypes
+            allowedWorkTargetTypes,
+            technique
         );
     }
 
@@ -767,6 +789,7 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
 
     public void MakeVariantOf(MovementId parentMovementId, User? changedBy = null)
     {
+        DomainGuard.NotEmptyId(parentMovementId.Value, nameof(parentMovementId));
         if (parentMovementId == Id)
         {
             throw new ArgumentException("A movement cannot be a variant of itself.");
@@ -919,9 +942,21 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
         MarkUpdated(changedBy);
     }
 
+    private static void ValidateTechnique(MovementTechnique? technique)
+    {
+        if (technique is { } value && !System.Enum.IsDefined(value))
+        {
+            throw new ArgumentOutOfRangeException(nameof(technique), technique, "Unknown movement technique.");
+        }
+    }
+
     public bool Update(MovementUpdate update)
     {
         ArgumentNullException.ThrowIfNull(update);
+        if (update.WasTechniqueProvided)
+        {
+            ValidateTechnique(update.Technique);
+        }
 
         var hasChanged = false;
 
@@ -1005,6 +1040,12 @@ public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilitySco
             AutoResolvePrimaryPattern();
 
             hasChanged |= previousPrimaryPattern != PrimaryPattern;
+        }
+
+        if (update.WasTechniqueProvided && Technique != update.Technique)
+        {
+            Technique = update.Technique;
+            hasChanged = true;
         }
 
         if (update.WasVariantOfProvided)

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Join;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
@@ -49,6 +49,10 @@ public static class MovementModelBuilder
                     movementCategoryId => movementCategoryId.Value,
                     value => MovementCategoryId.FromGuid(value))
                 .IsRequired();
+
+            movement.Property(movement => movement.Technique)
+                .HasConversion<string>()
+                .HasMaxLength(32);
 
             movement.Property(movement => movement.Laterality)
                 .HasConversion<string>()

@@ -49,6 +49,14 @@
       "Toes To Bar": ["TTB", "Toes-to-Bar"]
     },
     "Attributes": {
+      "kipping": {
+        "MatchMode": "LeadingQualifier",
+        "Assignments": [{ "Type": "Technique", "Value": "Kipping" }]
+      },
+      "butterfly": {
+        "MatchMode": "LeadingQualifier",
+        "Assignments": [{ "Type": "Technique", "Value": "Butterfly" }]
+      },
       "strict": {
         "MatchMode": "LeadingQualifier",
         "Assignments": [

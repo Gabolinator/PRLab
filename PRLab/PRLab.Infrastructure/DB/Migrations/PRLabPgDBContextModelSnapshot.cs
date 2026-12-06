@@ -194,6 +194,10 @@ namespace PRLab.Infrastructure.DB.Migrations
                         .HasMaxLength(80)
                         .HasColumnType("character varying(80)");
 
+                    b.Property<string>("Technique")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
                     b.Property<Guid?>("VariantOfId")
                         .HasColumnType("uuid");
 

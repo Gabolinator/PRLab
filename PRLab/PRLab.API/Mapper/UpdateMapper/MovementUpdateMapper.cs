@@ -1,4 +1,4 @@
-﻿using PRLab.API.DTO.Movement;
+using PRLab.API.DTO.Movement;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Join;
 using PRLab.Domain.Model.Value.Update;
@@ -51,6 +51,8 @@ public static class MovementUpdateMapper
                         movementId: movement.Id,
                         pattern: pattern))
                 .ToList(),
+            Technique = payload.Technique,
+            WasTechniqueProvided = payload.WasTechniqueProvided,
             VariantOfId = payload.VariantOfMovementId,
             WasVariantOfProvided = true,
             UpdatedBy = updatedBy

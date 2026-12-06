@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
 using PRLab.Application.WorkoutImport.Config;
 using PRLab.Domain.Model.Value.Enum.Equipment;
+using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
@@ -533,7 +534,7 @@ public sealed class CoachExcelWorkoutImportTests
     [Fact]
     public async Task ResolvesSplitAnyhowWithMinimumRestIntoOneExerciseStep()
     {
-        var exercise = Exercise.NewBuiltIn("Strict Pull Up", "Strict pull-up");
+        var exercise = await WorkoutImportTestCatalogs.CreateExerciseWithTechnique("Pull Up", MovementTechnique.Strict);
         var reference = Reference(exercise.Name, WorkTargetType.Repetitions) with { Id = exercise.Id };
         var draft = await ImportAsync(
             "strict pull up",
@@ -564,7 +565,7 @@ public sealed class CoachExcelWorkoutImportTests
     [Fact]
     public async Task MaterializesFourSetsOfEightForAnIntrinsicStrictExercise()
     {
-        var exercise = Exercise.NewBuiltIn("Strict Toes To Bar", "Strict toes-to-bar");
+        var exercise = await WorkoutImportTestCatalogs.CreateExerciseWithTechnique("Toes To Bar", MovementTechnique.Strict);
         var reference = Reference(exercise.Name, WorkTargetType.Repetitions) with { Id = exercise.Id };
         var draft = await ImportAsync("strict toes to bar", "4x8", null, [reference]);
         var row = Assert.Single(draft.Rows);
@@ -576,6 +577,25 @@ public sealed class CoachExcelWorkoutImportTests
         Assert.Equal(WorkPartitionStrategy.Repeated, prescription.Partition!.Strategy);
         Assert.Equal(4, prescription.Partition.RepeatCount);
         Assert.Null(Assert.Single(row.Steps).Work?.SetCount);
+    }
+
+    [Theory]
+    [InlineData("kipping pull up", "Kipping Pull Up", MovementTechnique.Kipping)]
+    [InlineData("butterfly pull up", "Butterfly Pull Up", MovementTechnique.Butterfly)]
+    [InlineData("strict p-bar dip", "Strict P-Bar Dip", MovementTechnique.Strict)]
+    public async Task SelectsTheNamedCatalogVariantAndRetainsTheRecognizedTechnique(
+        string source, string exerciseName, MovementTechnique technique)
+    {
+        var exercise = await WorkoutImportTestCatalogs.CreateExerciseWithTechnique(exerciseName, technique);
+        var reference = Reference(exerciseName, WorkTargetType.Repetitions) with { Id = exercise.Id };
+        var draft = await ImportAsync(source, "20 reps", null,
+            [Reference("Pull Up", WorkTargetType.Repetitions), reference]);
+        var row = Assert.Single(draft.Rows);
+        var step = Assert.Single(row.Steps);
+        Assert.Equal(exercise.Id, step.ExerciseId);
+        Assert.Contains(step.TechniqueRequirements, item => item.RequiredTechnique == technique);
+        var factory = new WorkoutImportBlockFactory(WorkoutImportTestCatalogs.Create([exercise]));
+        Assert.Single(Assert.Single(factory.CreateFromDraftRows([row], User.Admin()).Segments).Steps);
     }
 
     [Fact]

@@ -31,13 +31,16 @@ internal static class WorkoutImportStepResolver
                         item.Source.Offset == exercise.SourceOffset);
             var column = interpretation?.Source.ColumnIndex;
             var equipment = ResolveEquipment(interpretation?.SemanticItems ?? []);
+            var techniques = interpretation?.SemanticItems.OfType<WorkoutTechniqueSemantic>().ToArray() ?? [];
             var position = (column ?? associated.FirstOrDefault()?.Draft.SourceColumnIndex ?? 0, exercise.SourceOffset ?? 0);
             foreach (var step in ResolveExerciseSteps(row, exercise, associated, fragments, consumed))
             {
                 var stepPosition = step.SourceReference == exercise.SourceReference && step.SourceOffset is { } offset
                     ? (position.Item1, offset)
                     : position;
-                steps.Add(new PositionedStep(step with { EquipmentConfigurations = equipment }, stepPosition));
+                steps.Add(new PositionedStep(
+                    step with { EquipmentConfigurations = equipment, TechniqueRequirements = techniques },
+                    stepPosition));
             }
         }
 

@@ -94,6 +94,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Alternating",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -182,6 +183,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -232,6 +234,7 @@
     "Patterns": [
       "Mobility"
     ],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -322,6 +325,7 @@
     "Patterns": [
       "Squat"
     ],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "38b43fe0-b408-431a-be99-619446d599fe",
@@ -403,6 +407,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "868f2020-a893-412a-b925-4d22b67e6bfc",
@@ -470,6 +475,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -523,6 +529,7 @@
     "Patterns": [
       "Squat"
     ],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "6a1dddfa-2b8a-4492-9113-90edc6357003",
@@ -600,6 +607,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -676,6 +684,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "adba1c2a-e89f-465c-867f-f3c5cf9b7c08",
@@ -755,6 +764,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Alternating",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -832,6 +842,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Unilateral",
     "VariantOf": {
       "Id": "6a1dddfa-2b8a-4492-9113-90edc6357003",
@@ -909,8 +920,59 @@
       "Jump",
       "GetUp"
     ],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
+    "Origin": "BuiltIn",
+    "OwnerUserId": null,
+    "VisibilityScope": "Public",
+    "Action": "Ignore"
+  },
+  {
+    "Id": "57fa977c-f143-4ac4-95b6-edfeec9ea988",
+    "Name": "Butterfly Pull Up",
+    "Aliases": [
+      "Butterfly Pull-Up"
+    ],
+    "NameKey": "butterflypullup",
+    "Category": {
+      "Id": "051f6466-c9b5-4a72-9c37-0d5375f8e145",
+      "Name": "Bodyweight",
+      "NameKey": "bodyweight"
+    },
+    "Description": {
+      "Content": "Perform consecutive bar pull-ups with continuous cyclical body motion through the descent and ascent."
+    },
+    "DefaultWorkTargetType": "Repetitions",
+    "AllowedWorkTargetTypes": [
+      "Repetitions"
+    ],
+    "AllowedLoadTargetTypes": [],
+    "EquipmentRequirements": [
+      {
+        "GroupKey": "bar",
+        "Kind": "RequiredGroup",
+        "Options": [
+          {
+            "Id": "99d790ca-c308-4394-9f53-fb9d90267ad9",
+            "Name": "Pull-up Bar",
+            "NameKey": "pullupbar"
+          }
+        ]
+      }
+    ],
+    "Muscles": [],
+    "PrimaryPattern": "Pull",
+    "Patterns": [
+      "Pull"
+    ],
+    "Technique": "Butterfly",
+    "Laterality": "Bilateral",
+    "VariantOf": {
+      "Id": "02b62c46-dfc8-442f-9276-db9acf93953c",
+      "Name": "Pull Up",
+      "NameKey": "pullup"
+    },
     "Origin": "BuiltIn",
     "OwnerUserId": null,
     "VisibilityScope": "Public",
@@ -980,6 +1042,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -1054,6 +1117,7 @@
     "Patterns": [
       "Mobility"
     ],
+    "Technique": null,
     "Laterality": "Unilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -1123,6 +1187,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "ce25bd46-5cd2-4db9-9851-9c6acc1be636",
@@ -1218,6 +1283,7 @@
     "Patterns": [
       "Pull"
     ],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -1296,6 +1362,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Unilateral",
     "VariantOf": {
       "Id": "f26d9779-ce8a-4743-b270-db638ef59d5d",
@@ -1386,6 +1453,7 @@
     "Patterns": [
       "Pull"
     ],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -1453,6 +1521,7 @@
     "Patterns": [
       "Jump"
     ],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -1536,6 +1605,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "4316dd12-67a5-4969-b8fe-78c1eeafa41f",
@@ -1623,6 +1693,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "b2637a2b-9bfe-4086-96e2-8dac0906a993",
@@ -1692,6 +1763,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Alternating",
     "VariantOf": {
       "Id": "f2529676-8163-48c1-bed7-c3f88a6821ec",
@@ -1783,6 +1855,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "37e57f66-b2d1-4770-8815-c790e0325459",
@@ -1874,6 +1947,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "37e57f66-b2d1-4770-8815-c790e0325459",
@@ -1947,6 +2021,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -2016,6 +2091,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -2092,6 +2168,7 @@
     "Patterns": [
       "Squat"
     ],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "38b43fe0-b408-431a-be99-619446d599fe",
@@ -2166,6 +2243,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -2242,6 +2320,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -2297,6 +2376,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -2370,11 +2450,62 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "b562870d-8d63-473e-8954-5d1e474548c3",
       "Name": "Hanging Knee Raise",
       "NameKey": "hangingkneeraise"
+    },
+    "Origin": "BuiltIn",
+    "OwnerUserId": null,
+    "VisibilityScope": "Public",
+    "Action": "Ignore"
+  },
+  {
+    "Id": "62f2549f-5587-4ada-baae-58266e96d989",
+    "Name": "Kipping Pull Up",
+    "Aliases": [
+      "Kipping Pull-Up"
+    ],
+    "NameKey": "kippingpullup",
+    "Category": {
+      "Id": "051f6466-c9b5-4a72-9c37-0d5375f8e145",
+      "Name": "Bodyweight",
+      "NameKey": "bodyweight"
+    },
+    "Description": {
+      "Content": "Pull up from a bar using a coordinated kip to assist the ascent."
+    },
+    "DefaultWorkTargetType": "Repetitions",
+    "AllowedWorkTargetTypes": [
+      "Repetitions"
+    ],
+    "AllowedLoadTargetTypes": [],
+    "EquipmentRequirements": [
+      {
+        "GroupKey": "bar",
+        "Kind": "RequiredGroup",
+        "Options": [
+          {
+            "Id": "99d790ca-c308-4394-9f53-fb9d90267ad9",
+            "Name": "Pull-up Bar",
+            "NameKey": "pullupbar"
+          }
+        ]
+      }
+    ],
+    "Muscles": [],
+    "PrimaryPattern": "Pull",
+    "Patterns": [
+      "Pull"
+    ],
+    "Technique": "Kipping",
+    "Laterality": "Bilateral",
+    "VariantOf": {
+      "Id": "02b62c46-dfc8-442f-9276-db9acf93953c",
+      "Name": "Pull Up",
+      "NameKey": "pullup"
     },
     "Origin": "BuiltIn",
     "OwnerUserId": null,
@@ -2450,6 +2581,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": "Kipping",
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "9bb6b825-6996-4fa0-8601-18ef737e50b4",
@@ -2515,6 +2647,7 @@
     "Patterns": [
       "Mobility"
     ],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -2594,6 +2727,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "37e57f66-b2d1-4770-8815-c790e0325459",
@@ -2682,6 +2816,7 @@
       "Jump",
       "GetUp"
     ],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "82a6aec6-93e3-4fa9-8383-2c3083db23c3",
@@ -2779,6 +2914,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "82a6aec6-93e3-4fa9-8383-2c3083db23c3",
@@ -2840,6 +2976,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -2897,6 +3034,7 @@
     "Patterns": [
       "Lunge"
     ],
+    "Technique": null,
     "Laterality": "Unilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -2939,6 +3077,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Unilateral",
     "VariantOf": {
       "Id": "f2529676-8163-48c1-bed7-c3f88a6821ec",
@@ -2992,6 +3131,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Unilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -3031,6 +3171,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -3082,6 +3223,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Unilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -3145,6 +3287,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -3200,6 +3343,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -3251,6 +3395,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Unilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -3328,6 +3473,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "6a1dddfa-2b8a-4492-9113-90edc6357003",
@@ -3396,6 +3542,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": "Strict",
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -3485,6 +3632,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -3578,6 +3726,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -3643,6 +3792,7 @@
     "Patterns": [
       "Pull"
     ],
+    "Technique": "Strict",
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -3702,6 +3852,7 @@
     "Patterns": [
       "Push"
     ],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -3789,6 +3940,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -3876,6 +4028,7 @@
     "Patterns": [
       "Pull"
     ],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -3940,6 +4093,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -4023,6 +4177,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -4090,6 +4245,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -4139,6 +4295,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Unilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -4196,6 +4353,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Unilateral",
     "VariantOf": {
       "Id": "ea85f38b-13fc-4b79-8f12-52dc7d81cf14",
@@ -4286,6 +4444,7 @@
     "Patterns": [
       "Pull"
     ],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -4351,6 +4510,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -4394,6 +4554,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Alternating",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -4434,6 +4595,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -4509,6 +4671,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Unilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -4585,6 +4748,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": "Strict",
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -4636,6 +4800,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -4728,6 +4893,7 @@
       "Squat",
       "Push"
     ],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -4815,6 +4981,7 @@
     ],
     "PrimaryPattern": null,
     "Patterns": [],
+    "Technique": null,
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",

@@ -37,6 +37,11 @@ public static class MovementSeedValidator
                 seedDto.Origin,
                 seedDto.VisibilityScope);
 
+            if (seedDto.Technique is { } technique && !Enum.IsDefined(technique))
+            {
+                throw new InvalidOperationException("Technique must be a defined movement technique.");
+            }
+
             ValidateWorkTargetTypes(seedDto);
             var loadTypes = seedDto.AllowedLoadTargetTypes ?? [];
             if (loadTypes.Any(type => !Enum.IsDefined(type)) || loadTypes.Distinct().Count() != loadTypes.Count)

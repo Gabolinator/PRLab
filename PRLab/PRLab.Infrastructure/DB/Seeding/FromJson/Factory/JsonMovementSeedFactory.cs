@@ -104,6 +104,7 @@ public sealed class JsonMovementSeedFactory(
                 description: description,
                 defaultWorkTargetType: seedDto.DefaultWorkTargetType,
                 laterality: seedDto.Laterality,
+                technique: seedDto.Technique,
                 allowedWorkTargetTypes: seedDto.AllowedWorkTargetTypes,
                 createdBy: SeedUser,
                 visibilityScope: seedDto.VisibilityScope)
@@ -113,6 +114,7 @@ public sealed class JsonMovementSeedFactory(
                 description: description,
                 defaultWorkTargetType: seedDto.DefaultWorkTargetType,
                 laterality: seedDto.Laterality,
+                technique: seedDto.Technique,
                 allowedWorkTargetTypes: seedDto.AllowedWorkTargetTypes,
                 createdBy: SeedUser,
                 visibilityScope: seedDto.VisibilityScope);
@@ -172,7 +174,34 @@ public sealed class JsonMovementSeedFactory(
                     SeedAction.CreateIfMissing));
         }
 
+        ValidateVariantRelationships(movementCatalog, relations);
         return relations;
+    }
+
+    private static void ValidateVariantRelationships(
+        MovementSeedCatalog catalog,
+        IReadOnlyList<SeedRelationItem<MovementId>> relations)
+    {
+        var parents = catalog.GetAll().ToDictionary(movement => movement.Id, movement => movement.VariantOfId);
+        foreach (var relation in relations)
+        {
+            parents[relation.SourceId] = relation.TargetId;
+        }
+
+        foreach (var relation in relations)
+        {
+            var visited = new HashSet<MovementId> { relation.SourceId };
+            MovementId? next = relation.TargetId;
+            while (next is { } id)
+            {
+                if (!visited.Add(id))
+                {
+                    throw new InvalidOperationException($"Movement variant '{relation.SourceId}' creates a cycle.");
+                }
+
+                next = parents.GetValueOrDefault(id);
+            }
+        }
     }
 
     private static Movement ResolveMovementFromSeedDto(

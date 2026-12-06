@@ -537,6 +537,41 @@
     "Action": "Ignore"
   },
   {
+    "Id": "0714c975-2f9b-49a0-8a99-c7113186df31",
+    "Name": "Butterfly Pull Up",
+    "Aliases": [
+      "Butterfly Pull-Up"
+    ],
+    "NameKey": "butterflypullup",
+    "Description": {
+      "Content": "Perform consecutive bar pull-ups with continuous cyclical body motion through the descent and ascent."
+    },
+    "Steps": [
+      {
+        "Id": "26c9bb77-1ab0-4193-95f0-9726c538dfe8",
+        "Sequence": 1,
+        "Movement": {
+          "Id": "57fa977c-f143-4ac4-95b6-edfeec9ea988",
+          "Name": "Butterfly Pull Up",
+          "NameKey": "butterflypullup"
+        },
+        "Target": {
+          "Value": 1.00,
+          "TargetType": "Repetitions"
+        },
+        "LoadTarget": null,
+        "RestBetweenReps": null,
+        "TransitionAfterStep": null,
+        "EquipmentConfigurations": [],
+        "ExecutionDetails": null
+      }
+    ],
+    "Origin": "BuiltIn",
+    "OwnerUserId": null,
+    "VisibilityScope": "Public",
+    "Action": "Ignore"
+  },
+  {
     "Id": "2e47d893-6f7e-4a2b-920f-680c7910b0e5",
     "Name": "C2 Bike",
     "Aliases": [
@@ -1112,6 +1147,41 @@
           "Id": "b65c0236-a03f-4058-af65-d14d2b4f1fc7",
           "Name": "Kipping High Knees",
           "NameKey": "kippinghighknees"
+        },
+        "Target": {
+          "Value": 1.00,
+          "TargetType": "Repetitions"
+        },
+        "LoadTarget": null,
+        "RestBetweenReps": null,
+        "TransitionAfterStep": null,
+        "EquipmentConfigurations": [],
+        "ExecutionDetails": null
+      }
+    ],
+    "Origin": "BuiltIn",
+    "OwnerUserId": null,
+    "VisibilityScope": "Public",
+    "Action": "Ignore"
+  },
+  {
+    "Id": "687b1ccf-bc56-4b04-baac-e54ff510bd5c",
+    "Name": "Kipping Pull Up",
+    "Aliases": [
+      "Kipping Pull-Up"
+    ],
+    "NameKey": "kippingpullup",
+    "Description": {
+      "Content": "Pull up from a bar using a coordinated kip to assist the ascent."
+    },
+    "Steps": [
+      {
+        "Id": "7c8687c1-53aa-4c2d-a06b-e9742f1b30f5",
+        "Sequence": 1,
+        "Movement": {
+          "Id": "62f2549f-5587-4ada-baae-58266e96d989",
+          "Name": "Kipping Pull Up",
+          "NameKey": "kippingpullup"
         },
         "Target": {
           "Value": 1.00,
@@ -1717,7 +1787,8 @@
     "Id": "557e36be-5924-461f-b148-cd7d4cb38716",
     "Name": "Pull Up",
     "Aliases": [
-      "Pull-Up"
+      "Pull-Up",
+      "Strict Pull Up"
     ],
     "NameKey": "pullup",
     "Description": {

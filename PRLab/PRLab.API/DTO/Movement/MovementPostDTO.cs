@@ -1,4 +1,4 @@
-﻿using PRLab.API.DTO.Description;
+using PRLab.API.DTO.Description;
 using PRLab.API.DTO.Movement.Relation;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
@@ -28,6 +28,9 @@ public sealed record MovementPostDTO
     public IReadOnlyList<MovementPattern> Patterns { get; init; } = [];
 
     public MovementLaterality Laterality { get; init; }
+
+    [System.ComponentModel.DataAnnotations.EnumDataType(typeof(MovementTechnique))]
+    public MovementTechnique? Technique { get; init; }
 
     public MovementId? VariantOfMovementId { get; init; }
 

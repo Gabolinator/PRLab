@@ -115,6 +115,14 @@
       "oly shoes": "Weightlifting Shoes"
     },
     "Attributes": {
+      "kipping": {
+        "MatchMode": "LeadingQualifier",
+        "Assignments": [{ "Type": "Technique", "Value": "Kipping" }]
+      },
+      "butterfly": {
+        "MatchMode": "LeadingQualifier",
+        "Assignments": [{ "Type": "Technique", "Value": "Butterfly" }]
+      },
       "strict": {
         "MatchMode": "LeadingQualifier",
         "Assignments": [

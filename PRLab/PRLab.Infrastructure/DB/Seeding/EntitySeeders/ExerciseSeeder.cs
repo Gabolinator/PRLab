@@ -23,7 +23,7 @@ public class ExerciseSeeder(
 {
     public override string Name => "DevelopmentExerciseSeed";
 
-    public override string Version => "1.2.0";
+    public override string Version => "1.3.0";
 
     public override EntityType EntityType => EntityType.Exercise;
 

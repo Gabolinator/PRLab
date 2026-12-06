@@ -26,7 +26,7 @@ public class MovementSeeder(
 {
     public override string Name => "DevelopmentMovementSeed";
 
-    public override string Version => "1.1.0";
+    public override string Version => "1.2.0";
 
     public override EntityType EntityType => EntityType.Movement;
 
@@ -167,7 +167,8 @@ public class MovementSeeder(
             MovementUpdate.FromMovement(
                 seedMovement,
                 null,
-                SeedUser));
+                SeedUser,
+                wasTechniqueProvided: seedMovement.Technique.HasValue));
 
         var aliasesChanged = SeedAliases.AddMissing(
             existingMovement.Aliases.Select(relation => relation.Alias),

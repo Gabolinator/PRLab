@@ -1,4 +1,4 @@
-﻿using PRLab.Application.Interface.DB.Repositories.Entity;
+using PRLab.Application.Interface.DB.Repositories.Entity;
 using PRLab.Application.Interface.UserService;
 using PRLab.Application.WorkoutImport.Interfaces;
 using PRLab.Domain.Utilities.Interface;
@@ -96,11 +96,15 @@ public sealed class WorkoutImportContextFactory(
             ? null
             : declaredLoadTypes.Aggregate((shared, next) => shared.Intersect(next)).ToArray();
 
+        var singleMovement = exercise.Steps.Count == 1 ? movements.Single() : null;
         return new WorkoutImportExerciseReference
         {
             Id = exercise.Id,
             Name = exercise.Name,
             NameKey = exercise.NameKey,
+            SingleMovementFamilyId = singleMovement is null ? null : singleMovement.VariantOfId ?? singleMovement.Id,
+            SingleMovementTechnique = singleMovement?.Technique,
+            SingleMovementLaterality = singleMovement?.Laterality,
             Aliases = exercise.Aliases.Select(relation => relation.Alias.Value).ToArray(),
             DefaultWorkTargetType = defaults.Count == 1 ? defaults[0] : null,
             AllowedWorkTargetTypes = sharedTypes,

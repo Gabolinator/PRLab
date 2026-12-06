@@ -1,4 +1,4 @@
-﻿using PRLab.API.DTO.Movement;
+using PRLab.API.DTO.Movement;
 using PRLab.API.DTO.Movement.Relation;
 using PRLab.API.DTO.Muscle;
 using PRLab.Domain.Model.Entity;
@@ -68,7 +68,8 @@ public static class MovementMapper
                 : ToSummaryDTO(movement.VariantOf),
             movement.Visibility.Scope)
         {
-            Aliases = aliases
+            Aliases = aliases,
+            Technique = movement.Technique
         };
     }
 
@@ -97,7 +98,8 @@ public static class MovementMapper
 
         return new MovementSummaryDTO(
             movement.Id,
-            movement.Name);
+            movement.Name,
+            movement.Technique);
     }
 
     public static Movement ToEntity(
@@ -114,8 +116,9 @@ public static class MovementMapper
             owner: currentUser,
             defaultWorkTargetType: payload.DefaultWorkTargetType,
             laterality: payload.Laterality,
+            technique: payload.Technique,
             allowedWorkTargetTypes: payload.AllowedWorkTargetTypes,
-            payload.Visibility);
+            visibilityScope: payload.Visibility);
 
         ApplyEquipmentRequirements(
             movement,

@@ -6,6 +6,7 @@ using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Join;
+using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
@@ -34,9 +35,11 @@ public sealed class WorkoutImportPrescriptionMappingTests
     [InlineData(null)]
     [InlineData(0)]
     [InlineData(120)]
-    public void MaterializesStructuredSplitRestWithoutDuplicatingRestOrNotes(int? minimum)
+    public async Task MaterializesStructuredSplitRestWithoutDuplicatingRestOrNotes(int? minimum)
     {
-        var exercise = Exercise.NewBuiltIn("Strict Pull Up", "Strict pull-up");
+        var exercise = await WorkoutImportTestCatalogs.CreateExerciseWithTechnique(
+            "Pull Up",
+            MovementTechnique.Strict);
         var rest = minimum switch
         {
             null => null,
@@ -68,6 +71,23 @@ public sealed class WorkoutImportPrescriptionMappingTests
         Assert.Empty(partition.RepeatDetails);
         Assert.Equal(minimum switch { null => null, 0 => RestTarget.None(), _ => RestTarget.AtLeast(minimum.Value) },
             partition.RestBetweenRepeats);
+    }
+
+    [Theory]
+    [InlineData(null, "Catalog movement technique is unspecified.")]
+    [InlineData(MovementTechnique.Kipping, "No compatible exercise variant was resolved.")]
+    public async Task RejectsStrictNameWhenMovementTechniqueDoesNotMatch(
+        MovementTechnique? technique,
+        string expectedDetail)
+    {
+        var exercise = await WorkoutImportTestCatalogs.CreateExerciseWithTechnique("Strict Pull Up", technique);
+        var step = CreateStep(exercise, 5) with
+        {
+            Attributes = [Attribute(WorkoutImportAttributeType.Technique, "Strict")]
+        };
+
+        var issue = Assert.Throws<WorkoutImportMaterializationException>(() => MaterializeRow(exercise, step));
+        Assert.Contains(expectedDetail, issue.Message);
     }
 
     [Fact]

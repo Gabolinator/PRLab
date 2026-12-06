@@ -1,4 +1,4 @@
-﻿using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Join;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
@@ -33,6 +33,10 @@ public sealed class MovementUpdate
 
     public IReadOnlyCollection<MovementPatternTag>? Patterns { get; init; }
 
+    public MovementTechnique? Technique { get; init; }
+
+    public bool WasTechniqueProvided { get; init; }
+
     public MovementId? VariantOfId { get; init; }
 
     public bool WasVariantOfProvided { get; init; }
@@ -42,7 +46,8 @@ public sealed class MovementUpdate
     public static MovementUpdate FromMovement(
         Movement movement,
         LocalizationHelper.Language? language,
-        User? user)
+        User? user,
+        bool wasTechniqueProvided = true)
     {
         ArgumentNullException.ThrowIfNull(movement);
 
@@ -64,6 +69,8 @@ public sealed class MovementUpdate
             PrimaryPattern = movement.PrimaryPattern,
             Patterns = movement.Patterns,
             Laterality =  movement.Laterality,
+            Technique = movement.Technique,
+            WasTechniqueProvided = wasTechniqueProvided,
             VariantOfId = movement.VariantOfId,
             WasVariantOfProvided = true,
             UpdatedBy = user

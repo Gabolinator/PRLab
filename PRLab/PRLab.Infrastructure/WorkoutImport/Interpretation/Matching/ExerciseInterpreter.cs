@@ -5,12 +5,15 @@ using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Model.Profile;
 using PRLab.Application.WorkoutImport.Model.Reference;
 using PRLab.Application.WorkoutImport.Value.Enum;
+using PRLab.Application.WorkoutImport.Model.Semantic;
+using PRLab.Infrastructure.WorkoutImport.Interpretation.Recognition;
 
 namespace PRLab.Infrastructure.WorkoutImport.Interpretation.Matching;
 
 internal sealed class ExerciseInterpreter(
     WorkoutImportProfile profile, IReadOnlyList<WorkoutImportExerciseReference> exercises)
 {
+    private readonly AttributeInterpreter attributes = new(profile);
     private readonly IReadOnlyList<ExerciseCandidate> candidates = BuildExerciseCandidates(profile, exercises);
 
     public IReadOnlyList<ExerciseTextMatch> Interpret(string text)
@@ -24,7 +27,8 @@ internal sealed class ExerciseInterpreter(
             var matchedText = span.Read(text);
             var (nextCandidate, nextStart, nextEnd) = FindNextExercise(text, end);
             var remainingText = text[end..nextStart].Trim();
-            var part = CreateExercisePart(text, candidate, matchedText, remainingText);
+            var selected = ResolveSharedAlias(candidate, text, span, nextStart, matches.Count == 0);
+            var part = CreateExercisePart(text, selected, matchedText, remainingText);
             matches.Add(new ExerciseTextMatch(part, span));
             (candidate, start, end) = (nextCandidate, nextStart, nextEnd);
         }
@@ -127,7 +131,49 @@ internal sealed class ExerciseInterpreter(
         var ambiguous = keys.Count > 1 || matches.Count > 1;
         var pattern = WorkoutTextMatching.CreatePhrasePattern(matchText, WorkoutTextMatching.WordStart, WorkoutTextMatching.WordEnd);
         var exercise = ambiguous ? null : matches.SingleOrDefault();
-        return new ExerciseCandidate(pattern, exercise, ambiguous);
+        return new ExerciseCandidate(pattern, exercise, ambiguous, matches);
+    }
+
+    private ExerciseCandidate ResolveSharedAlias(
+        ExerciseCandidate candidate,
+        string text,
+        TextSpan span,
+        int nextStart,
+        bool isFirstMatch)
+    {
+        if (!candidate.Ambiguous || candidate.Matches.Count < 2)
+        {
+            return candidate;
+        }
+
+        var first = candidate.Matches[0];
+        if (first.SingleMovementFamilyId is null || candidate.Matches.Any(item =>
+                item.SingleMovementFamilyId != first.SingleMovementFamilyId ||
+                item.SingleMovementLaterality != first.SingleMovementLaterality ||
+                !item.EquipmentIds.ToHashSet().SetEquals(first.EquipmentIds)))
+        {
+            return candidate;
+        }
+
+        var qualifiers = attributes.Recognize(
+            new WorkoutSemanticSource(text, null, 0),
+            new WorkoutExerciseSemanticTarget(first.Id, null, span.Start),
+            span,
+            nextStart,
+            isFirstMatch);
+        var required = qualifiers.Items.OfType<WorkoutTechniqueSemantic>()
+            .Select(item => item.RequiredTechnique)
+            .Distinct()
+            .ToArray();
+        if (required is not [{ } technique])
+        {
+            return candidate;
+        }
+
+        var compatible = candidate.Matches.Where(item => item.SingleMovementTechnique == technique).Take(2).ToArray();
+        return compatible.Length == 1
+            ? candidate with { Exercise = compatible[0], Ambiguous = false }
+            : candidate;
     }
 
     private (ExerciseCandidate? Candidate, int Start, int End) FindNextExercise(string text, int offset)
@@ -160,7 +206,8 @@ internal sealed class ExerciseInterpreter(
     private sealed record ExerciseCandidate(
         Regex Pattern,
         WorkoutImportExerciseReference? Exercise,
-        bool Ambiguous);
+        bool Ambiguous,
+        IReadOnlyList<WorkoutImportExerciseReference> Matches);
 
 }
 

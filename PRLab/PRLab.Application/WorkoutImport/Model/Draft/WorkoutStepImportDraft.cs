@@ -2,6 +2,8 @@ using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
 
+using PRLab.Application.WorkoutImport.Model.Semantic;
+
 namespace PRLab.Application.WorkoutImport.Model.Draft;
 
 public sealed record WorkoutStepImportDraft
@@ -32,6 +34,7 @@ public sealed record WorkoutStepImportDraft
     public string? Notes { get; init; }
 
     public IReadOnlyList<WorkoutEquipmentConfigurationDraft> EquipmentConfigurations { get; init; } = [];
+    public IReadOnlyList<WorkoutTechniqueSemantic> TechniqueRequirements { get; init; } = [];
     public IReadOnlyList<WorkoutImportAttributeAssignment> Attributes { get; init; } = [];
 
     public decimal Confidence { get; init; }

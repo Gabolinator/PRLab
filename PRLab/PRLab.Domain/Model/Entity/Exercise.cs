@@ -13,6 +13,8 @@ using PRLab.Domain.Model.Value.Update;
 using PRLab.Domain.Policies;
 using PRLab.Domain.Utilities;
 
+using PRLab.Domain.Model.Value.Enum.Movement;
+
 namespace PRLab.Domain.Model.Entity;
 
 public sealed record Exercise : IAudited, IDescribed, IOwnedData, IVisibilityScoped
@@ -39,6 +41,9 @@ public sealed record Exercise : IAudited, IDescribed, IOwnedData, IVisibilitySco
 
         aliases.Add(ExerciseAlias.New(Id, alias));
     }
+
+    public bool HasTechnique(MovementTechnique technique) =>
+        steps.Count > 0 && steps.All(step => step.Movement?.Technique == technique);
 
     public void AddStepEquipmentConfiguration(
         ExerciseStepsId exerciseStepsId,

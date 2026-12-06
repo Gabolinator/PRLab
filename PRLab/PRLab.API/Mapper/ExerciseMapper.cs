@@ -126,7 +126,8 @@ public static class ExerciseMapper
             steps.Sequence,
             new MovementSummaryDTO(
                 steps.Movement.Id,
-                steps.Movement.Name
+                steps.Movement.Name,
+                steps.Movement.Technique
             ),
             ToWorkTargetGetDTO(steps.Target),
             ToLoadTargetGetDTO(steps.LoadTarget),

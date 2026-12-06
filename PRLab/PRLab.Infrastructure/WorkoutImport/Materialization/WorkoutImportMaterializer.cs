@@ -240,10 +240,33 @@ public sealed class WorkoutImportMaterializer(
 
         var exercises = catalogs.Exercises.GetAll().ToDictionary(exercise => exercise.Id);
         var equipmentNames = catalogs.Equipment.GetAll().ToDictionary(equipment => equipment.Id, equipment => equipment.Name);
-        var equipmentSteps = draft.Rows.SelectMany(row => row.Steps)
+        var resolvedSteps = draft.Rows.SelectMany(row => row.Steps)
             .Concat(draft.Blocks.SelectMany(block => block.Segments).SelectMany(segment => segment.Steps))
-            .Where(step => step.EquipmentConfigurations.Count > 0)
-            .Distinct();
+            .Distinct()
+            .ToArray();
+        foreach (var step in resolvedSteps.Where(step => step.TechniqueRequirements.Count > 0))
+        {
+            if (step.ExerciseId is not { } id || !exercises.TryGetValue(id, out var exercise))
+            {
+                continue;
+            }
+
+            foreach (var requirement in step.TechniqueRequirements)
+            {
+                var movements = exercise.Steps.Select(item => item.Movement)
+                    .OfType<PRLab.Domain.Model.Entity.Movement>()
+                    .Select(item => item.VariantOfId is { } parent
+                        ? $"{item.Name} ({item.Technique}; variant of {item.VariantOf?.Name ?? parent.ToString()})"
+                        : $"{item.Name} ({item.Technique?.ToString() ?? "unclassified"})");
+                var compatible = requirement.RequiredTechnique is { } technique && exercise.HasTechnique(technique);
+                logger.Log(
+                    nameof(WorkoutImportMaterializer),
+                    $"{requirement.Origin.Source.Reference} · {requirement.Origin.Source.Text} · Technique {requirement.Technique} · " +
+                    $"{exercise.Name} · {string.Join(", ", movements)} · {(compatible ? "Satisfied by movement definition" : "Unresolved technique compatibility")}");
+            }
+        }
+
+        var equipmentSteps = resolvedSteps.Where(step => step.EquipmentConfigurations.Count > 0);
         foreach (var step in equipmentSteps)
         {
             if (step.ExerciseId is not { } id || !exercises.TryGetValue(id, out var exercise))
