@@ -7,6 +7,7 @@ using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Domain.Model.Value.WorkoutValue;
 
 namespace PRLab.Infrastructure.WorkoutImport.Materialization.Factories;
@@ -26,6 +27,10 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
             draftSegment.WorkIntent ?? WorkIntent.Normal;
 
         var intensity = draftSegment.DraftIntensity ?? defaultIntensity;
+        var scoreType = ResolveScoreType(draftSegment, workMode);
+        var restAfterSegment = workMode is WorkMode.FixedWork or WorkMode.MaxWorkInTime
+            ? CreateRestAfterSegment(draftSegment)
+            : null;
 
         var segment = CreateSegment(
             blockId,
@@ -33,7 +38,9 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
             draftSegment,
             workMode,
             workIntent,
-            intensity);
+            intensity,
+            scoreType,
+            restAfterSegment);
 
         AddSteps(
             segment,
@@ -79,58 +86,32 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
         WorkoutSegmentImportDraft draftSegment,
         WorkMode workMode,
         WorkIntent workIntent,
-        TargetIntensity? intensity)
-    {
-        return workMode switch
+        TargetIntensity? intensity,
+        WorkoutScoreType scoreType,
+        RestTarget? restAfterSegment) =>
+        workMode switch
         {
-            WorkMode.FixedWork =>
-                WorkoutBlockSegment.FixedWork(
-                    blockId,
-                    draftSegment.Name,
-                    sequence,
-                    workIntent,
-                    intensity,
-                    scoreType: draftSegment.ScoreType ?? WorkoutScoreType.Completed,
-                    restAfterSegment: draftSegment.RestAfterSegmentSeconds is { } restSeconds
-                        ? WorkoutImportTargetFactory.CreateRestTarget(new WorkoutRestImportDraft { Policy = RestPolicy.Fixed, Seconds = restSeconds }, draftSegment.Name)
-                        : null),
+            WorkMode.FixedWork => CreateFixedWorkSegment(
+                blockId,
+                sequence,
+                draftSegment.Name,
+                workIntent,
+                intensity,
+                scoreType,
+                restAfterSegment),
+
+            WorkMode.MaxWorkInTime => CreateMaxWorkInTimeSegment(
+                blockId,
+                sequence,
+                draftSegment,
+                workIntent,
+                intensity,
+                scoreType,
+                restAfterSegment),
 
             WorkMode.ForTime =>
                 throw new NotImplementedException(
                     "ForTime segment materialization is not implemented."),
-
-            WorkMode.MaxWorkInTime  =>
-        {
-            TimeSpan? duration = draftSegment.WorkWindowSeconds.HasValue ?  TimeSpan.FromSeconds(draftSegment.WorkWindowSeconds.Value) : null;
-            WorkoutScoreType scoreType = draftSegment.ScoreType ?? WorkoutScoreType.Completed;
-
-            if (duration is null)
-            {
-                // should have a valid duration
-                throw 
-            }
-            
-            var restAfterSegment = draftSegment.RestAfterSegmentSeconds is { } restSeconds
-                ? WorkoutImportTargetFactory.CreateRestTarget(
-                    new WorkoutRestImportDraft { Policy = RestPolicy.Fixed, Seconds = restSeconds }, draftSegment.Name)
-                : null;
-            
-            // defined ? 
-            //var restAfterStep
-
-            return WorkoutBlockSegment.MaxWorkInTime(
-                blockId,
-                draftSegment.Name,
-                sequence,
-                duration.Value,
-                scoreType,
-                workIntent,
-                intensity,
-                restAfterSegment);
-        }
-               
-                // throw new NotImplementedException(
-                //     "MaxWorkInTime segment materialization is not implemented."),
 
             WorkMode.ForTimeWithCap =>
                 throw new NotImplementedException(
@@ -140,10 +121,88 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
                 throw new NotImplementedException(
                     "Interval segment materialization is not implemented."),
 
-            _ =>
-                throw new WorkoutImportMaterializationException(
-                    WorkoutImportMaterializationIssueCode.InvalidSegment,
-                    $"Segment '{draftSegment.Name}' has unsupported work mode '{workMode}'.")
+            _ => throw UnsupportedWorkMode(draftSegment, workMode)
+        };
+
+    private static WorkoutBlockSegment CreateFixedWorkSegment(
+        WorkoutBlockId blockId,
+        int sequence,
+        string name,
+        WorkIntent workIntent,
+        TargetIntensity? intensity,
+        WorkoutScoreType scoreType,
+        RestTarget? restAfterSegment) =>
+        WorkoutBlockSegment.FixedWork(
+            blockId,
+            name,
+            sequence,
+            workIntent,
+            intensity,
+            scoreType: scoreType,
+            restAfterSegment: restAfterSegment);
+
+    private static RestTarget? CreateRestAfterSegment(
+        WorkoutSegmentImportDraft draftSegment)
+    {
+        if (draftSegment.RestAfterSegmentSeconds is not { } seconds)
+        {
+            return null;
+        }
+
+        return WorkoutImportTargetFactory.CreateRestTarget(
+            new WorkoutRestImportDraft
+            {
+                Policy = RestPolicy.Fixed,
+                Seconds = seconds
+            },
+            draftSegment.Name);
+    }
+
+    private static WorkoutBlockSegment CreateMaxWorkInTimeSegment(
+        WorkoutBlockId blockId,
+        int sequence,
+        WorkoutSegmentImportDraft draftSegment,
+        WorkIntent workIntent,
+        TargetIntensity? intensity,
+        WorkoutScoreType scoreType,
+        RestTarget? restAfterSegment) =>
+        WorkoutBlockSegment.MaxWorkInTime(
+            blockId,
+            draftSegment.Name,
+            sequence,
+            duration: TimeSpan.FromSeconds(draftSegment.WorkWindowSeconds!.Value),
+            scoreType: scoreType,
+            intent: workIntent,
+            targetIntensity: intensity,
+            restAfterSegment: restAfterSegment);
+
+    private static WorkoutScoreType ResolveScoreType(
+        WorkoutSegmentImportDraft draftSegment,
+        WorkMode workMode)
+    {
+        if (draftSegment.ScoreType is { } scoreType)
+        {
+            return scoreType;
+        }
+
+        return workMode switch
+        {
+            WorkMode.FixedWork =>
+                WorkoutScoreType.Completed,
+
+            WorkMode.ForTime =>
+                WorkoutScoreType.TimeToComplete,
+
+            WorkMode.ForTimeWithCap =>
+                WorkoutScoreType.TimeToComplete,
+
+            WorkMode.MaxWorkInTime =>
+                WorkoutScoreType.CompletedRoundsAndExtraReps,
+
+            WorkMode.Intervals =>
+                WorkoutScoreType.Completed,
+
+            _ => throw UnsupportedWorkMode(draftSegment, workMode)
         };
     }
 
@@ -192,6 +251,23 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
                 $"Interval scheduling for '{intervalStep?.SourceText ?? segment.Name}' is not implemented.");
         }
 
+        if (mode == WorkMode.MaxWorkInTime)
+        {
+            if (segment.TimeCapSeconds.HasValue)
+            {
+                throw new WorkoutImportMaterializationException(
+                    WorkoutImportMaterializationIssueCode.InvalidSegment,
+                    $"MaxWorkInTime segment '{segment.Name}' has an incompatible time cap.");
+            }
+
+            if (segment.WorkWindowSeconds is null or <= 0)
+            {
+                throw new WorkoutImportMaterializationException(
+                    WorkoutImportMaterializationIssueCode.InvalidSegment,
+                    $"MaxWorkInTime segment '{segment.Name}' requires a positive work window duration.");
+            }
+        }
+
         if (mode == WorkMode.FixedWork && (segment.TimeCapSeconds.HasValue || segment.WorkWindowSeconds.HasValue))
         {
             throw new WorkoutImportMaterializationException(
@@ -199,6 +275,13 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
                 $"Fixed work segment '{segment.Name}' has an incompatible time cap or work window.");
         }
     }
+
+    private static WorkoutImportMaterializationException UnsupportedWorkMode(
+        WorkoutSegmentImportDraft draftSegment,
+        WorkMode workMode) =>
+        new(
+            WorkoutImportMaterializationIssueCode.InvalidSegment,
+            $"Segment '{draftSegment.Name}' has unsupported work mode '{workMode}'.");
 
     private void AddSteps(
         WorkoutBlockSegment segment,

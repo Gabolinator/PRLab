@@ -314,8 +314,18 @@ public sealed class CoachExcelWorkoutImportTests
     public async Task ComposesMetconHeadingAndKeepsAmrapWorkAndPace()
     {
         const string details = "amrap40' 30*calc2bike (650 cal/h) + 20*calskierg (600 cal/h)";
-        var draft = await ImportAsync("low intensity metcon", details, null,
-            [Reference("C2 Bike", WorkTargetType.Calories), Reference("SkiErg", WorkTargetType.Calories)]);
+        const string notes = "note avg hr, total rounds and time per exercise in last round";
+        var equipment = ReadEquipmentCatalog()
+            .Where(item => item.Name is "C2 Bike" or "Ski Erg")
+            .Select(item => Equipment.NewBuiltInWithId(item.Id, item.Name, Description.New("Fixture")))
+            .ToArray();
+        var bikeExercise = CreateErgExercise(equipment.Single(item => item.Name == "C2 Bike"));
+        var skiExercise = CreateErgExercise(equipment.Single(item => item.Name == "Ski Erg"));
+        var draft = await ImportAsync("low intensity metcon", details, notes,
+            [
+                Reference("C2 Bike", WorkTargetType.Calories) with { Id = bikeExercise.Id },
+                Reference("SkiErg", WorkTargetType.Calories) with { Id = skiExercise.Id }
+            ]);
         var block = Assert.Single(draft.Blocks);
         var segment = Assert.Single(block.Segments);
 
@@ -339,6 +349,40 @@ public sealed class CoachExcelWorkoutImportTests
         Assert.Equal(WorkTargetType.Calories, bikeEquipment.WorkTargetHint);
         Assert.Equal("calc2bike", bikeEquipment.Origin.Source.Text);
         Assert.Empty(draft.Warnings);
+        Assert.Contains(Assert.Single(draft.Rows).UnconsumedText, item => item.Text == notes);
+
+        var factory = new WorkoutImportBlockFactory(WorkoutImportTestCatalogs.Create([bikeExercise, skiExercise], equipment));
+        var materializedBlock = factory.CreateFromBlockDraft(block, User.Admin());
+        var materializedSegment = Assert.Single(materializedBlock.Segments);
+
+        Assert.Equal(WorkoutBlockType.Metcon, materializedBlock.BlockType);
+        Assert.Equal(1, materializedBlock.BlockRepeatPrescription.RepeatCount);
+        Assert.Equal(WorkMode.MaxWorkInTime, materializedSegment.WorkMode);
+        Assert.Equal(TimeSpan.FromMinutes(40), materializedSegment.TimeConstraint?.Duration);
+        Assert.Equal(WorkoutScoreType.CompletedRoundsAndExtraReps, materializedSegment.ScoreType);
+        Assert.Equal(TargetIntensity.Qualitative(IntensityLevel.Low), materializedSegment.Intent.TargetIntensity);
+        var steps = materializedSegment.Steps.ToArray();
+        Assert.Equal(new[] { 1, 2 }, steps.Select(step => step.Sequence));
+        Assert.Equal(new[] { bikeExercise.Id, skiExercise.Id }, steps.Select(step => step.ExerciseId!.Value));
+        Assert.Equal(new[] { WorkTarget.ForCalories(30), WorkTarget.ForCalories(20) },
+            steps.Select(step => step.Prescription?.WorkTarget));
+        Assert.Equal(new[] { TargetIntensity.CaloriesPerHour(650), TargetIntensity.CaloriesPerHour(600) },
+            steps.Select(step => step.Prescription?.IntentOverride?.TargetIntensity));
+        foreach (var (step, erg) in steps.Zip(new[] { bikeExercise, skiExercise }))
+        {
+            Assert.Same(erg, step.Exercise);
+            Assert.Equal(equipment.Single(item => item.Name == erg.Name).Id,
+                Assert.Single(Assert.Single(erg.Steps).EquipmentConfigurations).EquipmentId);
+            Assert.Empty(step.Prescription!.EquipmentConfigurationOverrides);
+        }
+    }
+
+    private static Exercise CreateErgExercise(Equipment equipment)
+    {
+        var exercise = Exercise.NewBuiltIn(equipment.Name, "Fixture");
+        exercise.AddStep(MovementId.New(), WorkTarget.ForCalories(1),
+            equipmentConfigurations: [EquipmentConfiguration.New(equipment.Id)]);
+        return exercise;
     }
 
     [Fact]

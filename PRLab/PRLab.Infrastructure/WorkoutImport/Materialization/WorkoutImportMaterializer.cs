@@ -6,6 +6,7 @@ using PRLab.Application.WorkoutImport.Model.Materialization;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.WorkoutStructure;
+using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Utilities.Interface;
 using PRLab.Application.WorkoutImport.Model.Semantic;
 using PRLab.Infrastructure.WorkoutImport.Materialization.Factories;
@@ -77,6 +78,16 @@ public sealed class WorkoutImportMaterializer(
             logger.Log(
                 nameof(WorkoutImportMaterializer),
                 $"Created {blocks.Count} workout blocks.");
+
+            foreach (var segment in blocks.SelectMany(block => block.Segments)
+                         .Where(segment => segment.WorkMode == WorkMode.MaxWorkInTime))
+            {
+                logger.Log(
+                    nameof(WorkoutImportMaterializer),
+                    $"Materialized segment '{segment.Name}' · {segment.WorkMode} · Work window: {segment.TimeConstraint?.Duration:c} · " +
+                    $"Score type: {segment.ScoreType} · Intensity: {segment.Intent.TargetIntensity?.Level?.ToString() ?? segment.Intent.TargetIntensity?.ToString() ?? "Unspecified"} · " +
+                    $"Materialized steps: {segment.Steps.Count}");
+            }
 
             // TODO: Construct the Workout aggregate
             // and assign the materialized blocks.

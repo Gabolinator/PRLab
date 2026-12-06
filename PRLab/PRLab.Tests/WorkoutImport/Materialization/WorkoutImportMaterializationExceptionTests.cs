@@ -103,7 +103,7 @@ public sealed class WorkoutImportMaterializationExceptionTests
     {
         var materializer = new WorkoutImportMaterializer(new PRLabLogger());
         var catalogs = WorkoutImportTestCatalogs.CreateEmpty();
-        var draft = CreateAssociatedBlockDraft(WorkMode.MaxWorkInTime);
+        var draft = CreateAssociatedBlockDraft(WorkMode.ForTime);
         var user = User.Admin();
 
         var result = await materializer.MaterializeAsync(draft, user, catalogs);
@@ -111,7 +111,7 @@ public sealed class WorkoutImportMaterializationExceptionTests
         Assert.False(result.IsSuccess);
         var issue = Assert.Single(result.Issues);
         Assert.Equal(WorkoutImportMaterializationIssueCode.NotImplemented, issue.Code);
-        Assert.Contains(nameof(WorkMode.MaxWorkInTime), issue.Message);
+        Assert.Contains(nameof(WorkMode.ForTime), issue.Message);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
             () => materializer.MaterializeAsync(draft, user, catalogs, new CancellationToken(canceled: true)));
     }
