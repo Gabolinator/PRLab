@@ -26,6 +26,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -62,6 +63,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -97,6 +99,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -142,6 +145,7 @@
             "ExerciseStepSequence": null
           }
         ],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -177,6 +181,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -212,6 +217,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -245,6 +251,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -284,6 +291,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -319,6 +327,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -355,6 +364,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -391,6 +401,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -428,6 +439,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -467,6 +479,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -506,6 +519,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       },
       {
@@ -528,6 +542,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -563,6 +578,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -599,6 +615,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -632,6 +649,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -667,6 +685,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": {
           "Eccentric": null,
           "Concentric": null,
@@ -707,6 +726,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -752,6 +772,7 @@
             "ExerciseStepSequence": null
           }
         ],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -788,6 +809,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -834,6 +856,7 @@
             "ExerciseStepSequence": null
           }
         ],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -875,6 +898,41 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
+        "ExecutionDetails": null
+      }
+    ],
+    "Origin": "BuiltIn",
+    "OwnerUserId": null,
+    "VisibilityScope": "Public",
+    "Action": "Ignore"
+  },
+  {
+    "Id": "2fe3dd00-6497-4d28-8142-6662d37c3ef6",
+    "Name": "Dragon Squat",
+    "Aliases": [],
+    "NameKey": "dragonsquat",
+    "Description": {
+      "Content": "Perform a single-leg squat with the free leg reaching behind and across the standing leg. Prescribe repetitions per side when training both sides."
+    },
+    "Steps": [
+      {
+        "Id": "397f904e-fe45-49d4-9992-967b2071a569",
+        "Sequence": 1,
+        "Movement": {
+          "Id": "74f0c7b1-ecd2-4b07-90d1-c57b6ea6a242",
+          "Name": "Dragon Squat",
+          "NameKey": "dragonsquat"
+        },
+        "Target": {
+          "Value": 1.00,
+          "TargetType": "Repetitions"
+        },
+        "LoadTarget": null,
+        "RestBetweenReps": null,
+        "TransitionAfterStep": null,
+        "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -910,6 +968,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -945,6 +1004,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -980,6 +1040,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1015,6 +1076,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1050,6 +1112,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1085,6 +1148,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1118,6 +1182,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1151,6 +1216,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1186,6 +1252,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1222,6 +1289,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1255,6 +1323,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1288,6 +1357,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1325,6 +1395,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1360,6 +1431,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1395,6 +1467,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1428,6 +1501,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1461,6 +1535,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1494,6 +1569,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1529,6 +1605,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1564,6 +1641,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1599,6 +1677,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1632,6 +1711,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1667,6 +1747,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1702,6 +1783,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1737,6 +1819,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1770,6 +1853,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1810,6 +1894,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1849,6 +1934,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1884,6 +1970,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1922,6 +2009,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1957,6 +2045,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -1992,6 +2081,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -2025,6 +2115,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -2060,6 +2151,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -2097,6 +2189,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -2130,6 +2223,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -2163,6 +2257,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -2198,6 +2293,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -2235,6 +2331,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": {
           "Eccentric": null,
           "Concentric": null,
@@ -2276,6 +2373,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -2311,6 +2409,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -2347,6 +2446,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],
@@ -2382,6 +2482,7 @@
         "RestBetweenReps": null,
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
+        "AssistanceConfigurations": [],
         "ExecutionDetails": null
       }
     ],

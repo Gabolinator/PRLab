@@ -9,10 +9,10 @@
     "EstimatedDuration": null,
     "Blocks": [
       {
-        "Id": "461721e3-4fff-4f76-84cf-21c6b96a600b",
+        "Id": "256f6662-97b0-48b1-947c-b109aa0c937e",
         "Sequence": 1,
         "Block": {
-          "Id": "4cb257c0-348b-41f4-9fd3-e38475474eb0",
+          "Id": "77401b90-7a33-48e6-9644-c8d3cfd41bc2",
           "Name": "Ausdauer",
           "NameKey": "ausdauer",
           "BlockType": "Endurance",
@@ -29,7 +29,7 @@
           },
           "Segments": [
             {
-              "Id": "f9d8fc68-e929-4588-8028-486daeac4790",
+              "Id": "6b0f3437-8b93-4f6f-9605-1fdb8a3e6639",
               "Name": "Every 1:30 Rotation",
               "Sequence": 1,
               "WorkMode": "Intervals",
@@ -49,7 +49,7 @@
               "RestAfterSegment": null,
               "Steps": [
                 {
-                  "Id": "aa3a9d45-2f82-437d-a0e1-e4fba6542aff",
+                  "Id": "cceae763-00b0-42a3-bca2-fa6cc5ed5669",
                   "Sequence": 1,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -71,13 +71,15 @@
                     "Partition": null,
                     "SideExecution": null,
                     "Notes": "Scaling: 20/15, 15/11, 11/8 calories.",
-                    "EquipmentConfigurationOverrides": []
+                    "EquipmentConfigurationOverrides": [],
+                    "ExecutionOverrides": null,
+                    "AssistanceOverrides": null
                   },
                   "Rest": null,
                   "Notes": null
                 },
                 {
-                  "Id": "948a6fcb-4427-4fc6-a875-aebf6e277df2",
+                  "Id": "b6165802-ad01-4523-9ef2-7e6309e757cd",
                   "Sequence": 2,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -99,13 +101,15 @@
                     "Partition": null,
                     "SideExecution": null,
                     "Notes": "Scaling: 20/15, 15/11, 11/8 calories.",
-                    "EquipmentConfigurationOverrides": []
+                    "EquipmentConfigurationOverrides": [],
+                    "ExecutionOverrides": null,
+                    "AssistanceOverrides": null
                   },
                   "Rest": null,
                   "Notes": null
                 },
                 {
-                  "Id": "410fc6e8-8ef0-4cbd-be64-bebe72cec0cf",
+                  "Id": "e367e1f9-27a4-4834-874e-e137c1e9ce42",
                   "Sequence": 3,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -127,13 +131,15 @@
                     "Partition": null,
                     "SideExecution": null,
                     "Notes": "Scaling: 18, 14, 11 reps.",
-                    "EquipmentConfigurationOverrides": []
+                    "EquipmentConfigurationOverrides": [],
+                    "ExecutionOverrides": null,
+                    "AssistanceOverrides": null
                   },
                   "Rest": null,
                   "Notes": null
                 },
                 {
-                  "Id": "78e3b042-9ad7-4860-856d-41c118de433c",
+                  "Id": "a9e5cb9e-9a9c-4f50-bd14-56e5cdb887e8",
                   "Sequence": 4,
                   "StepKind": "Rest",
                   "Exercise": null,
@@ -147,7 +153,7 @@
                   "Notes": null
                 },
                 {
-                  "Id": "785474dc-9eae-4cf5-af41-00642303bb8c",
+                  "Id": "5a565bd6-4065-408b-87c7-d14ee542209a",
                   "Sequence": 5,
                   "StepKind": "Rest",
                   "Exercise": null,
@@ -184,10 +190,10 @@
     "EstimatedDuration": null,
     "Blocks": [
       {
-        "Id": "1db5c386-3bbe-448a-b7b0-2ea4f3153f64",
+        "Id": "c478beb9-5686-470b-b736-54e8f9df3b0a",
         "Sequence": 1,
         "Block": {
-          "Id": "dba37d51-f29d-4862-87db-526b01b93101",
+          "Id": "42f7848c-dd18-42c6-ba13-eb4126a22432",
           "Name": "Back Squat",
           "NameKey": "backsquat",
           "BlockType": "Strength",
@@ -209,7 +215,7 @@
           },
           "Segments": [
             {
-              "Id": "4cb92287-9d68-46bb-b444-25344dcead81",
+              "Id": "6c75d2c8-403b-423f-9642-c97c062bb9e7",
               "Name": "Back Squat 1x1",
               "Sequence": 1,
               "WorkMode": "FixedWork",
@@ -229,7 +235,7 @@
               "RestAfterSegment": null,
               "Steps": [
                 {
-                  "Id": "5473b486-bc6f-41ac-a94d-7102484160b5",
+                  "Id": "a61b23b6-4de0-40b9-b157-5d350081863b",
                   "Sequence": 1,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -257,7 +263,9 @@
                     "Partition": null,
                     "SideExecution": null,
                     "Notes": "Go every 2 minutes.",
-                    "EquipmentConfigurationOverrides": []
+                    "EquipmentConfigurationOverrides": [],
+                    "ExecutionOverrides": null,
+                    "AssistanceOverrides": null
                   },
                   "Rest": null,
                   "Notes": null
@@ -271,10 +279,10 @@
         }
       },
       {
-        "Id": "18e79716-5493-4244-b5b9-6b3a1b693d38",
+        "Id": "38ab48c7-b7e6-4cfe-8406-93f6d93b1208",
         "Sequence": 2,
         "Block": {
-          "Id": "637e44ac-9848-4440-af2b-bcc020b0f4b3",
+          "Id": "1004092a-3f72-4af4-afa9-2b671b71b80b",
           "Name": "Metcon",
           "NameKey": "metcon",
           "BlockType": "Metcon",
@@ -291,7 +299,7 @@
           },
           "Segments": [
             {
-              "Id": "9d09c53b-ca3d-4356-bb41-0a58d2667070",
+              "Id": "f835252f-a3e4-4c85-ac46-44c4f013ebae",
               "Name": "Bike \u002B Dumbbell Hang Power Cleans",
               "Sequence": 1,
               "WorkMode": "ForTimeWithCap",
@@ -315,7 +323,7 @@
               },
               "Steps": [
                 {
-                  "Id": "6b6710c0-9bca-41c1-8c37-b2671dcf4e7d",
+                  "Id": "a3c5b5ca-1387-4a57-9f80-e9139dc0c2fa",
                   "Sequence": 1,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -337,13 +345,15 @@
                     "Partition": null,
                     "SideExecution": null,
                     "Notes": "Scaling: 20/15, 15/11, 11/8 calories.",
-                    "EquipmentConfigurationOverrides": []
+                    "EquipmentConfigurationOverrides": [],
+                    "ExecutionOverrides": null,
+                    "AssistanceOverrides": null
                   },
                   "Rest": null,
                   "Notes": null
                 },
                 {
-                  "Id": "9f887d03-def6-4060-9b6b-d7d3449d9f56",
+                  "Id": "a7ee9c7b-56dc-4010-9e0c-e4fd7bf12ff9",
                   "Sequence": 2,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -371,7 +381,9 @@
                     "Partition": null,
                     "SideExecution": null,
                     "Notes": "Scaling: 22.5/15, 15/10, 10/7.5 kg.",
-                    "EquipmentConfigurationOverrides": []
+                    "EquipmentConfigurationOverrides": [],
+                    "ExecutionOverrides": null,
+                    "AssistanceOverrides": null
                   },
                   "Rest": null,
                   "Notes": null
@@ -400,10 +412,10 @@
     "EstimatedDuration": null,
     "Blocks": [
       {
-        "Id": "ea1cce08-4593-4ca5-9023-eda5bf41fa07",
+        "Id": "e8b55a7d-8d7b-473f-9894-e4a337589835",
         "Sequence": 1,
         "Block": {
-          "Id": "fbeced3a-8f75-4330-8211-706177221801",
+          "Id": "42bc01e6-7325-4316-b833-32c307249638",
           "Name": "Equipment Configuration Examples",
           "NameKey": "equipmentconfigurationexamples",
           "BlockType": "Custom",
@@ -416,7 +428,7 @@
           },
           "Segments": [
             {
-              "Id": "0ea9cc63-cfe7-46c8-ad28-95d8a8809894",
+              "Id": "572d3b0f-aaec-4952-bec9-7f68b9c8114b",
               "Name": "Configured equipment",
               "Sequence": 1,
               "WorkMode": "FixedWork",
@@ -432,7 +444,7 @@
               "RestAfterSegment": null,
               "Steps": [
                 {
-                  "Id": "8387bc4e-b796-4bb4-bc3b-dab5618d4847",
+                  "Id": "e4a99591-839e-45a7-8f70-a30dbba29517",
                   "Sequence": 1,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -470,13 +482,15 @@
                     },
                     "SideExecution": null,
                     "Notes": null,
-                    "EquipmentConfigurationOverrides": []
+                    "EquipmentConfigurationOverrides": [],
+                    "ExecutionOverrides": null,
+                    "AssistanceOverrides": null
                   },
                   "Rest": null,
                   "Notes": null
                 },
                 {
-                  "Id": "78af618d-b08f-49ac-927a-9224d66b0c08",
+                  "Id": "b111efba-808c-44b0-8b45-e0a6c462cf37",
                   "Sequence": 2,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -527,13 +541,15 @@
                         "IsQuantityFixed": false,
                         "ExerciseStepSequence": null
                       }
-                    ]
+                    ],
+                    "ExecutionOverrides": null,
+                    "AssistanceOverrides": null
                   },
                   "Rest": null,
                   "Notes": null
                 },
                 {
-                  "Id": "9c265771-c66e-4166-a035-648cc6b3e6e7",
+                  "Id": "cc16902d-9365-4a1d-829f-d5958adc8b7a",
                   "Sequence": 3,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -580,13 +596,15 @@
                         "IsQuantityFixed": false,
                         "ExerciseStepSequence": null
                       }
-                    ]
+                    ],
+                    "ExecutionOverrides": null,
+                    "AssistanceOverrides": null
                   },
                   "Rest": null,
                   "Notes": null
                 },
                 {
-                  "Id": "22ad767c-1083-4d7a-bc56-2278e4f9cb88",
+                  "Id": "c571316a-fea8-4ed7-898e-def0d5914c1d",
                   "Sequence": 4,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -618,7 +636,9 @@
                         "IsQuantityFixed": false,
                         "ExerciseStepSequence": 2
                       }
-                    ]
+                    ],
+                    "ExecutionOverrides": null,
+                    "AssistanceOverrides": null
                   },
                   "Rest": null,
                   "Notes": null
@@ -647,10 +667,10 @@
     "EstimatedDuration": null,
     "Blocks": [
       {
-        "Id": "c03818ff-3bba-4e8b-a664-6915d2e9e069",
+        "Id": "bf2aff1d-199f-418d-ae79-485146d97f4c",
         "Sequence": 1,
         "Block": {
-          "Id": "9f703226-ff69-47ee-ac1d-dda0fc26a2f3",
+          "Id": "50977da6-cc28-4dcc-8f27-dda54e0e9da4",
           "Name": "Block 1",
           "NameKey": "block1",
           "BlockType": "Metcon",
@@ -668,7 +688,7 @@
           },
           "Segments": [
             {
-              "Id": "cf330a21-a736-4e6f-9f08-685d842e3aec",
+              "Id": "82acf897-189f-49e6-8d4b-003391426667",
               "Name": "Run \u002B Burpee Pull-Up",
               "Sequence": 1,
               "WorkMode": "ForTime",
@@ -693,7 +713,7 @@
               },
               "Steps": [
                 {
-                  "Id": "0e0940ac-a56e-4235-94e4-23863a4bd85f",
+                  "Id": "75e96c3b-7e87-4c5e-87c6-843cf667bdcd",
                   "Sequence": 1,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -718,13 +738,15 @@
                     "Partition": null,
                     "SideExecution": null,
                     "Notes": null,
-                    "EquipmentConfigurationOverrides": []
+                    "EquipmentConfigurationOverrides": [],
+                    "ExecutionOverrides": null,
+                    "AssistanceOverrides": null
                   },
                   "Rest": null,
                   "Notes": null
                 },
                 {
-                  "Id": "0ac7854b-6820-430c-afb7-cf367aee06de",
+                  "Id": "b3bd09fb-87a7-4929-9ba3-fc1d25a174e2",
                   "Sequence": 2,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -746,7 +768,9 @@
                     "Partition": null,
                     "SideExecution": null,
                     "Notes": null,
-                    "EquipmentConfigurationOverrides": []
+                    "EquipmentConfigurationOverrides": [],
+                    "ExecutionOverrides": null,
+                    "AssistanceOverrides": null
                   },
                   "Rest": null,
                   "Notes": null
@@ -754,7 +778,7 @@
               ]
             },
             {
-              "Id": "2b1c3246-d2a0-4312-b68a-81fc8263bbf5",
+              "Id": "c0fe158b-4618-4521-a9ce-94363b3a5782",
               "Name": "Wall Ball \u002B Row",
               "Sequence": 2,
               "WorkMode": "ForTime",
@@ -775,7 +799,7 @@
               },
               "Steps": [
                 {
-                  "Id": "32d8467f-4b22-4115-b87a-cf94859ea2ce",
+                  "Id": "8a48aea9-1a21-4500-bc5a-f1d3b159fb23",
                   "Sequence": 1,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -810,13 +834,15 @@
                     "Partition": null,
                     "SideExecution": null,
                     "Notes": null,
-                    "EquipmentConfigurationOverrides": []
+                    "EquipmentConfigurationOverrides": [],
+                    "ExecutionOverrides": null,
+                    "AssistanceOverrides": null
                   },
                   "Rest": null,
                   "Notes": null
                 },
                 {
-                  "Id": "c9ceea34-5267-4783-963f-5a8827a85387",
+                  "Id": "52724d99-c05a-4126-989b-cf81d7133b23",
                   "Sequence": 2,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -842,7 +868,9 @@
                     "Partition": null,
                     "SideExecution": null,
                     "Notes": null,
-                    "EquipmentConfigurationOverrides": []
+                    "EquipmentConfigurationOverrides": [],
+                    "ExecutionOverrides": null,
+                    "AssistanceOverrides": null
                   },
                   "Rest": null,
                   "Notes": null
@@ -850,7 +878,7 @@
               ]
             },
             {
-              "Id": "15549d5d-d13b-4dab-947b-9ef26372d11c",
+              "Id": "74a45059-dd7f-451b-8233-4bfcd6f3ea53",
               "Name": "Deadlift 2RM",
               "Sequence": 3,
               "WorkMode": "FixedWork",
@@ -866,7 +894,7 @@
               "RestAfterSegment": null,
               "Steps": [
                 {
-                  "Id": "5895606b-57b8-4e0a-a792-c1e6754c4660",
+                  "Id": "f5142117-bf07-477f-bf24-d8d4a8668a3f",
                   "Sequence": 1,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -904,7 +932,9 @@
                     },
                     "SideExecution": null,
                     "Notes": "Build to 2RM.",
-                    "EquipmentConfigurationOverrides": []
+                    "EquipmentConfigurationOverrides": [],
+                    "ExecutionOverrides": null,
+                    "AssistanceOverrides": null
                   },
                   "Rest": null,
                   "Notes": null

@@ -13,7 +13,8 @@ internal static class WorkoutImportStepPrescriptionFactory
         WorkoutStepImportDraft draftStep,
         WorkIntent segmentIntent,
         IReadOnlyList<EquipmentConfigurationOverride> equipment,
-        IReadOnlyList<RepExecutionOverride> execution)
+        IReadOnlyList<RepExecutionOverride> execution,
+        IReadOnlyList<WorkoutAssistanceOverride> assistance)
     {
         try
         {
@@ -29,7 +30,8 @@ internal static class WorkoutImportStepPrescriptionFactory
                     ? WorkIntentPrescription.New(segmentIntent, WorkoutImportTargetFactory.CreateRateIntensity(rate))
                     : null,
                 equipmentConfigurationOverrides: equipment,
-                executionOverrides: execution);
+                executionOverrides: execution,
+                assistanceOverrides: assistance);
         }
         catch (ArgumentException exception)
         {

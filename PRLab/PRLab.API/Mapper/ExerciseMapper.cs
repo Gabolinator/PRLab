@@ -110,7 +110,8 @@ public static class ExerciseMapper
                 executionDetails: ToRepExecutionDetails(Step.ExecutionDetails),
                 movement: Step.ExecutionDetails?.PositionExecutions.Count > 0 ? resolveMovement?.Invoke(Step.MovementId) : null,
                 changedBy: createdBy,
-                equipmentConfigurations: Step.EquipmentConfigurations?.Select(configuration => configuration.ToDomain()).ToArray()
+                equipmentConfigurations: Step.EquipmentConfigurations?.Select(configuration => configuration.ToDomain()).ToArray(),
+                assistanceConfigurations: Step.AssistanceConfigurations
             );
         }
 
@@ -136,7 +137,8 @@ public static class ExerciseMapper
             ToRestTargetGetDTO(steps.RestBetweenReps),
             ToRestTargetGetDTO(steps.TransitionAfterStep),
             ToRepExecutionDetailsGetDTO(steps.ExecutionDetails),
-            steps.EquipmentConfigurations.Select(EquipmentConfigurationDTO.FromDomain).ToArray()
+            steps.EquipmentConfigurations.Select(EquipmentConfigurationDTO.FromDomain).ToArray(),
+            steps.AssistanceConfigurations
         );
     }
 

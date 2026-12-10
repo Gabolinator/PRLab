@@ -329,6 +329,14 @@ public sealed class WorkoutImportMaterializer(
             }
         }
 
+        foreach (var step in resolvedSteps.Where(step => step.AssistanceRequirements.Count > 0))
+        {
+            if (step.ExerciseId is { } id && exercises.TryGetValue(id, out var exercise))
+            {
+                LogAssistancePlan(step, exercise, catalogs);
+            }
+        }
+
         string Describe(PRLab.Domain.Model.Value.EquipmentConfiguration configuration)
         {
             var name = equipmentNames.GetValueOrDefault(configuration.EquipmentId, configuration.EquipmentId.ToString());
@@ -343,6 +351,31 @@ public sealed class WorkoutImportMaterializer(
             };
             return string.Join(" ", parts.OfType<string>());
         }
+    }
+
+    private void LogAssistancePlan(WorkoutStepImportDraft draft, Exercise exercise, WorkoutImportCatalogs catalogs)
+    {
+        try
+        {
+            var equipment = WorkoutImportEquipmentMapper.Resolve(draft, exercise, catalogs.Equipment);
+            var overrides = WorkoutImportAssistanceMapper.Resolve(draft, exercise, catalogs.Equipment, equipment);
+            var effective = ExerciseAssistanceResolver.Resolve(exercise, overrides, equipment);
+            var intrinsic = exercise.Steps.SelectMany(step => step.AssistanceConfigurations);
+            var workout = overrides.SelectMany(item => item.Configurations);
+            logger.Log(nameof(WorkoutImportMaterializer),
+                $"{exercise.Name} assistance plan · Catalog [{Describe(intrinsic)}] " +
+                $"· Workout [{Describe(workout)}] · Effective [{Describe(effective.Values.SelectMany(items => items))}]");
+        }
+        catch (WorkoutImportMaterializationException exception)
+        {
+            logger.LogWarning(nameof(WorkoutImportMaterializer), exception.Message);
+        }
+
+        string Describe(IEnumerable<PRLab.Domain.Model.Value.AssistanceConfiguration> configurations) =>
+            string.Join(", ", configurations.Select(item =>
+                $"{item.Mechanism} · {item.Effect}" +
+                (item.EquipmentId is { } id ? $" · {catalogs.Equipment.GetRequiredById(id).Name}" : string.Empty) +
+                (item.Instructions is { } instructions ? $" · {instructions}" : string.Empty)));
     }
 
     private void LogExecutionPlan(WorkoutStepImportDraft draft, Exercise exercise, WorkoutImportCatalogs catalogs)

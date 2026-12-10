@@ -277,6 +277,12 @@ public static class ExerciseModelBuilder
                     .HasField("positionExecutions").UsePropertyAccessMode(PropertyAccessMode.Field);
             });
             exerciseBlock.Navigation(step => step.ExecutionDetails).IsRequired();
+
+            exerciseBlock.Ignore(step => step.AssistanceConfigurationsSpecified);
+            exerciseBlock.OwnsMany(step => step.AssistanceConfigurations, configuration =>
+                AssistanceModelBuilder.MapConfigurations(configuration, "ExerciseStepAssistance", "ExerciseStepId"));
+            exerciseBlock.Navigation(step => step.AssistanceConfigurations)
+                .HasField("assistanceConfigurations").UsePropertyAccessMode(PropertyAccessMode.Field);
         });
     }
 

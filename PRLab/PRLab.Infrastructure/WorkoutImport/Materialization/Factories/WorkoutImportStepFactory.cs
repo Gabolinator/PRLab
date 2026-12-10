@@ -82,7 +82,8 @@ internal sealed class WorkoutImportStepFactory(
 
     private static void ValidateInstructionPrescription(WorkoutStepImportDraft draftStep)
     {
-        if (draftStep.Partition is not null || draftStep.Execution is not null || draftStep.Cadence is not null)
+        if (draftStep.Partition is not null || draftStep.Execution is not null || draftStep.Cadence is not null ||
+            draftStep.AssistanceRequirements.Count > 0)
         {
             throw WorkoutImportMaterializationException.NotImplemented(
                 $"Instruction '{draftStep.SourceText}' has structured work or execution information with no resolved exercise assignment.");
@@ -104,9 +105,10 @@ internal sealed class WorkoutImportStepFactory(
 
         WorkoutImportExerciseConfiguration.Validate(draftStep, exercise, catalogs.Equipment);
         var equipment = WorkoutImportEquipmentMapper.Resolve(draftStep, exercise, catalogs.Equipment);
+        var assistance = WorkoutImportAssistanceMapper.Resolve(draftStep, exercise, catalogs.Equipment, equipment);
         var execution = WorkoutImportExecutionMapper.Resolve(draftStep, exercise, catalogs);
         var prescription = WorkoutImportStepPrescriptionFactory.CreateWorkoutStepPrescriptionFromDraft(
-            draftStep, segment.Intent.WorkIntent, equipment, execution);
+            draftStep, segment.Intent.WorkIntent, equipment, execution, assistance);
         if (draftStep.Cadence?.Type.HasFlag(WorkoutCadenceType.SelfPaced) == true)
         {
             var warning = new WorkoutImportMaterializationIssue(

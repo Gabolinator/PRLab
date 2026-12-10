@@ -25,6 +25,7 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
     private readonly WorkoutSetupRecognizer setup = new(context.Profile);
 
     private readonly WorkoutEquipmentMatcher equipmentMatcher = new(context);
+    private readonly WorkoutAssistanceRecognizer assistanceRecognizer = new(context.Profile.Aliases.AssistanceContactLabels);
 
     private readonly IReadOnlyDictionary<EquipmentId, WorkoutImportEquipmentReference> equipmentById =
         context.Equipment.ToDictionary(equipment => equipment.Id);
@@ -85,6 +86,7 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
         var exerciseTargets = GetExerciseTargets(exercise?.Fragments ?? []);
         RecognizeEquipment(equipmentInputs, exercise?.Input.Cell, detailsCell, exerciseTargets, semanticItems, warnings);
         RecognizeEquipmentHeights(equipmentInputs, exercise?.Input.Cell, detailsCell, exerciseTargets, semanticItems, warnings);
+        assistanceRecognizer.AssociateSupport(row, semanticItems);
         if (exercise is not null && workWindows.Count > 0)
         {
             var exerciseSource = exercise.Input.Cell.SourceReference;

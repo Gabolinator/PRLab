@@ -339,6 +339,7 @@ public static class WorkoutModelBuilder
             {
                 prescription.ToJson("Prescription");
                 prescription.Ignore(value => value.ExecutionOverrides);
+                prescription.Ignore(value => value.AssistanceOverrides);
                 prescription.OwnsMany(value => value.EquipmentConfigurationOverrides, equipmentOverride =>
                 {
                     equipmentOverride.Property(value => value.ExerciseStepId).HasConversion(
@@ -597,6 +598,7 @@ public static class WorkoutModelBuilder
                 prescription.Property(value => value.Notes);
             });
             MapExecutionOverrides(step);
+            MapAssistanceOverrides(step);
         });
     }
 
@@ -661,6 +663,26 @@ public static class WorkoutModelBuilder
                 })
                 .IsUnique();
         });
+    }
+
+    private static void MapAssistanceOverrides(EntityTypeBuilder<WorkoutBlockSegmentStep> step)
+    {
+        step.OwnsMany<WorkoutAssistanceOverride>("assistanceOverrides", assistance =>
+        {
+            assistance.ToTable("WorkoutStepAssistanceOverride");
+            assistance.WithOwner().HasForeignKey("WorkoutStepId");
+            assistance.HasKey("WorkoutStepId", nameof(WorkoutAssistanceOverride.ExerciseStepId));
+            assistance.Property(item => item.ExerciseStepId).HasConversion(
+                id => id.Value, value => ExerciseStepsId.FromGuid(value));
+            assistance.HasOne<ExerciseSteps>().WithMany()
+                .HasForeignKey(item => item.ExerciseStepId).OnDelete(DeleteBehavior.Restrict);
+            assistance.OwnsMany(item => item.Configurations, configuration =>
+                AssistanceModelBuilder.MapConfigurations(configuration, "WorkoutStepAssistance", "WorkoutStepId",
+                    nameof(WorkoutAssistanceOverride.ExerciseStepId)));
+            assistance.Navigation(item => item.Configurations)
+                .HasField("configurations").UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+        step.Navigation("assistanceOverrides").UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 
     private static void MapExecutionOverrides(EntityTypeBuilder<WorkoutBlockSegmentStep> step)

@@ -105,7 +105,9 @@ public sealed class ExerciseSeedRelationResolver : IExerciseSeedRelationResolver
                 executionDetails: executionDetails,
                 equipmentConfigurations: configurations,
                 movement: movement,
-                id: !options.IgnoreTopLevelIds && stepDto.Id is { } id ? ExerciseStepsId.FromGuid(id) : null);
+                id: !options.IgnoreTopLevelIds && stepDto.Id is { } id ? ExerciseStepsId.FromGuid(id) : null,
+                assistanceConfigurations: stepDto.AssistanceConfigurations?.Select(item =>
+                    item.ToDomain(equipment, options.IgnoreReferenceIds)).ToArray());
             PRLab.Domain.Policies.ExerciseEquipmentResolver.ValidateExerciseStep(step, movement);
             exercise.AddStep(step, seedUser, atSequence: stepDto.Sequence);
         }

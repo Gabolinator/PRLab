@@ -205,6 +205,7 @@ public sealed class MovementRepository(PRLabPgDBContext db) : IMovementRepositor
         DomainGuard.ValidRequiredId(movement.Id, nameof(Movement));
 
         await MovementExecutionReferenceGuard.ValidateChangesAsync(db, movement, ct);
+        await EquipmentConfigurationReferences.ValidateAssistanceForMovementAsync(db, movement, ct);
         await db.SaveChangesAsync(ct);
 
         return movement;

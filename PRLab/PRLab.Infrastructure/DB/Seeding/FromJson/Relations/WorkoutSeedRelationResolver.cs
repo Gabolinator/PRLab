@@ -342,6 +342,8 @@ public sealed class WorkoutSeedRelationResolver : IWorkoutSeedRelationResolver
         }
 
         PRLab.Domain.Policies.ExerciseExecutionResolver.Validate(exercise, prescription.ExecutionOverrides);
+        PRLab.Domain.Policies.ExerciseAssistanceResolver.Resolve(
+            exercise, prescription.AssistanceOverrides, prescription.EquipmentConfigurationOverrides);
 
         return WorkoutBlockSegmentStep.NewExerciseStep(
             segmentId: segmentId,
@@ -469,7 +471,14 @@ public sealed class WorkoutSeedRelationResolver : IWorkoutSeedRelationResolver
             partition: ToWorkPartitionPrescription(options, dto.Partition),
             notes: dto.Notes,
             equipmentConfigurationOverrides: equipmentOverrides,
-            executionOverrides: executionOverrides);
+            executionOverrides: executionOverrides,
+            assistanceOverrides: dto.AssistanceOverrides?.Select(assistance =>
+            {
+                var step = exercise.Steps.SingleOrDefault(item => item.Sequence == assistance.ExerciseStepSequence)
+                    ?? throw new ArgumentException($"Exercise '{exercise.Name}' has no step {assistance.ExerciseStepSequence}.");
+                return new WorkoutAssistanceOverride(step.Id, assistance.Configurations
+                    .Select(configuration => configuration.ToDomain(equipment, options.IgnoreReferenceIds)).ToArray());
+            }).ToArray());
 
         return dto.SideExecution.HasValue
             ? prescription.WithLateralityExecution(dto.SideExecution.Value)

@@ -105,7 +105,7 @@ public sealed class ExerciseRepository(
             exercise,
             ct);
 
-        await LoadMissingStepMovementsAsync(exercise, ct);
+        await LoadMissingStepMovementsAsync(db, exercise, ct);
         await db.SaveChangesAsync(ct);
 
         return exercise;
@@ -130,13 +130,14 @@ public sealed class ExerciseRepository(
 
         await EquipmentConfigurationReferences.ValidateRemovedExerciseStepsAsync(db, exercise, ct);
         await EquipmentConfigurationReferences.ValidateExerciseAsync(db, exercise, ct);
-        await LoadMissingStepMovementsAsync(exercise, ct);
+        await LoadMissingStepMovementsAsync(db, exercise, ct);
+        await EquipmentConfigurationReferences.ValidateWorkoutAssistanceForExerciseAsync(db, exercise, ct);
         await db.SaveChangesAsync(ct);
 
         return exercise;
     }
 
-    private async Task LoadMissingStepMovementsAsync(Exercise exercise, CancellationToken ct)
+    internal static async Task LoadMissingStepMovementsAsync(PRLabPgDBContext db, Exercise exercise, CancellationToken ct)
     {
         db.ChangeTracker.DetectChanges();
         var ids = exercise.Steps
@@ -149,6 +150,7 @@ public sealed class ExerciseRepository(
             await db.Movements
                 .Where(movement => ids.Contains(movement.Id))
                 .Include(movement => movement.ExecutionPositions)
+                .Include(movement => movement.EquipmentRequirements)
                 .LoadAsync(ct);
         }
     }

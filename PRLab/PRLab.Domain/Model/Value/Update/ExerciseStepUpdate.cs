@@ -12,6 +12,8 @@ public sealed class ExerciseStepUpdate
 
     public IReadOnlyCollection<EquipmentConfiguration>? EquipmentConfigurations { get; init; }
 
+    public IReadOnlyCollection<AssistanceConfiguration>? AssistanceConfigurations { get; init; }
+
     public MovementId MovementId { get; init; }
 
     public int Sequence { get; init; }
@@ -37,6 +39,9 @@ public sealed class ExerciseStepUpdate
             Id = preserveIdentity ? exerciseSteps.Id : null,
             EquipmentConfigurations = preserveIdentity || exerciseSteps.EquipmentConfigurationsSpecified
                 ? exerciseSteps.EquipmentConfigurations
+                : null,
+            AssistanceConfigurations = preserveIdentity || exerciseSteps.AssistanceConfigurationsSpecified
+                ? exerciseSteps.AssistanceConfigurations
                 : null,
             MovementId = exerciseSteps.MovementId,
             Sequence = exerciseSteps.Sequence,

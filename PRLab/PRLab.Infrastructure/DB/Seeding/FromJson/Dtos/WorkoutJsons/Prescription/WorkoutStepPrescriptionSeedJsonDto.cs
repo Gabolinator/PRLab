@@ -30,6 +30,8 @@ public sealed record WorkoutStepPrescriptionSeedJsonDto
 
     public IReadOnlyList<WorkoutExecutionOverrideSeedJsonDto>? ExecutionOverrides { get; init; }
 
+    public IReadOnlyList<WorkoutAssistanceOverrideSeedJsonDto>? AssistanceOverrides { get; init; }
+
     public static WorkoutStepPrescriptionSeedJsonDto? FromPrescription(
         WorkoutStepPrescription? prescription,
         ExerciseEntity? exercise = null,
@@ -68,6 +70,13 @@ public sealed record WorkoutStepPrescriptionSeedJsonDto
                     exercise?.Steps.SingleOrDefault(step => step.Id == item.ExerciseStepId)?.Sequence
                         ?? throw new InvalidOperationException($"Cannot export execution override for missing exercise step '{item.ExerciseStepId}'."),
                     RepExecutionDetailsSeedJsonDto.FromRepExecutionDetails(item.ExecutionDetails))).ToArray(),
+            AssistanceOverrides = prescription.AssistanceOverrides.Count == 0
+                ? null
+                : prescription.AssistanceOverrides.Select(item => new WorkoutAssistanceOverrideSeedJsonDto(
+                    exercise?.Steps.SingleOrDefault(step => step.Id == item.ExerciseStepId)?.Sequence
+                        ?? throw new InvalidOperationException($"Cannot export assistance override for missing exercise step '{item.ExerciseStepId}'."),
+                    item.Configurations.Select(configuration => AssistanceConfigurationSeedJsonDto.FromDomain(configuration, equipment)).ToArray()))
+                    .ToArray(),
             Notes = prescription.Notes
         };
     }
@@ -76,3 +85,7 @@ public sealed record WorkoutStepPrescriptionSeedJsonDto
 public sealed record WorkoutExecutionOverrideSeedJsonDto(
     int ExerciseStepSequence,
     RepExecutionDetailsSeedJsonDto ExecutionDetails);
+
+public sealed record WorkoutAssistanceOverrideSeedJsonDto(
+    int ExerciseStepSequence,
+    IReadOnlyList<AssistanceConfigurationSeedJsonDto> Configurations);

@@ -24,7 +24,7 @@ public class ExerciseSeeder(
 {
     public override string Name => "DevelopmentExerciseSeed";
 
-    public override string Version => "1.3.0";
+    public override string Version => "1.4.0";
 
     public override EntityType EntityType => EntityType.Exercise;
 
@@ -103,6 +103,11 @@ public class ExerciseSeeder(
 
         await PRLab.Infrastructure.DB.Repositories.Entity.EquipmentConfigurationReferences
             .ValidateRemovedExerciseStepsAsync(db, existingExercise, ct);
+        await PRLab.Infrastructure.DB.Repositories.Entity.EquipmentConfigurationReferences
+            .ValidateExerciseAsync(db, existingExercise, ct);
+        await PRLab.Infrastructure.DB.Repositories.Entity.ExerciseRepository.LoadMissingStepMovementsAsync(db, existingExercise, ct);
+        await PRLab.Infrastructure.DB.Repositories.Entity.EquipmentConfigurationReferences
+            .ValidateWorkoutAssistanceForExerciseAsync(db, existingExercise, ct);
 
         var aliasesChanged = SeedAliases.AddMissing(
             existingExercise.Aliases.Select(relation => relation.Alias),

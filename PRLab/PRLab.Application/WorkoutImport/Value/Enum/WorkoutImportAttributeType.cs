@@ -14,4 +14,5 @@ public enum WorkoutImportAttributeType
     None,
     PausePosition,
     EquipmentRelation,
+    Assistance,
 }

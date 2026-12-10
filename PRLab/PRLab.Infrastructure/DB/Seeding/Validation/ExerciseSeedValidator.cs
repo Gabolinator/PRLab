@@ -41,11 +41,16 @@ public static class ExerciseSeedValidator
                 try
                 {
                     step.ExecutionDetails?.ToDomain();
+                    var assistance = step.AssistanceConfigurations?.Select(item => item.ToDomain()).ToArray() ?? [];
+                    if (assistance.Distinct().Count() != assistance.Length)
+                    {
+                        throw new ArgumentException("Duplicate assistance configuration.");
+                    }
                 }
                 catch (ArgumentException exception)
                 {
                     throw new InvalidOperationException(
-                        $"Step {step.Sequence} has invalid execution details: {exception.Message}", exception);
+                        $"Step {step.Sequence} has invalid execution or assistance details: {exception.Message}", exception);
                 }
             }
         }

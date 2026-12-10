@@ -1745,6 +1745,102 @@
     "Action": "Ignore"
   },
   {
+    "Id": "74f0c7b1-ecd2-4b07-90d1-c57b6ea6a242",
+    "Name": "Dragon Squat",
+    "Aliases": [],
+    "NameKey": "dragonsquat",
+    "Category": {
+      "Id": "5767ba40-bd1a-46c7-9165-458f287c3dab",
+      "Name": "Strength Training",
+      "NameKey": "strengthtraining"
+    },
+    "Description": {
+      "Content": "Squat on one leg while reaching the other leg behind and across the standing leg. Keep the stance foot planted and return to standing under control."
+    },
+    "DefaultWorkTargetType": "Repetitions",
+    "AllowedWorkTargetTypes": [
+      "Repetitions",
+      "DurationSeconds"
+    ],
+    "AllowedLoadTargetTypes": [
+      "BodyWeight",
+      "AddedBodyWeightLoad"
+    ],
+    "EquipmentRequirements": [],
+    "Muscles": [
+      {
+        "Id": "a3bf61ab-66fe-46b9-a704-6a06736834b1",
+        "Name": "Glutes",
+        "NameKey": "glutes",
+        "Role": "Primary"
+      },
+      {
+        "Id": "41d98c0e-bf4c-4f34-9d44-72a2db91b537",
+        "Name": "Quads",
+        "NameKey": "quads",
+        "Role": "Primary"
+      },
+      {
+        "Id": "ac06083a-8ff2-4630-8d8f-eb2079c27f2b",
+        "Name": "Abs",
+        "NameKey": "abs",
+        "Role": "Secondary"
+      },
+      {
+        "Id": "2397c49c-48fe-48d6-a298-7ef875954603",
+        "Name": "Calves",
+        "NameKey": "calves",
+        "Role": "Secondary"
+      },
+      {
+        "Id": "8a7f90f7-ed88-4095-9125-089fa55f7c7a",
+        "Name": "Hamstrings",
+        "NameKey": "hamstrings",
+        "Role": "Secondary"
+      }
+    ],
+    "PrimaryPattern": "Squat",
+    "Patterns": [
+      "Squat",
+      "Balance"
+    ],
+    "Technique": null,
+    "ExecutionPositions": [
+      {
+        "Id": "8686a6ae-3d59-8d88-afff-57f316a839c3",
+        "Name": "Bottom",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "db59d9d4-6363-8c3c-acf1-4fe560a5ea77",
+        "Name": "Mid-range",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "b1a8bafe-9fe7-89e8-ae6f-1d47b033ad6a",
+        "Name": "Standing",
+        "PositionType": "Start, End",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      }
+    ],
+    "DefaultPausePositionId": "8686a6ae-3d59-8d88-afff-57f316a839c3",
+    "Laterality": "Unilateral",
+    "VariantOf": {
+      "Id": "6a1dddfa-2b8a-4492-9113-90edc6357003",
+      "Name": "Squat",
+      "NameKey": "squat"
+    },
+    "Origin": "BuiltIn",
+    "OwnerUserId": null,
+    "VisibilityScope": "Public",
+    "Action": "Ignore"
+  },
+  {
     "Id": "7527b0c9-3fb8-4d6b-a221-af33d9edc3ad",
     "Name": "Dumbbell Deadlift",
     "Aliases": [

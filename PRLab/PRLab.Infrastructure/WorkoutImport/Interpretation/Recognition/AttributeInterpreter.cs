@@ -6,6 +6,7 @@ using PRLab.Application.WorkoutImport.Model.Profile;
 using PRLab.Application.WorkoutImport.Model.Semantic;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Infrastructure.WorkoutImport.Interpretation.Matching;
+using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 
 namespace PRLab.Infrastructure.WorkoutImport.Interpretation.Recognition;
 
@@ -92,6 +93,8 @@ internal sealed class AttributeInterpreter(WorkoutImportProfile profile)
             WorkoutImportSemanticItem? item = assignment.Type switch
             {
                 WorkoutImportAttributeType.Technique => new WorkoutTechniqueSemantic(origin, value),
+                WorkoutImportAttributeType.Assistance when Enum.TryParse<AssistanceMechanism>(value, true, out var mechanism) &&
+                    Enum.IsDefined(mechanism) => new WorkoutAssistanceSemantic(origin, mechanism, assignment.AssistanceEffect),
                 WorkoutImportAttributeType.MovementQuality => new WorkoutMovementQualitySemantic(origin, value),
                 WorkoutImportAttributeType.Equipment => new WorkoutEquipmentSemantic(origin, value),
                 WorkoutImportAttributeType.EquipmentQuantity when int.TryParse(value, out var quantity) =>

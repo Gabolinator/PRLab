@@ -37,7 +37,8 @@ public sealed partial record Exercise
             }
 
             var updatesExecution = update.WasExecutionDetailsProvided || update.ExecutionDetails is not null;
-            var movement = update.ExecutionDetails?.PositionExecutions.Count > 0
+            var assistance = update.AssistanceConfigurations ?? existing?.AssistanceConfigurations;
+            var movement = update.ExecutionDetails?.PositionExecutions.Count > 0 || assistance?.Count > 0
                 ? resolveMovement?.Invoke(update.MovementId) ?? existing?.Movement
                 : null;
             var replacement = ExerciseSteps.New(
@@ -50,7 +51,8 @@ public sealed partial record Exercise
                 update.TransitionAfterStep,
                 update.ExecutionDetails,
                 update.EquipmentConfigurations ?? existing?.EquipmentConfigurations,
-                movement: movement);
+                movement: movement,
+                assistanceConfigurations: assistance);
             replacements.Add((existing, replacement, movement, updatesExecution));
         }
 
@@ -73,6 +75,7 @@ public sealed partial record Exercise
                 existing.ChangeExecutionDetails(replacement.ExecutionDetails, movement);
             }
             existing.ReplaceEquipmentConfigurations(replacement.EquipmentConfigurations);
+            existing.ReplaceAssistanceConfigurations(replacement.AssistanceConfigurations);
         }
 
         ResequenceSteps();
@@ -122,7 +125,8 @@ public sealed partial record Exercise
         User? changedBy = null,
         int? atSequence = null,
         IReadOnlyCollection<EquipmentConfiguration>? equipmentConfigurations = null,
-        Movement? movement = null)
+        Movement? movement = null,
+        IReadOnlyCollection<AssistanceConfiguration>? assistanceConfigurations = null)
     {
         ArgumentNullException.ThrowIfNull(target);
 
@@ -136,7 +140,8 @@ public sealed partial record Exercise
             transitionAfterStep: transitionAfterStep,
             executionDetails: executionDetails,
             equipmentConfigurations: equipmentConfigurations,
-            movement: movement
+            movement: movement,
+            assistanceConfigurations: assistanceConfigurations
         );
 
         AddStep(
@@ -156,7 +161,8 @@ public sealed partial record Exercise
         User? changedBy = null,
         int? atSequence = null,
         IReadOnlyCollection<EquipmentConfiguration>? equipmentConfigurations = null,
-        Movement? movement = null)
+        Movement? movement = null,
+        IReadOnlyCollection<AssistanceConfiguration>? assistanceConfigurations = null)
     {
         AddStep(
             movementId: movementId,
@@ -168,7 +174,8 @@ public sealed partial record Exercise
             equipmentConfigurations: equipmentConfigurations,
             movement: movement,
             changedBy: changedBy,
-            atSequence: atSequence);
+            atSequence: atSequence,
+            assistanceConfigurations: assistanceConfigurations);
     }
     
     public void RemoveStep(ExerciseStepsId exerciseStepsId, User? changedBy = null)

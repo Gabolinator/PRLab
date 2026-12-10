@@ -32,6 +32,7 @@ internal static class WorkoutImportStepResolver
             var column = interpretation?.Source.ColumnIndex;
             var equipment = ResolveEquipment(interpretation?.SemanticItems ?? []);
             var techniques = interpretation?.SemanticItems.OfType<WorkoutTechniqueSemantic>().ToArray() ?? [];
+            var assistance = interpretation?.SemanticItems.OfType<WorkoutAssistanceSemantic>().ToArray() ?? [];
             var executionCues = interpretation?.SemanticItems.OfType<WorkoutExecutionCueSemantic>().ToArray() ?? [];
             var position = (column ?? associated.FirstOrDefault()?.Draft.SourceColumnIndex ?? 0, exercise.SourceOffset ?? 0);
             foreach (var step in ResolveExerciseSteps(row, exercise, associated, fragments, consumed))
@@ -44,6 +45,7 @@ internal static class WorkoutImportStepResolver
                     {
                         EquipmentConfigurations = equipment,
                         TechniqueRequirements = techniques,
+                        AssistanceRequirements = assistance.Length == 0 ? step.AssistanceRequirements : assistance,
                         Execution = executionCues.Length == 0
                             ? step.Execution
                             : (step.Execution ?? new WorkoutExecutionImportDraft()) with

@@ -83,6 +83,22 @@ public static class WorkoutBlockSeedValidator
                     throw new InvalidOperationException(
                         $"Execution overrides on workout step {step.Sequence} require unique positive exercise step sequences and execution details.");
                 }
+
+                var assistance = step.Prescription?.AssistanceOverrides ?? [];
+                if (assistance.Any(item => item.ExerciseStepSequence <= 0 || item.Configurations is null) ||
+                    assistance.DistinctBy(item => item.ExerciseStepSequence).Count() != assistance.Count)
+                {
+                    throw new InvalidOperationException(
+                        $"Assistance overrides on workout step {step.Sequence} require unique positive exercise step sequences and a configuration list.");
+                }
+
+                foreach (var item in assistance)
+                {
+                    if (item.Configurations.Select(configuration => configuration.ToDomain()).Distinct().Count() != item.Configurations.Count)
+                    {
+                        throw new ArgumentException($"Duplicate assistance configuration on workout step {step.Sequence}.");
+                    }
+                }
             }
         }
 

@@ -7,6 +7,8 @@ using PRLab.Application.WorkoutImport.Interfaces;
 using PRLab.Domain.Utilities.Interface;
 using PRLab.Application.WorkoutImport.Model.Profile;
 using PRLab.Domain.Model.Value.Prescription.Work;
+using PRLab.Domain.Model.Value.Enum.Prescription.Work;
+using PRLab.Application.WorkoutImport.Value.Enum;
 
 namespace PRLab.Infrastructure.WorkoutImport.Profile;
 
@@ -60,9 +62,26 @@ public sealed class JsonWorkoutImportProfileProvider(
         }
 
         ValidateExecution(profile);
+        ValidateAssistance(profile);
 
         logger.Log(nameof(JsonWorkoutImportProfileProvider), $"Found  workout import profile: {profile.Name}");
         return profile;
+    }
+
+    private static void ValidateAssistance(WorkoutImportProfile profile)
+    {
+        var assignments = profile.Aliases.Attributes.Values.SelectMany(rule => rule.Assignments)
+            .Where(item => item.Type == WorkoutImportAttributeType.Assistance);
+        foreach (var assignment in assignments)
+        {
+            if (!Enum.TryParse<AssistanceMechanism>(assignment.Value, true, out var mechanism) ||
+                !Enum.IsDefined(mechanism) ||
+                (assignment.AssistanceEffect & ~(AssistanceEffect.Stability | AssistanceEffect.ForceReduction)) != 0)
+            {
+                throw new WorkoutImportInterpretationException(
+                    $"Workout import profile '{profile.Name}' has an invalid assistance qualifier '{assignment.Value}'.");
+            }
+        }
     }
 
     private static void ValidateExecution(WorkoutImportProfile profile)

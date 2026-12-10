@@ -46,6 +46,7 @@
     }
   },
   "Aliases": {
+    "AssistanceContactLabels": ["elbow"],
     "SelfPaced": ["eigene zeit", "own time"],
     "Exercises": {
       "Alternating Dumbbell Devil Press": ["alternating dumbbell devil presses"],
@@ -97,7 +98,7 @@
       "Single Leg Hip Thrust": [],
       "SkiErg": ["ski erg", "calskierg", "cal ski erg"],
       "Pull Up": ["pull ups"],
-      "Squat": ["self supported dragon squat"],
+      "Dragon Squat": [],
       "Standing Back Twist": [],
       "Standing Bent Over Hamstring Stretch": [],
       "Strict P-Bar Dip": [],
@@ -125,6 +126,15 @@
       "oly shoes": "Weightlifting Shoes"
     },
     "Attributes": {
+      "self supported": {
+        "MatchMode": "LeadingQualifier",
+        "Assignments": [
+          {
+            "Type": "Assistance",
+            "Value": "SelfSupport"
+          }
+        ]
+      },
       "kipping": {
         "MatchMode": "LeadingQualifier",
         "Assignments": [{ "Type": "Technique", "Value": "Kipping" }]

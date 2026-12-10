@@ -9,6 +9,7 @@ namespace PRLab.Application.WorkoutImport.Model.Semantic;
 [JsonDerivedType(typeof(WorkoutWorkWindowSemantic), "workWindow")]
 [JsonDerivedType(typeof(WorkoutInstructionSemantic), "instruction")]
 [JsonDerivedType(typeof(WorkoutTechniqueSemantic), "technique")]
+[JsonDerivedType(typeof(WorkoutAssistanceSemantic), "assistance")]
 [JsonDerivedType(typeof(WorkoutMovementQualitySemantic), "movementQuality")]
 [JsonDerivedType(typeof(WorkoutEquipmentSemantic), "equipment")]
 [JsonDerivedType(typeof(WorkoutEquipmentQuantitySemantic), "equipmentQuantity")]

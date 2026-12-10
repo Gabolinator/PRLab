@@ -194,20 +194,31 @@ public sealed class CoachExcelWorkoutImportTests
         Assert.Equal(RepPhaseExecutionIntent.Explosive, cue.Intent);
     }
 
-    [Fact]
-    public async Task AssociatesHoldWithRepsPerSideAndPreservesExactSpans()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AssociatesHoldWithRepsPerSideAndPreservesExactSpans(bool separateColumns)
     {
-        const string source = "self supported dragon squat elbow on box 5x each side 5s hold";
-        var draft = await ImportAsync(source, null, null, [Reference("Squat", WorkTargetType.Repetitions)]);
+        const string exerciseText = "self supported dragon squat elbow on box";
+        const string prescriptionText = "5x each side 5s hold";
+        var source = separateColumns ? exerciseText : $"{exerciseText} {prescriptionText}";
+        var workSource = separateColumns ? prescriptionText : source;
+        var dragon = await WorkoutImportTestCatalogs.CreateExerciseWithTechnique("Dragon Squat", null);
+        var movement = Assert.Single(dragon.Steps).Movement!;
+        var bottom = movement.AddExecutionPosition("Bottom", MovementPositionType.Intermediate, true, true);
+        movement.SetDefaultPausePosition(bottom.Id);
+        var reference = Reference("Dragon Squat", WorkTargetType.Repetitions) with { Id = dragon.Id };
+        var draft = await ImportAsync(source, separateColumns ? prescriptionText : null, null,
+            [reference, Reference("Squat", WorkTargetType.Repetitions)]);
         var row = Assert.Single(draft.Rows);
         var items = Assert.Single(row.ExerciseInterpretations).SemanticItems;
         var work = Assert.Single(items.OfType<WorkoutWorkSemantic>());
         var hold = Assert.Single(items.OfType<WorkoutHoldSemantic>());
 
         Assert.Equal("5x each side", work.Origin.Source.Text);
-        Assert.Equal(source.IndexOf("5x each side", StringComparison.Ordinal), work.Origin.Source.Offset);
+        Assert.Equal(workSource.IndexOf("5x each side", StringComparison.Ordinal), work.Origin.Source.Offset);
         Assert.Equal("5s hold", hold.Origin.Source.Text);
-        Assert.Equal(source.IndexOf("5s hold", StringComparison.Ordinal), hold.Origin.Source.Offset);
+        Assert.Equal(workSource.IndexOf("5s hold", StringComparison.Ordinal), hold.Origin.Source.Offset);
         Assert.Equal(work.Origin, hold.WorkOrigin);
         var step = Assert.Single(row.Prescriptions).Step;
         Assert.Equal(new WorkoutWorkImportDraft
@@ -221,7 +232,32 @@ public sealed class CoachExcelWorkoutImportTests
         var equipment = Assert.Single(items.OfType<WorkoutEquipmentSemantic>());
         Assert.Equal("Plyometric Box", equipment.Name);
         Assert.Equal("on box", equipment.Origin.Source.Text);
-        Assert.Contains(row.UnconsumedText, fragment => fragment.Text.Trim().EndsWith("elbow", StringComparison.Ordinal));
+        Assert.DoesNotContain(row.UnconsumedText, fragment => fragment.Text.Trim().EndsWith("elbow", StringComparison.Ordinal));
+        Assert.Equal(dragon.Id, Assert.Single(row.ExerciseInterpretations).Exercise.Id);
+        var resolved = Assert.Single(row.Steps);
+        var assistance = Assert.Single(resolved.AssistanceRequirements);
+        Assert.Equal("self supported", assistance.Origin.Source.Text);
+        Assert.Equal("elbow on box", assistance.ContactSource?.Text);
+        Assert.Equal(source.IndexOf("elbow", StringComparison.Ordinal), assistance.ContactSource?.Offset);
+        var box = ReadEquipmentCatalog().Single(item => item.Name == "Plyometric Box");
+        var boxEntity = Equipment.NewBuiltInWithId(box.Id, box.Name, Description.New("Fixture"));
+        var catalogs = WorkoutImportTestCatalogs.Create([dragon], [boxEntity]);
+        var equipmentOverrides = WorkoutImportEquipmentMapper.Resolve(resolved, dragon, catalogs.Equipment);
+        Assert.Equal(EquipmentUsage.On, Assert.Single(equipmentOverrides).Configuration.Usage);
+        var overrides = WorkoutImportAssistanceMapper.Resolve(resolved, dragon, catalogs.Equipment, equipmentOverrides);
+        var configuration = Assert.Single(Assert.Single(overrides).Configurations);
+        Assert.Equal(AssistanceConfiguration.New(AssistanceMechanism.SelfSupport, AssistanceEffect.None, box.Id, "Elbow on box"), configuration);
+        var failure = Assert.Throws<PRLab.Application.WorkoutImport.Exceptions.WorkoutImportMaterializationException>(
+            () => WorkoutImportExecutionMapper.Resolve(resolved, dragon, catalogs));
+        Assert.Equal(WorkoutImportMaterializationIssueCode.InvalidPrescription, failure.Code);
+        Assert.Contains("does not specify a position for IsometricHold", failure.Message);
+
+        var block = new WorkoutImportBlockFactory(catalogs)
+            .CreateFromDraftRows([row with { Steps = [resolved with { Execution = null }] }], User.Admin());
+        var prescription = Assert.Single(Assert.Single(block.Segments).Steps).Prescription!;
+        Assert.Equal(5m, prescription.WorkTarget?.Value);
+        Assert.Equal(WorkTargetScope.PerSide, prescription.WorkTarget?.Scope);
+        Assert.Equal(configuration, Assert.Single(Assert.Single(prescription.AssistanceOverrides).Configurations));
     }
 
     [Fact]

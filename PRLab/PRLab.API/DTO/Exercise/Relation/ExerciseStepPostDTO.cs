@@ -2,9 +2,12 @@ using PRLab.Domain.Model.Value.Identifier;
 
 namespace PRLab.API.DTO.Exercise.Relation;
 
+using PRLab.Domain.Model.Value;
+
 public sealed record ExerciseStepPostDTO
 {
     public IReadOnlyList<EquipmentConfigurationDTO>? EquipmentConfigurations { get; init; }
+    public IReadOnlyList<AssistanceConfiguration>? AssistanceConfigurations { get; init; }
 
     public required MovementId MovementId { get; init; }
 

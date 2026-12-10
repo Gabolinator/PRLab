@@ -82,6 +82,8 @@ public sealed record ExerciseStepsSeedJsonDto
 
     public IReadOnlyList<EquipmentConfigurationSeedJsonDto>? EquipmentConfigurations { get; init; }
 
+    public IReadOnlyList<AssistanceConfigurationSeedJsonDto>? AssistanceConfigurations { get; init; }
+
     public RepExecutionDetailsSeedJsonDto? ExecutionDetails { get; init; }
 
     public static ExerciseStepsSeedJsonDto FromExerciseStep(ExerciseSteps exerciseSteps, EquipmentSeedCatalog? equipment = null)
@@ -110,6 +112,8 @@ public sealed record ExerciseStepsSeedJsonDto
                 : RestTargetSeedJsonDto.FromRestTarget(exerciseSteps.TransitionAfterStep),
             EquipmentConfigurations = exerciseSteps.EquipmentConfigurations
                 .Select(item => EquipmentConfigurationSeedJsonDto.FromConfiguration(item, equipment)).ToArray(),
+            AssistanceConfigurations = exerciseSteps.AssistanceConfigurations
+                .Select(item => AssistanceConfigurationSeedJsonDto.FromDomain(item, equipment)).ToArray(),
             ExecutionDetails = exerciseSteps.ExecutionDetails.IsEmpty()
                 ? null
                 : RepExecutionDetailsSeedJsonDto.FromRepExecutionDetails(exerciseSteps.ExecutionDetails),

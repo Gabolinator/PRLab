@@ -1714,6 +1714,52 @@ namespace PRLab.Infrastructure.DB.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.OwnsMany("PRLab.Domain.Model.Value.AssistanceConfiguration", "AssistanceConfigurations", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Effect")
+                                .HasColumnType("integer");
+
+                            b1.Property<Guid?>("EquipmentId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<Guid>("ExerciseStepId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Instructions")
+                                .HasMaxLength(1000)
+                                .HasColumnType("character varying(1000)");
+
+                            b1.Property<string>("Mechanism")
+                                .IsRequired()
+                                .HasMaxLength(24)
+                                .HasColumnType("character varying(24)");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("EquipmentId");
+
+                            b1.HasIndex("ExerciseStepId");
+
+                            b1.ToTable("ExerciseStepAssistance", "public", t =>
+                                {
+                                    t.HasCheckConstraint("CK_ExerciseStepAssistance_Effect", "\"Effect\" BETWEEN 0 AND 3");
+
+                                    t.HasCheckConstraint("CK_ExerciseStepAssistance_Mechanism", "\"Mechanism\" = 'SelfSupport' OR (\"Mechanism\" = 'Equipment' AND \"EquipmentId\" IS NOT NULL) OR (\"Mechanism\" = 'Partner' AND \"EquipmentId\" IS NULL)");
+                                });
+
+                            b1.HasOne("PRLab.Domain.Model.Entity.Equipment", null)
+                                .WithMany()
+                                .HasForeignKey("EquipmentId")
+                                .OnDelete(DeleteBehavior.Restrict);
+
+                            b1.WithOwner()
+                                .HasForeignKey("ExerciseStepId");
+                        });
+
                     b.OwnsMany("PRLab.Domain.Model.Value.EquipmentConfiguration", "EquipmentConfigurations", b1 =>
                         {
                             b1.Property<Guid>("Id")
@@ -2018,6 +2064,8 @@ namespace PRLab.Infrastructure.DB.Migrations
                             b1.WithOwner()
                                 .HasForeignKey("ExerciseStepsId");
                         });
+
+                    b.Navigation("AssistanceConfigurations");
 
                     b.Navigation("EquipmentConfigurations");
 
@@ -3345,11 +3393,88 @@ namespace PRLab.Infrastructure.DB.Migrations
                                 .IsRequired();
                         });
 
+                    b.OwnsMany("PRLab.Domain.Model.Value.Prescription.Workout.WorkoutAssistanceOverride", "assistanceOverrides", b1 =>
+                        {
+                            b1.Property<Guid>("WorkoutStepId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<Guid>("ExerciseStepId")
+                                .HasColumnType("uuid");
+
+                            b1.HasKey("WorkoutStepId", "ExerciseStepId");
+
+                            b1.HasIndex("ExerciseStepId");
+
+                            b1.ToTable("WorkoutStepAssistanceOverride", "public");
+
+                            b1.HasOne("PRLab.Domain.Model.Value.ExerciseSteps", null)
+                                .WithMany()
+                                .HasForeignKey("ExerciseStepId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired();
+
+                            b1.WithOwner()
+                                .HasForeignKey("WorkoutStepId");
+
+                            b1.OwnsMany("PRLab.Domain.Model.Value.AssistanceConfiguration", "Configurations", b2 =>
+                                {
+                                    b2.Property<Guid>("Id")
+                                        .ValueGeneratedOnAdd()
+                                        .HasColumnType("uuid");
+
+                                    b2.Property<int>("Effect")
+                                        .HasColumnType("integer");
+
+                                    b2.Property<Guid?>("EquipmentId")
+                                        .HasColumnType("uuid");
+
+                                    b2.Property<Guid>("ExerciseStepId")
+                                        .HasColumnType("uuid");
+
+                                    b2.Property<string>("Instructions")
+                                        .HasMaxLength(1000)
+                                        .HasColumnType("character varying(1000)");
+
+                                    b2.Property<string>("Mechanism")
+                                        .IsRequired()
+                                        .HasMaxLength(24)
+                                        .HasColumnType("character varying(24)");
+
+                                    b2.Property<Guid>("WorkoutStepId")
+                                        .HasColumnType("uuid");
+
+                                    b2.HasKey("Id");
+
+                                    b2.HasIndex("EquipmentId");
+
+                                    b2.HasIndex("WorkoutStepId", "ExerciseStepId");
+
+                                    b2.ToTable("WorkoutStepAssistance", "public", t =>
+                                        {
+                                            t.HasCheckConstraint("CK_WorkoutStepAssistance_Effect", "\"Effect\" BETWEEN 0 AND 3");
+
+                                            t.HasCheckConstraint("CK_WorkoutStepAssistance_Mechanism", "\"Mechanism\" = 'SelfSupport' OR (\"Mechanism\" = 'Equipment' AND \"EquipmentId\" IS NOT NULL) OR (\"Mechanism\" = 'Partner' AND \"EquipmentId\" IS NULL)");
+                                        });
+
+                                    b2.HasOne("PRLab.Domain.Model.Entity.Equipment", null)
+                                        .WithMany()
+                                        .HasForeignKey("EquipmentId")
+                                        .OnDelete(DeleteBehavior.Restrict);
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("WorkoutStepId", "ExerciseStepId");
+                                });
+
+                            b1.Navigation("Configurations");
+                        });
+
                     b.Navigation("Exercise");
 
                     b.Navigation("Prescription");
 
                     b.Navigation("Rest");
+
+                    b.Navigation("assistanceOverrides");
 
                     b.Navigation("executionOverrides");
                 });

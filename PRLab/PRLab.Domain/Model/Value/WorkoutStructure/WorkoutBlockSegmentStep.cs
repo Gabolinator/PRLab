@@ -11,6 +11,7 @@ public sealed record WorkoutBlockSegmentStep
 {
     private WorkoutStepPrescription? prescription;
     private List<RepExecutionOverride> executionOverrides = [];
+    private List<WorkoutAssistanceOverride> assistanceOverrides = [];
 
     public WorkoutBlockSegmentStepId Id { get; init; }
 
@@ -24,11 +25,20 @@ public sealed record WorkoutBlockSegmentStep
 
     public WorkoutStepPrescription? Prescription
     {
-        get => executionOverrides.Count == 0 ? prescription : prescription?.WithExecutionOverrides(executionOverrides);
+        get
+        {
+            var result = executionOverrides.Count == 0 ? prescription : prescription?.WithExecutionOverrides(executionOverrides);
+            return assistanceOverrides.Count == 0 ? result : result?.WithAssistanceOverrides(assistanceOverrides);
+        }
         init
         {
             executionOverrides = value?.ExecutionOverrides.ToList() ?? [];
+            assistanceOverrides = value?.AssistanceOverrides.ToList() ?? [];
             prescription = executionOverrides.Count == 0 ? value : value?.WithExecutionOverrides([]);
+            if (assistanceOverrides.Count > 0)
+            {
+                prescription = prescription?.WithAssistanceOverrides([]);
+            }
         }
     }
 
@@ -103,6 +113,9 @@ public sealed record WorkoutBlockSegmentStep
         {
             PRLab.Domain.Policies.ExerciseExecutionResolver.Validate(exercise, prescription.ExecutionOverrides);
         }
+
+        PRLab.Domain.Policies.ExerciseAssistanceResolver.Resolve(
+            exercise, prescription?.AssistanceOverrides, prescription?.EquipmentConfigurationOverrides);
     
         return new WorkoutBlockSegmentStep(
             WorkoutBlockSegmentStepId.New(),

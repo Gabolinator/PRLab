@@ -305,6 +305,15 @@ public static class WorkoutImportDraftDiagnosticFormatter
             AppendLine(message, indent, $"{cue.Origin.Source.Text} · {WorkoutImportSemanticLog.DescribeSemanticItem(cue)}");
         }
 
+        foreach (var requirement in step.AssistanceRequirements)
+        {
+            AppendLine(message, indent, JoinDetails(
+                $"Assistance: {requirement.Mechanism}",
+                requirement.Effect.ToString(),
+                requirement.ContactSource?.Text ?? requirement.SupportEquipment?.Name,
+                requirement.AssociationIssue));
+        }
+
         foreach (var equipment in step.EquipmentConfigurations)
         {
             var quantity = equipment.Quantity is { } count ? $"quantity {count}" : null;

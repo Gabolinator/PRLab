@@ -10,6 +10,8 @@ public sealed class WorkoutImportAliases
 
     public IReadOnlyList<string> SelfPaced { get; init; } = [];
 
+    public IReadOnlyList<string> AssistanceContactLabels { get; init; } = [];
+
     public IReadOnlyDictionary<string, string> Equipment { get; init; }
         = new Dictionary<string, string>();
 

@@ -26,7 +26,7 @@ public class MovementSeeder(
 {
     public override string Name => "DevelopmentMovementSeed";
 
-    public override string Version => "1.3.0";
+    public override string Version => "1.4.0";
 
     public override EntityType EntityType => EntityType.Movement;
 
@@ -180,6 +180,9 @@ public class MovementSeeder(
         {
             await MovementExecutionReferenceGuard.ValidateChangesAsync(db, existingMovement, ct);
         }
+
+        await PRLab.Infrastructure.DB.Repositories.Entity.EquipmentConfigurationReferences
+            .ValidateAssistanceForMovementAsync(db, existingMovement, ct);
 
         return hasChanged || aliasesChanged || positionsChanged
             ? (

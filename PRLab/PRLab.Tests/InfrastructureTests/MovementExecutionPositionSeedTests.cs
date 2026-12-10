@@ -40,6 +40,12 @@ public sealed class MovementExecutionPositionSeedTests
             new MovementCategorySeedCatalog(new EntityCatalog<MovementCategoryId, MovementCategory>(categories, item => item.Id, item => item.NameKey)));
         var input = factory.LoadSeedDtos().ToDictionary(seed => seed.Name);
         var movements = factory.CreateInitialData(options, catalogs).Select(item => item.Entity).ToArray();
+        var movementCatalog = new MovementSeedCatalog(
+            new EntityCatalog<MovementId, Movement>(movements, item => item.Id, item => item.NameKey));
+        var dragonSeed = movementCatalog.GetRequiredByName("Dragon Squat");
+        var dragonVariant = Assert.Single(factory.CreateVariantInitialData(options, movementCatalog),
+            relation => relation.SourceId == dragonSeed.Id);
+        dragonSeed.MakeVariantOf(dragonVariant.TargetId);
         await using var database = await RepositoryTestDatabase.CreateAsync();
         database.Db.AddRange(equipment);
         database.Db.AddRange(muscles);
@@ -50,11 +56,30 @@ public sealed class MovementExecutionPositionSeedTests
         var loaded = await database.Db.Movements.ForFullRead().WithAliases().ToArrayAsync();
         var exported = loaded.Select(MovementSeedJsonDto.FromMovement).ToArray();
 
-        Assert.Equal(69, input.Count);
-        Assert.Equal(23, exported.Count(item => item.ExecutionPositions.Count > 0));
-        Assert.Equal(73, exported.Sum(item => item.ExecutionPositions.Count));
-        Assert.Equal(10, exported.Count(item => item.DefaultPausePositionId.HasValue));
-        Assert.Equal(73, exported.SelectMany(item => item.ExecutionPositions).Select(position => position.Id).Distinct().Count());
+        Assert.Equal(70, input.Count);
+        Assert.Equal(24, exported.Count(item => item.ExecutionPositions.Count > 0));
+        Assert.Equal(76, exported.Sum(item => item.ExecutionPositions.Count));
+        Assert.Equal(11, exported.Count(item => item.DefaultPausePositionId.HasValue));
+        Assert.Equal(76, exported.SelectMany(item => item.ExecutionPositions).Select(position => position.Id).Distinct().Count());
+
+        var dragon = Assert.Single(loaded, movement => movement.Name == "Dragon Squat");
+        Assert.Equal("Squat", dragon.VariantOf?.Name);
+        Assert.Equal(MovementLaterality.Unilateral, dragon.Laterality);
+        Assert.Equal(MovementPattern.Squat, dragon.PrimaryPattern);
+        Assert.Empty(dragon.EquipmentRequirements);
+        Assert.Equal("Bottom", dragon.DefaultPausePosition?.Name);
+        Assert.Equal(new[] { "Bottom", "Mid-range", "Standing" },
+            dragon.ExecutionPositions.Select(position => position.Name).OrderBy(name => name));
+        Assert.All(dragon.ExecutionPositions, position => Assert.True(position.SupportsPause && position.SupportsIsometricHold));
+        var catalog = new MovementSeedCatalog(new EntityCatalog<MovementId, Movement>(loaded, item => item.Id, item => item.NameKey));
+        var exerciseFactory = new JsonExerciseSeedFactory(users, source, new ExerciseSeedRelationResolver());
+        var dragonExercise = Assert.Single(exerciseFactory.CreateInitialData(options, catalog, catalogs.Equipment),
+            item => item.Entity.Name == "Dragon Squat").Entity;
+        var dragonStep = Assert.Single(dragonExercise.Steps);
+        Assert.Equal(dragon.Id, dragonStep.MovementId);
+        Assert.Empty(dragonStep.AssistanceConfigurations);
+        Assert.Empty(dragonStep.EquipmentConfigurations);
+        Assert.True(dragonStep.ExecutionDetails.IsEmpty());
         foreach (var movement in exported)
         {
             var expected = input[movement.Name];

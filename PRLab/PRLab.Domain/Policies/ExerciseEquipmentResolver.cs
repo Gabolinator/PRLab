@@ -9,7 +9,8 @@ public static class ExerciseEquipmentResolver
 {
     public static EffectiveEquipmentConfiguration Resolve(
         Exercise exercise,
-        IReadOnlyList<EquipmentConfigurationOverride>? overrides = null)
+        IReadOnlyList<EquipmentConfigurationOverride>? overrides = null,
+        Movement? updatedMovement = null)
     {
         ArgumentNullException.ThrowIfNull(exercise);
         overrides ??= [];
@@ -24,12 +25,13 @@ public static class ExerciseEquipmentResolver
         var steps = new List<EffectiveExerciseStepEquipment>();
         foreach (var step in exercise.Steps.OrderBy(step => step.Sequence))
         {
-            var movementEquipment = step.Movement?.EquipmentRequirements.Select(requirement => requirement.EquipmentId) ?? [];
+            var movement = updatedMovement?.Id == step.MovementId ? updatedMovement : step.Movement;
+            var movementEquipment = movement?.EquipmentRequirements.Select(requirement => requirement.EquipmentId) ?? [];
             var stepEquipment = movementEquipment.Concat(step.EquipmentConfigurations.Select(item => item.EquipmentId)).ToHashSet();
             var applicable = wide.Where(item => exercise.Steps.Count == 1 || stepEquipment.Contains(item.EquipmentId)).ToArray();
             usedWideEquipment.UnionWith(applicable.Select(item => item.EquipmentId));
             var targeted = overrides.Where(item => item.ExerciseStepId == step.Id).Select(item => item.Configuration);
-            steps.Add(ResolveStep(step, applicable, targeted));
+            steps.Add(ResolveStep(step, applicable, targeted, movement));
         }
 
         return new EffectiveEquipmentConfiguration(
@@ -42,7 +44,7 @@ public static class ExerciseEquipmentResolver
         ResolveStep(step, [], [], movement);
     }
 
-    private static EffectiveExerciseStepEquipment ResolveStep(
+    internal static EffectiveExerciseStepEquipment ResolveStep(
         ExerciseSteps step,
         IEnumerable<EquipmentConfiguration> exerciseWide,
         IEnumerable<EquipmentConfiguration> targeted,

@@ -38,6 +38,13 @@ public sealed record ExerciseSteps
 
     public bool EquipmentConfigurationsSpecified { get; private set; }
 
+    private readonly List<AssistanceConfiguration> assistanceConfigurations = [];
+
+    public IReadOnlyList<AssistanceConfiguration> AssistanceConfigurations =>
+        Array.AsReadOnly(AssistanceConfiguration.Order(assistanceConfigurations).ToArray());
+
+    public bool AssistanceConfigurationsSpecified { get; private set; }
+
     private ExerciseSteps()
     {
         // EF Core
@@ -89,12 +96,13 @@ public sealed record ExerciseSteps
         RepExecutionDetails? executionDetails = null,
         IReadOnlyCollection<EquipmentConfiguration>? equipmentConfigurations = null,
         ExerciseStepsId? id = null,
-        Movement? movement = null)
+        Movement? movement = null,
+        IReadOnlyCollection<AssistanceConfiguration>? assistanceConfigurations = null)
     {
         executionDetails?.ValidateForMovement(movementId, movement);
         ArgumentNullException.ThrowIfNull(target);
 
-        return new ExerciseSteps(
+        var step = new ExerciseSteps(
             id ?? ExerciseStepsId.New(),
             exerciseId,
             movementId,
@@ -105,8 +113,30 @@ public sealed record ExerciseSteps
             transitionAfterStep ?? RestTarget.None(),
             executionDetails?.Copy() ?? RepExecutionDetails.Empty(),
             equipmentConfigurations);
+
+        if (assistanceConfigurations is not null)
+        {
+            step.ReplaceAssistanceConfigurations(assistanceConfigurations);
+            if (movement is not null)
+            {
+                Policies.ExerciseAssistanceResolver.ValidateExerciseStep(step, movement);
+            }
+        }
+
+        return step;
     }
 
+    internal void ReplaceAssistanceConfigurations(IReadOnlyCollection<AssistanceConfiguration> configurations)
+    {
+        var replacements = AssistanceConfiguration.CopyConfigurations(configurations);
+        if (!AssistanceConfigurations.SequenceEqual(replacements))
+        {
+            assistanceConfigurations.Clear();
+            assistanceConfigurations.AddRange(replacements);
+        }
+
+        AssistanceConfigurationsSpecified = true;
+    }
 
 
     public void ChangeTarget(WorkTarget target)

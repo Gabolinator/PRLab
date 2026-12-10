@@ -43,7 +43,8 @@ public static class ExerciseUpdateMapper
             ExecutionDetails = ExerciseMapper.ToRepExecutionDetails(payload.ExecutionDetails),
             WasExecutionDetailsProvided = payload.WasExecutionDetailsProvided,
             Id = payload.Id,
-            EquipmentConfigurations = payload.EquipmentConfigurations?.Select(configuration => configuration.ToDomain()).ToArray()
+            EquipmentConfigurations = payload.EquipmentConfigurations?.Select(configuration => configuration.ToDomain()).ToArray(),
+            AssistanceConfigurations = payload.AssistanceConfigurations
         };
     }
 }
