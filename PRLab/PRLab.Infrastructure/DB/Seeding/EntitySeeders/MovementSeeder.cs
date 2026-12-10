@@ -26,7 +26,7 @@ public class MovementSeeder(
 {
     public override string Name => "DevelopmentMovementSeed";
 
-    public override string Version => "1.2.0";
+    public override string Version => "1.3.0";
 
     public override EntityType EntityType => EntityType.Movement;
 
@@ -175,12 +175,70 @@ public class MovementSeeder(
             seedMovement.Aliases.Select(relation => relation.Alias),
             existingMovement.AddAlias);
 
-        return hasChanged || aliasesChanged
+        var positionsChanged = ApplyExecutionPositions(existingMovement, seedMovement, SeedUser);
+        return hasChanged || aliasesChanged || positionsChanged
             ? (
                 existingMovement,
                 new SeedChange(
                     seedMovement.NameKey,
                     SeedChangeType.Updated))
             : (existingMovement, null);
+    }
+
+    internal static bool ApplyExecutionPositions(Movement movement, Movement seedMovement, User user)
+    {
+        var changed = false;
+        var seedPositions = seedMovement.ExecutionPositions.ToDictionary(position => position.Id);
+        var defaultId = seedMovement.DefaultPausePositionId;
+        var previousDefaultId = movement.DefaultPausePositionId;
+        if (defaultId is null)
+        {
+            changed = movement.ClearDefaultPausePosition(user);
+        }
+
+        var obsoletePositions =
+            movement.ExecutionPositions
+                .Where(position => !seedPositions.ContainsKey(position.Id))
+                .ToArray();
+        foreach (var position in obsoletePositions)
+        {
+            if (position.Id != movement.DefaultPausePositionId)
+            {
+                movement.RemoveExecutionPosition(position.Id, user);
+                changed = true;
+            }
+        }
+
+        if (defaultId is { } id && previousDefaultId != id)
+        {
+            ApplyExecutionPosition(movement, seedPositions[id], user);
+            movement.SetDefaultPausePosition(id, user);
+            if (previousDefaultId is { } previousId && !seedPositions.ContainsKey(previousId))
+            {
+                movement.RemoveExecutionPosition(previousId, user);
+            }
+
+            changed = true;
+        }
+
+        foreach (var position in seedPositions.Values)
+        {
+            changed |= ApplyExecutionPosition(movement, position, user);
+        }
+
+        return changed;
+    }
+
+    private static bool ApplyExecutionPosition(Movement movement, MovementExecutionPosition position, User user)
+    {
+        if (movement.GetExecutionPosition(position.Id) is not null)
+        {
+            return movement.UpdateExecutionPosition(
+                position.Id, position.Name, position.PositionType, position.SupportsPause, position.SupportsIsometricHold, user);
+        }
+
+        movement.AddExecutionPosition(
+            position.Id, position.Name, position.PositionType, position.SupportsPause, position.SupportsIsometricHold, user);
+        return true;
     }
 }

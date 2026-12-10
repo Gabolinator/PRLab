@@ -249,6 +249,37 @@
       "BS"
     ],
     "NameKey": "backsquat",
+    "ExecutionPositions": [
+      {
+        "Id": "cadd07a9-9eec-8299-96f3-eacdadffd88a",
+        "Name": "Standing",
+        "PositionType": "Start, End",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "fb234021-4903-8736-b8ab-c0a8f4643661",
+        "Name": "Quarter Squat",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "b571d55d-f639-8223-a1f7-2699b6446b35",
+        "Name": "Parallel",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "dac9d11a-39a3-8090-a47b-19e319566e86",
+        "Name": "Bottom",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      }
+    ],
+    "DefaultPausePositionId": "dac9d11a-39a3-8090-a47b-19e319566e86",
     "Category": {
       "Id": "5f924600-1838-4084-838e-45e6a8457d0c",
       "Name": "Powerlifting",
@@ -345,6 +376,37 @@
       "BB Bench Press"
     ],
     "NameKey": "barbellbenchpress",
+    "ExecutionPositions": [
+      {
+        "Id": "774302fc-974d-83c7-9b5b-fec124e9e439",
+        "Name": "Lockout",
+        "PositionType": "Start, End",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "f9e08dc4-8fe2-84be-8fc4-60593e811577",
+        "Name": "Mid-range",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "be52053e-53f4-8151-93d1-dd2cec2263f8",
+        "Name": "Above Chest",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "7a6d3ba0-c9c2-8b52-a822-10b491005772",
+        "Name": "Chest",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      }
+    ],
+    "DefaultPausePositionId": "7a6d3ba0-c9c2-8b52-a822-10b491005772",
     "Category": {
       "Id": "5f924600-1838-4084-838e-45e6a8457d0c",
       "Name": "Powerlifting",
@@ -424,6 +486,37 @@
     "Name": "Bench Press",
     "Aliases": [],
     "NameKey": "benchpress",
+    "ExecutionPositions": [
+      {
+        "Id": "82eef655-4a7a-86c4-82e8-2baecc26d358",
+        "Name": "Lockout",
+        "PositionType": "Start, End",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "653b3fef-67a8-8154-b0b1-73cadaecf776",
+        "Name": "Mid-range",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "b79b46c9-808f-8d2b-9843-3d77dcb12a04",
+        "Name": "Above Chest",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "c5e6570d-bbfd-8fb4-a0c0-9113fb89db89",
+        "Name": "Chest",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      }
+    ],
+    "DefaultPausePositionId": "c5e6570d-bbfd-8fb4-a0c0-9113fb89db89",
     "Category": {
       "Id": "5767ba40-bd1a-46c7-9165-458f287c3dab",
       "Name": "Strength Training",
@@ -490,6 +583,30 @@
       "BW Squat"
     ],
     "NameKey": "bodyweightsquat",
+    "ExecutionPositions": [
+      {
+        "Id": "43e72ab9-689b-80f2-a827-e376a08c8b0d",
+        "Name": "Standing",
+        "PositionType": "Start, End",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "52596c2e-8065-8fc0-8fa2-9c0d7fd7ac68",
+        "Name": "Parallel",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "50e8558c-df37-8930-88cc-a7e499a4a7b0",
+        "Name": "Bottom",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      }
+    ],
+    "DefaultPausePositionId": "50e8558c-df37-8930-88cc-a7e499a4a7b0",
     "Category": {
       "Id": "051f6466-c9b5-4a72-9c37-0d5375f8e145",
       "Name": "Bodyweight",
@@ -935,6 +1052,22 @@
       "Butterfly Pull-Up"
     ],
     "NameKey": "butterflypullup",
+    "ExecutionPositions": [
+      {
+        "Id": "0ee84c08-794f-893b-8d40-5c28e5027017",
+        "Name": "Bottom",
+        "PositionType": "Start, End",
+        "SupportsPause": false,
+        "SupportsIsometricHold": false
+      },
+      {
+        "Id": "4f67987e-8da7-857d-9963-a99110118275",
+        "Name": "Top",
+        "PositionType": "Intermediate",
+        "SupportsPause": false,
+        "SupportsIsometricHold": false
+      }
+    ],
     "Category": {
       "Id": "051f6466-c9b5-4a72-9c37-0d5375f8e145",
       "Name": "Bodyweight",
@@ -1206,6 +1339,36 @@
       "DL"
     ],
     "NameKey": "deadlift",
+    "ExecutionPositions": [
+      {
+        "Id": "10763fa1-1b28-8075-a2a1-0ae5f3d3c508",
+        "Name": "Floor",
+        "PositionType": "Start, End",
+        "SupportsPause": false,
+        "SupportsIsometricHold": false
+      },
+      {
+        "Id": "d2391798-5d87-8bed-b953-8edd2ea53dc1",
+        "Name": "Below Knee",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "9d524a1d-c134-8fd4-b2c5-405003b12ae4",
+        "Name": "Above Knee",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "1a3f8a54-88ea-845f-879b-6be70b91cf53",
+        "Name": "Standing Lockout",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      }
+    ],
     "Category": {
       "Id": "5f924600-1838-4084-838e-45e6a8457d0c",
       "Name": "Powerlifting",
@@ -1382,6 +1545,29 @@
       "Double DB Hang Power Clean"
     ],
     "NameKey": "doubledumbbellhangpowerclean",
+    "ExecutionPositions": [
+      {
+        "Id": "43abdd33-517d-8d60-9d67-c9af24087f6b",
+        "Name": "Hang",
+        "PositionType": "Start",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "3fc5ee74-54a1-8799-a430-df957d198cc0",
+        "Name": "Receiving Position",
+        "PositionType": "Intermediate",
+        "SupportsPause": false,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "1bcef3c9-8624-874c-9674-c1714134c274",
+        "Name": "Standing Front Rack",
+        "PositionType": "End",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      }
+    ],
     "Category": {
       "Id": "5ef79cc8-8a89-4860-bcc9-0bcc54131abf",
       "Name": "CrossFit",
@@ -1536,6 +1722,29 @@
       "DB Deadlift"
     ],
     "NameKey": "dumbbelldeadlift",
+    "ExecutionPositions": [
+      {
+        "Id": "6631ea09-2071-8ccf-acbf-54374bc957c1",
+        "Name": "Floor",
+        "PositionType": "Start, End",
+        "SupportsPause": false,
+        "SupportsIsometricHold": false
+      },
+      {
+        "Id": "7228a283-2b22-8d84-8a19-c0fbdd257d8a",
+        "Name": "Below Knee",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "50a8fba1-2110-8e07-93a4-04ad68a14f50",
+        "Name": "Standing Lockout",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      }
+    ],
     "Category": {
       "Id": "5767ba40-bd1a-46c7-9165-458f287c3dab",
       "Name": "Strength Training",
@@ -1624,6 +1833,30 @@
       "DB Shoulder Press"
     ],
     "NameKey": "dumbbellshoulderpress",
+    "ExecutionPositions": [
+      {
+        "Id": "ba636281-1222-8ff0-b53b-64d641d284c9",
+        "Name": "Shoulder Level",
+        "PositionType": "Start, End",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "731299fb-8d0f-813e-a959-7736e0a5be62",
+        "Name": "Mid-range",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "d40357bf-aba6-8b57-913d-c3ab743ff523",
+        "Name": "Overhead Lockout",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      }
+    ],
+    "DefaultPausePositionId": "d40357bf-aba6-8b57-913d-c3ab743ff523",
     "Category": {
       "Id": "5767ba40-bd1a-46c7-9165-458f287c3dab",
       "Name": "Strength Training",
@@ -2104,6 +2337,30 @@
     "Name": "Goblet Squat",
     "Aliases": [],
     "NameKey": "gobletsquat",
+    "ExecutionPositions": [
+      {
+        "Id": "32a7232d-42cf-8a17-b6b2-107268bb5971",
+        "Name": "Standing",
+        "PositionType": "Start, End",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "449dae0d-5bd6-8854-a2e8-e98bb277184b",
+        "Name": "Parallel",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "5eff08d6-6a0a-8101-9b4f-f9d15cf484ce",
+        "Name": "Bottom",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      }
+    ],
+    "DefaultPausePositionId": "5eff08d6-6a0a-8101-9b4f-f9d15cf484ce",
     "Category": {
       "Id": "b53d177e-bd72-4d2e-948e-ad8ef1fcff08",
       "Name": "Weightlifting",
@@ -2469,6 +2726,22 @@
       "Kipping Pull-Up"
     ],
     "NameKey": "kippingpullup",
+    "ExecutionPositions": [
+      {
+        "Id": "0051767e-4071-882b-8eb5-330c3b7db73b",
+        "Name": "Dead Hang",
+        "PositionType": "Start, End",
+        "SupportsPause": false,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "164f2149-4913-84e6-8321-23ba53755677",
+        "Name": "Top",
+        "PositionType": "Intermediate",
+        "SupportsPause": false,
+        "SupportsIsometricHold": false
+      }
+    ],
     "Category": {
       "Id": "051f6466-c9b5-4a72-9c37-0d5375f8e145",
       "Name": "Bodyweight",
@@ -3238,6 +3511,15 @@
       "Prone Snatch Grip Overhead Hold"
     ],
     "NameKey": "lyingonbellyonfloorsnatchgripoverheadhold",
+    "ExecutionPositions": [
+      {
+        "Id": "5d095701-ddce-8602-b64c-0b1d3aafa728",
+        "Name": "Overhead Hold",
+        "PositionType": "None",
+        "SupportsPause": false,
+        "SupportsIsometricHold": true
+      }
+    ],
     "Category": {
       "Id": "bb07a7d4-846a-402e-ac6d-8a37fec8b78e",
       "Name": "Mobility",
@@ -3300,6 +3582,15 @@
     "Name": "Lying On Belly On Floor Straight Arms Sideway Hold",
     "Aliases": [],
     "NameKey": "lyingonbellyonfloorstraightarmssidewayhold",
+    "ExecutionPositions": [
+      {
+        "Id": "388710eb-8f31-8c29-9883-7fab542108ca",
+        "Name": "Sideway Hold",
+        "PositionType": "None",
+        "SupportsPause": false,
+        "SupportsIsometricHold": true
+      }
+    ],
     "Category": {
       "Id": "bb07a7d4-846a-402e-ac6d-8a37fec8b78e",
       "Name": "Mobility",
@@ -3410,6 +3701,30 @@
       "OHS"
     ],
     "NameKey": "overheadsquat",
+    "ExecutionPositions": [
+      {
+        "Id": "8a349322-444c-8596-89e0-587c774e45dd",
+        "Name": "Standing",
+        "PositionType": "Start, End",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "bd44c722-cf33-82d9-8624-5089d8fff852",
+        "Name": "Parallel",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "dc197339-01a7-82cd-b5fd-b68801f04607",
+        "Name": "Bottom",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      }
+    ],
+    "DefaultPausePositionId": "dc197339-01a7-82cd-b5fd-b68801f04607",
     "Category": {
       "Id": "a689d28b-d1fc-4bfa-b695-6005fb43e7ce",
       "Name": "Olympic Weightlifting",
@@ -3493,6 +3808,29 @@
       "P-Bar Dip"
     ],
     "NameKey": "parallelbardip",
+    "ExecutionPositions": [
+      {
+        "Id": "18bffdc6-30c3-864e-be4b-04d0785c98cd",
+        "Name": "Support Lockout",
+        "PositionType": "Start, End",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "22bf13a9-b069-87dc-bdbd-f2937db81904",
+        "Name": "Mid-range",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "9cdf1dd4-e2f1-81b0-ad81-0ddce48116a8",
+        "Name": "Bottom",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      }
+    ],
     "Category": {
       "Id": "17ef5b3f-7561-4255-8062-503b3b01d2a4",
       "Name": "Calisthenics",
@@ -3557,6 +3895,50 @@
       "PC"
     ],
     "NameKey": "powerclean",
+    "ExecutionPositions": [
+      {
+        "Id": "3ba8fd87-8784-880f-9c63-0e30f6138724",
+        "Name": "Floor",
+        "PositionType": "Start",
+        "SupportsPause": false,
+        "SupportsIsometricHold": false
+      },
+      {
+        "Id": "e474e76f-1fb1-82b2-b73a-506dc5928659",
+        "Name": "Below Knee",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "db34f59a-20d2-8089-9b06-e866ae2b6e49",
+        "Name": "Above Knee",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "11d2dc48-a81d-85fc-83cd-b207dcc15eaf",
+        "Name": "Hip",
+        "PositionType": "Intermediate",
+        "SupportsPause": false,
+        "SupportsIsometricHold": false
+      },
+      {
+        "Id": "29a17f0d-1d1f-8f16-81c1-eea548caa21f",
+        "Name": "Receiving Position",
+        "PositionType": "Intermediate",
+        "SupportsPause": false,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "b125c7d5-8827-8a26-8a06-79979655c700",
+        "Name": "Standing Front Rack",
+        "PositionType": "End",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      }
+    ],
     "Category": {
       "Id": "a689d28b-d1fc-4bfa-b695-6005fb43e7ce",
       "Name": "Olympic Weightlifting",
@@ -3645,6 +4027,57 @@
     "Name": "Power Snatch",
     "Aliases": [],
     "NameKey": "powersnatch",
+    "ExecutionPositions": [
+      {
+        "Id": "d7ceaa06-2261-89dd-99ad-8408fddcafa0",
+        "Name": "Floor",
+        "PositionType": "Start",
+        "SupportsPause": false,
+        "SupportsIsometricHold": false
+      },
+      {
+        "Id": "8d13de48-4c10-88d1-8384-d000cc01e7ac",
+        "Name": "Mid-shin",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "329d191f-daad-89cc-b22f-f5f313e02c0f",
+        "Name": "Below Knee",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "37e83f69-ad2c-8eff-a833-b3d079077a1b",
+        "Name": "Above Knee",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "ad1e043b-a502-8bb7-b4c2-480cd5018940",
+        "Name": "Hip",
+        "PositionType": "Intermediate",
+        "SupportsPause": false,
+        "SupportsIsometricHold": false
+      },
+      {
+        "Id": "83223e69-f571-8d41-a4af-dc0dff427d0b",
+        "Name": "Receiving Position",
+        "PositionType": "Intermediate",
+        "SupportsPause": false,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "a9e603ac-6cfd-8ee4-a468-bbfc282347ab",
+        "Name": "Overhead Lockout",
+        "PositionType": "End",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      }
+    ],
     "Category": {
       "Id": "a689d28b-d1fc-4bfa-b695-6005fb43e7ce",
       "Name": "Olympic Weightlifting",
@@ -3741,6 +4174,30 @@
       "Pull-Up"
     ],
     "NameKey": "pullup",
+    "ExecutionPositions": [
+      {
+        "Id": "2879afd9-a36d-83ed-bcd8-e47f8c0433bb",
+        "Name": "Dead Hang",
+        "PositionType": "Start, End",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "53a1fcb4-2c55-8318-aaa3-4ca9637e584a",
+        "Name": "Mid-range",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "7e77e29e-47ea-8752-9ca8-0609245deff2",
+        "Name": "Top",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      }
+    ],
+    "DefaultPausePositionId": "7e77e29e-47ea-8752-9ca8-0609245deff2",
     "Category": {
       "Id": "051f6466-c9b5-4a72-9c37-0d5375f8e145",
       "Name": "Bodyweight",
@@ -3807,6 +4264,29 @@
       "Push-Up"
     ],
     "NameKey": "pushup",
+    "ExecutionPositions": [
+      {
+        "Id": "2e7531ca-642e-8c03-840d-966f5c4a2b97",
+        "Name": "High Plank",
+        "PositionType": "Start, End",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "a5dbe26d-42bb-85d7-9dc2-ffeb4fbca44b",
+        "Name": "Mid-range",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "e35c767e-72ed-82d0-8997-86213ea1bf11",
+        "Name": "Bottom",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      }
+    ],
     "Category": {
       "Id": "051f6466-c9b5-4a72-9c37-0d5375f8e145",
       "Name": "Bodyweight",
@@ -3867,6 +4347,29 @@
       "Ring Rows"
     ],
     "NameKey": "ringrow",
+    "ExecutionPositions": [
+      {
+        "Id": "31b02d58-f803-85b1-ad19-0f702788ea57",
+        "Name": "Arms Extended",
+        "PositionType": "Start, End",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "3c9104cc-4c79-83a7-8dae-3d4ff2640cba",
+        "Name": "Mid-range",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "bcffa557-011f-8523-a39c-ffbb5a78f588",
+        "Name": "Top",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      }
+    ],
     "Category": {
       "Id": "17ef5b3f-7561-4255-8062-503b3b01d2a4",
       "Name": "Calisthenics",
@@ -4190,6 +4693,30 @@
     "Name": "Shoulder Press",
     "Aliases": [],
     "NameKey": "shoulderpress",
+    "ExecutionPositions": [
+      {
+        "Id": "722d92b1-eed0-8c7d-9d19-b7bb966210ef",
+        "Name": "Shoulder Level",
+        "PositionType": "Start, End",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "a6e84d00-48e3-8659-92b5-ed25d85f4c99",
+        "Name": "Mid-range",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "f440f701-f1b2-811d-adcd-c9408949ef1d",
+        "Name": "Overhead Lockout",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      }
+    ],
+    "DefaultPausePositionId": "f440f701-f1b2-811d-adcd-c9408949ef1d",
     "Category": {
       "Id": "5767ba40-bd1a-46c7-9165-458f287c3dab",
       "Name": "Strength Training",
@@ -4457,6 +4984,30 @@
     "Name": "Squat",
     "Aliases": [],
     "NameKey": "squat",
+    "ExecutionPositions": [
+      {
+        "Id": "8a7a994e-5f42-8fe9-b41d-e544d47cee6f",
+        "Name": "Standing",
+        "PositionType": "Start, End",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "1162e7c4-a523-8e72-857e-410484eedfa9",
+        "Name": "Parallel",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "04b83944-1ffb-884f-ba7d-a886dd083068",
+        "Name": "Bottom",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      }
+    ],
+    "DefaultPausePositionId": "04b83944-1ffb-884f-ba7d-a886dd083068",
     "Category": {
       "Id": "5767ba40-bd1a-46c7-9165-458f287c3dab",
       "Name": "Strength Training",
@@ -4687,6 +5238,22 @@
       "TTB"
     ],
     "NameKey": "toestobar",
+    "ExecutionPositions": [
+      {
+        "Id": "f819a83b-e617-8391-917e-532d0b399f38",
+        "Name": "Dead Hang",
+        "PositionType": "Start, End",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      },
+      {
+        "Id": "a6b0dd94-f960-89fe-9c5c-6226ce7cc59d",
+        "Name": "Top",
+        "PositionType": "Intermediate",
+        "SupportsPause": true,
+        "SupportsIsometricHold": true
+      }
+    ],
     "Category": {
       "Id": "17ef5b3f-7561-4255-8062-503b3b01d2a4",
       "Name": "Calisthenics",

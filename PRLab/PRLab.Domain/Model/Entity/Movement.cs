@@ -15,7 +15,7 @@ using PRLab.Domain.Utilities;
 
 namespace PRLab.Domain.Model.Entity;
 
-public sealed record Movement : IAudited, IDescribed, IOwnedData, IVisibilityScoped
+public sealed partial record Movement : IAudited, IDescribed, IOwnedData, IVisibilityScoped
 {
     public MovementId Id { get; init; }
 

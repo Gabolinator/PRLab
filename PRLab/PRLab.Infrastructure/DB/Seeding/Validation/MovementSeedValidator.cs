@@ -1,8 +1,10 @@
 using PRLab.Domain;
+using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Policies;
+using PRLab.Domain.Utilities;
 using PRLab.Infrastructure.DB.Seeding.FromJson.Dtos.Movement;
 
 namespace PRLab.Infrastructure.DB.Seeding.Validation;
@@ -43,6 +45,7 @@ public static class MovementSeedValidator
             }
 
             ValidateWorkTargetTypes(seedDto);
+            ValidateExecutionPositions(seedDto);
             var loadTypes = seedDto.AllowedLoadTargetTypes ?? [];
             if (loadTypes.Any(type => !Enum.IsDefined(type)) || loadTypes.Distinct().Count() != loadTypes.Count)
             {
@@ -57,6 +60,42 @@ public static class MovementSeedValidator
         }
 
         ValidateSeedSpecificRules(seedDto);
+    }
+
+    private static void ValidateExecutionPositions(MovementSeedJsonDto seedDto)
+    {
+        const MovementPositionType roles = MovementPositionType.Start | MovementPositionType.Intermediate | MovementPositionType.End;
+        var ids = new HashSet<Guid>();
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var position in seedDto.ExecutionPositions)
+        {
+            if (position is null || string.IsNullOrWhiteSpace(position.Name))
+            {
+                throw new InvalidOperationException("An execution position requires a name.");
+            }
+
+            var nameKey = FormatingUtilities.NormalizeNameKey(position.Name.Trim());
+            if (position.Name.Trim().Length > 150 || nameKey.Length is 0 or > 150 || !names.Add(nameKey))
+            {
+                throw new InvalidOperationException($"Execution position '{position.Name}' has an invalid or duplicate name.");
+            }
+
+            if (position.Id == Guid.Empty || !ids.Add(position.Id))
+            {
+                throw new InvalidOperationException($"Execution position '{position.Name}' has an empty or duplicate ID.");
+            }
+
+            if ((position.PositionType & ~roles) != 0)
+            {
+                throw new InvalidOperationException($"Execution position '{position.Name}' has undefined classification flags.");
+            }
+        }
+
+        if (seedDto.DefaultPausePositionId is { } id &&
+            !seedDto.ExecutionPositions.Any(position => position.Id == id && position.SupportsPause))
+        {
+            throw new InvalidOperationException($"Default pause position '{id}' must belong to the movement and support pauses.");
+        }
     }
 
     private static void ValidateSeedSpecificRules(MovementSeedJsonDto seedDto)

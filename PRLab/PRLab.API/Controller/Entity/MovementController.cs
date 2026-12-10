@@ -14,7 +14,7 @@ namespace PRLab.API.Controller.Entity;
 
 [ApiController]
 [Route("movements")]
-public sealed class MovementController : ControllerBase
+public sealed partial class MovementController : ControllerBase
 {
     private readonly IMovementRepository repo;
     private readonly IAppLogger logger;

@@ -34,6 +34,10 @@ public sealed record MovementPostDTO
 
     public MovementId? VariantOfMovementId { get; init; }
 
+    public IReadOnlyList<MovementExecutionPositionWriteDTO> ExecutionPositions { get; init; } = [];
+
+    public string? DefaultPausePositionName { get; init; }
+
     public required VisibilityScope Visibility { get; init; }
 
 }

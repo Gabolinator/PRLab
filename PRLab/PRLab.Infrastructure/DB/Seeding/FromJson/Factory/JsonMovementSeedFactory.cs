@@ -38,10 +38,32 @@ public sealed class JsonMovementSeedFactory(
         MovementSeedCatalogs catalogs)
     {
         var seedDtos = LoadSeedDtos();
+        foreach (var seedDto in seedDtos)
+        {
+            Validate(seedDto);
+        }
+
+        ValidatePositionIdentifiers(seedDtos);
 
         return seedDtos
             .Select(seedDto => ToSeedItem(options, seedDto, catalogs))
             .ToList();
+    }
+
+    private static void ValidatePositionIdentifiers(IEnumerable<MovementSeedJsonDto> seedDtos)
+    {
+        var owners = new Dictionary<Guid, string>();
+        foreach (var movement in seedDtos)
+        {
+            foreach (var position in movement.ExecutionPositions)
+            {
+                if (!owners.TryAdd(position.Id, movement.Name))
+                {
+                    throw new InvalidOperationException(
+                        $"Execution position '{position.Name}' on '{movement.Name}' reuses an ID from '{owners[position.Id]}'.");
+                }
+            }
+        }
     }
     
     
@@ -79,8 +101,6 @@ public sealed class JsonMovementSeedFactory(
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(seedDto);
         ArgumentNullException.ThrowIfNull(catalogs);
-
-        Validate(seedDto);
 
         var movementCategory = ResolveMovementCategory(
             options,
@@ -120,6 +140,22 @@ public sealed class JsonMovementSeedFactory(
                 visibilityScope: seedDto.VisibilityScope);
 
         movement.SetAllowedLoadTargetTypes(seedDto.AllowedLoadTargetTypes ?? [], SeedUser);
+        foreach (var position in seedDto.ExecutionPositions)
+        {
+            movement.AddExecutionPosition(
+                MovementExecutionPositionId.FromGuid(position.Id),
+                position.Name,
+                position.PositionType,
+                position.SupportsPause,
+                position.SupportsIsometricHold,
+                SeedUser);
+        }
+
+        if (seedDto.DefaultPausePositionId is { } positionId)
+        {
+            movement.SetDefaultPausePosition(MovementExecutionPositionId.FromGuid(positionId), SeedUser);
+        }
+
         relationResolver.ApplyRelations(
             movement,
             seedDto,

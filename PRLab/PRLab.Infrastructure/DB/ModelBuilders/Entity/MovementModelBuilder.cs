@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Join;
+using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Identifier;
 
@@ -15,6 +16,27 @@ public static class MovementModelBuilder
         modelBuilder.CreateMovementMuscleTableModel();
         modelBuilder.CreateMovementEquipmentRequirementTableModel();
         modelBuilder.CreateMovementAllowedWorkTargetTableModel();
+        modelBuilder.CreateMovementExecutionPositionTableModel();
+    }
+
+    private static void CreateMovementExecutionPositionTableModel(this ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<MovementExecutionPosition>(position =>
+        {
+            position.ToTable("MovementExecutionPosition", table =>
+                table.HasCheckConstraint("CK_MovementExecutionPosition_PositionType", "\"PositionType\" BETWEEN 0 AND 7"));
+            position.HasKey(item => item.Id);
+            position.HasAlternateKey(item => new { item.MovementId, item.Id });
+            position.HasIndex(item => new { item.MovementId, item.NameKey }).IsUnique();
+            position.Property(item => item.Id)
+                .HasConversion(id => id.Value, value => MovementExecutionPositionId.FromGuid(value))
+                .ValueGeneratedNever();
+            position.Property(item => item.MovementId)
+                .HasConversion(id => id.Value, value => MovementId.FromGuid(value));
+            position.Property(item => item.Name).HasMaxLength(150).IsRequired();
+            position.Property(item => item.NameKey).HasMaxLength(150).IsRequired();
+            position.Property(item => item.PositionType).HasConversion<int>();
+        });
     }
 
     public static void CreateMovementTableModel(this ModelBuilder modelBuilder)
@@ -24,6 +46,33 @@ public static class MovementModelBuilder
             movement.ToTable("Movement");
 
             movement.HasKey(movement => movement.Id);
+
+            movement.Ignore(item => item.DefaultPausePositionId);
+            movement.Ignore(item => item.DefaultPausePosition);
+            movement.Ignore(item => item.SupportsPause);
+            movement.Ignore(item => item.SupportsIsometricHold);
+
+            movement.HasMany(item => item.ExecutionPositions)
+                .WithOne()
+                .HasForeignKey(position => position.MovementId)
+                .OnDelete(DeleteBehavior.Cascade);
+            movement.Navigation(item => item.ExecutionPositions)
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
+
+            movement.OwnsOne<MovementDefaultPause>("defaultPause", pause =>
+            {
+                pause.ToTable("MovementDefaultPause");
+                pause.WithOwner().HasForeignKey("MovementId");
+                pause.HasKey("MovementId");
+                pause.Property(item => item.PositionId)
+                    .HasConversion(id => id.Value, value => MovementExecutionPositionId.FromGuid(value));
+                pause.HasOne<MovementExecutionPosition>()
+                    .WithMany()
+                    .HasForeignKey("MovementId", nameof(MovementDefaultPause.PositionId))
+                    .HasPrincipalKey(position => new { position.MovementId, position.Id })
+                    .OnDelete(DeleteBehavior.NoAction);
+            });
+            movement.Navigation("defaultPause").UsePropertyAccessMode(PropertyAccessMode.Field);
 
             movement.Property(movement => movement.Id)
                 .HasConversion(

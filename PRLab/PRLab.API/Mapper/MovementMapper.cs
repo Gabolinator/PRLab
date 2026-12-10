@@ -69,7 +69,14 @@ public static class MovementMapper
             movement.Visibility.Scope)
         {
             Aliases = aliases,
-            Technique = movement.Technique
+            Technique = movement.Technique,
+            ExecutionPositions = movement.ExecutionPositions
+                .OrderBy(position => position.NameKey, StringComparer.Ordinal)
+                .Select(MovementExecutionPositionMapper.ToGetDTO)
+                .ToArray(),
+            DefaultPausePositionId = movement.DefaultPausePositionId,
+            SupportsPause = movement.SupportsPause,
+            SupportsIsometricHold = movement.SupportsIsometricHold
         };
     }
 
@@ -143,7 +150,24 @@ public static class MovementMapper
                 currentUser);
         }
 
+        ApplyExecutionPositions(movement, payload, currentUser);
         return movement;
+    }
+
+    private static void ApplyExecutionPositions(Movement movement, MovementPostDTO payload, User user)
+    {
+        foreach (var position in payload.ExecutionPositions)
+        {
+            MovementExecutionPositionMapper.Add(movement, position, user);
+        }
+
+        if (payload.DefaultPausePositionName is { } name)
+        {
+            var key = FormatingUtilities.NormalizeNameKey(name);
+            var position = movement.ExecutionPositions.SingleOrDefault(position => position.NameKey == key) ??
+                throw new ArgumentException("The default pause position must name a position included in the request.");
+            movement.SetDefaultPausePosition(position.Id, user);
+        }
     }
 
     private static IReadOnlyList<MovementEquipmentRequirementGetDTO> ToEquipmentRequirementGetDTOs(

@@ -271,6 +271,44 @@ namespace PRLab.Infrastructure.DB.Migrations
                     b.ToTable("MovementCategory", "public");
                 });
 
+            modelBuilder.Entity("PRLab.Domain.Model.Entity.MovementExecutionPosition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("MovementId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("NameKey")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<int>("PositionType")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("SupportsIsometricHold")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("SupportsPause")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MovementId", "NameKey")
+                        .IsUnique();
+
+                    b.ToTable("MovementExecutionPosition", "public", t =>
+                        {
+                            t.HasCheckConstraint("CK_MovementExecutionPosition_PositionType", "\"PositionType\" BETWEEN 0 AND 7");
+                        });
+                });
+
             modelBuilder.Entity("PRLab.Domain.Model.Entity.Muscle", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1091,6 +1129,31 @@ namespace PRLab.Infrastructure.DB.Migrations
                                 .HasForeignKey("MovementId");
                         });
 
+                    b.OwnsOne("PRLab.Domain.Model.Value.MovementDefaultPause", "defaultPause", b1 =>
+                        {
+                            b1.Property<Guid>("MovementId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<Guid>("PositionId")
+                                .HasColumnType("uuid");
+
+                            b1.HasKey("MovementId");
+
+                            b1.HasIndex("MovementId", "PositionId");
+
+                            b1.ToTable("MovementDefaultPause", "public");
+
+                            b1.WithOwner()
+                                .HasForeignKey("MovementId");
+
+                            b1.HasOne("PRLab.Domain.Model.Entity.MovementExecutionPosition", null)
+                                .WithMany()
+                                .HasForeignKey("MovementId", "PositionId")
+                                .HasPrincipalKey("MovementId", "Id")
+                                .OnDelete(DeleteBehavior.NoAction)
+                                .IsRequired();
+                        });
+
                     b.Navigation("Audit")
                         .IsRequired();
 
@@ -1105,6 +1168,8 @@ namespace PRLab.Infrastructure.DB.Migrations
 
                     b.Navigation("Visibility")
                         .IsRequired();
+
+                    b.Navigation("defaultPause");
                 });
 
             modelBuilder.Entity("PRLab.Domain.Model.Entity.MovementCategory", b =>
@@ -1212,6 +1277,15 @@ namespace PRLab.Infrastructure.DB.Migrations
                         .IsRequired();
 
                     b.Navigation("Visibility")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PRLab.Domain.Model.Entity.MovementExecutionPosition", b =>
+                {
+                    b.HasOne("PRLab.Domain.Model.Entity.Movement", null)
+                        .WithMany("ExecutionPositions")
+                        .HasForeignKey("MovementId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
@@ -3104,6 +3178,8 @@ namespace PRLab.Infrastructure.DB.Migrations
                     b.Navigation("AllowedWorkTargets");
 
                     b.Navigation("EquipmentRequirements");
+
+                    b.Navigation("ExecutionPositions");
 
                     b.Navigation("Muscles");
 

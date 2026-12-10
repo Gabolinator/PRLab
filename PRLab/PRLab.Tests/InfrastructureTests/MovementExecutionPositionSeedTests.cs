@@ -1,0 +1,146 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Microsoft.EntityFrameworkCore;
+using PRLab.Application.Interface.DB.Seeding;
+using PRLab.Application.Models.DB.Seeding;
+using PRLab.Application.Models.DB.Seeding.Catalog;
+using PRLab.Application.Models.DB.Seeding.Catalog.Movement;
+using PRLab.Domain.Model.Catalog;
+using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Value.Enum.Movement;
+using PRLab.Domain.Model.Value.Enum.Prescription.Work;
+using PRLab.Domain.Model.Value.Enum.System;
+using PRLab.Domain.Model.Value.Identifier;
+using PRLab.Infrastructure.DB.Seeding.EntitySeeders;
+using PRLab.Infrastructure.DB.Query;
+using PRLab.Infrastructure.DB.Seeding.FromJson.Dtos.Movement;
+using PRLab.Infrastructure.DB.Seeding.FromJson.Factory;
+using PRLab.Infrastructure.DB.Seeding.FromJson.Relations;
+using PRLab.Infrastructure.DB.Seeding.Validation;
+using PRLab.Infrastructure.UserServices;
+
+namespace PRLab.Tests.InfrastructureTests;
+
+public sealed class MovementExecutionPositionSeedTests
+{
+    [Fact]
+    public async Task ActualCatalogValidatesAndStablePositionIdsSurviveSeedImportAndExport()
+    {
+        var source = new PositionSeedConfig(Path.Combine(AppContext.BaseDirectory, "SeedData"));
+        var users = new DevSystemUserProvider();
+        var factory = new JsonMovementSeedFactory(users, source, new MovementSeedRelationResolver());
+        var options = SeedExecutionOptions.Default;
+        var equipment = new JsonEquipmentSeedFactory(users, source).CreateSeedItems(options).Select(item => item.Entity).ToArray();
+        var muscles = new JsonMuscleSeedFactory(users, source, new MuscleAntagonistSeedRelationResolver())
+            .CreateSeedItems(options).Select(item => item.Entity).ToArray();
+        var categories = new JsonMovementCategorySeedFactory(users, source).CreateSeedItems(options).Select(item => item.Entity).ToArray();
+        var catalogs = new MovementSeedCatalogs(
+            new EquipmentSeedCatalog(new EntityCatalog<EquipmentId, Equipment>(equipment, item => item.Id, item => item.NameKey)),
+            new MuscleSeedCatalog(new EntityCatalog<MuscleId, Muscle>(muscles, item => item.Id, item => item.NameKey)),
+            new MovementCategorySeedCatalog(new EntityCatalog<MovementCategoryId, MovementCategory>(categories, item => item.Id, item => item.NameKey)));
+        var input = factory.LoadSeedDtos().ToDictionary(seed => seed.Name);
+        var movements = factory.CreateInitialData(options, catalogs).Select(item => item.Entity).ToArray();
+        await using var database = await RepositoryTestDatabase.CreateAsync();
+        database.Db.AddRange(equipment);
+        database.Db.AddRange(muscles);
+        database.Db.AddRange(categories);
+        database.Db.AddRange(movements);
+        await database.Db.SaveChangesAsync();
+        database.Db.ChangeTracker.Clear();
+        var loaded = await database.Db.Movements.ForFullRead().WithAliases().ToArrayAsync();
+        var exported = loaded.Select(MovementSeedJsonDto.FromMovement).ToArray();
+
+        Assert.Equal(69, input.Count);
+        Assert.Equal(23, exported.Count(item => item.ExecutionPositions.Count > 0));
+        Assert.Equal(73, exported.Sum(item => item.ExecutionPositions.Count));
+        Assert.Equal(10, exported.Count(item => item.DefaultPausePositionId.HasValue));
+        Assert.Equal(73, exported.SelectMany(item => item.ExecutionPositions).Select(position => position.Id).Distinct().Count());
+        foreach (var movement in exported)
+        {
+            var expected = input[movement.Name];
+            Assert.Equal(expected.Id, movement.Id);
+            Assert.Equal(expected.DefaultPausePositionId, movement.DefaultPausePositionId);
+            Assert.Equal(expected.ExecutionPositions.OrderBy(position => position.Id),
+                movement.ExecutionPositions.OrderBy(position => position.Id));
+            MovementSeedValidator.Validate(movement);
+        }
+
+        var folder = Directory.CreateTempSubdirectory("prlab-movement-positions-");
+        try
+        {
+            var serializer = new JsonSerializerOptions();
+            serializer.Converters.Add(new JsonStringEnumConverter());
+            File.WriteAllText(Path.Combine(folder.FullName, factory.SeedFileName), JsonSerializer.Serialize(exported, serializer));
+            var importer = new JsonMovementSeedFactory(users, new PositionSeedConfig(folder.FullName), new MovementSeedRelationResolver());
+            var restored = importer.CreateInitialData(options, catalogs).ToDictionary(item => item.Entity.Name);
+            foreach (var movement in exported)
+            {
+                var roundTripped = restored[movement.Name].Entity;
+                Assert.Equal(movement.DefaultPausePositionId, roundTripped.DefaultPausePositionId?.Value);
+                Assert.Equal(movement.ExecutionPositions, roundTripped.ExecutionPositions
+                    .OrderBy(position => position.NameKey, StringComparer.Ordinal)
+                    .Select(MovementExecutionPositionSeedJsonDto.FromPosition));
+            }
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("duplicate ID")]
+    [InlineData("duplicate name")]
+    [InlineData("empty ID")]
+    [InlineData("undefined flags")]
+    [InlineData("default elsewhere")]
+    [InlineData("default disallows pause")]
+    public void SeedValidationRejectsInvalidPositionConfigurations(string invalid)
+    {
+        var position = new MovementExecutionPositionSeedJsonDto(Guid.NewGuid(), "Bottom", MovementPositionType.Intermediate, true, true);
+        var seed = new MovementSeedJsonDto
+        {
+            Name = "Squat",
+            DefaultWorkTargetType = WorkTargetType.Repetitions,
+            AllowedWorkTargetTypes = [WorkTargetType.Repetitions],
+            ExecutionPositions = [position],
+            DefaultPausePositionId = position.Id
+        };
+        seed = invalid switch
+        {
+            "duplicate ID" => seed with { ExecutionPositions = [position, position with { Name = "Top" }] },
+            "duplicate name" => seed with { ExecutionPositions = [position, position with { Id = Guid.NewGuid(), Name = " bottom " }] },
+            "empty ID" => seed with { ExecutionPositions = [position with { Id = Guid.Empty }] },
+            "undefined flags" => seed with { ExecutionPositions = [position with { PositionType = (MovementPositionType)8 }] },
+            "default elsewhere" => seed with { DefaultPausePositionId = Guid.NewGuid() },
+            _ => seed with { ExecutionPositions = [position with { SupportsPause = false }] }
+        };
+        Assert.Contains("Movement seed 'Squat' is invalid", Assert.Throws<InvalidOperationException>(
+            () => MovementSeedValidator.Validate(seed)).Message);
+    }
+
+    [Fact]
+    public void ForcedSeedUpdateRetainsTrackedPositionIdentity()
+    {
+        var movement = Movement.NewBuiltIn("Squat", MovementCategoryId.New(), "Fixture",
+            WorkTargetType.Repetitions, MovementLaterality.Bilateral);
+        var seed = Movement.NewBuiltIn("Squat", movement.MovementCategoryId, "Fixture",
+            WorkTargetType.Repetitions, MovementLaterality.Bilateral);
+        var position = movement.AddExecutionPosition("Bottom", MovementPositionType.Intermediate, true, false);
+        movement.SetDefaultPausePosition(position.Id);
+        seed.AddExecutionPosition(position.Id, "Low", MovementPositionType.Intermediate, false, true);
+        var defaultPosition = seed.AddExecutionPosition("Standing", MovementPositionType.Start | MovementPositionType.End, true, true);
+        seed.SetDefaultPausePosition(defaultPosition.Id);
+
+        Assert.True(MovementSeeder.ApplyExecutionPositions(movement, seed, User.Admin()));
+        Assert.Same(position, movement.GetExecutionPosition(position.Id));
+        Assert.Equal("Low", position.Name);
+        Assert.Equal(defaultPosition.Id, movement.DefaultPausePositionId);
+        Assert.False(MovementSeeder.ApplyExecutionPositions(movement, seed, User.Admin()));
+    }
+
+    private sealed record PositionSeedConfig(string SeedFileDirectory) : ISeedingConfig
+    {
+        public SeedingSource Source => SeedingSource.JsonFiles;
+    }
+}

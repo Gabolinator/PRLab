@@ -17,6 +17,7 @@ public static class MovementQueryExtensions
             .ThenInclude(description => description.Translations)
             .Include(movement => movement.VariantOf)
             .Include(movement => movement.Variants)
+            .Include(movement => movement.ExecutionPositions)
             .Include(movement => movement.Patterns)
             .Include(movement => movement.AllowedWorkTargets)
             .Include(movement => movement.Muscles)

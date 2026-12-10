@@ -28,4 +28,12 @@ public sealed record MovementGetDTO(
     public MovementTechnique? Technique { get; init; }
 
     public IReadOnlyList<string> Aliases { get; init; } = [];
+
+    public IReadOnlyList<MovementExecutionPositionGetDTO> ExecutionPositions { get; init; } = [];
+
+    public MovementExecutionPositionId? DefaultPausePositionId { get; init; }
+
+    public bool SupportsPause { get; init; }
+
+    public bool SupportsIsometricHold { get; init; }
 }
