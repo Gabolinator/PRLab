@@ -36,7 +36,9 @@ internal static class WorkoutPrescriptionSyntax
     private static readonly Regex clockPattern = CreatePattern(@"(?<minutes>[0-9]+):(?<seconds>[0-5][0-9])");
     private static readonly Regex calorieRatePattern = CreatePattern($@"(?<rate>{Weight})\s*cal\s*/\s*h");
     private static readonly Regex perSideHoldPattern = CreatePattern(
-        $@"(?<repetitionPhrase>(?<reps>{Count})\s*[x×]\s*each\s+side)\s+(?<holdPhrase>{Duration}\s+hold)");
+        $@"(?<repetitionPhrase>(?<reps>{Count})\s*[x×]\s*each\s+side)\s+(?<holdPhrase>{Duration}\s+hold" +
+        @"(?:[ \t]+at[ \t]+(?:the[ \t]+)?(?<holdPosition>[\p{L}][\p{L}\p{N}'’\-]*" +
+        @"(?:[ \t]+(?!rest\b|cap\b|time\b)[\p{L}][\p{L}\p{N}'’\-]*)*))?)");
     private static readonly Regex zeroLoadPerSidePattern = CreatePattern(
         $@"(?<reps>{Count}){Times}0\s+each\s+side");
 
@@ -63,7 +65,8 @@ internal static class WorkoutPrescriptionSyntax
                     holdReps,
                     holdSeconds,
                     GetSpan(hold.Groups["repetitionPhrase"]),
-                    GetSpan(hold.Groups["holdPhrase"]));
+                    GetSpan(hold.Groups["holdPhrase"]),
+                    hold.Groups["holdPosition"].Success ? hold.Groups["holdPosition"].Value : null);
                 yield return holdToken;
                 offset = holdToken.Span.End;
                 continue;
@@ -292,7 +295,8 @@ internal sealed record RawCompactPairToken(TextSpan Span, int First, decimal Sec
 internal sealed record RawClockToken(TextSpan Span, int Seconds) : RawPrescriptionToken(Span);
 
 internal sealed record RawPerSideHoldToken(
-    TextSpan Span, int Reps, int HoldSeconds, TextSpan RepSpan, TextSpan HoldSpan) : RawPrescriptionToken(Span);
+    TextSpan Span, int Reps, int HoldSeconds, TextSpan RepSpan, TextSpan HoldSpan, string? NamedPosition)
+    : RawPrescriptionToken(Span);
 
 internal sealed record RawZeroLoadPerSideToken(TextSpan Span, int Reps) : RawPrescriptionToken(Span);
 

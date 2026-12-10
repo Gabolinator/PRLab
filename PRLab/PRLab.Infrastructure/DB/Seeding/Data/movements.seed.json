@@ -96,7 +96,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Alternating",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -187,7 +187,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -240,7 +240,7 @@
     ],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -362,7 +362,12 @@
         "SupportsIsometricHold": true
       }
     ],
-    "DefaultPausePositionId": "dac9d11a-39a3-8090-a47b-19e319566e86",
+    "DefaultExecutionPositions": [
+      {
+        "Intent": "Pause",
+        "PositionId": "dac9d11a-39a3-8090-a47b-19e319566e86"
+      }
+    ],
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "38b43fe0-b408-431a-be99-619446d599fe",
@@ -475,7 +480,12 @@
         "SupportsIsometricHold": true
       }
     ],
-    "DefaultPausePositionId": "7a6d3ba0-c9c2-8b52-a822-10b491005772",
+    "DefaultExecutionPositions": [
+      {
+        "Intent": "Pause",
+        "PositionId": "7a6d3ba0-c9c2-8b52-a822-10b491005772"
+      }
+    ],
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "868f2020-a893-412a-b925-4d22b67e6bfc",
@@ -574,7 +584,12 @@
         "SupportsIsometricHold": true
       }
     ],
-    "DefaultPausePositionId": "c5e6570d-bbfd-8fb4-a0c0-9113fb89db89",
+    "DefaultExecutionPositions": [
+      {
+        "Intent": "Pause",
+        "PositionId": "c5e6570d-bbfd-8fb4-a0c0-9113fb89db89"
+      }
+    ],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -652,7 +667,12 @@
         "SupportsIsometricHold": true
       }
     ],
-    "DefaultPausePositionId": "50e8558c-df37-8930-88cc-a7e499a4a7b0",
+    "DefaultExecutionPositions": [
+      {
+        "Intent": "Pause",
+        "PositionId": "50e8558c-df37-8930-88cc-a7e499a4a7b0"
+      }
+    ],
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "6a1dddfa-2b8a-4492-9113-90edc6357003",
@@ -732,7 +752,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -811,7 +831,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "adba1c2a-e89f-465c-867f-f3c5cf9b7c08",
@@ -893,7 +913,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Alternating",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -973,7 +993,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Unilateral",
     "VariantOf": {
       "Id": "6a1dddfa-2b8a-4492-9113-90edc6357003",
@@ -1053,7 +1073,7 @@
     ],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -1116,7 +1136,7 @@
         "SupportsIsometricHold": false
       }
     ],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "02b62c46-dfc8-442f-9276-db9acf93953c",
@@ -1194,7 +1214,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -1271,7 +1291,7 @@
     ],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Unilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -1343,7 +1363,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "ce25bd46-5cd2-4db9-9851-9c6acc1be636",
@@ -1470,7 +1490,7 @@
         "SupportsIsometricHold": true
       }
     ],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -1551,7 +1571,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Unilateral",
     "VariantOf": {
       "Id": "f26d9779-ce8a-4743-b270-db638ef59d5d",
@@ -1666,7 +1686,7 @@
         "SupportsIsometricHold": true
       }
     ],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -1736,7 +1756,7 @@
     ],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -1828,7 +1848,16 @@
         "SupportsIsometricHold": true
       }
     ],
-    "DefaultPausePositionId": "8686a6ae-3d59-8d88-afff-57f316a839c3",
+    "DefaultExecutionPositions": [
+      {
+        "Intent": "Pause",
+        "PositionId": "8686a6ae-3d59-8d88-afff-57f316a839c3"
+      },
+      {
+        "Intent": "IsometricHold",
+        "PositionId": "8686a6ae-3d59-8d88-afff-57f316a839c3"
+      }
+    ],
     "Laterality": "Unilateral",
     "VariantOf": {
       "Id": "6a1dddfa-2b8a-4492-9113-90edc6357003",
@@ -1940,7 +1969,7 @@
         "SupportsIsometricHold": true
       }
     ],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "4316dd12-67a5-4969-b8fe-78c1eeafa41f",
@@ -2052,7 +2081,12 @@
         "SupportsIsometricHold": true
       }
     ],
-    "DefaultPausePositionId": "d40357bf-aba6-8b57-913d-c3ab743ff523",
+    "DefaultExecutionPositions": [
+      {
+        "Intent": "Pause",
+        "PositionId": "d40357bf-aba6-8b57-913d-c3ab743ff523"
+      }
+    ],
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "b2637a2b-9bfe-4086-96e2-8dac0906a993",
@@ -2124,7 +2158,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Alternating",
     "VariantOf": {
       "Id": "f2529676-8163-48c1-bed7-c3f88a6821ec",
@@ -2218,7 +2252,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "37e57f66-b2d1-4770-8815-c790e0325459",
@@ -2312,7 +2346,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "37e57f66-b2d1-4770-8815-c790e0325459",
@@ -2388,7 +2422,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -2460,7 +2494,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -2561,7 +2595,12 @@
         "SupportsIsometricHold": true
       }
     ],
-    "DefaultPausePositionId": "5eff08d6-6a0a-8101-9b4f-f9d15cf484ce",
+    "DefaultExecutionPositions": [
+      {
+        "Intent": "Pause",
+        "PositionId": "5eff08d6-6a0a-8101-9b4f-f9d15cf484ce"
+      }
+    ],
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "38b43fe0-b408-431a-be99-619446d599fe",
@@ -2638,7 +2677,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -2717,7 +2756,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -2775,7 +2814,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -2851,7 +2890,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "b562870d-8d63-473e-8954-5d1e474548c3",
@@ -2918,7 +2957,7 @@
         "SupportsIsometricHold": false
       }
     ],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "02b62c46-dfc8-442f-9276-db9acf93953c",
@@ -3001,7 +3040,7 @@
     "Patterns": [],
     "Technique": "Kipping",
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "9bb6b825-6996-4fa0-8601-18ef737e50b4",
@@ -3069,7 +3108,7 @@
     ],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -3151,7 +3190,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "37e57f66-b2d1-4770-8815-c790e0325459",
@@ -3242,7 +3281,7 @@
     ],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "82a6aec6-93e3-4fa9-8383-2c3083db23c3",
@@ -3342,7 +3381,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "82a6aec6-93e3-4fa9-8383-2c3083db23c3",
@@ -3406,7 +3445,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -3466,7 +3505,7 @@
     ],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Unilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -3511,7 +3550,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Unilateral",
     "VariantOf": {
       "Id": "f2529676-8163-48c1-bed7-c3f88a6821ec",
@@ -3567,7 +3606,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Unilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -3609,7 +3648,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -3663,7 +3702,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Unilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -3737,7 +3776,7 @@
         "SupportsIsometricHold": true
       }
     ],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -3803,7 +3842,7 @@
         "SupportsIsometricHold": true
       }
     ],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -3857,7 +3896,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Unilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -3959,7 +3998,12 @@
         "SupportsIsometricHold": true
       }
     ],
-    "DefaultPausePositionId": "dc197339-01a7-82cd-b5fd-b68801f04607",
+    "DefaultExecutionPositions": [
+      {
+        "Intent": "Pause",
+        "PositionId": "dc197339-01a7-82cd-b5fd-b68801f04607"
+      }
+    ],
     "Laterality": "Bilateral",
     "VariantOf": {
       "Id": "6a1dddfa-2b8a-4492-9113-90edc6357003",
@@ -4052,7 +4096,7 @@
         "SupportsIsometricHold": true
       }
     ],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -4187,7 +4231,7 @@
         "SupportsIsometricHold": true
       }
     ],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -4333,7 +4377,7 @@
         "SupportsIsometricHold": true
       }
     ],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -4423,7 +4467,12 @@
         "SupportsIsometricHold": true
       }
     ],
-    "DefaultPausePositionId": "7e77e29e-47ea-8752-9ca8-0609245deff2",
+    "DefaultExecutionPositions": [
+      {
+        "Intent": "Pause",
+        "PositionId": "7e77e29e-47ea-8752-9ca8-0609245deff2"
+      }
+    ],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -4507,7 +4556,7 @@
         "SupportsIsometricHold": true
       }
     ],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -4619,7 +4668,7 @@
         "SupportsIsometricHold": true
       }
     ],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -4709,7 +4758,7 @@
     ],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -4776,7 +4825,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -4862,7 +4911,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -4954,7 +5003,12 @@
         "SupportsIsometricHold": true
       }
     ],
-    "DefaultPausePositionId": "f440f701-f1b2-811d-adcd-c9408949ef1d",
+    "DefaultExecutionPositions": [
+      {
+        "Intent": "Pause",
+        "PositionId": "f440f701-f1b2-811d-adcd-c9408949ef1d"
+      }
+    ],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -5006,7 +5060,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Unilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -5066,7 +5120,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Unilateral",
     "VariantOf": {
       "Id": "ea85f38b-13fc-4b79-8f12-52dc7d81cf14",
@@ -5159,7 +5213,7 @@
     ],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -5249,7 +5303,12 @@
         "SupportsIsometricHold": true
       }
     ],
-    "DefaultPausePositionId": "04b83944-1ffb-884f-ba7d-a886dd083068",
+    "DefaultExecutionPositions": [
+      {
+        "Intent": "Pause",
+        "PositionId": "04b83944-1ffb-884f-ba7d-a886dd083068"
+      }
+    ],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -5295,7 +5354,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Alternating",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -5338,7 +5397,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -5416,7 +5475,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Unilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -5510,7 +5569,7 @@
         "SupportsIsometricHold": true
       }
     ],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -5564,7 +5623,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -5659,7 +5718,7 @@
     ],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",
@@ -5749,7 +5808,7 @@
     "Patterns": [],
     "Technique": null,
     "ExecutionPositions": [],
-    "DefaultPausePositionId": null,
+    "DefaultExecutionPositions": [],
     "Laterality": "Bilateral",
     "VariantOf": null,
     "Origin": "BuiltIn",

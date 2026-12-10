@@ -73,7 +73,7 @@ internal static class WorkoutImportExecutionMapper
 
             if (execution.Hold is { } hold)
             {
-                stationary.Add((RepPositionExecutionIntent.IsometricHold, hold.Position?.ToString(),
+                stationary.Add((RepPositionExecutionIntent.IsometricHold, hold.GetPositionSelector(),
                     hold.DurationSeconds, true));
             }
 
@@ -202,7 +202,7 @@ internal static class WorkoutImportExecutionMapper
         var key = FormatingUtilities.NormalizeNameKey(selector);
         if (WorkoutStationaryExecutionQualifier.SelectsDefaultPosition(selector))
         {
-            if (intent != RepPositionExecutionIntent.Pause || movement.DefaultPausePosition is not { SupportsPause: true } defaultPosition)
+            if (movement.GetDefaultExecutionPosition(intent) is not { } defaultPosition || !defaultPosition.Supports(intent))
             {
                 throw new ArgumentException($"'{movement.Name}' has no valid default position for {intent}.");
             }
@@ -228,13 +228,7 @@ internal static class WorkoutImportExecutionMapper
     {
         var position = movement.GetExecutionPosition(id) ??
             throw new ArgumentException($"Position '{id}' does not belong to '{movement.Name}'.");
-        var supported = intent switch
-        {
-            RepPositionExecutionIntent.Pause => position.SupportsPause,
-            RepPositionExecutionIntent.IsometricHold => position.SupportsIsometricHold,
-            _ => false
-        };
-        return supported
+        return position.Supports(intent)
             ? id
             : throw new ArgumentException($"Position '{position.Name}' on '{movement.Name}' does not support {intent}.");
     }

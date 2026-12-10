@@ -37,6 +37,7 @@ public sealed class WorkoutImportService(
 
         var errorCount = validation.Issues.Count(issue => issue.Severity == WorkoutImportValidationSeverity.Error);
         var warningCount = validation.Issues.Count(issue => issue.Severity == WorkoutImportValidationSeverity.Warning);
+        
         logger.Log(
             nameof(WorkoutImportService),
             $"Workout import validation completed: {errorCount} errors, {warningCount} warnings.");

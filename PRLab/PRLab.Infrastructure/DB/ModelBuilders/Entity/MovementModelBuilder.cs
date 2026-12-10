@@ -59,20 +59,22 @@ public static class MovementModelBuilder
             movement.Navigation(item => item.ExecutionPositions)
                 .UsePropertyAccessMode(PropertyAccessMode.Field);
 
-            movement.OwnsOne<MovementDefaultPause>("defaultPause", pause =>
+            movement.OwnsMany(item => item.DefaultExecutionPositions, defaults =>
             {
-                pause.ToTable("MovementDefaultPause");
-                pause.WithOwner().HasForeignKey("MovementId");
-                pause.HasKey("MovementId");
-                pause.Property(item => item.PositionId)
+                defaults.ToTable("MovementDefaultExecutionPosition", table =>
+                    table.HasCheckConstraint("CK_MovementDefaultExecutionPosition_Intent", "\"Intent\" IN ('Pause', 'IsometricHold')"));
+                defaults.WithOwner().HasForeignKey("MovementId");
+                defaults.HasKey("MovementId", nameof(MovementDefaultExecutionPosition.Intent));
+                defaults.Property(item => item.Intent).HasConversion<string>().HasMaxLength(32).ValueGeneratedNever();
+                defaults.Property(item => item.PositionId)
                     .HasConversion(id => id.Value, value => MovementExecutionPositionId.FromGuid(value));
-                pause.HasOne<MovementExecutionPosition>()
+                defaults.HasOne<MovementExecutionPosition>()
                     .WithMany()
-                    .HasForeignKey("MovementId", nameof(MovementDefaultPause.PositionId))
+                    .HasForeignKey("MovementId", nameof(MovementDefaultExecutionPosition.PositionId))
                     .HasPrincipalKey(position => new { position.MovementId, position.Id })
                     .OnDelete(DeleteBehavior.NoAction);
             });
-            movement.Navigation("defaultPause").UsePropertyAccessMode(PropertyAccessMode.Field);
+            movement.Navigation(item => item.DefaultExecutionPositions).UsePropertyAccessMode(PropertyAccessMode.Field);
 
             movement.Property(movement => movement.Id)
                 .HasConversion(

@@ -26,7 +26,7 @@ public class MovementSeeder(
 {
     public override string Name => "DevelopmentMovementSeed";
 
-    public override string Version => "1.4.0";
+    public override string Version => "1.5.0";
 
     public override EntityType EntityType => EntityType.Movement;
 
@@ -197,11 +197,13 @@ public class MovementSeeder(
     {
         var changed = false;
         var seedPositions = seedMovement.ExecutionPositions.ToDictionary(position => position.Id);
-        var defaultId = seedMovement.DefaultPausePositionId;
-        var previousDefaultId = movement.DefaultPausePositionId;
-        if (defaultId is null)
+        var seedDefaults = seedMovement.DefaultExecutionPositions.ToDictionary(entry => entry.Intent);
+        var removedDefaults = movement.DefaultExecutionPositions
+            .Where(entry => !seedDefaults.ContainsKey(entry.Intent))
+            .ToArray();
+        foreach (var entry in removedDefaults)
         {
-            changed = movement.ClearDefaultPausePosition(user);
+            changed |= movement.ClearDefaultExecutionPosition(entry.Intent, user);
         }
 
         var obsoletePositions =
@@ -210,22 +212,34 @@ public class MovementSeeder(
                 .ToArray();
         foreach (var position in obsoletePositions)
         {
-            if (position.Id != movement.DefaultPausePositionId)
+            if (!movement.DefaultExecutionPositions.Any(entry => entry.PositionId == position.Id))
             {
                 movement.RemoveExecutionPosition(position.Id, user);
                 changed = true;
             }
         }
 
-        if (defaultId is { } id && previousDefaultId != id)
+        // Enable new targets before moving defaults, then apply any capability removals.
+        foreach (var entry in seedDefaults.Values)
         {
-            ApplyExecutionPosition(movement, seedPositions[id], user);
-            movement.SetDefaultPausePosition(id, user);
-            if (previousDefaultId is { } previousId && !seedPositions.ContainsKey(previousId))
+            var target = seedPositions[entry.PositionId];
+            if (movement.GetExecutionPosition(target.Id) is not { } current)
             {
-                movement.RemoveExecutionPosition(previousId, user);
+                changed |= ApplyExecutionPosition(movement, target, user);
+            }
+            else if (!current.Supports(entry.Intent))
+            {
+                changed |= movement.UpdateExecutionPosition(current.Id, current.Name, current.PositionType,
+                    current.SupportsPause || target.SupportsPause,
+                    current.SupportsIsometricHold || target.SupportsIsometricHold, user);
             }
 
+            changed |= movement.SetDefaultExecutionPosition(entry.Intent, entry.PositionId, user);
+        }
+
+        foreach (var position in obsoletePositions.Where(position => movement.GetExecutionPosition(position.Id) is not null))
+        {
+            movement.RemoveExecutionPosition(position.Id, user);
             changed = true;
         }
 

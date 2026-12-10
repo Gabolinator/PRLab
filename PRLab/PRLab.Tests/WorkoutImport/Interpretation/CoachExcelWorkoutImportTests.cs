@@ -195,17 +195,20 @@ public sealed class CoachExcelWorkoutImportTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task AssociatesHoldWithRepsPerSideAndPreservesExactSpans(bool separateColumns)
+    [InlineData(false, null)]
+    [InlineData(true, null)]
+    [InlineData(true, "Standing")]
+    public async Task AssociatesHoldWithRepsPerSideAndPreservesExactSpans(bool separateColumns, string? namedPosition)
     {
         const string exerciseText = "self supported dragon squat elbow on box";
-        const string prescriptionText = "5x each side 5s hold";
+        var holdText = namedPosition is null ? "5s hold" : $"5s hold at {namedPosition}";
+        var prescriptionText = $"5x each side {holdText}";
         var source = separateColumns ? exerciseText : $"{exerciseText} {prescriptionText}";
         var workSource = separateColumns ? prescriptionText : source;
         var dragon = await WorkoutImportTestCatalogs.CreateExerciseWithTechnique("Dragon Squat", null);
         var movement = Assert.Single(dragon.Steps).Movement!;
         var bottom = movement.AddExecutionPosition("Bottom", MovementPositionType.Intermediate, true, true);
+        var standing = movement.AddExecutionPosition("Standing", MovementPositionType.Start, true, true);
         movement.SetDefaultPausePosition(bottom.Id);
         var reference = Reference("Dragon Squat", WorkTargetType.Repetitions) with { Id = dragon.Id };
         var draft = await ImportAsync(source, separateColumns ? prescriptionText : null, null,
@@ -217,8 +220,8 @@ public sealed class CoachExcelWorkoutImportTests
 
         Assert.Equal("5x each side", work.Origin.Source.Text);
         Assert.Equal(workSource.IndexOf("5x each side", StringComparison.Ordinal), work.Origin.Source.Offset);
-        Assert.Equal("5s hold", hold.Origin.Source.Text);
-        Assert.Equal(workSource.IndexOf("5s hold", StringComparison.Ordinal), hold.Origin.Source.Offset);
+        Assert.Equal(holdText, hold.Origin.Source.Text);
+        Assert.Equal(workSource.IndexOf(holdText, StringComparison.Ordinal), hold.Origin.Source.Offset);
         Assert.Equal(work.Origin, hold.WorkOrigin);
         var step = Assert.Single(row.Prescriptions).Step;
         Assert.Equal(new WorkoutWorkImportDraft
@@ -227,8 +230,14 @@ public sealed class CoachExcelWorkoutImportTests
             TargetType = WorkTargetType.Repetitions,
             Scope = WorkTargetScope.PerSide
         }, step.Work);
-        Assert.Equal(new WorkoutHoldImportDraft { DurationSeconds = 5, Scope = WorkoutExecutionScope.Rep, Origin = hold.Origin },
-            step.Execution?.Hold);
+        Assert.Equal(new WorkoutHoldImportDraft
+        {
+            DurationSeconds = 5,
+            Scope = WorkoutExecutionScope.Rep,
+            Origin = hold.Origin,
+            NamedPosition = namedPosition,
+            UseMovementDefault = namedPosition is null
+        }, step.Execution?.Hold);
         var equipment = Assert.Single(items.OfType<WorkoutEquipmentSemantic>());
         Assert.Equal("Plyometric Box", equipment.Name);
         Assert.Equal("on box", equipment.Origin.Source.Text);
@@ -247,17 +256,34 @@ public sealed class CoachExcelWorkoutImportTests
         var overrides = WorkoutImportAssistanceMapper.Resolve(resolved, dragon, catalogs.Equipment, equipmentOverrides);
         var configuration = Assert.Single(Assert.Single(overrides).Configurations);
         Assert.Equal(AssistanceConfiguration.New(AssistanceMechanism.SelfSupport, AssistanceEffect.None, box.Id, "Elbow on box"), configuration);
-        var failure = Assert.Throws<PRLab.Application.WorkoutImport.Exceptions.WorkoutImportMaterializationException>(
-            () => WorkoutImportExecutionMapper.Resolve(resolved, dragon, catalogs));
-        Assert.Equal(WorkoutImportMaterializationIssueCode.InvalidPrescription, failure.Code);
-        Assert.Contains("does not specify a position for IsometricHold", failure.Message);
+        if (namedPosition is null)
+        {
+            var failure = Assert.Throws<PRLab.Application.WorkoutImport.Exceptions.WorkoutImportMaterializationException>(
+                () => WorkoutImportExecutionMapper.Resolve(resolved, dragon, catalogs));
+            Assert.Equal(WorkoutImportMaterializationIssueCode.InvalidPrescription, failure.Code);
+            Assert.Contains("has no valid default position for IsometricHold", failure.Message);
+        }
 
-        var block = new WorkoutImportBlockFactory(catalogs)
-            .CreateFromDraftRows([row with { Steps = [resolved with { Execution = null }] }], User.Admin());
+        movement.SetDefaultExecutionPosition(RepPositionExecutionIntent.IsometricHold, bottom.Id);
+        var block = new WorkoutImportBlockFactory(catalogs).CreateFromDraftRows([row], User.Admin());
         var prescription = Assert.Single(Assert.Single(block.Segments).Steps).Prescription!;
         Assert.Equal(5m, prescription.WorkTarget?.Value);
         Assert.Equal(WorkTargetScope.PerSide, prescription.WorkTarget?.Scope);
         Assert.Equal(configuration, Assert.Single(Assert.Single(prescription.AssistanceOverrides).Configurations));
+        var position = Assert.Single(Assert.Single(prescription.ExecutionOverrides).ExecutionDetails.PositionExecutions);
+        Assert.Equal(namedPosition is null ? bottom.Id : standing.Id, position.PositionId);
+        Assert.Equal(RepPositionExecutionIntent.IsometricHold, position.Intent);
+        Assert.Equal(5, position.DurationSeconds);
+        var unspecified = resolved with
+        {
+            Execution = resolved.Execution! with
+            {
+                Hold = resolved.Execution.Hold! with { NamedPosition = null, UseMovementDefault = false }
+            }
+        };
+        var unresolved = Assert.Throws<PRLab.Application.WorkoutImport.Exceptions.WorkoutImportMaterializationException>(
+            () => WorkoutImportExecutionMapper.Resolve(unspecified, dragon, catalogs));
+        Assert.Contains("does not specify a position for IsometricHold", unresolved.Message);
     }
 
     [Fact]

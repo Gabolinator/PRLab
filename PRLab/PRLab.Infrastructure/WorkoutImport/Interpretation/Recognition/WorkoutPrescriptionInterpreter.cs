@@ -107,7 +107,7 @@ internal sealed class WorkoutPrescriptionInterpreter(IAppLogger logger, WorkoutI
             null);
     }
     
-    private static PrescriptionRecognition RecognizePerSideHold(
+    private PrescriptionRecognition RecognizePerSideHold(
         RawPerSideHoldToken token,
         WorkoutSemanticSource source,
         WorkoutSemanticOrigin origin,
@@ -125,6 +125,10 @@ internal sealed class WorkoutPrescriptionInterpreter(IAppLogger logger, WorkoutI
             [
                 new WorkoutWorkSemantic(repOrigin, WorkTargetType.Repetitions, token.Reps, null, WorkTargetScope.PerSide),
                 new WorkoutHoldSemantic(holdOrigin, token.HoldSeconds, repOrigin)
+                {
+                    NamedPosition = token.NamedPosition,
+                    UseMovementDefault = token.NamedPosition is null && profile.Execution.UseMovementDefaultForPerRepetitionHolds
+                }
             ],
             null);
     }

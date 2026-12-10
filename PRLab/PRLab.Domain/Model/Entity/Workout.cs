@@ -20,7 +20,7 @@ public sealed partial record Workout : IAudited, IDescribed, IOwnedData, IVisibi
 
     public string NameKey { get; private set; } = string.Empty;
     
-    public EstimatedDuration? EstimatedDuration { get; private set; } //de we compute it from the child ? 
+    public EstimatedDuration? EstimatedDuration { get; private set; } //do we compute it from the child ? 
 
     public Description Description { get; private set; } = null!;
 

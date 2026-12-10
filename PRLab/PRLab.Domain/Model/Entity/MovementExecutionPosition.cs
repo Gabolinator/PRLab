@@ -1,4 +1,5 @@
 using PRLab.Domain.Model.Value.Enum.Movement;
+using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Utilities;
 
@@ -6,6 +7,14 @@ namespace PRLab.Domain.Model.Entity;
 
 public sealed class MovementExecutionPosition
 {
+    public bool Supports(RepPositionExecutionIntent intent) =>
+        intent switch
+        {
+            RepPositionExecutionIntent.Pause => SupportsPause,
+            RepPositionExecutionIntent.IsometricHold => SupportsIsometricHold,
+            _ => false
+        };
+
     private const MovementPositionType ValidRoles =
         MovementPositionType.Start | MovementPositionType.Intermediate | MovementPositionType.End;
 

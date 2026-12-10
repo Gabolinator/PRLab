@@ -151,9 +151,9 @@ public sealed class JsonMovementSeedFactory(
                 SeedUser);
         }
 
-        if (seedDto.DefaultPausePositionId is { } positionId)
+        foreach (var entry in seedDto.DefaultExecutionPositions)
         {
-            movement.SetDefaultPausePosition(MovementExecutionPositionId.FromGuid(positionId), SeedUser);
+            movement.SetDefaultExecutionPosition(entry.Intent, MovementExecutionPositionId.FromGuid(entry.PositionId), SeedUser);
         }
 
         relationResolver.ApplyRelations(

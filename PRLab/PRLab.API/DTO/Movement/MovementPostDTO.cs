@@ -38,6 +38,8 @@ public sealed record MovementPostDTO
 
     public string? DefaultPausePositionName { get; init; }
 
+    public IReadOnlyList<MovementDefaultExecutionPositionPostDTO> DefaultExecutionPositions { get; init; } = [];
+
     public required VisibilityScope Visibility { get; init; }
 
 }

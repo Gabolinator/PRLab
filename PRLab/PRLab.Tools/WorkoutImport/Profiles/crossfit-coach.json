@@ -29,6 +29,7 @@
     }
   ],
   "Execution": {
+    "UseMovementDefaultForPerRepetitionHolds": true,
     "DynamicQualifiers": {
       "speed": { "Phase": "Concentric", "Intent": "Explosive" },
       "max speed up": { "Phase": "Concentric", "Intent": "Explosive" }

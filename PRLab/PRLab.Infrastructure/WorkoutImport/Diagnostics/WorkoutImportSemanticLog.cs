@@ -1,4 +1,5 @@
 using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
+using PRLab.Application.WorkoutImport.Model.Profile;
 using PRLab.Application.WorkoutImport.Model.Semantic;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
@@ -115,7 +116,9 @@ internal static class WorkoutImportSemanticLog
             _ => string.Empty
         };
 
-        return $"Hold: {hold.DurationSeconds} s{scope}";
+        var selector = hold.GetPositionSelector();
+        var position = WorkoutStationaryExecutionQualifier.SelectsDefaultPosition(selector) ? "movement default" : selector;
+        return position is null ? $"Hold: {hold.DurationSeconds} s{scope}" : $"Hold: {hold.DurationSeconds} s{scope} at {position}";
     }
 
     public static string FormatPause(WorkoutPauseImportDraft pause)

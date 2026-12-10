@@ -7,6 +7,7 @@ using PRLab.API.Mapper;
 using PRLab.Application.Interface.UserService;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Movement;
+using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Identifier;
@@ -88,6 +89,15 @@ public sealed class MovementExecutionPositionApiTests
                 standingPayload with { Name = "Standing lockout", SupportsPause = true })).Value);
         Assert.Equal(standing.Id, updated.Id);
         Assert.IsType<NoContentResult>(await controller.SetDefaultPausePosition(id, new() { PositionId = standing.Id }));
+        Assert.IsType<NoContentResult>(await controller.SetDefaultExecutionPosition(
+            id, RepPositionExecutionIntent.IsometricHold, new() { PositionId = standing.Id }));
+        var defaults = Assert.IsType<MovementDefaultExecutionPositionGetDTO[]>(
+            Assert.IsType<OkObjectResult>(await controller.GetDefaultExecutionPositions(id)).Value);
+        Assert.Equal(new[]
+        {
+            new MovementDefaultExecutionPositionGetDTO(RepPositionExecutionIntent.Pause, standing.Id),
+            new MovementDefaultExecutionPositionGetDTO(RepPositionExecutionIntent.IsometricHold, standing.Id)
+        }, defaults);
 
         var parentUpdate = new MovementPutDTO
         {
@@ -100,6 +110,8 @@ public sealed class MovementExecutionPositionApiTests
         Assert.Equal(standing.Id, renamed.DefaultPausePositionId);
         Assert.Equal(2, renamed.ExecutionPositions.Count);
         Assert.IsType<NoContentResult>(await controller.ClearDefaultPausePosition(id));
+        Assert.IsType<ConflictObjectResult>(await controller.DeleteExecutionPosition(id, standing.Id.Value));
+        Assert.IsType<NoContentResult>(await controller.ClearDefaultExecutionPosition(id, RepPositionExecutionIntent.IsometricHold));
         Assert.IsType<NoContentResult>(await controller.DeleteExecutionPosition(id, standing.Id.Value));
         var cleared = Assert.IsType<MovementGetDTO>(Assert.IsType<OkObjectResult>(await controller.GetMovement(id)).Value);
         Assert.Null(cleared.DefaultPausePositionId);

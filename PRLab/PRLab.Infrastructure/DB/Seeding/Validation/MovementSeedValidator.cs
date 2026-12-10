@@ -1,6 +1,7 @@
 using PRLab.Domain;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
+using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Policies;
@@ -91,10 +92,22 @@ public static class MovementSeedValidator
             }
         }
 
-        if (seedDto.DefaultPausePositionId is { } id &&
-            !seedDto.ExecutionPositions.Any(position => position.Id == id && position.SupportsPause))
+        var intents = new HashSet<RepPositionExecutionIntent>();
+        foreach (var entry in seedDto.DefaultExecutionPositions)
         {
-            throw new InvalidOperationException($"Default pause position '{id}' must belong to the movement and support pauses.");
+            if (entry is null || !Enum.IsDefined(entry.Intent) || !intents.Add(entry.Intent))
+            {
+                throw new InvalidOperationException("Default execution positions require distinct, valid stationary intents.");
+            }
+
+            var position = seedDto.ExecutionPositions.SingleOrDefault(position => position.Id == entry.PositionId);
+            if (position is null || !(entry.Intent == RepPositionExecutionIntent.Pause
+                ? position.SupportsPause
+                : position.SupportsIsometricHold))
+            {
+                throw new InvalidOperationException(
+                    $"Default {entry.Intent} position '{entry.PositionId}' must belong to the movement and support that intent.");
+            }
         }
     }
 

@@ -1129,19 +1129,26 @@ namespace PRLab.Infrastructure.DB.Migrations
                                 .HasForeignKey("MovementId");
                         });
 
-                    b.OwnsOne("PRLab.Domain.Model.Value.MovementDefaultPause", "defaultPause", b1 =>
+                    b.OwnsMany("PRLab.Domain.Model.Value.MovementDefaultExecutionPosition", "DefaultExecutionPositions", b1 =>
                         {
                             b1.Property<Guid>("MovementId")
                                 .HasColumnType("uuid");
 
+                            b1.Property<string>("Intent")
+                                .HasMaxLength(32)
+                                .HasColumnType("character varying(32)");
+
                             b1.Property<Guid>("PositionId")
                                 .HasColumnType("uuid");
 
-                            b1.HasKey("MovementId");
+                            b1.HasKey("MovementId", "Intent");
 
                             b1.HasIndex("MovementId", "PositionId");
 
-                            b1.ToTable("MovementDefaultPause", "public");
+                            b1.ToTable("MovementDefaultExecutionPosition", "public", t =>
+                                {
+                                    t.HasCheckConstraint("CK_MovementDefaultExecutionPosition_Intent", "\"Intent\" IN ('Pause', 'IsometricHold')");
+                                });
 
                             b1.WithOwner()
                                 .HasForeignKey("MovementId");
@@ -1157,6 +1164,8 @@ namespace PRLab.Infrastructure.DB.Migrations
                     b.Navigation("Audit")
                         .IsRequired();
 
+                    b.Navigation("DefaultExecutionPositions");
+
                     b.Navigation("Description");
 
                     b.Navigation("MovementCategory");
@@ -1168,8 +1177,6 @@ namespace PRLab.Infrastructure.DB.Migrations
 
                     b.Navigation("Visibility")
                         .IsRequired();
-
-                    b.Navigation("defaultPause");
                 });
 
             modelBuilder.Entity("PRLab.Domain.Model.Entity.MovementCategory", b =>

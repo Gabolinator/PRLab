@@ -12,6 +12,10 @@ using PRLab.Domain.Policies;
 using PRLab.Domain.Utilities.Interface;
 using PRLab.Application.WorkoutImport.Model.Semantic;
 using PRLab.Application.WorkoutImport.Model.Profile;
+using PRLab.Domain.Model.Join;
+using PRLab.Domain.Model.Value.Access;
+using PRLab.Domain.Model.Value.Enum.System;
+using PRLab.Domain.Model.Value.Ownership;
 using PRLab.Infrastructure.WorkoutImport.Materialization.Factories;
 
 namespace PRLab.Infrastructure.WorkoutImport.Materialization;
@@ -58,7 +62,7 @@ public sealed class WorkoutImportMaterializer(
                 var blocks = CreateWorkoutBlocks(draft, user, blockFactory, ct, logger);
                 LogMaterializedBlocks(blocks);
 
-                var workout = CreateWorkoutAggregate(draft, user, blocks);
+                var workout = CreateWorkoutAggregate(draft, user, blocks, null);
                 return Task.FromResult(WorkoutImportMaterializationResult.Success(workout, blockFactory.Warnings));
             }
             catch (WorkoutImportMaterializationException exception)
@@ -199,9 +203,38 @@ public sealed class WorkoutImportMaterializer(
     private static Workout CreateWorkoutAggregate(
         WorkoutImportDraft draft,
         User user,
-        IReadOnlyList<WorkoutBlock> blocks) =>
-        throw WorkoutImportMaterializationException.NotImplemented(
-            "Workout draft materialization is not implemented.");
+        IReadOnlyList<WorkoutBlock> orderedBlocks,
+        VisibilityScope? visibilityScope)
+    {
+        ArgumentNullException.ThrowIfNull(draft);
+        ArgumentNullException.ThrowIfNull(user);
+        ArgumentNullException.ThrowIfNull(orderedBlocks);
+
+        var name = draft.Name ?? $"New Workout: {draft.Date:yyyy-MM-dd}";
+        var description = Description.New(draft.Description);
+
+        var workout = Workout.NewImported(
+            name,
+            description,
+            user,
+            visibilityScope: visibilityScope);
+
+        for (var index = 0; index < orderedBlocks.Count; index++)
+        {
+            var block = orderedBlocks[index];
+
+            block.UpdateVisibility(workout.Visibility, user);
+
+            var assignment = WorkoutBlockAssignment.New(
+                workoutId: workout.Id,
+                workoutBlock: block,
+                sequence: index + 1);
+
+            workout.AddBlock(assignment);
+        }
+
+        return workout;
+    }
 
     private static void FlushPendingRows(
         List<WorkoutBlock> blocks,

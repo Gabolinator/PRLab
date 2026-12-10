@@ -1,10 +1,13 @@
 using PRLab.API.DTO.Movement;
 using PRLab.API.DTO.Movement.Relation;
 using PRLab.API.DTO.Muscle;
+using PRLab.Domain;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Join;
 using PRLab.Domain.Model.Value.Enum.Anatomy;
 using PRLab.Domain.Model.Value.Enum.Movement;
+using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
+using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Utilities;
 
 namespace PRLab.API.Mapper;
@@ -75,6 +78,7 @@ public static class MovementMapper
                 .Select(MovementExecutionPositionMapper.ToGetDTO)
                 .ToArray(),
             DefaultPausePositionId = movement.DefaultPausePositionId,
+            DefaultExecutionPositions = MovementExecutionPositionMapper.ToDefaultPositionDTOs(movement),
             SupportsPause = movement.SupportsPause,
             SupportsIsometricHold = movement.SupportsIsometricHold
         };
@@ -161,12 +165,27 @@ public static class MovementMapper
             MovementExecutionPositionMapper.Add(movement, position, user);
         }
 
-        if (payload.DefaultPausePositionName is { } name)
+        var defaults = payload.DefaultExecutionPositions.ToList();
+        if (payload.DefaultPausePositionName is { } legacyName)
         {
-            var key = FormatingUtilities.NormalizeNameKey(name);
+            defaults.Add(new MovementDefaultExecutionPositionPostDTO(RepPositionExecutionIntent.Pause, legacyName));
+        }
+
+        var positionsByIntent = new Dictionary<RepPositionExecutionIntent, MovementExecutionPositionId>();
+        foreach (var entry in defaults)
+        {
+            ArgumentNullException.ThrowIfNull(entry);
+            DomainGuard.NotEmptyName(entry.PositionName, nameof(entry.PositionName));
+            var key = FormatingUtilities.NormalizeNameKey(entry.PositionName);
             var position = movement.ExecutionPositions.SingleOrDefault(position => position.NameKey == key) ??
-                throw new ArgumentException("The default pause position must name a position included in the request.");
-            movement.SetDefaultPausePosition(position.Id, user);
+                throw new ArgumentException($"The default {entry.Intent} position must name a position included in the request.");
+            if (positionsByIntent.TryGetValue(entry.Intent, out var existing) && existing != position.Id)
+            {
+                throw new ArgumentException($"Conflicting defaults for {entry.Intent}.");
+            }
+
+            positionsByIntent[entry.Intent] = position.Id;
+            movement.SetDefaultExecutionPosition(entry.Intent, position.Id, user);
         }
     }
 

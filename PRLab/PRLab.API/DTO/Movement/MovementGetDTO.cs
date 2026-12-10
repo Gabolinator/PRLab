@@ -33,6 +33,8 @@ public sealed record MovementGetDTO(
 
     public MovementExecutionPositionId? DefaultPausePositionId { get; init; }
 
+    public IReadOnlyList<MovementDefaultExecutionPositionGetDTO> DefaultExecutionPositions { get; init; } = [];
+
     public bool SupportsPause { get; init; }
 
     public bool SupportsIsometricHold { get; init; }

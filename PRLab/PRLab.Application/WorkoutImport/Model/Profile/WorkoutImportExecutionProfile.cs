@@ -2,6 +2,8 @@ namespace PRLab.Application.WorkoutImport.Model.Profile;
 
 public sealed record WorkoutImportExecutionProfile
 {
+    public bool UseMovementDefaultForPerRepetitionHolds { get; init; }
+
     public IReadOnlyDictionary<string, WorkoutDynamicExecutionQualifier> DynamicQualifiers { get; init; } =
         new Dictionary<string, WorkoutDynamicExecutionQualifier>();
 

@@ -40,7 +40,7 @@ public sealed record MovementSeedJsonDto
 
     public IReadOnlyList<MovementExecutionPositionSeedJsonDto> ExecutionPositions { get; init; } = [];
 
-    public Guid? DefaultPausePositionId { get; init; }
+    public IReadOnlyList<MovementDefaultExecutionPositionSeedJsonDto> DefaultExecutionPositions { get; init; } = [];
 
     public MovementLaterality Laterality { get; init; } = MovementLaterality.Bilateral;
 
@@ -112,7 +112,10 @@ public sealed record MovementSeedJsonDto
                 .OrderBy(position => position.NameKey, StringComparer.Ordinal)
                 .Select(MovementExecutionPositionSeedJsonDto.FromPosition)
                 .ToArray(),
-            DefaultPausePositionId = movement.DefaultPausePositionId?.Value,
+            DefaultExecutionPositions = movement.DefaultExecutionPositions
+                .OrderBy(entry => entry.Intent)
+                .Select(entry => new MovementDefaultExecutionPositionSeedJsonDto(entry.Intent, entry.PositionId.Value))
+                .ToArray(),
             VariantOf = movement.VariantOf is not null
                 ? SeedEntityReferenceJsonDto.FromMovement(movement.VariantOf)
                 : null,

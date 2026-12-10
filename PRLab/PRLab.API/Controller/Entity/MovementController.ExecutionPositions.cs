@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using PRLab.API.DTO.Movement.Relation;
 using PRLab.API.Mapper;
 using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Identifier;
 
@@ -55,17 +56,38 @@ public sealed partial class MovementController
     [HttpPut("{id:guid}/default-pause-position")]
     public Task<IActionResult> SetDefaultPausePosition(
         Guid id, MovementDefaultPausePositionPutDTO payload, CancellationToken ct = default) =>
-        WriteExecutionPositions(id, (movement, user) =>
-        {
-            movement.SetDefaultPausePosition(payload.PositionId, user);
-            return NoContent();
-        }, ct);
+        SetDefaultPosition(id, RepPositionExecutionIntent.Pause, payload.PositionId, ct);
 
     [HttpDelete("{id:guid}/default-pause-position")]
     public Task<IActionResult> ClearDefaultPausePosition(Guid id, CancellationToken ct = default) =>
+        ClearDefaultExecutionPosition(id, RepPositionExecutionIntent.Pause, ct);
+
+    [HttpGet("{id:guid}/default-execution-positions")]
+    public Task<IActionResult> GetDefaultExecutionPositions(Guid id, CancellationToken ct = default) =>
+        ReadExecutionPositions(id, movement => Ok(MovementExecutionPositionMapper.ToDefaultPositionDTOs(movement)), ct);
+
+    [HttpPut("{id:guid}/default-execution-positions/{intent}")]
+    public Task<IActionResult> SetDefaultExecutionPosition(
+        Guid id,
+        RepPositionExecutionIntent intent,
+        MovementDefaultExecutionPositionPutDTO payload,
+        CancellationToken ct = default) =>
+        SetDefaultPosition(id, intent, payload.PositionId, ct);
+
+    [HttpDelete("{id:guid}/default-execution-positions/{intent}")]
+    public Task<IActionResult> ClearDefaultExecutionPosition(
+        Guid id, RepPositionExecutionIntent intent, CancellationToken ct = default) =>
         WriteExecutionPositions(id, (movement, user) =>
         {
-            movement.ClearDefaultPausePosition(user);
+            movement.ClearDefaultExecutionPosition(intent, user);
+            return NoContent();
+        }, ct);
+
+    private Task<IActionResult> SetDefaultPosition(
+        Guid id, RepPositionExecutionIntent intent, MovementExecutionPositionId positionId, CancellationToken ct) =>
+        WriteExecutionPositions(id, (movement, user) =>
+        {
+            movement.SetDefaultExecutionPosition(intent, positionId, user);
             return NoContent();
         }, ct);
 

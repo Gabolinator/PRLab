@@ -9,6 +9,12 @@ public static class MovementExecutionPositionMapper
     public static MovementExecutionPositionGetDTO ToGetDTO(MovementExecutionPosition position) =>
         new(position.Id, position.Name, position.PositionType, position.SupportsPause, position.SupportsIsometricHold);
 
+    public static IReadOnlyList<MovementDefaultExecutionPositionGetDTO> ToDefaultPositionDTOs(Movement movement) =>
+        movement.DefaultExecutionPositions
+            .OrderBy(entry => entry.Intent)
+            .Select(entry => new MovementDefaultExecutionPositionGetDTO(entry.Intent, entry.PositionId))
+            .ToArray();
+
     public static MovementExecutionPosition Add(
         Movement movement,
         MovementExecutionPositionWriteDTO payload,

@@ -9,6 +9,7 @@ using PRLab.Domain.Model.Catalog;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
+using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Infrastructure.DB.Seeding.EntitySeeders;
@@ -59,7 +60,9 @@ public sealed class MovementExecutionPositionSeedTests
         Assert.Equal(70, input.Count);
         Assert.Equal(24, exported.Count(item => item.ExecutionPositions.Count > 0));
         Assert.Equal(76, exported.Sum(item => item.ExecutionPositions.Count));
-        Assert.Equal(11, exported.Count(item => item.DefaultPausePositionId.HasValue));
+        var defaults = exported.SelectMany(item => item.DefaultExecutionPositions).ToArray();
+        Assert.Equal(11, defaults.Count(item => item.Intent == RepPositionExecutionIntent.Pause));
+        Assert.Single(defaults, item => item.Intent == RepPositionExecutionIntent.IsometricHold);
         Assert.Equal(76, exported.SelectMany(item => item.ExecutionPositions).Select(position => position.Id).Distinct().Count());
 
         var dragon = Assert.Single(loaded, movement => movement.Name == "Dragon Squat");
@@ -68,6 +71,7 @@ public sealed class MovementExecutionPositionSeedTests
         Assert.Equal(MovementPattern.Squat, dragon.PrimaryPattern);
         Assert.Empty(dragon.EquipmentRequirements);
         Assert.Equal("Bottom", dragon.DefaultPausePosition?.Name);
+        Assert.Same(dragon.DefaultPausePosition, dragon.GetDefaultExecutionPosition(RepPositionExecutionIntent.IsometricHold));
         Assert.Equal(new[] { "Bottom", "Mid-range", "Standing" },
             dragon.ExecutionPositions.Select(position => position.Name).OrderBy(name => name));
         Assert.All(dragon.ExecutionPositions, position => Assert.True(position.SupportsPause && position.SupportsIsometricHold));
@@ -84,7 +88,7 @@ public sealed class MovementExecutionPositionSeedTests
         {
             var expected = input[movement.Name];
             Assert.Equal(expected.Id, movement.Id);
-            Assert.Equal(expected.DefaultPausePositionId, movement.DefaultPausePositionId);
+            Assert.Equal(expected.DefaultExecutionPositions.OrderBy(entry => entry.Intent), movement.DefaultExecutionPositions);
             Assert.Equal(expected.ExecutionPositions.OrderBy(position => position.Id),
                 movement.ExecutionPositions.OrderBy(position => position.Id));
             MovementSeedValidator.Validate(movement);
@@ -101,7 +105,9 @@ public sealed class MovementExecutionPositionSeedTests
             foreach (var movement in exported)
             {
                 var roundTripped = restored[movement.Name].Entity;
-                Assert.Equal(movement.DefaultPausePositionId, roundTripped.DefaultPausePositionId?.Value);
+                Assert.Equal(movement.DefaultExecutionPositions, roundTripped.DefaultExecutionPositions
+                    .OrderBy(entry => entry.Intent)
+                    .Select(entry => new MovementDefaultExecutionPositionSeedJsonDto(entry.Intent, entry.PositionId.Value)));
                 Assert.Equal(movement.ExecutionPositions, roundTripped.ExecutionPositions
                     .OrderBy(position => position.NameKey, StringComparer.Ordinal)
                     .Select(MovementExecutionPositionSeedJsonDto.FromPosition));
@@ -120,6 +126,9 @@ public sealed class MovementExecutionPositionSeedTests
     [InlineData("undefined flags")]
     [InlineData("default elsewhere")]
     [InlineData("default disallows pause")]
+    [InlineData("default disallows hold")]
+    [InlineData("duplicate default intent")]
+    [InlineData("undefined default intent")]
     public void SeedValidationRejectsInvalidPositionConfigurations(string invalid)
     {
         var position = new MovementExecutionPositionSeedJsonDto(Guid.NewGuid(), "Bottom", MovementPositionType.Intermediate, true, true);
@@ -129,7 +138,7 @@ public sealed class MovementExecutionPositionSeedTests
             DefaultWorkTargetType = WorkTargetType.Repetitions,
             AllowedWorkTargetTypes = [WorkTargetType.Repetitions],
             ExecutionPositions = [position],
-            DefaultPausePositionId = position.Id
+            DefaultExecutionPositions = [new(RepPositionExecutionIntent.Pause, position.Id)]
         };
         seed = invalid switch
         {
@@ -137,7 +146,17 @@ public sealed class MovementExecutionPositionSeedTests
             "duplicate name" => seed with { ExecutionPositions = [position, position with { Id = Guid.NewGuid(), Name = " bottom " }] },
             "empty ID" => seed with { ExecutionPositions = [position with { Id = Guid.Empty }] },
             "undefined flags" => seed with { ExecutionPositions = [position with { PositionType = (MovementPositionType)8 }] },
-            "default elsewhere" => seed with { DefaultPausePositionId = Guid.NewGuid() },
+            "default elsewhere" => seed with { DefaultExecutionPositions = [new(RepPositionExecutionIntent.Pause, Guid.NewGuid())] },
+            "default disallows hold" => seed with
+            {
+                ExecutionPositions = [position with { SupportsIsometricHold = false }],
+                DefaultExecutionPositions = [new(RepPositionExecutionIntent.IsometricHold, position.Id)]
+            },
+            "duplicate default intent" => seed with
+            {
+                DefaultExecutionPositions = [new(RepPositionExecutionIntent.Pause, position.Id), new(RepPositionExecutionIntent.Pause, position.Id)]
+            },
+            "undefined default intent" => seed with { DefaultExecutionPositions = [new((RepPositionExecutionIntent)0, position.Id)] },
             _ => seed with { ExecutionPositions = [position with { SupportsPause = false }] }
         };
         Assert.Contains("Movement seed 'Squat' is invalid", Assert.Throws<InvalidOperationException>(

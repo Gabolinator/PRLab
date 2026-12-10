@@ -1,5 +1,6 @@
 using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.Movement;
+using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Utilities;
 
@@ -8,12 +9,13 @@ namespace PRLab.Domain.Model.Entity;
 public sealed partial record Movement
 {
     private readonly List<MovementExecutionPosition> executionPositions = [];
-    private MovementDefaultPause? defaultPause;
+    private readonly List<MovementDefaultExecutionPosition> defaultExecutionPositions = [];
 
     public IReadOnlyCollection<MovementExecutionPosition> ExecutionPositions => executionPositions.AsReadOnly();
-    public MovementExecutionPositionId? DefaultPausePositionId => defaultPause?.PositionId;
+    public IReadOnlyCollection<MovementDefaultExecutionPosition> DefaultExecutionPositions => defaultExecutionPositions.AsReadOnly();
+    public MovementExecutionPositionId? DefaultPausePositionId => FindDefault(RepPositionExecutionIntent.Pause)?.PositionId;
     public MovementExecutionPosition? DefaultPausePosition =>
-        DefaultPausePositionId is { } id ? GetExecutionPosition(id) : null;
+        GetDefaultExecutionPosition(RepPositionExecutionIntent.Pause);
     public bool SupportsPause => executionPositions.Any(position => position.SupportsPause);
     public bool SupportsIsometricHold => executionPositions.Any(position => position.SupportsIsometricHold);
 
@@ -55,9 +57,13 @@ public sealed partial record Movement
         User? changedBy = null)
     {
         var position = RequireExecutionPosition(id);
-        if (DefaultPausePositionId == id && !supportsPause)
+        foreach (var entry in defaultExecutionPositions.Where(entry => entry.PositionId == id))
         {
-            throw new InvalidOperationException("Clear or change the default pause position before disabling its pause support.");
+            var supported = entry.Intent == RepPositionExecutionIntent.Pause ? supportsPause : supportsIsometricHold;
+            if (!supported)
+            {
+                throw new InvalidOperationException($"Clear or change the default {entry.Intent} position before disabling its capability.");
+            }
         }
 
         DomainGuard.NotEmptyName(name, nameof(name));
@@ -74,55 +80,78 @@ public sealed partial record Movement
     public void RemoveExecutionPosition(MovementExecutionPositionId id, User? changedBy = null)
     {
         var position = RequireExecutionPosition(id);
-        if (DefaultPausePositionId == id)
+        if (defaultExecutionPositions.Any(entry => entry.PositionId == id))
         {
-            throw new InvalidOperationException("Clear or change the default pause position before removing it.");
+            throw new InvalidOperationException("Clear or change the execution defaults that reference this position before removing it.");
         }
 
         executionPositions.Remove(position);
         MarkUpdated(changedBy);
     }
 
-    public bool SetDefaultPausePosition(MovementExecutionPositionId id, User? changedBy = null)
+    public bool SetDefaultPausePosition(MovementExecutionPositionId id, User? changedBy = null) =>
+        SetDefaultExecutionPosition(RepPositionExecutionIntent.Pause, id, changedBy);
+
+    public bool ClearDefaultPausePosition(User? changedBy = null) =>
+        ClearDefaultExecutionPosition(RepPositionExecutionIntent.Pause, changedBy);
+
+    public MovementExecutionPosition? GetDefaultExecutionPosition(RepPositionExecutionIntent intent) =>
+        FindDefault(intent) is { } entry ? GetExecutionPosition(entry.PositionId) : null;
+
+    public bool SetDefaultExecutionPosition(
+        RepPositionExecutionIntent intent,
+        MovementExecutionPositionId positionId,
+        User? changedBy = null)
     {
-        var position = RequireExecutionPosition(id);
-        if (!position.SupportsPause)
+        var entry = FindDefault(intent);
+        var position = RequireExecutionPosition(positionId);
+        if (!position.Supports(intent))
         {
-            throw new ArgumentException("The default position must support pauses.", nameof(id));
+            throw new ArgumentException($"The default position must support {intent}.", nameof(positionId));
         }
 
-        if (DefaultPausePositionId == id)
+        if (entry?.PositionId == positionId)
         {
             return false;
         }
 
-        if (defaultPause is null)
+        if (entry is null)
         {
-            defaultPause = new MovementDefaultPause(id);
+            defaultExecutionPositions.Add(new MovementDefaultExecutionPosition(intent, positionId));
         }
         else
         {
-            defaultPause.ChangePosition(id);
+            entry.ChangePosition(positionId);
         }
 
         MarkUpdated(changedBy);
         return true;
     }
 
-    public bool ClearDefaultPausePosition(User? changedBy = null)
+    public bool ClearDefaultExecutionPosition(RepPositionExecutionIntent intent, User? changedBy = null)
     {
-        if (defaultPause is null)
+        if (FindDefault(intent) is not { } entry)
         {
             return false;
         }
 
-        defaultPause = null;
+        defaultExecutionPositions.Remove(entry);
         MarkUpdated(changedBy);
         return true;
     }
 
     public MovementExecutionPosition? GetExecutionPosition(MovementExecutionPositionId id) =>
         executionPositions.Find(position => position.Id == id);
+
+    private MovementDefaultExecutionPosition? FindDefault(RepPositionExecutionIntent intent)
+    {
+        if (!System.Enum.IsDefined(intent))
+        {
+            throw new ArgumentOutOfRangeException(nameof(intent));
+        }
+
+        return defaultExecutionPositions.Find(entry => entry.Intent == intent);
+    }
 
     private MovementExecutionPosition RequireExecutionPosition(MovementExecutionPositionId id) =>
         GetExecutionPosition(id) ?? throw new ArgumentException("The execution position does not belong to this movement.", nameof(id));
