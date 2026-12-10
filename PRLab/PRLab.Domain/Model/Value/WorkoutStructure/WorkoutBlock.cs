@@ -1,4 +1,4 @@
-﻿using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Interface;
 using PRLab.Domain.Model.Value.Access;
 using PRLab.Domain.Model.Value.Enum.System;
@@ -240,74 +240,6 @@ public sealed partial record WorkoutBlock : IAudited, IOwnedData, IVisibilitySco
         MarkUpdated(changedBy);
     }
 
-    public void AddSegment(
-        WorkoutBlockSegment segment,
-        User? changedBy = null,
-        int? atSequence = null)
-    {
-        ArgumentNullException.ThrowIfNull(segment);
-
-        var targetSequence = NormalizeInsertSequence(atSequence ?? segment.Sequence);
-
-        ShiftSegmentsFromSequence(targetSequence);
-
-        segment.ChangeSequence(targetSequence);
-
-        segments.Add(segment);
-
-        MarkUpdated(changedBy);
-    }
-
-    public void RemoveSegment(
-        WorkoutBlockSegmentId segmentId,
-        User? changedBy = null)
-    {
-        var segment = segments
-            .FirstOrDefault(existingSegment => existingSegment.Id == segmentId);
-
-        if (segment is null)
-        {
-            return;
-        }
-
-        segments.Remove(segment);
-        ResequenceSegments();
-        MarkUpdated(changedBy);
-    }
-
-    public void MoveSegment(
-        WorkoutBlockSegmentId segmentId,
-        int newSequence,
-        User? changedBy = null)
-    {
-        if (newSequence < 1)
-        {
-            throw new ArgumentException("Sequence must be greater than zero.", nameof(newSequence));
-        }
-
-        var segment = segments
-            .FirstOrDefault(existingSegment => existingSegment.Id == segmentId);
-
-        if (segment is null)
-        {
-            return;
-        }
-
-        segments.Remove(segment);
-
-        var targetIndex = Math.Min(
-            newSequence - 1,
-            segments.Count);
-
-        segments.Insert(
-            targetIndex,
-            segment);
-
-        ResequenceSegments();
-
-        MarkUpdated(changedBy);
-    }
-
     public void MarkUpdated(User? changedBy = null)
     {
         Audit = Audit.MarkUpdated(changedBy);
@@ -350,59 +282,4 @@ public sealed partial record WorkoutBlock : IAudited, IOwnedData, IVisibilitySco
         return true;
     }
 
-    private int GetNextSequence()
-    {
-        if (segments.Count == 0)
-        {
-            return 1;
-        }
-
-        return segments.Max(segment => segment.Sequence) + 1;
-    }
-
-    private int NormalizeInsertSequence(int? atSequence)
-    {
-        var nextSequence = GetNextSequence();
-
-        if (atSequence is null)
-        {
-            return nextSequence;
-        }
-
-        if (atSequence <= 0)
-        {
-            throw new ArgumentException(
-                "Segment sequence must be greater than zero.",
-                nameof(atSequence));
-        }
-
-        if (atSequence > segments.Count)
-        {
-            return nextSequence;
-        }
-
-        return atSequence.Value;
-    }
-
-    private void ShiftSegmentsFromSequence(int sequence)
-    {
-        foreach (var segment in segments
-                     .Where(existingSegment => existingSegment.Sequence >= sequence)
-                     .OrderByDescending(existingSegment => existingSegment.Sequence))
-        {
-            segment.ChangeSequence(segment.Sequence + 1);
-        }
-    }
-
-    private void ResequenceSegments()
-    {
-        var orderedSegments = segments
-            .OrderBy(segment => segment.Sequence)
-            .ToList();
-
-        for (var index = 0; index < orderedSegments.Count; index++)
-        {
-            orderedSegments[index].ChangeSequence(index + 1);
-        }
-    }
 }
