@@ -23,4 +23,6 @@ namespace PRLab.Application.WorkoutImport.Model.Semantic;
 [JsonDerivedType(typeof(WorkoutHoldSemantic), "hold")]
 [JsonDerivedType(typeof(WorkoutBlockTypeSemantic), "blockType")]
 [JsonDerivedType(typeof(WorkoutIntensitySemantic), "intensity")]
+[JsonDerivedType(typeof(WorkoutDynamicExecutionSemantic), "dynamicExecution")]
+[JsonDerivedType(typeof(WorkoutStationaryExecutionSemantic), "stationaryExecution")]
 public abstract record WorkoutImportSemanticItem(WorkoutSemanticOrigin Origin);

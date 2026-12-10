@@ -5,5 +5,6 @@ namespace PRLab.Application.WorkoutImport.Interfaces;
 public interface IWorkoutImportCatalogProvider
 {
     Task<WorkoutImportCatalogs> GetAsync(
-        CancellationToken ct = default);
+        CancellationToken ct = default,
+        IReadOnlyCollection<string>? positionMappingMovements = null);
 }

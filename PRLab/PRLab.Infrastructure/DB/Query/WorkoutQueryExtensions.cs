@@ -36,7 +36,16 @@ public static class WorkoutQueryExtensions
             .ThenInclude(step => step.Exercise)
             .ThenInclude(exercise => exercise!.Steps)
             .ThenInclude(step => step.Movement)
-            .ThenInclude(movement => movement.EquipmentRequirements);
+            .ThenInclude(movement => movement.EquipmentRequirements)
+
+            .Include(workout => workout.Blocks)
+            .ThenInclude(assignment => assignment.WorkoutBlock)
+            .ThenInclude(block => block.Segments)
+            .ThenInclude(segment => segment.Steps)
+            .ThenInclude(step => step.Exercise)
+            .ThenInclude(exercise => exercise!.Steps)
+            .ThenInclude(step => step.Movement)
+            .ThenInclude(movement => movement.ExecutionPositions);
     }
 
     public static IQueryable<Workout> ActiveOnly(

@@ -15,6 +15,18 @@ internal static class WorkoutImportSemanticLog
             WorkoutTechniqueSemantic technique => $"Technique: {technique.Technique}",
             WorkoutMovementQualitySemantic quality => $"Movement quality: {quality.Quality}",
             WorkoutPauseSemantic pause => FormatPause(WorkoutPauseImportDraft.FromSemantic(pause)),
+            WorkoutDynamicExecutionSemantic dynamicExecution => string.Join(" · ", new[]
+            {
+                dynamicExecution.Phase.ToString(),
+                dynamicExecution.Intent?.ToString(),
+                dynamicExecution.DurationSeconds is { } duration ? FormatDuration(duration) : null
+            }.OfType<string>()),
+            WorkoutStationaryExecutionSemantic stationary => string.Join(" · ", new[]
+            {
+                stationary.Intent.ToString(),
+                stationary.Position ?? "Unspecified position",
+                stationary.DurationSeconds is { } duration ? FormatDuration(duration) : null
+            }.OfType<string>()),
             WorkoutEquipmentSemantic equipment => $"Equipment: {FormatEquipment(equipment)}",
             WorkoutEquipmentQuantitySemantic quantity => $"Equipment quantity: {quantity.Quantity}",
             WorkoutEquipmentHeightSemantic height => $"Equipment height: {height.Height}",

@@ -473,10 +473,12 @@ public sealed class CatalogAliasTests
 
         public WorkoutImportCatalogs? LoadedCatalogs { get; private set; }
 
-        public async Task<WorkoutImportCatalogs> GetAsync(CancellationToken ct = default)
+        public async Task<WorkoutImportCatalogs> GetAsync(
+            CancellationToken ct = default,
+            IReadOnlyCollection<string>? positionMappingMovements = null)
         {
             CallCount++;
-            var catalogs = await provider.GetAsync(ct);
+            var catalogs = await provider.GetAsync(ct, positionMappingMovements);
             LoadedCatalogs = catalogs;
             return catalogs;
         }

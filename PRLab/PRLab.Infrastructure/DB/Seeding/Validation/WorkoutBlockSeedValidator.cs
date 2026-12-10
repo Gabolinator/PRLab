@@ -73,6 +73,17 @@ public static class WorkoutBlockSeedValidator
                 throw new InvalidOperationException(
                     $"Block '{seedDto.Name}' has segment with invalid sequence '{segmentDto.Sequence}'. Sequence must be greater than zero.");
             }
+
+            foreach (var step in segmentDto.Steps)
+            {
+                var overrides = step.Prescription?.ExecutionOverrides ?? [];
+                if (overrides.Any(item => item.ExerciseStepSequence <= 0 || item.ExecutionDetails is null) ||
+                    overrides.DistinctBy(item => item.ExerciseStepSequence).Count() != overrides.Count)
+                {
+                    throw new InvalidOperationException(
+                        $"Execution overrides on workout step {step.Sequence} require unique positive exercise step sequences and execution details.");
+                }
+            }
         }
 
         var duplicateSequences = seedDto.Segments

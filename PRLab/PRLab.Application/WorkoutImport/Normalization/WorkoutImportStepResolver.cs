@@ -32,6 +32,7 @@ internal static class WorkoutImportStepResolver
             var column = interpretation?.Source.ColumnIndex;
             var equipment = ResolveEquipment(interpretation?.SemanticItems ?? []);
             var techniques = interpretation?.SemanticItems.OfType<WorkoutTechniqueSemantic>().ToArray() ?? [];
+            var executionCues = interpretation?.SemanticItems.OfType<WorkoutExecutionCueSemantic>().ToArray() ?? [];
             var position = (column ?? associated.FirstOrDefault()?.Draft.SourceColumnIndex ?? 0, exercise.SourceOffset ?? 0);
             foreach (var step in ResolveExerciseSteps(row, exercise, associated, fragments, consumed))
             {
@@ -39,7 +40,17 @@ internal static class WorkoutImportStepResolver
                     ? (position.Item1, offset)
                     : position;
                 steps.Add(new PositionedStep(
-                    step with { EquipmentConfigurations = equipment, TechniqueRequirements = techniques },
+                    step with
+                    {
+                        EquipmentConfigurations = equipment,
+                        TechniqueRequirements = techniques,
+                        Execution = executionCues.Length == 0
+                            ? step.Execution
+                            : (step.Execution ?? new WorkoutExecutionImportDraft()) with
+                            {
+                                Cues = ResolveExecutionCues((step.Execution?.Cues ?? []).Concat(executionCues))
+                            }
+                    },
                     stepPosition));
             }
         }
@@ -54,6 +65,18 @@ internal static class WorkoutImportStepResolver
         return steps
             .OrderBy(entry => entry.Position)
             .Select(entry => entry.Step)
+            .ToArray();
+    }
+
+    private static WorkoutExecutionCueSemantic[] ResolveExecutionCues(IEnumerable<WorkoutExecutionCueSemantic> cues)
+    {
+        var sources = cues.ToArray();
+        var phases = sources
+            .OfType<WorkoutDynamicExecutionSemantic>()
+            .DistinctBy(cue => (cue.Phase, cue.Scope, cue.Intent, cue.DurationSeconds, cue.HasExplicitDuration));
+        return phases
+            .Cast<WorkoutExecutionCueSemantic>()
+            .Concat(sources.OfType<WorkoutStationaryExecutionSemantic>())
             .ToArray();
     }
 
@@ -184,6 +207,12 @@ internal static class WorkoutImportStepResolver
             var rate = step?.Rate ?? sharedRate;
             var pause = step?.Execution?.Pause ?? sharedPause;
             var hold = step?.Execution?.Hold ?? sharedHold;
+            var execution = step?.Execution;
+            if (pause is not null || hold is not null)
+            {
+                execution = (execution ?? new WorkoutExecutionImportDraft()) with { Pause = pause, Hold = hold };
+            }
+
             var cadence = step?.Cadence;
             if (selfPaced)
             {
@@ -263,7 +292,7 @@ internal static class WorkoutImportStepResolver
                 Rest = step?.Rest,
                 Partition = partition,
                 Cadence = cadence,
-                Execution = WorkoutExecutionImportDraft.Create(hold, pause),
+                Execution = execution,
                 Rate = rate,
                 Order = step?.Order,
                 Attributes = exercise.Attributes,

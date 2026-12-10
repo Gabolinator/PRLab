@@ -9,6 +9,9 @@ namespace PRLab.Domain.Model.Value.WorkoutValue;
 
 public sealed record WorkoutBlockSegmentStep
 {
+    private WorkoutStepPrescription? prescription;
+    private List<RepExecutionOverride> executionOverrides = [];
+
     public WorkoutBlockSegmentStepId Id { get; init; }
 
     public WorkoutBlockSegmentId SegmentId { get; init; }
@@ -19,7 +22,15 @@ public sealed record WorkoutBlockSegmentStep
 
     public WorkoutStepKind StepKind { get; init; }
 
-    public WorkoutStepPrescription? Prescription { get; init; }
+    public WorkoutStepPrescription? Prescription
+    {
+        get => executionOverrides.Count == 0 ? prescription : prescription?.WithExecutionOverrides(executionOverrides);
+        init
+        {
+            executionOverrides = value?.ExecutionOverrides.ToList() ?? [];
+            prescription = executionOverrides.Count == 0 ? value : value?.WithExecutionOverrides([]);
+        }
+    }
 
     public int Sequence { get; init; }
 
@@ -86,6 +97,11 @@ public sealed record WorkoutBlockSegmentStep
         if (prescription?.EquipmentConfigurationOverrides.Count > 0)
         {
             PRLab.Domain.Policies.ExerciseEquipmentResolver.Resolve(exercise, prescription.EquipmentConfigurationOverrides);
+        }
+
+        if (prescription?.ExecutionOverrides.Count > 0)
+        {
+            PRLab.Domain.Policies.ExerciseExecutionResolver.Validate(exercise, prescription.ExecutionOverrides);
         }
     
         return new WorkoutBlockSegmentStep(

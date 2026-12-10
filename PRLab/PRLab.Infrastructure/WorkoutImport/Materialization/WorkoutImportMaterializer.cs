@@ -7,8 +7,11 @@ using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.WorkoutStructure;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
+using PRLab.Domain.Model.Value.Prescription.Work;
+using PRLab.Domain.Policies;
 using PRLab.Domain.Utilities.Interface;
 using PRLab.Application.WorkoutImport.Model.Semantic;
+using PRLab.Application.WorkoutImport.Model.Profile;
 using PRLab.Infrastructure.WorkoutImport.Materialization.Factories;
 
 namespace PRLab.Infrastructure.WorkoutImport.Materialization;
@@ -318,6 +321,14 @@ public sealed class WorkoutImportMaterializer(
             }
         }
 
+        foreach (var step in resolvedSteps.Where(step => step.Execution is not null))
+        {
+            if (step.ExerciseId is { } id && exercises.TryGetValue(id, out var exercise))
+            {
+                LogExecutionPlan(step, exercise, catalogs);
+            }
+        }
+
         string Describe(PRLab.Domain.Model.Value.EquipmentConfiguration configuration)
         {
             var name = equipmentNames.GetValueOrDefault(configuration.EquipmentId, configuration.EquipmentId.ToString());
@@ -331,6 +342,71 @@ public sealed class WorkoutImportMaterializer(
                 configuration.Usage?.ToString()
             };
             return string.Join(" ", parts.OfType<string>());
+        }
+    }
+
+    private void LogExecutionPlan(WorkoutStepImportDraft draft, Exercise exercise, WorkoutImportCatalogs catalogs)
+    {
+        try
+        {
+            var overrides = WorkoutImportExecutionMapper.Resolve(draft, exercise, catalogs);
+            var executionOverride = overrides.SingleOrDefault();
+            var target = WorkoutImportExecutionMapper.ResolveExerciseStep(exercise, draft.Execution?.TargetExerciseStepId);
+            var effective = ExerciseExecutionResolver.Resolve(target, executionOverride);
+            logger.Log(nameof(WorkoutImportMaterializer),
+                $"{exercise.Name} execution plan · Catalog [{Describe(target.ExecutionDetails, target.Movement)}] " +
+                $"· Workout [{Describe(executionOverride?.ExecutionDetails, target.Movement)}] " +
+                $"· Effective [{Describe(effective, target.Movement)}]" +
+                (executionOverride is null ? " · Satisfied by intrinsic exercise execution" : string.Empty));
+
+            foreach (var cue in draft.Execution!.Cues.OfType<WorkoutStationaryExecutionSemantic>())
+            {
+                var positionId = WorkoutImportExecutionMapper.ResolvePosition(target.Movement, cue.Position, cue.Intent, catalogs);
+                var position = target.Movement?.GetExecutionPosition(positionId)?.Name;
+                var selector = WorkoutStationaryExecutionQualifier.SelectsDefaultPosition(cue.Position) ? "Movement default" : cue.Position;
+                var duration = cue.DurationSeconds is { } seconds
+                    ? $"{(cue.HasExplicitDuration ? "Explicit duration" : "Profile duration")} {seconds} s"
+                    : "Duration unspecified";
+                logger.Log(nameof(WorkoutImportMaterializer),
+                    $"{cue.Origin.Source.Reference} · {cue.Origin.Source.Text} · {selector} → {position} · {duration}");
+            }
+        }
+        catch (WorkoutImportMaterializationException exception)
+        {
+            logger.LogWarning(nameof(WorkoutImportMaterializer), exception.Message);
+        }
+    }
+
+    private static string Describe(RepExecutionDetails? details, Movement? movement)
+    {
+        if (details is null || details.IsEmpty())
+        {
+            return "None";
+        }
+
+        var parts = new List<string>();
+        AddPhase("Eccentric", details.Eccentric);
+        AddPhase("Concentric", details.Concentric);
+        foreach (var position in details.PositionExecutions)
+        {
+            var name = movement?.GetExecutionPosition(position.PositionId)?.Name ?? position.PositionId.ToString();
+            var duration = position.DurationSeconds is { } seconds ? $" {seconds} s" : string.Empty;
+            parts.Add($"{name} {position.Intent}{duration}");
+        }
+        if (details.Intent is { } intent)
+        {
+            parts.Add(intent);
+        }
+
+        return string.Join(", ", parts);
+
+        void AddPhase(string name, RepPhaseExecutionDetails? phase)
+        {
+            if (phase is not null)
+            {
+                var duration = phase.DurationSeconds is { } seconds ? $" {seconds} s" : string.Empty;
+                parts.Add($"{name} {phase.Intent}{duration}".TrimEnd());
+            }
         }
     }
 }

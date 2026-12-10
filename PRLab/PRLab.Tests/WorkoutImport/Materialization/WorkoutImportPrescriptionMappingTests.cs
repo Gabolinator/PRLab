@@ -286,6 +286,7 @@ public sealed class WorkoutImportPrescriptionMappingTests
 
         var step = Assert.Single(MaterializeRow(exercise, draft));
         Assert.Same(exercise, step.Exercise);
+        Assert.Empty(step.Prescription!.ExecutionOverrides);
         var exerciseStep = Assert.Single(exercise.Steps);
         Assert.Equal(execution, exerciseStep.ExecutionDetails);
         Assert.Equal(hold ? 5 : (int?)null, Assert.Single(exerciseStep.ExecutionDetails.PositionExecutions).DurationSeconds);
@@ -307,13 +308,12 @@ public sealed class WorkoutImportPrescriptionMappingTests
     }
 
     [Fact]
-    public async Task UnsupportedPauseQuantityAndEquipmentRelationAreReportedWithoutCatalogMutation()
+    public async Task UnsupportedQuantityAndEquipmentRelationAreReportedWithoutCatalogMutation()
     {
         var exercise = Exercise.NewBuiltIn("Double Dumbbell Shoulder Press", "Two dumbbells");
         var step = CreateStep(exercise, 45) with
         {
             Load = Load(15),
-            Execution = WorkoutExecutionImportDraft.Create(null, new WorkoutPauseImportDraft { Position = WorkoutPausePosition.Top }),
             Attributes =
             [
                 Attribute(WorkoutImportAttributeType.Equipment, "Dumbbell"),
@@ -336,7 +336,6 @@ public sealed class WorkoutImportPrescriptionMappingTests
 
         var issue = Assert.Single(result.Issues);
         Assert.Equal(WorkoutImportMaterializationIssueCode.NotImplemented, issue.Code);
-        Assert.Contains("pause at Top", issue.Message);
         Assert.Contains("EquipmentQuantity = 2", issue.Message);
         Assert.Contains("Medicine Ball", issue.Message);
         Assert.Contains("EquipmentRelation = On", issue.Message);
@@ -346,13 +345,11 @@ public sealed class WorkoutImportPrescriptionMappingTests
     }
 
     [Fact]
-    public void ReportsUnmappedPerRepHoldAndBoxHeight()
+    public void ReportsUnmappedBoxHeight()
     {
         var exercise = Exercise.NewBuiltIn("Dragon Squat", "Squat");
         var step = CreateStep(exercise, 5) with
         {
-            Execution = WorkoutExecutionImportDraft.Create(
-                new WorkoutHoldImportDraft { DurationSeconds = 5, Scope = WorkoutExecutionScope.Rep }, null),
             Attributes =
             [
                 Attribute(WorkoutImportAttributeType.Equipment, "Plyometric Box"),
@@ -362,7 +359,6 @@ public sealed class WorkoutImportPrescriptionMappingTests
         };
 
         var issue = Assert.Throws<WorkoutImportMaterializationException>(() => MaterializeRow(exercise, step));
-        Assert.Contains("5s hold (Rep scope)", issue.Message);
         Assert.Contains("EquipmentHeight = 61", issue.Message);
         Assert.Contains("EquipmentUnit = cm", issue.Message);
     }

@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
 using PRLab.Domain.Model.Value.Identifier;
 
@@ -14,7 +15,14 @@ public sealed record RepPositionExecutionDetails
     public static RepPositionExecutionDetails New(
         MovementExecutionPositionId positionId,
         RepPositionExecutionIntent intent,
-        int? durationSeconds = null)
+        int? durationSeconds = null) =>
+        new(positionId, intent, durationSeconds);
+
+    [JsonConstructor]
+    private RepPositionExecutionDetails(
+        MovementExecutionPositionId positionId,
+        RepPositionExecutionIntent intent,
+        int? durationSeconds)
     {
         DomainGuard.NotEmptyId(positionId.Value, nameof(positionId));
         if (!System.Enum.IsDefined(intent))
@@ -27,7 +35,9 @@ public sealed record RepPositionExecutionDetails
             throw new ArgumentOutOfRangeException(nameof(durationSeconds), "Stationary execution requires a positive duration when specified.");
         }
 
-        return new RepPositionExecutionDetails { PositionId = positionId, Intent = intent, DurationSeconds = durationSeconds };
+        PositionId = positionId;
+        Intent = intent;
+        DurationSeconds = durationSeconds;
     }
 
     internal RepPositionExecutionDetails Copy() => this with { };

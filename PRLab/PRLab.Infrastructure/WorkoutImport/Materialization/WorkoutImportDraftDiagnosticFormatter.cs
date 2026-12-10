@@ -300,6 +300,11 @@ public static class WorkoutImportDraftDiagnosticFormatter
             AppendLine(message, indent, WorkoutImportSemanticLog.FormatHold(hold));
         }
 
+        foreach (var cue in step.Execution?.Cues ?? [])
+        {
+            AppendLine(message, indent, $"{cue.Origin.Source.Text} · {WorkoutImportSemanticLog.DescribeSemanticItem(cue)}");
+        }
+
         foreach (var equipment in step.EquipmentConfigurations)
         {
             var quantity = equipment.Quantity is { } count ? $"quantity {count}" : null;

@@ -6,6 +6,7 @@ using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Interfaces;
 using PRLab.Domain.Utilities.Interface;
 using PRLab.Application.WorkoutImport.Model.Profile;
+using PRLab.Domain.Model.Value.Prescription.Work;
 
 namespace PRLab.Infrastructure.WorkoutImport.Profile;
 
@@ -58,8 +59,47 @@ public sealed class JsonWorkoutImportProfileProvider(
             }
         }
 
+        ValidateExecution(profile);
+
         logger.Log(nameof(JsonWorkoutImportProfileProvider), $"Found  workout import profile: {profile.Name}");
         return profile;
+    }
+
+    private static void ValidateExecution(WorkoutImportProfile profile)
+    {
+        var execution = profile.Execution;
+        if (execution?.DynamicQualifiers is null || execution.StationaryQualifiers is null ||
+            execution.PositionMappings is null ||
+            execution.DynamicQualifiers.Any(item => string.IsNullOrWhiteSpace(item.Key) || item.Value is null ||
+                !Enum.IsDefined(item.Value.Phase)) ||
+            execution.StationaryQualifiers.Any(item => string.IsNullOrWhiteSpace(item.Key) || item.Value is null ||
+                !Enum.IsDefined(item.Value.Intent) || item.Value.DurationSeconds is <= 0 ||
+                item.Value.Position is not null && string.IsNullOrWhiteSpace(item.Value.Position)) ||
+            execution.PositionMappings.Any(item => string.IsNullOrWhiteSpace(item.Key) || item.Value is null ||
+                item.Value.Any(position => string.IsNullOrWhiteSpace(position.Key) || string.IsNullOrWhiteSpace(position.Value))))
+        {
+            throw new WorkoutImportInterpretationException($"Workout import profile '{profile.Name}' has invalid execution configuration.");
+        }
+
+        foreach (var (phrase, qualifier) in execution.DynamicQualifiers)
+        {
+            try
+            {
+                RepPhaseExecutionDetails.New(qualifier.Intent, qualifier.DurationSeconds);
+            }
+            catch (ArgumentException exception)
+            {
+                throw new WorkoutImportInterpretationException(
+                    $"Workout import profile '{profile.Name}' has an invalid dynamic execution qualifier '{phrase}'.",
+                    exception);
+            }
+        }
+
+        var phrases = execution.DynamicQualifiers.Keys.Concat(execution.StationaryQualifiers.Keys).ToArray();
+        if (phrases.DistinctBy(PRLab.Domain.Utilities.FormatingUtilities.NormalizeNameKey).Count() != phrases.Length)
+        {
+            throw new WorkoutImportInterpretationException($"Workout import profile '{profile.Name}' has duplicate execution qualifier phrases.");
+        }
     }
 
     private static async Task<WorkoutImportProfile> ReadProfileAsync(

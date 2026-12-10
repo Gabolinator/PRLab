@@ -6,11 +6,17 @@ using PRLab.Application.WorkoutImport.Model.Reference;
 using PRLab.Application.WorkoutImport.Model.Semantic;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Infrastructure.WorkoutImport.Interpretation.Matching;
+using PRLab.Infrastructure.WorkoutImport.Interpretation.Parsing;
+using PRLab.Application.WorkoutImport.Exceptions;
 
 namespace PRLab.Infrastructure.WorkoutImport.Interpretation.Recognition;
 
 internal sealed class WorkoutSetupRecognizer(WorkoutImportProfile profile)
 {
+    private static readonly Regex executionDuration = new(
+        @"\G[^\S\r\n]+(?<duration>[0-9]+)\s*" + WorkoutPrescriptionSyntax.DurationUnit + WorkoutTextMatching.WordEnd,
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
     private static readonly Regex heightPattern = new(
         @"(?<![\p{L}\p{N}_.-])(?<height>[0-9]+(?:\.[0-9]+)?)\s*cm(?![\p{L}\p{N}_/])",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -66,20 +72,88 @@ internal sealed class WorkoutSetupRecognizer(WorkoutImportProfile profile)
         WorkoutSemanticSource source,
         WorkoutExerciseSemanticTarget target)
     {
-        foreach (var (match, quality) in FindAliases(source.Text, profile.Aliases.MovementQualityCues))
+        foreach (var cue in FindExecutionCues(source, target))
         {
-            yield return new WorkoutMovementQualitySemantic(CreateOrigin(source, target, match), quality);
-        }
-
-        foreach (var match in FindPhrases(source.Text, profile.Aliases.UnpositionedPauses))
-        {
-            yield return new WorkoutPauseSemantic(CreateOrigin(source, target, match), null);
+            yield return cue;
         }
 
         foreach (var match in FindPhrases(source.Text, profile.Aliases.SelfPaced))
         {
             yield return new WorkoutSelfPacedSemantic(CreateOrigin(source, target, match));
         }
+    }
+
+    public IEnumerable<WorkoutExecutionCueSemantic> FindExecutionCues(
+        WorkoutSemanticSource source,
+        WorkoutExerciseSemanticTarget target)
+    {
+        var candidates = FindExecutionCandidates(source, target)
+            .OrderByDescending(cue => cue.Origin.Source.Length)
+            .ThenBy(cue => cue.Origin.Source.Offset);
+        var selected = new List<WorkoutExecutionCueSemantic>();
+        foreach (var cue in candidates)
+        {
+            var span = cue.Origin.Source;
+            if (selected.Any(item => item.Origin.Source.Offset < span.Offset + span.Length &&
+                span.Offset < item.Origin.Source.Offset + item.Origin.Source.Length))
+            {
+                continue;
+            }
+
+            selected.Add(cue);
+        }
+
+        return selected.OrderBy(cue => cue.Origin.Source.Offset);
+    }
+
+    private IEnumerable<WorkoutExecutionCueSemantic> FindExecutionCandidates(
+        WorkoutSemanticSource source,
+        WorkoutExerciseSemanticTarget target)
+    {
+        foreach (var (match, qualifier) in FindAliases(source.Text, profile.Execution.DynamicQualifiers))
+        {
+            var (origin, seconds) = ReadExecutionDuration(source, target, match);
+            yield return new WorkoutDynamicExecutionSemantic(
+                origin,
+                WorkoutExecutionScope.Rep,
+                qualifier.Phase,
+                qualifier.Intent,
+                seconds ?? qualifier.DurationSeconds,
+                seconds.HasValue);
+        }
+
+        foreach (var (match, qualifier) in FindAliases(source.Text, profile.Execution.StationaryQualifiers))
+        {
+            var (origin, seconds) = ReadExecutionDuration(source, target, match);
+            yield return new WorkoutStationaryExecutionSemantic(
+                origin,
+                WorkoutExecutionScope.Rep,
+                qualifier.Intent,
+                qualifier.Position,
+                seconds ?? qualifier.DurationSeconds,
+                seconds.HasValue);
+        }
+    }
+
+    private static (WorkoutSemanticOrigin Origin, int? Seconds) ReadExecutionDuration(
+        WorkoutSemanticSource source,
+        WorkoutExerciseSemanticTarget target,
+        Match phrase)
+    {
+        var origin = CreateOrigin(source, target, phrase);
+        var duration = executionDuration.Match(source.Text, phrase.Index + phrase.Length);
+        if (!duration.Success)
+        {
+            return (origin, null);
+        }
+
+        if (!WorkoutPrescriptionSyntax.TryReadSeconds(duration, out var seconds))
+        {
+            throw new WorkoutImportInterpretationException(
+                $"Execution duration '{duration.Value.Trim()}' at {source.Reference} is out of range.");
+        }
+
+        return (origin with { Source = origin.Source with { Text = phrase.Value + duration.Value } }, seconds);
     }
 
     public IReadOnlyList<WorkoutImportSemanticItem> RecognizeBlockHeading(WorkoutSemanticSource source)

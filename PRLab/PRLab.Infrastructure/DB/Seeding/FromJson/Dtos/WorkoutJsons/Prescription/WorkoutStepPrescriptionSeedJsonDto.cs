@@ -2,6 +2,7 @@ using PRLab.Application.Models.DB.Seeding.Catalog;
 using ExerciseEntity = PRLab.Domain.Model.Entity.Exercise;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Prescription.Workout;
+using PRLab.Infrastructure.DB.Seeding.FromJson.Dtos.Exercise;
 
 namespace PRLab.Infrastructure.DB.Seeding.FromJson.Dtos.WorkoutJsons.Prescription;
 
@@ -26,6 +27,8 @@ public sealed record WorkoutStepPrescriptionSeedJsonDto
     public string? Notes { get; init; }
 
     public IReadOnlyList<EquipmentConfigurationSeedJsonDto>? EquipmentConfigurationOverrides { get; init; }
+
+    public IReadOnlyList<WorkoutExecutionOverrideSeedJsonDto>? ExecutionOverrides { get; init; }
 
     public static WorkoutStepPrescriptionSeedJsonDto? FromPrescription(
         WorkoutStepPrescription? prescription,
@@ -59,7 +62,17 @@ public sealed record WorkoutStepPrescriptionSeedJsonDto
                             ?? throw new InvalidOperationException($"Cannot export equipment override for missing exercise step '{id}'.")
                         : null
                 }).ToArray(),
+            ExecutionOverrides = prescription.ExecutionOverrides.Count == 0
+                ? null
+                : prescription.ExecutionOverrides.Select(item => new WorkoutExecutionOverrideSeedJsonDto(
+                    exercise?.Steps.SingleOrDefault(step => step.Id == item.ExerciseStepId)?.Sequence
+                        ?? throw new InvalidOperationException($"Cannot export execution override for missing exercise step '{item.ExerciseStepId}'."),
+                    RepExecutionDetailsSeedJsonDto.FromRepExecutionDetails(item.ExecutionDetails))).ToArray(),
             Notes = prescription.Notes
         };
     }
 }
+
+public sealed record WorkoutExecutionOverrideSeedJsonDto(
+    int ExerciseStepSequence,
+    RepExecutionDetailsSeedJsonDto ExecutionDetails);

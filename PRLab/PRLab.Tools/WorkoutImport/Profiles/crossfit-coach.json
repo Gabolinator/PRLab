@@ -28,15 +28,25 @@
       ]
     }
   ],
+  "Execution": {
+    "DynamicQualifiers": {
+      "speed": { "Phase": "Concentric", "Intent": "Explosive" },
+      "max speed up": { "Phase": "Concentric", "Intent": "Explosive" }
+    },
+    "StationaryQualifiers": {
+      "paused": { "Intent": "Pause", "Position": "Default", "DurationSeconds": 1 },
+      "paused top": { "Intent": "Pause", "Position": "Top", "DurationSeconds": 1 },
+      "paused bottom": { "Intent": "Pause", "Position": "Bottom", "DurationSeconds": 1 }
+    },
+    "PositionMappings": {
+      "Dumbbell Shoulder Press": { "Top": "Overhead Lockout", "Bottom": "Shoulder Level" },
+      "Bench Press": { "Top": "Lockout", "Bottom": "Chest" },
+      "Back Squat": { "Top": "Standing" },
+      "Pull Up": { "Bottom": "Dead Hang" }
+    }
+  },
   "Aliases": {
-    "MovementQualityCues": {
-      "max speed up": "Speed"
-    },
-    "UnpositionedPauses": ["paused"],
     "SelfPaced": ["eigene zeit", "own time"],
-    "PausePositions": {
-      "paused top": "Top"
-    },
     "Exercises": {
       "Alternating Dumbbell Devil Press": ["alternating dumbbell devil presses"],
       "Assault Bike": ["AB", "calab", "cal assault bike"],
@@ -142,24 +152,6 @@
           {
             "Type": "EquipmentQuantity",
             "Value": "2"
-          }
-        ]
-      },
-      "speed": {
-        "MatchMode": "LeadingQualifier",
-        "Assignments": [
-          {
-            "Type": "MovementQuality",
-            "Value": "Speed"
-          }
-        ]
-      },
-      "paused": {
-        "MatchMode": "LeadingQualifier",
-        "Assignments": [
-          {
-            "Type": "MovementQuality",
-            "Value": "Paused"
           }
         ]
       },

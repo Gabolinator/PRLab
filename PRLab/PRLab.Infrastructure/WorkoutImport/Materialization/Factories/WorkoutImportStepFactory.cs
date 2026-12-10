@@ -104,7 +104,9 @@ internal sealed class WorkoutImportStepFactory(
 
         WorkoutImportExerciseConfiguration.Validate(draftStep, exercise, catalogs.Equipment);
         var equipment = WorkoutImportEquipmentMapper.Resolve(draftStep, exercise, catalogs.Equipment);
-        var prescription = WorkoutImportStepPrescriptionFactory.CreateWorkoutStepPrescriptionFromDraft(draftStep, segment.Intent.WorkIntent, equipment);
+        var execution = WorkoutImportExecutionMapper.Resolve(draftStep, exercise, catalogs);
+        var prescription = WorkoutImportStepPrescriptionFactory.CreateWorkoutStepPrescriptionFromDraft(
+            draftStep, segment.Intent.WorkIntent, equipment, execution);
         if (draftStep.Cadence?.Type.HasFlag(WorkoutCadenceType.SelfPaced) == true)
         {
             var warning = new WorkoutImportMaterializationIssue(

@@ -5,6 +5,10 @@ using PRLab.Domain.Utilities.Interface;
 using PRLab.Domain.Model.Entity;
 using PRLab.Application.WorkoutImport.Context;
 using PRLab.Application.WorkoutImport.Model.Reference;
+using PRLab.Application.WorkoutImport.Exceptions;
+using PRLab.Application.WorkoutImport.Model.Profile;
+using PRLab.Domain.Model.Value.Identifier;
+using PRLab.Domain.Utilities;
 
 namespace PRLab.Infrastructure.WorkoutImport.Context;
 
@@ -26,7 +30,7 @@ public sealed class WorkoutImportContextFactory(
         var userId =
             currentUserService.GetRequiredUserId();
 
-        var catalogs = await catalogProvider.GetAsync(ct);
+        var catalogs = await catalogProvider.GetAsync(ct, profile.Execution.PositionMappings.Keys.ToArray());
 
         var exercises = catalogs.Exercises.GetAll();
         var equipment = catalogs.Equipment.GetAll();
@@ -55,8 +59,42 @@ public sealed class WorkoutImportContextFactory(
             Profile = profile,
             Exercises = exerciseReferences,
             Equipment = equipmentReferences,
-            Catalogs = catalogs
+            Catalogs = profile.Execution.PositionMappings.Count == 0
+                ? catalogs
+                : catalogs with { ExecutionPositions = ResolveExecutionPositions(profile.Execution, catalogs.PositionMappingMovements) }
         };
+    }
+
+    private static IReadOnlyDictionary<(MovementId, string), MovementExecutionPositionId> ResolveExecutionPositions(
+        WorkoutImportExecutionProfile execution,
+        IReadOnlyList<Movement> catalogMovements)
+    {
+        var movements = catalogMovements.ToLookup(movement => movement.NameKey);
+        var positions = new Dictionary<(MovementId, string), MovementExecutionPositionId>();
+        foreach (var (movementName, selectors) in execution.PositionMappings)
+        {
+            var candidates = movements[FormatingUtilities.NormalizeNameKey(movementName)].ToArray();
+            if (candidates is not [var movement])
+            {
+                throw new WorkoutImportInterpretationException(
+                    $"Execution position mappings require a unique catalog movement named '{movementName}'.");
+            }
+
+            foreach (var (selector, name) in selectors)
+            {
+                var matches = movement.ExecutionPositions
+                    .Where(position => position.NameKey == FormatingUtilities.NormalizeNameKey(name))
+                    .ToArray();
+                if (matches is not [var position] ||
+                    !positions.TryAdd((movement.Id, FormatingUtilities.NormalizeNameKey(selector)), position.Id))
+                {
+                    throw new WorkoutImportInterpretationException(
+                        $"Invalid or ambiguous execution position mapping '{selector}' to '{name}' on '{movementName}'.");
+                }
+            }
+        }
+
+        return positions;
     }
     
     private static WorkoutImportExerciseReference CreateExerciseReference(Exercise exercise)

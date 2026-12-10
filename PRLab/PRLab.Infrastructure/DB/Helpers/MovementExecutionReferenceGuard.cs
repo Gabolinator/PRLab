@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
+using PRLab.Domain.Model.Value.Prescription.Workout;
+using PRLab.Domain.Model.Value.WorkoutValue;
 using PRLab.Infrastructure.DB.Context;
 
 namespace PRLab.Infrastructure.DB.Helpers;
@@ -21,10 +23,16 @@ internal static class MovementExecutionReferenceGuard
         }
 
         var ids = changedPositions.Keys.ToArray();
-        var references = await db.Set<ExerciseSteps>().AsNoTracking()
+        var intrinsic = db.Set<ExerciseSteps>().AsNoTracking()
             .SelectMany(step => step.ExecutionDetails.PositionExecutions)
             .Where(execution => ids.Contains(execution.PositionId))
-            .Select(execution => new { execution.PositionId, execution.Intent })
+            .Select(execution => new { execution.PositionId, execution.Intent });
+        var overrides = db.Set<WorkoutBlockSegmentStep>().AsNoTracking()
+            .SelectMany(step => EF.Property<List<RepExecutionOverride>>(step, "executionOverrides"))
+            .SelectMany(item => item.ExecutionDetails.PositionExecutions)
+            .Where(execution => ids.Contains(execution.PositionId))
+            .Select(execution => new { execution.PositionId, execution.Intent });
+        var references = await intrinsic.Concat(overrides)
             .Distinct()
             .ToArrayAsync(ct);
         foreach (var reference in references)
@@ -36,7 +44,7 @@ internal static class MovementExecutionReferenceGuard
             if (entry.State == EntityState.Deleted || !supported)
             {
                 throw new InvalidOperationException(
-                    $"Position '{entry.Entity.Name}' on movement '{movement.Name}' is referenced by an exercise prescribing {reference.Intent}.");
+                    $"Position '{entry.Entity.Name}' on movement '{movement.Name}' is referenced by an exercise or workout prescribing {reference.Intent}.");
             }
         }
     }

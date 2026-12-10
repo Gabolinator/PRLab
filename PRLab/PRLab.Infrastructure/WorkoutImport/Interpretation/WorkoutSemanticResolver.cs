@@ -90,14 +90,6 @@ internal static class WorkoutSemanticResolver
 
     private static IEnumerable<WorkoutImportAttributeAssignment> ResolveAttributes(WorkoutImportSemanticItem item)
     {
-        if (item is WorkoutPauseSemantic pause)
-        {
-            var quality = CreateAttribute(WorkoutImportAttributeType.MovementQuality, "Paused");
-            return pause.Position is { } position
-                ? [quality, CreateAttribute(WorkoutImportAttributeType.PausePosition, position.ToString())]
-                : [quality];
-        }
-
         if (item is WorkoutEquipmentSemantic equipment)
         {
             return ResolveEquipment(equipment);

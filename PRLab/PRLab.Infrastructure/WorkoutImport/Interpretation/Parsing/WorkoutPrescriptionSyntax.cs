@@ -8,7 +8,8 @@ namespace PRLab.Infrastructure.WorkoutImport.Interpretation.Parsing;
 
 internal static class WorkoutPrescriptionSyntax
 {
-    public const string Duration = @"(?<duration>[1-9][0-9]*)\s*(?<unit>s|sec(?:ond)?s?|m|min(?:ute)?s?|['′])";
+    public const string DurationUnit = @"(?<unit>s|sec(?:ond)?s?|m|min(?:ute)?s?|['′])";
+    public const string Duration = @"(?<duration>[1-9][0-9]*)\s*" + DurationUnit;
 
     private static readonly Regex restPattern = CreatePattern(
         @"(?:rest\s+" + Duration + @"(?<minimum>\+)?" + "|" + Duration + @"(?<minimum>\+)?\s+rest)");

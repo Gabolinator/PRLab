@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
 
 namespace PRLab.Domain.Model.Value.Prescription.Work;
@@ -9,7 +10,11 @@ public sealed record RepPhaseExecutionDetails
 
     private RepPhaseExecutionDetails() { }
 
-    public static RepPhaseExecutionDetails New(RepPhaseExecutionIntent? intent = null, int? durationSeconds = null)
+    public static RepPhaseExecutionDetails New(RepPhaseExecutionIntent? intent = null, int? durationSeconds = null) =>
+        new(intent, durationSeconds);
+
+    [JsonConstructor]
+    private RepPhaseExecutionDetails(RepPhaseExecutionIntent? intent, int? durationSeconds)
     {
         if (intent is { } value && !System.Enum.IsDefined(value))
         {
@@ -26,7 +31,8 @@ public sealed record RepPhaseExecutionDetails
             throw new ArgumentException("A dynamic phase requires an intent or duration.");
         }
 
-        return new RepPhaseExecutionDetails { Intent = intent, DurationSeconds = durationSeconds };
+        Intent = intent;
+        DurationSeconds = durationSeconds;
     }
 
     internal RepPhaseExecutionDetails Copy() => this with { };

@@ -82,7 +82,7 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
         semanticItems.AddRange(workWindows);
 
         var warnings = new List<WorkoutImportWarning>();
-        var exerciseTargets = GetExerciseTargets(exercise);
+        var exerciseTargets = GetExerciseTargets(exercise?.Fragments ?? []);
         RecognizeEquipment(equipmentInputs, exercise?.Input.Cell, detailsCell, exerciseTargets, semanticItems, warnings);
         RecognizeEquipmentHeights(equipmentInputs, exercise?.Input.Cell, detailsCell, exerciseTargets, semanticItems, warnings);
         if (exercise is not null && workWindows.Count > 0)
@@ -238,13 +238,24 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
         List<WorkoutImportSemanticItem> semanticItems)
     {
         var parts = new List<WorkoutImportExercisePart>();
-        var resolvedExerciseCount = fragments.Sum(fragment => fragment.Matches.Count(match => match.Part.ExerciseId.HasValue));
+        var targets = GetExerciseTargets(fragments);
+        var singleTarget = targets is [var resolvedTarget] ? resolvedTarget : null;
         foreach (var fragment in fragments)
         {
             var text = fragment.Input.Text;
             if (fragment.Matches.Count == 0)
             {
-                parts.Add(CreateUnresolvedPart(text));
+                var cues = singleTarget is null
+                    ? []
+                    : RecognizeStandaloneAttributes(fragment.Input.Cell, fragment.Input.Span, singleTarget);
+                if (cues.Count == 0)
+                {
+                    parts.Add(CreateUnresolvedPart(text));
+                }
+                else
+                {
+                    semanticItems.AddRange(cues);
+                }
                 continue;
             }
 
@@ -275,12 +286,15 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
 
                 semanticItems.AddRange(result.Items.Select(ResolveConfiguredEquipment));
 
+                var alias = source with { Text = match.Span.Read(text), Offset = exerciseOffset };
+                semanticItems.AddRange(setup.FindExecutionCues(alias, target));
+
                 if (fragment.Matches.Count == 1)
                 {
                     semanticItems.AddRange(RecognizeStandaloneAttributes(fragment.Input.Cell, fragment.Input.Span, target));
                 }
 
-                if (resolvedExerciseCount == 1 && detailsCell is not null && detailsCell != fragment.Input.Cell)
+                if (singleTarget is not null && detailsCell is not null && detailsCell != fragment.Input.Cell)
                 {
                     var detailsSpan = new TextSpan(0, detailsCell.Text.Length);
                     semanticItems.AddRange(RecognizeStandaloneAttributes(detailsCell, detailsSpan, target));
@@ -315,9 +329,7 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
         {
             var source = CreateSemanticSource(input);
             var standaloneItems =
-                attributes.FindPauses(source, target)
-                    .Cast<WorkoutImportSemanticItem>()
-                    .Concat(setup.FindExerciseCues(source, target))
+                setup.FindExerciseCues(source, target)
                     .OrderBy(item => item.Origin.Source.Offset)
                     .ThenByDescending(item => item.Origin.Source.Length);
             var previousEnd = input.Span.Start;
@@ -406,8 +418,8 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
         }
     }
 
-    private static IReadOnlyList<WorkoutExerciseSemanticTarget> GetExerciseTargets(RowExercise? exercise) =>
-        (exercise?.Fragments ?? [])
+    private static IReadOnlyList<WorkoutExerciseSemanticTarget> GetExerciseTargets(IReadOnlyList<ExerciseFragment> fragments) =>
+        fragments
             .SelectMany(fragment => fragment.Matches
                 .Where(match => match.Part.ExerciseId.HasValue)
                 .Select(match => new WorkoutExerciseSemanticTarget(

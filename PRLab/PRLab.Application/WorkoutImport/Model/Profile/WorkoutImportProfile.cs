@@ -20,6 +20,8 @@ public sealed class WorkoutImportProfile
     public WorkoutImportParsing Parsing { get; init; }
         = new();
 
+    public WorkoutImportExecutionProfile Execution { get; init; } = new();
+
     public WorkoutImportMappings Mappings { get; init; }
         = new();
 

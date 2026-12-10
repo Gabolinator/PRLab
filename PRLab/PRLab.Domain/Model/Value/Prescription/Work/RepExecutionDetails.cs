@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
 using PRLab.Domain.Model.Value.Identifier;
@@ -22,14 +23,19 @@ public sealed record RepExecutionDetails
         RepPhaseExecutionDetails? eccentric = null,
         RepPhaseExecutionDetails? concentric = null,
         IEnumerable<RepPositionExecutionDetails>? positionExecutions = null,
-        string? intent = null)
+        string? intent = null) =>
+        new(eccentric, concentric, positionExecutions?.ToArray(), intent);
+
+    [JsonConstructor]
+    private RepExecutionDetails(
+        RepPhaseExecutionDetails? eccentric,
+        RepPhaseExecutionDetails? concentric,
+        IReadOnlyCollection<RepPositionExecutionDetails>? positionExecutions,
+        string? intent)
     {
-        var details = new RepExecutionDetails
-        {
-            Eccentric = eccentric?.Copy(),
-            Concentric = concentric?.Copy(),
-            Intent = string.IsNullOrWhiteSpace(intent) ? null : intent.Trim()
-        };
+        Eccentric = eccentric?.Copy();
+        Concentric = concentric?.Copy();
+        Intent = string.IsNullOrWhiteSpace(intent) ? null : intent.Trim();
         var positions = new HashSet<MovementExecutionPositionId>();
         foreach (var execution in positionExecutions ?? [])
         {
@@ -39,10 +45,8 @@ public sealed record RepExecutionDetails
                 throw new ArgumentException($"Position '{execution.PositionId}' has more than one execution prescription.", nameof(positionExecutions));
             }
 
-            details.positionExecutions.Add(execution.Copy());
+            this.positionExecutions.Add(execution.Copy());
         }
-
-        return details;
     }
 
     public bool IsEmpty() =>

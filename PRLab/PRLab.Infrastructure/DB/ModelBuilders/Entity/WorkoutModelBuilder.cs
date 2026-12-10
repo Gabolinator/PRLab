@@ -338,6 +338,7 @@ public static class WorkoutModelBuilder
             step.OwnsOne(step => step.Prescription, prescription =>
             {
                 prescription.ToJson("Prescription");
+                prescription.Ignore(value => value.ExecutionOverrides);
                 prescription.OwnsMany(value => value.EquipmentConfigurationOverrides, equipmentOverride =>
                 {
                     equipmentOverride.Property(value => value.ExerciseStepId).HasConversion(
@@ -595,6 +596,7 @@ public static class WorkoutModelBuilder
 
                 prescription.Property(value => value.Notes);
             });
+            MapExecutionOverrides(step);
         });
     }
 
@@ -659,6 +661,55 @@ public static class WorkoutModelBuilder
                 })
                 .IsUnique();
         });
+    }
+
+    private static void MapExecutionOverrides(EntityTypeBuilder<WorkoutBlockSegmentStep> step)
+    {
+        step.Navigation(item => item.Prescription).HasField("prescription").UsePropertyAccessMode(PropertyAccessMode.Field);
+        step.OwnsMany<RepExecutionOverride>("executionOverrides", execution =>
+        {
+            execution.ToTable("WorkoutStepExecutionOverride");
+            execution.WithOwner().HasForeignKey("WorkoutStepId");
+            execution.HasKey("WorkoutStepId", nameof(RepExecutionOverride.ExerciseStepId));
+            execution.Property(value => value.ExerciseStepId).HasConversion(
+                id => id.Value, value => ExerciseStepsId.FromGuid(value));
+            execution.HasOne<ExerciseSteps>().WithMany()
+                .HasForeignKey(value => value.ExerciseStepId).OnDelete(DeleteBehavior.Restrict);
+            execution.OwnsOne(value => value.ExecutionDetails, details =>
+            {
+                details.WithOwner().HasForeignKey("WorkoutStepId", nameof(RepExecutionOverride.ExerciseStepId));
+                details.Property(value => value.Intent).HasMaxLength(500);
+                details.OwnsOne(value => value.Eccentric, phase =>
+                {
+                    phase.Property(value => value.Intent).HasConversion<string>().HasMaxLength(80);
+                });
+                details.OwnsOne(value => value.Concentric, phase =>
+                {
+                    phase.Property(value => value.Intent).HasConversion<string>().HasMaxLength(80);
+                });
+                details.OwnsMany(value => value.PositionExecutions, position =>
+                {
+                    position.ToTable("WorkoutStepPositionExecution", table =>
+                    {
+                        table.HasCheckConstraint("CK_WorkoutStepPositionExecution_Duration",
+                            "\"DurationSeconds\" IS NULL OR \"DurationSeconds\" > 0");
+                        table.HasCheckConstraint("CK_WorkoutStepPositionExecution_Intent",
+                            "\"Intent\" IN ('Pause', 'IsometricHold')");
+                    });
+                    position.WithOwner().HasForeignKey("WorkoutStepId", nameof(RepExecutionOverride.ExerciseStepId));
+                    position.HasKey("WorkoutStepId", nameof(RepExecutionOverride.ExerciseStepId), nameof(RepPositionExecutionDetails.PositionId));
+                    position.Property(value => value.PositionId).HasConversion(
+                        id => id.Value, value => MovementExecutionPositionId.FromGuid(value));
+                    position.Property(value => value.Intent).HasConversion<string>().HasMaxLength(32);
+                    position.HasOne<MovementExecutionPosition>().WithMany()
+                        .HasForeignKey(value => value.PositionId).OnDelete(DeleteBehavior.Restrict);
+                });
+                details.Navigation(value => value.PositionExecutions)
+                    .HasField("positionExecutions").UsePropertyAccessMode(PropertyAccessMode.Field);
+            });
+            execution.Navigation(value => value.ExecutionDetails).IsRequired();
+        });
+        step.Navigation("executionOverrides").UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 
     private static void MapAudit<TEntity>(

@@ -1,12 +1,10 @@
 using PRLab.Application.Models.DB.Seeding.Catalog;
 using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Model.Draft;
-using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Application.WorkoutImport.Model.Semantic;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Movement;
-using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Identifier;
 
@@ -29,16 +27,6 @@ internal static class WorkoutImportExerciseConfiguration
         EquipmentSeedCatalog equipmentCatalog)
     {
         var unsupported = new List<string>();
-        if (step.Execution?.Pause is { } pause && !HasIntrinsicPause(exercise, pause))
-        {
-            unsupported.Add(pause.Position is { } position ? $"pause at {position}" : "pause with unspecified position");
-        }
-
-        if (step.Execution?.Hold is { } hold && !HasIntrinsicHold(exercise, hold))
-        {
-            unsupported.Add($"{hold.DurationSeconds}s hold ({hold.Scope} scope)");
-        }
-
         foreach (var attribute in step.Attributes)
         {
             if (!IsRepresented(attribute, step, exercise, equipmentCatalog))
@@ -65,10 +53,6 @@ internal static class WorkoutImportExerciseConfiguration
             WorkoutImportAttributeType.AddedLoad => true,
             WorkoutImportAttributeType.DistanceUnit => step.Work?.TargetType == WorkTargetType.DistanceMeters,
             WorkoutImportAttributeType.Technique => true,
-            WorkoutImportAttributeType.MovementQuality when attribute.Value.Equals("Paused", StringComparison.OrdinalIgnoreCase) =>
-                step.Execution?.Pause is not null,
-            WorkoutImportAttributeType.PausePosition => step.Execution?.Pause?.Position?.ToString()
-                .Equals(attribute.Value, StringComparison.OrdinalIgnoreCase) == true,
             WorkoutImportAttributeType.Equipment or WorkoutImportAttributeType.EquipmentQuantity or
                 WorkoutImportAttributeType.EquipmentHeight or WorkoutImportAttributeType.EquipmentUnit or
                 WorkoutImportAttributeType.EquipmentRelation when step.EquipmentConfigurations.Count > 0 => true,
@@ -110,30 +94,4 @@ internal static class WorkoutImportExerciseConfiguration
             .GroupBy(requirement => requirement.GroupKey)
             .Any(group => group.All(requirement => requirement.EquipmentId == equipmentId)) == true);
 
-    private static bool HasIntrinsicPause(Exercise exercise, WorkoutPauseImportDraft pause) =>
-        pause.Scope is WorkoutExecutionScope.Exercise or WorkoutExecutionScope.Rep &&
-        SatisfiesPositionExecution(exercise, pause.Position, RepPositionExecutionIntent.Pause, pause.DurationSeconds);
-
-    private static bool HasIntrinsicHold(Exercise exercise, WorkoutHoldImportDraft hold) =>
-        hold.Scope == WorkoutExecutionScope.Rep &&
-        SatisfiesPositionExecution(exercise, hold.Position, RepPositionExecutionIntent.IsometricHold, hold.DurationSeconds);
-
-    private static bool SatisfiesPositionExecution(
-        Exercise exercise,
-        WorkoutPausePosition? position,
-        RepPositionExecutionIntent intent,
-        int? duration)
-    {
-        if (position is null || exercise.Steps.Count == 0)
-        {
-            return false;
-        }
-
-        var positionName = position.ToString();
-        return exercise.Steps.All(step => step.ExecutionDetails.PositionExecutions.Any(execution =>
-            execution.Intent == intent &&
-            (duration is null || execution.DurationSeconds == duration) &&
-            string.Equals(step.Movement?.GetExecutionPosition(execution.PositionId)?.Name,
-                positionName, StringComparison.OrdinalIgnoreCase)));
-    }
 }

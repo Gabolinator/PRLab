@@ -5,6 +5,8 @@ using PRLab.Application.WorkoutImport.Config;
 using PRLab.Domain.Model.Value.Enum.Equipment;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
+using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
+using PRLab.Application.WorkoutImport.Model.Profile;
 using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
@@ -90,12 +92,29 @@ public sealed class CoachExcelWorkoutImportTests
     public async Task ImportsSpeedSquatCuesAndPreservesTheOrderedLoadSeries()
     {
         const string details = "amrap40' | max speed up | paused | oly shoes | on med ball | 1x20-40-60-70-80 eigene zeit";
-        var draft = await ImportAsync("speed squat", details, null, [Reference("Squat", WorkTargetType.Repetitions)]);
+        var exercise = await WorkoutImportTestCatalogs.CreateExerciseWithTechnique("Back Squat", null);
+        var movement = Assert.Single(exercise.Steps).Movement!;
+        var bottom = movement.AddExecutionPosition("Bottom", MovementPositionType.Intermediate, true, true);
+        movement.SetDefaultPausePosition(bottom.Id);
+        var reference = Reference(exercise.Name, WorkTargetType.Repetitions) with
+        {
+            Id = exercise.Id,
+            AllowedLoadTargetTypes = [LoadTargetType.ExternalLoad]
+        };
+        var draft = await ImportAsync("speed squat", details, null, [reference]);
         var row = Assert.Single(draft.Rows);
         var items = Assert.Single(row.ExerciseInterpretations).SemanticItems;
 
-        Assert.Equal("Speed", Assert.Single(items.OfType<WorkoutMovementQualitySemantic>()).Quality);
-        Assert.Null(Assert.Single(items.OfType<WorkoutPauseSemantic>()).Position);
+        var dynamicCues = items.OfType<WorkoutDynamicExecutionSemantic>().ToArray();
+        Assert.Equal(new[] { "speed", "max speed up" }, dynamicCues.Select(cue => cue.Origin.Source.Text));
+        Assert.All(dynamicCues, cue =>
+        {
+            Assert.Equal(WorkoutExecutionPhase.Concentric, cue.Phase);
+            Assert.Equal(RepPhaseExecutionIntent.Explosive, cue.Intent);
+        });
+        var pause = Assert.Single(items.OfType<WorkoutStationaryExecutionSemantic>());
+        Assert.Equal("Default", pause.Position);
+        Assert.Equal(1, pause.DurationSeconds);
         Assert.Single(items.OfType<WorkoutSelfPacedSemantic>());
         Assert.Contains(items.OfType<WorkoutEquipmentSemantic>(), item => item.Name == "Weightlifting Shoes");
         Assert.Contains(items.OfType<WorkoutEquipmentSemantic>(), item =>
@@ -107,11 +126,15 @@ public sealed class CoachExcelWorkoutImportTests
         Assert.Equal(expectedLoads, series.Select(step => step.Load?.Value));
         Assert.Equal(expectedLoads, blockSteps.Select(step => step.Load?.Value));
         Assert.All(series, step => Assert.True(step.Work is { SetCount: 1, Value: 1 }));
-        var pause = Assert.Single(prescriptions, step => step.Execution?.Pause is not null).Execution!.Pause;
-        Assert.Equal(new WorkoutPauseImportDraft(), pause);
         Assert.All(blockSteps, step =>
         {
-            Assert.Equal(pause, step.Execution?.Pause);
+            Assert.Contains(pause, step.Execution!.Cues);
+            Assert.Single(step.Execution.Cues.OfType<WorkoutDynamicExecutionSemantic>());
+            var execution = Assert.Single(WorkoutImportExecutionMapper.Resolve(
+                step, exercise, WorkoutImportTestCatalogs.Create([exercise])));
+            Assert.Equal(RepPhaseExecutionIntent.Explosive, execution.ExecutionDetails.Concentric?.Intent);
+            Assert.Equal(RepPositionExecutionDetails.New(bottom.Id, RepPositionExecutionIntent.Pause, 1),
+                Assert.Single(execution.ExecutionDetails.PositionExecutions));
             Assert.Equal(WorkoutCadenceType.SelfPaced, step.Cadence?.Type);
             Assert.Null(step.Cadence?.IntervalSeconds);
             Assert.Contains(step.EquipmentConfigurations, item => item is
@@ -119,6 +142,56 @@ public sealed class CoachExcelWorkoutImportTests
             Assert.Contains(step.EquipmentConfigurations, item => item is { Name: "Weightlifting Shoes" });
         });
         Assert.DoesNotContain(row.UnconsumedText, fragment => fragment.Text.Contains("max speed up", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(null, 2, null, 2)]
+    [InlineData(RepPhaseExecutionIntent.Controlled, null, null, null)]
+    [InlineData(RepPhaseExecutionIntent.Controlled, 2, null, 2)]
+    [InlineData(RepPhaseExecutionIntent.Controlled, 2, "4s", 4)]
+    [InlineData(null, 0, null, 0)]
+    public async Task MaterializesDynamicQualifierDurations(
+        RepPhaseExecutionIntent? intent,
+        int? profileDuration,
+        string? explicitDuration,
+        int? expectedDuration)
+    {
+        var exercise = await WorkoutImportTestCatalogs.CreateExerciseWithTechnique("Back Squat", null);
+        var reference = Reference(exercise.Name, WorkTargetType.Repetitions) with { Id = exercise.Id };
+        var execution = new WorkoutImportExecutionProfile
+        {
+            DynamicQualifiers = new Dictionary<string, WorkoutDynamicExecutionQualifier>
+            {
+                ["lower"] = new(WorkoutExecutionPhase.Eccentric, intent, profileDuration)
+            }
+        };
+        var details = explicitDuration is null ? "5 reps | lower" : $"5 reps | lower {explicitDuration}";
+        var draft = await ImportAsync("back squat", details, null, [reference], execution: execution);
+        var step = Assert.Single(Assert.Single(draft.Rows).Steps);
+        var cue = Assert.IsType<WorkoutDynamicExecutionSemantic>(Assert.Single(step.Execution!.Cues));
+        Assert.Equal(intent, cue.Intent);
+        Assert.Equal(expectedDuration, cue.DurationSeconds);
+        Assert.Equal(explicitDuration is not null, cue.HasExplicitDuration);
+        Assert.Equal(5m, step.Work?.Value);
+
+        var result = Assert.Single(WorkoutImportExecutionMapper.Resolve(
+            step, exercise, WorkoutImportTestCatalogs.Create([exercise])));
+        Assert.Equal(RepPhaseExecutionDetails.New(intent, expectedDuration), result.ExecutionDetails.Eccentric);
+    }
+
+    [Theory]
+    [InlineData("speed squat")]
+    [InlineData("squat | max speed up")]
+    [InlineData("speed squat | max speed up")]
+    public async Task ProducesOneConcentricInstructionForEachEquivalentSquatCue(string source)
+    {
+        var reference = Reference("Back Squat", WorkTargetType.Repetitions);
+        var draft = await ImportAsync(source, "5 reps", null, [reference]);
+        var step = Assert.Single(Assert.Single(draft.Rows).Steps);
+        Assert.Equal(reference.Id, step.ExerciseId);
+        var cue = Assert.IsType<WorkoutDynamicExecutionSemantic>(Assert.Single(step.Execution!.Cues));
+        Assert.Equal(WorkoutExecutionPhase.Concentric, cue.Phase);
+        Assert.Equal(RepPhaseExecutionIntent.Explosive, cue.Intent);
     }
 
     [Fact]
@@ -143,7 +216,8 @@ public sealed class CoachExcelWorkoutImportTests
             TargetType = WorkTargetType.Repetitions,
             Scope = WorkTargetScope.PerSide
         }, step.Work);
-        Assert.Equal(new WorkoutHoldImportDraft { DurationSeconds = 5, Scope = WorkoutExecutionScope.Rep }, step.Execution?.Hold);
+        Assert.Equal(new WorkoutHoldImportDraft { DurationSeconds = 5, Scope = WorkoutExecutionScope.Rep, Origin = hold.Origin },
+            step.Execution?.Hold);
         var equipment = Assert.Single(items.OfType<WorkoutEquipmentSemantic>());
         Assert.Equal("Plyometric Box", equipment.Name);
         Assert.Equal("on box", equipment.Origin.Source.Text);
@@ -225,7 +299,8 @@ public sealed class CoachExcelWorkoutImportTests
         var factory = new WorkoutImportBlockFactory(catalogs);
         var failure = Assert.Throws<PRLab.Application.WorkoutImport.Exceptions.WorkoutImportMaterializationException>(
             () => factory.CreateFromDraftRows([row], User.Admin()));
-        Assert.Contains("pause at Top", failure.Message);
+        Assert.Equal(WorkoutImportMaterializationIssueCode.MovementNotFound, failure.Code);
+        Assert.Contains("requires loaded movement positions", failure.Message);
         Assert.DoesNotContain("EquipmentQuantity", failure.Message);
     }
 
@@ -482,14 +557,106 @@ public sealed class CoachExcelWorkoutImportTests
         var squat = Reference("Back Squat", WorkTargetType.Repetitions) with { AllowedLoadTargetTypes = [LoadTargetType.ExternalLoad] };
         var draft = await ImportAsync("back squat", "amrap40' | paused top | 16x1x90 0:50 | own time", null, [squat]);
         var row = Assert.Single(draft.Rows);
-        var pause = Assert.Single(row.Prescriptions, prescription => prescription.Step.Execution?.Pause is not null);
+        var pause = Assert.Single(Assert.Single(row.ExerciseInterpretations).SemanticItems.OfType<WorkoutStationaryExecutionSemantic>());
         var step = Assert.Single(Assert.Single(Assert.Single(draft.Blocks).Segments).Steps);
 
-        Assert.Equal("paused top", pause.Step.SourceText);
-        Assert.Equal(WorkoutPausePosition.Top, pause.Step.Execution?.Pause?.Position);
-        Assert.Equal(pause.Step.Execution?.Pause, step.Execution?.Pause);
+        Assert.Equal("paused top", pause.Origin.Source.Text);
+        Assert.Equal("Top", pause.Position);
+        Assert.Equal(pause, Assert.Single(step.Execution!.Cues));
         Assert.Equal(WorkoutCadenceType.FixedInterval | WorkoutCadenceType.SelfPaced, step.Cadence?.Type);
         Assert.Equal(50, step.Cadence?.IntervalSeconds);
+    }
+
+    [Theory]
+    [InlineData("paused back squat", "5 reps", "Default", 1)]
+    [InlineData("back squat paused", "5 reps", "Default", 1)]
+    [InlineData("back squat | paused", "5 reps", "Default", 1)]
+    [InlineData("paused squat", "5 reps", "Default", 1)]
+    [InlineData("squat | paused top", "5 reps", "Top", 1)]
+    [InlineData("back squat", "5 reps | paused 3s", "Default", 3)]
+    [InlineData("back squat", "5 reps | paused bottom", "Bottom", 1)]
+    [InlineData("back squat", "5 reps | paused top 3s", "Top", 3)]
+    public async Task RecognizesPauseWithoutCreatingAnotherWorkTarget(
+        string exercise,
+        string details,
+        string selector,
+        int duration)
+    {
+        var draft = await ImportAsync(exercise, details, null, [Reference("Back Squat", WorkTargetType.Repetitions)]);
+        var row = Assert.Single(draft.Rows);
+        var step = Assert.Single(row.Steps);
+        var pause = Assert.IsType<WorkoutStationaryExecutionSemantic>(Assert.Single(step.Execution!.Cues));
+        Assert.Equal(selector, pause.Position);
+        Assert.Equal(duration, pause.DurationSeconds);
+        Assert.Equal(duration == 3, pause.HasExplicitDuration);
+        Assert.Equal(WorkTargetType.Repetitions, step.Work?.TargetType);
+        Assert.Equal(5m, step.Work?.Value);
+        Assert.DoesNotContain(row.UnconsumedText, item => item.Text.Contains("paused", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task UsesMappedPositionBeforeCanonicalNameAndPrioritizesExplicitDuration()
+    {
+        var exercise = await WorkoutImportTestCatalogs.CreateExerciseWithTechnique("Back Squat", null);
+        var movement = Assert.Single(exercise.Steps).Movement!;
+        var bottom = movement.AddExecutionPosition("Bottom", MovementPositionType.Intermediate, true, true);
+        var standing = movement.AddExecutionPosition("Standing", MovementPositionType.End, true, false);
+        movement.AddExecutionPosition("Top", MovementPositionType.Intermediate, true, true);
+        movement.SetDefaultPausePosition(bottom.Id);
+        var reference = Reference(exercise.Name, WorkTargetType.Repetitions) with { Id = exercise.Id };
+        var catalogs = WorkoutImportTestCatalogs.Create([exercise]) with
+        {
+            ExecutionPositions = new Dictionary<(MovementId, string), MovementExecutionPositionId>
+            {
+                [(movement.Id, FormatingUtilities.NormalizeNameKey("Top"))] = standing.Id
+            }
+        };
+        var draft = await ImportAsync("squat", "5 reps | paused | paused bottom 3s | paused top", null, [reference]);
+        var step = Assert.Single(Assert.Single(draft.Rows).Steps);
+        var execution = Assert.Single(WorkoutImportExecutionMapper.Resolve(step, exercise, catalogs));
+        Assert.Equal(2, execution.ExecutionDetails.PositionExecutions.Count);
+        Assert.Contains(RepPositionExecutionDetails.New(bottom.Id, RepPositionExecutionIntent.Pause, 3),
+            execution.ExecutionDetails.PositionExecutions);
+        Assert.Contains(RepPositionExecutionDetails.New(standing.Id, RepPositionExecutionIntent.Pause, 1),
+            execution.ExecutionDetails.PositionExecutions);
+        Assert.Throws<ArgumentException>(() => WorkoutImportExecutionMapper.ResolvePosition(
+            movement, "invented position", RepPositionExecutionIntent.Pause, catalogs));
+        Assert.Throws<ArgumentException>(() => WorkoutImportExecutionMapper.ResolvePosition(
+            movement, null, RepPositionExecutionIntent.IsometricHold, catalogs));
+        Assert.Throws<ArgumentException>(() => WorkoutImportExecutionMapper.ResolvePosition(
+            movement, "Top", RepPositionExecutionIntent.IsometricHold, catalogs));
+
+        movement.ClearDefaultPausePosition();
+        Assert.Throws<ArgumentException>(() => WorkoutImportExecutionMapper.ResolvePosition(
+            movement, "Default", RepPositionExecutionIntent.Pause, catalogs));
+        exercise.AddStep(movement.Id, WorkTarget.ForReps(1));
+        var ambiguous = Assert.Throws<PRLab.Application.WorkoutImport.Exceptions.WorkoutImportMaterializationException>(
+            () => WorkoutImportExecutionMapper.Resolve(step, exercise, catalogs));
+        Assert.Contains("identify one internal exercise step", ambiguous.Message);
+    }
+
+    [Theory]
+    [InlineData("""{"Phase":"Eccentric"}""")]
+    [InlineData("""{"Phase":"Eccentric","DurationSeconds":-1}""")]
+    public async Task RejectsDynamicQualifierWithoutValidPhaseDetails(string qualifier)
+    {
+        var directory = Directory.CreateTempSubdirectory("prlab-execution-profile-");
+        try
+        {
+            var profilePath = Path.Combine(directory.FullName, "test.json");
+            await File.WriteAllTextAsync(profilePath, """{"Name":"Test","Execution":{"DynamicQualifiers":{"lower":""" +
+                qualifier + "}}}");
+            var options = Options.Create(new WorkoutImportOptions { ProfileDirectory = directory.FullName });
+            var provider = new JsonWorkoutImportProfileProvider(options, new PRLabLogger());
+            var error = await Assert.ThrowsAsync<PRLab.Application.WorkoutImport.Exceptions.WorkoutImportInterpretationException>(
+                () => provider.GetAsync("test"));
+            Assert.Contains("invalid dynamic execution qualifier 'lower'", error.Message);
+        }
+        finally
+        {
+            File.Delete(Path.Combine(directory.FullName, "test.json"));
+            directory.Delete();
+        }
     }
 
     [Fact]
@@ -667,12 +834,25 @@ public sealed class CoachExcelWorkoutImportTests
         string? details,
         string? notes,
         IReadOnlyList<WorkoutImportExerciseReference> exercises,
-        IReadOnlyList<WorkoutImportEquipmentReference>? equipment = null)
+        IReadOnlyList<WorkoutImportEquipmentReference>? equipment = null,
+        WorkoutImportExecutionProfile? execution = null)
     {
         var logger = new PRLabLogger();
         logger.ToggleLogging(false);
         var profiles = new JsonWorkoutImportProfileProvider(Options.Create(new WorkoutImportOptions()), logger);
         var profile = await profiles.GetAsync("crossfit-coach");
+        if (execution is not null)
+        {
+            profile = new WorkoutImportProfile
+            {
+                Name = profile.Name,
+                Aliases = profile.Aliases,
+                Parsing = profile.Parsing,
+                Mappings = profile.Mappings,
+                SourceProfiles = profile.SourceProfiles,
+                Execution = execution
+            };
+        }
         var context = new WorkoutImportContext
         {
             UserId = new UserId(Guid.NewGuid()),

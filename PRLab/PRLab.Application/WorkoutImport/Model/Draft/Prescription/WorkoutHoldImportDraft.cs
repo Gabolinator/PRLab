@@ -11,6 +11,8 @@ public sealed record WorkoutHoldImportDraft
 
     public WorkoutPausePosition? Position { get; init; }
 
+    public WorkoutSemanticOrigin? Origin { get; init; }
+
     public static WorkoutHoldImportDraft FromSemantic(WorkoutHoldSemantic hold) =>
-        new() { DurationSeconds = hold.SecondsPerRep, Scope = WorkoutExecutionScope.Rep };
+        new() { DurationSeconds = hold.SecondsPerRep, Scope = WorkoutExecutionScope.Rep, Origin = hold.Origin };
 }

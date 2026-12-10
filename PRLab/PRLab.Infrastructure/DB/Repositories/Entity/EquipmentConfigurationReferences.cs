@@ -51,6 +51,14 @@ internal static class EquipmentConfigurationReferences
         {
             throw new InvalidOperationException($"Exercise step '{referenced}' is targeted by a workout equipment override and cannot be removed.");
         }
+
+        var executionTarget = workoutSteps.SelectMany(step => step.Prescription!.ExecutionOverrides)
+            .Select(item => item.ExerciseStepId)
+            .FirstOrDefault(removed.Contains);
+        if (executionTarget.Value != Guid.Empty)
+        {
+            throw new InvalidOperationException($"Exercise step '{executionTarget}' is targeted by a workout execution override and cannot be removed.");
+        }
     }
 
     public static async Task ValidateWorkoutAsync(PRLabPgDBContext db, Workout workout, CancellationToken ct)
@@ -58,7 +66,8 @@ internal static class EquipmentConfigurationReferences
         var steps = workout.Blocks
             .SelectMany(block => block.WorkoutBlock.Segments)
             .SelectMany(segment => segment.Steps)
-            .Where(step => step.Prescription?.EquipmentConfigurationOverrides.Count > 0)
+            .Where(step => step.Prescription is { } prescription &&
+                (prescription.EquipmentConfigurationOverrides.Count > 0 || prescription.ExecutionOverrides.Count > 0))
             .ToArray();
         if (steps.Length == 0)
         {
@@ -75,8 +84,14 @@ internal static class EquipmentConfigurationReferences
         foreach (var step in steps)
         {
             var exercise = exercises.GetValueOrDefault(step.ExerciseId!.Value)
-                ?? throw new ArgumentException($"Exercise '{step.ExerciseId}' could not be found for its equipment overrides.");
-            ExerciseEquipmentResolver.Resolve(exercise, step.Prescription!.EquipmentConfigurationOverrides);
+                ?? throw new ArgumentException($"Exercise '{step.ExerciseId}' could not be found to validate workout overrides.");
+            var prescription = step.Prescription!;
+            if (prescription.EquipmentConfigurationOverrides.Count > 0)
+            {
+                ExerciseEquipmentResolver.Resolve(exercise, prescription.EquipmentConfigurationOverrides);
+            }
+
+            ExerciseExecutionResolver.Validate(exercise, prescription.ExecutionOverrides);
         }
     }
 

@@ -32,6 +32,14 @@ public sealed record WorkoutStepPrescription
 
     public IReadOnlyList<EquipmentConfigurationOverride> EquipmentConfigurationOverrides => equipmentConfigurationOverrides.AsReadOnly();
 
+    private List<RepExecutionOverride> executionOverrides = [];
+
+    public IReadOnlyList<RepExecutionOverride> ExecutionOverrides =>
+        Array.AsReadOnly(executionOverrides.OrderBy(item => item.ExerciseStepId.Value).ToArray());
+
+    internal WorkoutStepPrescription WithExecutionOverrides(IEnumerable<RepExecutionOverride> overrides) =>
+        this with { executionOverrides = overrides.ToList() };
+
     private WorkoutStepPrescription()
     {
         // EF Core
@@ -48,7 +56,8 @@ public sealed record WorkoutStepPrescription
         WorkIntentPrescription? intentOverride,
         LateralityExecution? sideExecution,
         string? notes,
-        IReadOnlyList<EquipmentConfigurationOverride>? equipmentConfigurationOverrides = null)
+        IReadOnlyList<EquipmentConfigurationOverride>? equipmentConfigurationOverrides = null,
+        IReadOnlyList<RepExecutionOverride>? executionOverrides = null)
     {
         WorkTarget = workTarget;
         LoadTarget = loadTarget;
@@ -71,6 +80,17 @@ public sealed record WorkoutStepPrescription
         }
 
         this.equipmentConfigurationOverrides.AddRange(overrides);
+
+        foreach (var executionOverride in executionOverrides ?? [])
+        {
+            ArgumentNullException.ThrowIfNull(executionOverride);
+            if (this.executionOverrides.Any(existing => existing.ExerciseStepId == executionOverride.ExerciseStepId))
+            {
+                throw new ArgumentException("An exercise step can have only one execution override.", nameof(executionOverrides));
+            }
+
+            this.executionOverrides.Add(new RepExecutionOverride(executionOverride.ExerciseStepId, executionOverride.ExecutionDetails));
+        }
     }
 
     public static WorkoutStepPrescription New(
@@ -83,7 +103,8 @@ public sealed record WorkoutStepPrescription
         WorkIntentPrescription? intentOverride = null,
         LateralityExecution? lateralityExecution = null,
         string? notes = null,
-        IReadOnlyList<EquipmentConfigurationOverride>? equipmentConfigurationOverrides = null)
+        IReadOnlyList<EquipmentConfigurationOverride>? equipmentConfigurationOverrides = null,
+        IReadOnlyList<RepExecutionOverride>? executionOverrides = null)
     {
         return new WorkoutStepPrescription(
             workTarget,
@@ -95,7 +116,8 @@ public sealed record WorkoutStepPrescription
             intentOverride,
             lateralityExecution,
             notes,
-            equipmentConfigurationOverrides);
+            equipmentConfigurationOverrides,
+            executionOverrides);
     }
 
     public static WorkoutStepPrescription FromExercise(Exercise exercise)
@@ -168,7 +190,8 @@ public sealed record WorkoutStepPrescription
         Partition == other.Partition &&
         SideExecution == other.SideExecution &&
         Notes == other.Notes &&
-        EquipmentConfigurationOverrides.SequenceEqual(other.EquipmentConfigurationOverrides);
+        EquipmentConfigurationOverrides.SequenceEqual(other.EquipmentConfigurationOverrides) &&
+        ExecutionOverrides.SequenceEqual(other.ExecutionOverrides);
 
     public override int GetHashCode()
     {
@@ -185,6 +208,11 @@ public sealed record WorkoutStepPrescription
         foreach (var configuration in EquipmentConfigurationOverrides)
         {
             hash.Add(configuration);
+        }
+
+        foreach (var executionOverride in ExecutionOverrides)
+        {
+            hash.Add(executionOverride);
         }
 
         return hash.ToHashCode();

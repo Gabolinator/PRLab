@@ -16,13 +16,6 @@ internal sealed class AttributeInterpreter(WorkoutImportProfile profile)
     private readonly IReadOnlyList<Qualifier> trailing = BuildQualifiers(
         profile, WorkoutImportAttributeMatchMode.TrailingQualifier, WorkoutTextMatching.WordEnd);
     private readonly ILookup<string, WorkoutImportAttributeAssignment> matchedAliases = BuildAliasLookup(profile);
-    private readonly IReadOnlyList<PauseAlias> pauseAliases =
-        profile.Aliases.PausePositions
-            .Where(alias => !string.IsNullOrWhiteSpace(alias.Key))
-            .Select(alias => new PauseAlias(
-                WorkoutTextMatching.CreatePhrasePattern(alias.Key, WorkoutTextMatching.WordStart, WorkoutTextMatching.WordEnd),
-                alias.Value))
-            .ToList();
 
     public ExerciseQualifiers Recognize(
         WorkoutSemanticSource source, WorkoutExerciseSemanticTarget target,
@@ -83,18 +76,6 @@ internal sealed class AttributeInterpreter(WorkoutImportProfile profile)
 
         var remainingText = text[remainingStart..nextExerciseStart].Trim();
         return new ExerciseQualifiers(matchedText, remainingText, items, spans);
-    }
-
-    public IEnumerable<WorkoutPauseSemantic> FindPauses(WorkoutSemanticSource source, WorkoutExerciseSemanticTarget target)
-    {
-        foreach (var alias in pauseAliases)
-        {
-            foreach (Match match in alias.Pattern.Matches(source.Text))
-            {
-                var span = new TextSpan(match.Index, match.Length);
-                yield return new WorkoutPauseSemantic(CreateOrigin(source, target, span), alias.Position);
-            }
-        }
     }
 
     private static List<WorkoutImportSemanticItem> RecognizeAssignments(
@@ -244,7 +225,6 @@ internal sealed class AttributeInterpreter(WorkoutImportProfile profile)
         return matchedAliases[aliasKey];
     }
 
-    private sealed record PauseAlias(Regex Pattern, WorkoutPausePosition Position);
 
     private sealed record Qualifier(Regex Pattern, IReadOnlyList<WorkoutImportAttributeAssignment> Assignments);
 }

@@ -1,5 +1,7 @@
 ﻿using PRLab.Application.WorkoutImport.Context;
 using PRLab.Application.WorkoutImport.Interfaces;
+using Microsoft.EntityFrameworkCore;
+using PRLab.Domain.Utilities;
 using PRLab.Infrastructure.DB.Context;
 using PRLab.Infrastructure.DB.Helpers;
 
@@ -10,7 +12,8 @@ public sealed class WorkoutImportCatalogProvider(
     : IWorkoutImportCatalogProvider
 {
     public async Task<WorkoutImportCatalogs> GetAsync(
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        IReadOnlyCollection<string>? positionMappingMovements = null)
     {
         var exercises =
             await SeedCatalogBuilder.CreateExerciseCatalog(
@@ -26,8 +29,14 @@ public sealed class WorkoutImportCatalogProvider(
                 track: true,
                 includeAliases: true);
 
-        return new WorkoutImportCatalogs(
-            exercises,
-            equipment);
+        var movementKeys = positionMappingMovements?.Select(FormatingUtilities.NormalizeNameKey).Distinct().ToArray() ?? [];
+        var movements = movementKeys.Length == 0
+            ? []
+            : await db.Movements.AsNoTracking()
+                .Where(movement => !movement.Audit.IsDeleted && movementKeys.Contains(movement.NameKey))
+                .Include(movement => movement.ExecutionPositions)
+                .ToListAsync(ct);
+
+        return new WorkoutImportCatalogs(exercises, equipment) { PositionMappingMovements = movements };
     }
 }
