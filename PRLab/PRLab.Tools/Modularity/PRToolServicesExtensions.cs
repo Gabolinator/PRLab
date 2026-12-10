@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using PRLab.Application.WorkoutFormatting;
 using PRLab.Domain.Utilities.Interface;
 using PRLab.Infrastructure.Modularity;
 using PRLab.Tools.Commands;
@@ -28,6 +29,7 @@ public static class PRToolServicesExtensions
     public static IServiceCollection AddToolImportHandling(this IServiceCollection services, IConfiguration configuration)
     {
         return services
+            .AddWorkoutFormatting()
             .AddScoped<ImportWorkoutCommandHandler>();
     }
     

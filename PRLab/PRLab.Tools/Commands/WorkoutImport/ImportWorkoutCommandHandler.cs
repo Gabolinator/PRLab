@@ -1,5 +1,6 @@
 using System.Globalization;
 using PRLab.Application.Interface.UserService;
+using PRLab.Application.WorkoutFormatting;
 using PRLab.Application.WorkoutImport.Context;
 using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Interfaces;
@@ -18,7 +19,8 @@ public sealed class ImportWorkoutCommandHandler(
     IWorkoutImportMaterializer materializer,
     ICurrentUserService userService,
     IWorkoutImportContextFactory contextFactory,
-    IAppLogger logger)
+    IAppLogger logger,
+    IWorkoutFormattingService formattingService)
 {
     public async Task HandleAsync(
         PRToolCommandInputData inputData,
@@ -71,6 +73,7 @@ public sealed class ImportWorkoutCommandHandler(
         }
         
         var materializationResults = new List<WorkoutImportMaterializationResult>();
+        var equipmentNames = context.Catalogs.Equipment.GetAll().ToDictionary(item => item.Id, item => item.Name);
         foreach (var draft in importResult.Drafts)
         {
             ct.ThrowIfCancellationRequested();
@@ -81,6 +84,12 @@ public sealed class ImportWorkoutCommandHandler(
             foreach (var issue in materializationResult.Issues)
             {
                 LogMaterializationIssue(draft.Date, issue);
+            }
+
+            if (materializationResult.IsSuccess && materializationResult.MaterializedWorkout is { } workout)
+            {
+                var formattedWorkout = formattingService.FormatWorkout(workout, equipmentNames: equipmentNames);
+                logger.Log(nameof(ImportWorkoutCommandHandler), $"{Environment.NewLine}{formattedWorkout}");
             }
         }
 

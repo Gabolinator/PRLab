@@ -1,4 +1,5 @@
 using PRLab.Application.Interface.UserService;
+using PRLab.Application.WorkoutFormatting;
 using PRLab.Application.WorkoutImport.Context;
 using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Interfaces;
@@ -21,6 +22,8 @@ namespace PRLab.Tests.WorkoutImport;
 
 public sealed class ImportWorkoutCommandHandlerTests
 {
+    private readonly IWorkoutFormattingService formatting = new WorkoutFormattingService([new PlainTextWorkoutFormatter()]);
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -33,7 +36,7 @@ public sealed class ImportWorkoutCommandHandlerTests
         var service = new ImportServiceStub(() => Task.FromException<WorkoutImportResult>(failure));
         var materializer = new RecordingMaterializer(_ => throw new InvalidOperationException());
         var logger = new RecordingLogger();
-        var handler = new ImportWorkoutCommandHandler(service, materializer, new CurrentUserStub(), new RecordingContextFactory(), logger);
+        var handler = new ImportWorkoutCommandHandler(service, materializer, new CurrentUserStub(), new RecordingContextFactory(), logger, formatting);
 
         await handler.HandleAsync(CreateInput());
 
@@ -64,7 +67,7 @@ public sealed class ImportWorkoutCommandHandlerTests
         var materializer = new RecordingMaterializer(draft => draft.Date == firstDate ? failed : succeeded);
         var logger = new RecordingLogger();
         var contextFactory = new RecordingContextFactory();
-        var handler = new ImportWorkoutCommandHandler(service, materializer, new CurrentUserStub(), contextFactory, logger);
+        var handler = new ImportWorkoutCommandHandler(service, materializer, new CurrentUserStub(), contextFactory, logger, formatting);
 
         await handler.HandleAsync(CreateInput());
 
@@ -75,7 +78,8 @@ public sealed class ImportWorkoutCommandHandlerTests
         Assert.All(materializer.ReceivedCatalogs, catalogs => Assert.Same(contextFactory.Context.Catalogs, catalogs));
         Assert.Contains("2026-11-25 · [NotImplemented] Pending implementation.", Assert.Single(logger.Errors));
         Assert.Contains("2026-11-26 · [UnresolvedLoadReference] Check the load reference.", Assert.Single(logger.Warnings));
-        Assert.Contains("2 workouts processed, 1 succeeded, 1 failed", Assert.Single(logger.Information));
+        var summary = Assert.Single(logger.Information, message => message.Contains("Workout import materialization completed", StringComparison.Ordinal));
+        Assert.Contains("2 workouts processed, 1 succeeded, 1 failed", summary);
     }
 
     [Fact]
@@ -86,7 +90,7 @@ public sealed class ImportWorkoutCommandHandlerTests
         var materializer = new RecordingMaterializer(_ => throw new InvalidOperationException());
         var logger = new RecordingLogger();
         var contextFactory = new RecordingContextFactory();
-        var handler = new ImportWorkoutCommandHandler(service, materializer, new CurrentUserStub(), contextFactory, logger);
+        var handler = new ImportWorkoutCommandHandler(service, materializer, new CurrentUserStub(), contextFactory, logger, formatting);
 
         Assert.Same(unexpected, await Assert.ThrowsAsync<InvalidOperationException>(
             () => handler.HandleAsync(CreateInput())));

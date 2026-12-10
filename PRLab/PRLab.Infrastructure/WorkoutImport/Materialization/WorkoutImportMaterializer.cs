@@ -218,7 +218,7 @@ public sealed class WorkoutImportMaterializer(
             description,
             user,
             visibilityScope: visibilityScope);
-
+        
         for (var index = 0; index < orderedBlocks.Count; index++)
         {
             var block = orderedBlocks[index];
@@ -233,6 +233,7 @@ public sealed class WorkoutImportMaterializer(
             workout.AddBlock(assignment);
         }
 
+        workout.RecalculateEstimatedDuration(user);
         return workout;
     }
 
