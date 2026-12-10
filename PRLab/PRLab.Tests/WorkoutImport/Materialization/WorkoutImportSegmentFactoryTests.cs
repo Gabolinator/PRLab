@@ -71,7 +71,6 @@ public sealed class WorkoutImportSegmentFactoryTests
     [Theory]
     [InlineData(WorkMode.ForTime)]
     [InlineData(WorkMode.ForTimeWithCap)]
-    [InlineData(WorkMode.Intervals)]
     public void PreservesUnsupportedModeFailureBeforeRestMapping(WorkMode mode)
     {
         var draft = new WorkoutSegmentImportDraft

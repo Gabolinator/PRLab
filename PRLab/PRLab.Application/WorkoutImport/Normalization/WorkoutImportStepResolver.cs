@@ -184,19 +184,25 @@ internal static class WorkoutImportStepResolver
             var rate = step?.Rate ?? sharedRate;
             var pause = step?.Execution?.Pause ?? sharedPause;
             var hold = step?.Execution?.Hold ?? sharedHold;
-            var cadence = WorkoutCadenceImportDraft.Create(
-                step?.Cadence?.IntervalSeconds,
-                selfPaced || IsSelfPaced(step?.Cadence));
+            var cadence = step?.Cadence;
+            if (selfPaced)
+            {
+                cadence = cadence is null
+                    ? WorkoutCadenceImportDraft.Create(null, true)
+                    : cadence with { Type = cadence.Type | WorkoutCadenceType.SelfPaced };
+            }
+
+            var hasFixedInterval = cadence?.HasFixedIntervalInformation == true;
             var partition = step?.Partition;
             var resolvedWork = step?.Work;
 
             if (explicitPartition is not null && resolvedWork is { SetCount: null or 1 } &&
-                cadence?.IntervalSeconds is null)
+                !hasFixedInterval)
             {
                 partition = explicitPartition.Draft.Step.Partition;
                 consumed.Add(explicitPartition.Index);
             }
-            else if (partition is null && resolvedWork?.SetCount > 1 && cadence?.IntervalSeconds is null)
+            else if (partition is null && resolvedWork?.SetCount > 1 && !hasFixedInterval)
             {
                 partition = new WorkoutWorkPartitionImportDraft
                 {
@@ -205,7 +211,8 @@ internal static class WorkoutImportStepResolver
                 };
             }
 
-            if (resolvedWork?.SetCount == 1 || partition is not null && resolvedWork is not null)
+            if (!hasFixedInterval && resolvedWork is not null &&
+                (resolvedWork.SetCount == 1 || partition is not null))
             {
                 resolvedWork = resolvedWork with { SetCount = null };
             }

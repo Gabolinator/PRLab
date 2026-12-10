@@ -61,7 +61,7 @@ internal static class WorkoutSemanticResolver
         var blockRows = rows.Where(row => row.WorkWindows.Count == 1);
 
         return blockRows
-            .Select(WorkoutBlockImportDraft.CreateFromRow)
+            .Select(WorkoutBlockImportDraft.CreateFromWorkWindowRow)
             .ToList();
     }
 

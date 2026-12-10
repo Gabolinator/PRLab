@@ -2,6 +2,7 @@ using PRLab.Application.WorkoutImport.Interfaces;
 using PRLab.Application.WorkoutImport.Context;
 using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Model.Semantic;
+using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 
 namespace PRLab.Application.WorkoutImport.Normalization;
 
@@ -22,16 +23,24 @@ public sealed class WorkoutImportDraftNormalizer : IWorkoutImportDraftNormalizer
     private static WorkoutImportDraft NormalizeDraft(WorkoutImportDraft draft)
     {
         var rows = draft.Rows.Select(NormalizeRow).ToArray();
-        var rowsBySource = rows.ToLookup(row => (row.SourceReference, row.Order));
+        var rowsBySource =
+            rows
+                .Where(row => row.HasSourceReference)
+                .ToLookup(row => (row.SourceReference, row.Order));
         var blocks =
             draft.Blocks
                 .Select(block =>
                 {
-                    var row = block.SourceRowReference is { } reference
-                        ? rowsBySource[(reference, block.Order)].SingleOrDefault()
-                        : null;
-                    return row is not null && block.Segments.Count == 1
-                        ? block with { Segments = [block.Segments[0] with { Steps = row.Steps }] }
+                    if (block.SourceRowReference is not { } reference ||
+                        block.Segments is not [var segment] ||
+                        segment.WorkMode == WorkMode.Intervals)
+                    {
+                        return block;
+                    }
+
+                    var matchingRows = rowsBySource[(reference, block.Order)].Take(2).ToArray();
+                    return matchingRows is [var row]
+                        ? block with { Segments = [segment with { Steps = row.Steps }] }
                         : block;
                 })
                 .ToArray();

@@ -1,8 +1,10 @@
 using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
+using PRLab.Application.WorkoutImport.Validation;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
+using PRLab.Domain.Model.Value.Enum.Prescription.Time;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
@@ -28,7 +30,7 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
 
         var intensity = draftSegment.DraftIntensity ?? defaultIntensity;
         var scoreType = ResolveScoreType(draftSegment, workMode);
-        var restAfterSegment = workMode is WorkMode.FixedWork or WorkMode.MaxWorkInTime
+        var restAfterSegment = workMode is WorkMode.FixedWork or WorkMode.MaxWorkInTime or WorkMode.Intervals
             ? CreateRestAfterSegment(draftSegment)
             : null;
 
@@ -117,9 +119,14 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
                 throw new NotImplementedException(
                     "ForTimeWithCap segment materialization is not implemented."),
 
-            WorkMode.Intervals =>
-                throw new NotImplementedException(
-                    "Interval segment materialization is not implemented."),
+            WorkMode.Intervals => CreateIntervalSegment(
+                blockId,
+                sequence,
+                draftSegment,
+                workIntent,
+                intensity,
+                scoreType,
+                restAfterSegment),
 
             _ => throw UnsupportedWorkMode(draftSegment, workMode)
         };
@@ -175,6 +182,33 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
             intent: workIntent,
             targetIntensity: intensity,
             restAfterSegment: restAfterSegment);
+
+    private static WorkoutBlockSegment CreateIntervalSegment(
+        WorkoutBlockId blockId,
+        int sequence,
+        WorkoutSegmentImportDraft draftSegment,
+        WorkIntent workIntent,
+        TargetIntensity? intensity,
+        WorkoutScoreType scoreType,
+        RestTarget? restAfterSegment)
+    {
+        if (draftSegment.IntervalSeconds is not { } seconds)
+        {
+            throw new WorkoutImportMaterializationException(
+                WorkoutImportMaterializationIssueCode.InvalidSegment,
+                $"Interval segment '{draftSegment.Name}' requires a positive interval duration.");
+        }
+
+        return WorkoutBlockSegment.EveryXForBlockRepeat(
+            blockId,
+            draftSegment.Name,
+            sequence,
+            workIntent,
+            intensity,
+            TimeSpan.FromSeconds(seconds),
+            scoreType: scoreType,
+            restAfterSegment: restAfterSegment);
+    }
 
     private static WorkoutScoreType ResolveScoreType(
         WorkoutSegmentImportDraft draftSegment,
@@ -242,13 +276,17 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
 
     private static void ValidateScheduling(WorkoutSegmentImportDraft segment, WorkMode mode)
     {
-        var intervalStep = segment.Steps.FirstOrDefault(step =>
-            step.Cadence?.IntervalSeconds is not null ||
-            step.Cadence?.Type.HasFlag(WorkoutCadenceType.FixedInterval) == true);
-        if (intervalStep is not null || segment.IntervalSeconds.HasValue || segment.IntervalScope.HasValue)
+        if (WorkoutImportIntervalValidation.GetSegmentIssue(segment) is { } issue)
+        {
+            throw new WorkoutImportMaterializationException(
+                WorkoutImportMaterializationIssueCode.InvalidSegment,
+                issue);
+        }
+
+        if (mode == WorkMode.Intervals && segment.IntervalScope != IntervalScope.PerBlockRepeat)
         {
             throw new NotImplementedException(
-                $"Interval scheduling for '{intervalStep?.SourceText ?? segment.Name}' is not implemented.");
+                $"Interval scope '{segment.IntervalScope}' for segment '{segment.Name}' is not supported by the importer.");
         }
 
         if (mode == WorkMode.MaxWorkInTime)

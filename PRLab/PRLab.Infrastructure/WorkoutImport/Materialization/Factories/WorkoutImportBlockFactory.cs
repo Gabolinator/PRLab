@@ -2,6 +2,7 @@ using PRLab.Application.WorkoutImport.Context;
 using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Model.Materialization;
+using PRLab.Application.WorkoutImport.Validation;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Workout;
@@ -71,6 +72,13 @@ internal sealed class WorkoutImportBlockFactory
             throw new WorkoutImportMaterializationException(
                 WorkoutImportMaterializationIssueCode.InvalidBlock,
                 "An explicit workout block requires a name.");
+        }
+
+        if (WorkoutImportIntervalValidation.GetBlockIssue(draftBlock) is { } intervalIssue)
+        {
+            throw new WorkoutImportMaterializationException(
+                WorkoutImportMaterializationIssueCode.InvalidBlock,
+                intervalIssue);
         }
 
         var type = draftBlock.BlockType ?? WorkoutBlockType.Custom;

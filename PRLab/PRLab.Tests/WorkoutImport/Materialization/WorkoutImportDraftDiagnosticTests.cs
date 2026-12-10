@@ -40,6 +40,7 @@ public sealed class WorkoutImportDraftDiagnosticTests
                 {
                     Name = "amrap40'",
                     Order = row.Order,
+                    SourceRowReference = row.SourceReference,
                     BlockType = WorkoutBlockType.Metcon,
                     Intensity = IntensityLevel.Low,
                     Segments =

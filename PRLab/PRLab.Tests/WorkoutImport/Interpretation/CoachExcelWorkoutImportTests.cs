@@ -71,6 +71,21 @@ public sealed class CoachExcelWorkoutImportTests
         Assert.Contains(resolved.EquipmentConfigurations, item => item is { Name: "Weightlifting Belt" });
     }
 
+    [Theory]
+    [InlineData("4x8 2:40", 4, 8, "2:40")]
+    [InlineData("3x10 3:20", 3, 10, "3:20")]
+    public async Task LeavesTimingAfterCompactRepetitionPairsUnconsumed(string details, int sets, int reps, string clock)
+    {
+        var reference = Reference("Strict Toes To Bar", WorkTargetType.Repetitions);
+        var draft = await ImportAsync("strict toes to bar", details, null, [reference]);
+        var row = Assert.Single(draft.Rows);
+        var prescription = Assert.Single(row.Prescriptions, candidate => candidate.Step.Work is not null);
+        Assert.Equal(sets, prescription.Step.Work!.SetCount);
+        Assert.Equal(reps, prescription.Step.Work.Value);
+        Assert.Null(Assert.Single(row.Steps).Cadence);
+        Assert.Contains(row.UnconsumedText, fragment => fragment.Text.Contains(clock, StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task ImportsSpeedSquatCuesAndPreservesTheOrderedLoadSeries()
     {

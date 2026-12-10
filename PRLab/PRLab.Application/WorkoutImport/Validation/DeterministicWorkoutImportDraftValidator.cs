@@ -1,4 +1,6 @@
 using PRLab.Application.WorkoutImport.Interfaces;
+using PRLab.Application.WorkoutImport.Normalization;
+using PRLab.Domain.Model.Value.Enum.Prescription.Time;
 using PRLab.Domain.Model.Value.Enum.Equipment;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
@@ -69,7 +71,65 @@ public sealed class DeterministicWorkoutImportDraftValidator : IWorkoutImportDra
             }
 
             reportedInScope.Clear();
+            ValidateIntervalStructure(draft, draftLocation, ct);
             ValidateBlocks(draft, draftLocation, ct);
+        }
+
+        private void ValidateIntervalStructure(
+            WorkoutImportDraft draft,
+            WorkoutImportValidationLocation draftLocation,
+            CancellationToken ct)
+        {
+            targetOffset = null;
+            foreach (var row in draft.Rows.Where(WorkoutImportStructureResolver.HasFixedIntervalInformation))
+            {
+                ct.ThrowIfCancellationRequested();
+                location = draftLocation with { Order = row.Order, SourceText = row.OriginalSourceText ?? row.SourceText };
+                var matchingBlocks = draft.Blocks.Where(block => block.IsFromRow(row)).ToArray();
+                if (matchingBlocks.Length == 0)
+                {
+                    var (code, message) = WorkoutImportStructureResolver.GetIntervalIssue(row) ??
+                        (InvalidIntervalScheduling, "Fixed interval scheduling was recognized but could not be assigned to a dedicated block.");
+                    Report(code, message, row.SourceReference);
+                }
+                else if (!matchingBlocks.Any(block => block.Segments.Any(segment => segment.WorkMode == WorkMode.Intervals ||
+                    segment.Steps.Any(step => step.Cadence?.HasFixedIntervalInformation == true))))
+                {
+                    Report(UnsupportedIntervalScheduling,
+                        "Fixed interval scheduling conflicts with the existing block structure.", row.SourceReference);
+                }
+            }
+
+            foreach (var block in draft.Blocks)
+            {
+                ct.ThrowIfCancellationRequested();
+                location = draftLocation with { Order = block.Order, SourceText = block.Name };
+                var source = block.SourceRowReference;
+                if (WorkoutImportIntervalValidation.GetBlockIssue(block) is { } blockIssue)
+                {
+                    Report(InvalidIntervalScheduling, blockIssue, source);
+                }
+
+                if (block.Segments.Any(segment => segment.WorkMode == WorkMode.Intervals) &&
+                    draft.Rows.Any(row => block.IsFromRow(row) &&
+                        (draft.Rows.Count(block.IsFromRow) > 1 ||
+                         draft.Blocks.Count(candidate => candidate.IsFromRow(row)) > 1)))
+                {
+                    Report(InvalidIntervalScheduling, "An interval block requires an unambiguous source row association.", source);
+                }
+
+                foreach (var segment in block.Segments)
+                {
+                    if (WorkoutImportIntervalValidation.GetSegmentIssue(segment) is { } segmentIssue)
+                    {
+                        Report(InvalidIntervalScheduling, segmentIssue, source);
+                    }
+                    else if (segment.WorkMode == WorkMode.Intervals && segment.IntervalScope != IntervalScope.PerBlockRepeat)
+                    {
+                        Report(UnsupportedIntervalScheduling, $"Interval scope '{segment.IntervalScope}' is unsupported by the importer.", source);
+                    }
+                }
+            }
         }
 
         private static ExerciseId? GetExerciseId(WorkoutImportPrescriptionDraft prescription) =>

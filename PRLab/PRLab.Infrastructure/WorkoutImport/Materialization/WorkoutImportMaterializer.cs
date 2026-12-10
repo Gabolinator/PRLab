@@ -54,7 +54,7 @@ public sealed class WorkoutImportMaterializer(
             
             try
             {
-                blocks = CreateWorkoutBlocks(draft, user, blockFactory, ct);
+                blocks = CreateWorkoutBlocks(draft, user, blockFactory, ct, logger);
             }
             catch (WorkoutImportMaterializationException exception)
             {
@@ -106,11 +106,12 @@ public sealed class WorkoutImportMaterializer(
         }
     }
 
-    private static IReadOnlyList<WorkoutBlock> CreateWorkoutBlocks(
+    internal static IReadOnlyList<WorkoutBlock> CreateWorkoutBlocks(
         WorkoutImportDraft draft,
         User user,
         WorkoutImportBlockFactory blockFactory,
-        CancellationToken ct)
+        CancellationToken ct,
+        IAppLogger? logger = null)
     {
         var blocks = new List<WorkoutBlock>();
         var pendingRows = new List<WorkoutImportRowDraft>();
@@ -139,13 +140,30 @@ public sealed class WorkoutImportMaterializer(
 
             var matchingBlocks =
                 remainingBlockDrafts
-                    .Where(block => IsBlockFromRow(block, row))
+                    .Where(block => block.IsFromRow(row))
                     .ToList();
 
             if (matchingBlocks.Count == 0)
             {
                 pendingRows.Add(row);
                 continue;
+            }
+
+            var hasIntervalBlock = matchingBlocks.Any(block =>
+                block.Segments.Any(segment => segment.WorkMode == WorkMode.Intervals));
+            if (hasIntervalBlock &&
+                (matchingBlocks.Count > 1 || draft.Rows.Count(matchingBlocks[0].IsFromRow) > 1))
+            {
+                throw new WorkoutImportMaterializationException(
+                    WorkoutImportMaterializationIssueCode.InvalidBlock,
+                    $"Interval scheduling for row '{row.SourceReference}' requires an unambiguous block association.");
+            }
+
+            if (!hasIntervalBlock && row.Steps.Any(step => step.Cadence?.HasFixedIntervalInformation == true))
+            {
+                throw new WorkoutImportMaterializationException(
+                    WorkoutImportMaterializationIssueCode.InvalidSegment,
+                    $"Fixed interval scheduling for row '{row.SourceReference}' conflicts with its associated block.");
             }
 
             FlushPendingRows(
@@ -163,6 +181,17 @@ public sealed class WorkoutImportMaterializer(
                 blocks.Add(block);
 
                 remainingBlockDrafts.Remove(blockDraft);
+                foreach (var segment in block.Segments)
+                {
+                    if (segment.IntervalPrescription is { } interval)
+                    {
+                        logger?.Log(
+                            nameof(WorkoutImportMaterializer),
+                            $"Materialized segment '{segment.Name}' · {segment.WorkMode} · Every {interval.Duration.TotalSeconds} s · " +
+                            $"{interval.Scope} · Starts on clock: {interval.StartsOnClock} · Repeats: {block.BlockRepeatPrescription.RepeatCount} · " +
+                            $"Score type: {segment.ScoreType} · Materialized steps: {segment.Steps.Count}");
+                    }
+                }
             }
         }
 
@@ -203,27 +232,6 @@ public sealed class WorkoutImportMaterializer(
         pendingRows.Clear();
     }
 
-    private static bool IsBlockFromRow(
-        WorkoutBlockImportDraft block,
-        WorkoutImportRowDraft row)
-    {
-        if (block.Segments.Count != 1 ||
-            row.WorkWindows.Count != 1)
-        {
-            return false;
-        }
-
-        var segment = block.Segments[0];
-        var workWindow = row.WorkWindows[0];
-
-        return row.Order == block.Order &&
-               (block.SourceRowReference is null || block.SourceRowReference == row.SourceReference) &&
-               workWindow.SourceText == block.Name &&
-               segment.Name == block.Name &&
-               workWindow.Mode == segment.WorkMode &&
-               workWindow.DurationSeconds == segment.WorkWindowSeconds;
-    }
-
     private void LogMaterializationPlan(
         WorkoutImportDraft draft,
         WorkoutImportCatalogs catalogs)
@@ -240,10 +248,13 @@ public sealed class WorkoutImportMaterializer(
 
         var exercises = catalogs.Exercises.GetAll().ToDictionary(exercise => exercise.Id);
         var equipmentNames = catalogs.Equipment.GetAll().ToDictionary(equipment => equipment.Id, equipment => equipment.Name);
-        var resolvedSteps = draft.Rows.SelectMany(row => row.Steps)
-            .Concat(draft.Blocks.SelectMany(block => block.Segments).SelectMany(segment => segment.Steps))
-            .Distinct()
-            .ToArray();
+        var resolvedSteps =
+            draft.Rows
+                .Where(row => !draft.Blocks.Any(block => block.IsFromRow(row)))
+                .SelectMany(row => row.Steps)
+                .Concat(draft.Blocks.SelectMany(block => block.Segments).SelectMany(segment => segment.Steps))
+                .Distinct()
+                .ToArray();
         foreach (var step in resolvedSteps.Where(step => step.TechniqueRequirements.Count > 0))
         {
             if (step.ExerciseId is not { } id || !exercises.TryGetValue(id, out var exercise))

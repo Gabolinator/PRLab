@@ -4,6 +4,7 @@ using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Prescription.Intensity;
 using PRLab.Infrastructure.WorkoutImport.Diagnostics;
@@ -18,54 +19,43 @@ public static class WorkoutImportDraftDiagnosticFormatter
 
         var date = draft.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         var message = new StringBuilder($"Materialization plan · {date}");
-        var mappedRows = new HashSet<WorkoutImportRowDraft>(ReferenceEqualityComparer.Instance);
-        for (var index = 0; index < draft.Blocks.Count; index++)
+        var remainingBlocks = draft.Blocks.ToList();
+        var sequence = 0;
+        var inUnassignedRows = false;
+        foreach (var row in draft.Rows)
         {
-            var block = draft.Blocks[index];
-            var sourceRows = FindSourceRows(block, draft.Rows);
-            AppendBlock(message, block, sourceRows, index + 1);
-            if (sourceRows.Count == 1)
+            var blocks = remainingBlocks.Where(block => block.IsFromRow(row)).ToArray();
+            if (blocks.Length == 0)
             {
-                mappedRows.Add(sourceRows[0]);
+                if (!inUnassignedRows)
+                {
+                    message.AppendLine().AppendLine().Append("Unassigned source rows");
+                    inUnassignedRows = true;
+                }
+
+                AppendUnassignedRow(message, row);
+                continue;
+            }
+
+            inUnassignedRows = false;
+            foreach (var block in blocks)
+            {
+                AppendBlock(message, block, draft.Rows.Where(block.IsFromRow).ToArray(), ++sequence);
+                remainingBlocks.Remove(block);
             }
         }
 
-        var unassignedRows = draft.Rows.Where(row => !mappedRows.Contains(row)).ToList();
-        if (unassignedRows.Count > 0)
+        foreach (var block in remainingBlocks)
         {
-            message.AppendLine().AppendLine().Append("Unassigned source rows");
-            foreach (var row in unassignedRows)
-            {
-                AppendUnassignedRow(message, row);
-            }
+            AppendBlock(message, block, [], ++sequence);
         }
-        else if (draft.Blocks.Count == 0)
+
+        if (draft.Rows.Count == 0 && draft.Blocks.Count == 0)
         {
             AppendLine(message, string.Empty, "Block grouping: UNRESOLVED (no block drafts or source rows)");
         }
 
         return message.ToString();
-    }
-
-    private static IReadOnlyList<WorkoutImportRowDraft> FindSourceRows(
-        WorkoutBlockImportDraft block,
-        IReadOnlyList<WorkoutImportRowDraft> rows)
-    {
-        // The interpreter creates one segment for a row with a single work window.
-        if (block.Segments.Count != 1)
-        {
-            return [];
-        }
-
-        var segment = block.Segments[0];
-        return rows
-            .Where(row => row.Order == block.Order && row.WorkWindows.Count == 1 &&
-                (block.SourceRowReference is null || block.SourceRowReference == row.SourceReference))
-            .Where(row => row.WorkWindows[0].SourceText == block.Name &&
-                segment.Name == block.Name &&
-                row.WorkWindows[0].Mode == segment.WorkMode &&
-                row.WorkWindows[0].DurationSeconds == segment.WorkWindowSeconds)
-            .ToList();
     }
 
     private static void AppendBlock(
@@ -75,7 +65,9 @@ public static class WorkoutImportDraftDiagnosticFormatter
         int sequence)
     {
         message.AppendLine();
-        AppendLine(message, string.Empty, $"Block candidate #{sequence} · existing draft · {block.Name}");
+        var structure = block.Segments.Any(segment => segment.WorkMode == WorkMode.Intervals)
+            ? "interval block draft" : "existing draft";
+        AppendLine(message, string.Empty, $"Block candidate #{sequence} · {structure} · {block.Name}");
         var source = sourceRows.Count switch
         {
             0 => "UNRESOLVED",
@@ -128,7 +120,12 @@ public static class WorkoutImportDraftDiagnosticFormatter
         if (segment.IntervalSeconds is { } interval)
         {
             var scope = segment.IntervalScope is { } configuredScope ? configuredScope.ToString() : "UNRESOLVED";
-            AppendLine(message, "    ", $"Segment interval: {interval} s · Scope: {scope}");
+            AppendLine(message, "    ", $"Segment interval: Every {interval} s · Scope: {scope}");
+        }
+
+        if (segment.WorkMode == WorkMode.Intervals)
+        {
+            AppendLine(message, "    ", $"Score type: {segment.ScoreType ?? WorkoutScoreType.Completed}");
         }
 
         if (segment.RestAfterSegmentSeconds is { } rest)
@@ -277,7 +274,7 @@ public static class WorkoutImportDraftDiagnosticFormatter
         if (step.Cadence is { } cadence)
         {
             var interval = cadence.IntervalSeconds is { } seconds ? $"Every {seconds} s" : null;
-            if (interval is not null || cadence.Type.HasFlag(WorkoutCadenceType.FixedInterval))
+            if (cadence.HasFixedIntervalInformation)
             {
                 AppendLine(message, indent, JoinDetails("Cadence placement: UNRESOLVED", interval));
             }

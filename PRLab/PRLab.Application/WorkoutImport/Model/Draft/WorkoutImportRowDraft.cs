@@ -31,6 +31,11 @@ public sealed record WorkoutImportRowDraft
 
     public IReadOnlyList<WorkoutImportWarning> Warnings { get; init; } = [];
 
+    internal bool HasSourceReference => !string.IsNullOrWhiteSpace(SourceReference);
+
     public WorkoutImportRowDraft WithResolvedSteps() =>
         this with { Steps = Normalization.WorkoutImportStepResolver.Resolve(this) };
+
+    internal bool MatchesSource(string? reference, int? order) =>
+        HasSourceReference && SourceReference == reference && Order == order;
 }

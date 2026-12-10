@@ -2,6 +2,8 @@ namespace PRLab.Application.WorkoutImport.Model.Validation;
 
 public static class WorkoutImportValidationCodes
 {
+    public const string InvalidIntervalScheduling = nameof(InvalidIntervalScheduling);
+    public const string UnsupportedIntervalScheduling = nameof(UnsupportedIntervalScheduling);
     public const string MissingExercise = nameof(MissingExercise);
     public const string UnknownExercise = nameof(UnknownExercise);
     public const string MissingWorkTarget = nameof(MissingWorkTarget);

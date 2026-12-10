@@ -292,6 +292,48 @@ public sealed class WorkoutImportValidationTests
         Assert.Equal(2, row.RowSemanticItems.Count);
     }
 
+    [Fact]
+    public async Task ServiceResolvesAnIntervalAfterStepsAndBeforeFinalValidation()
+    {
+        var exercise = Exercise("Back Squat", WorkTargetType.Repetitions);
+        var prescription = Prescription(exercise.Id, WorkTargetType.Repetitions, value: 1);
+        var row = Row([prescription with
+        {
+            Step = prescription.Step with
+            {
+                Work = prescription.Step.Work! with { SetCount = 1 },
+                Cadence = WorkoutCadenceImportDraft.Create(50, false)
+            }
+        }]);
+        var service = new WorkoutImportService(
+            null!,
+            new StubInterpreter([new WorkoutImportDraft { Rows = [row] }]),
+            null!,
+            new WorkoutImportDraftNormalizer(),
+            new DeterministicWorkoutImportDraftValidator(),
+            new PRLabLogger());
+        var source = new ExtractedExcelWorkoutSource
+        {
+            SourceType = WorkoutImportSourceType.File,
+            NormalizedText = string.Empty,
+            Sheets = []
+        };
+
+        var context = Context(exercises: [exercise]);
+        var result = await service.InterpretAsync(source, context);
+
+        Assert.True(result.Validation.IsValid);
+        var draft = Assert.Single(result.Drafts);
+        var block = Assert.Single(draft.Blocks);
+        Assert.Equal(1, block.RepeatCount);
+        var segment = Assert.Single(block.Segments);
+        Assert.Equal(WorkMode.Intervals, segment.WorkMode);
+        Assert.Equal(50, segment.IntervalSeconds);
+        Assert.Null(Assert.Single(segment.Steps).Cadence);
+        var normalizedAgain = Assert.Single(new WorkoutImportDraftNormalizer().Normalize([draft], context));
+        Assert.Same(block, Assert.Single(WorkoutImportStructureResolver.Resolve(normalizedAgain).Blocks));
+    }
+
     private static Task<WorkoutImportValidationResult> ValidateAsync(WorkoutImportRowDraft row, WorkoutImportContext context) =>
         new DeterministicWorkoutImportDraftValidator().ValidateAsync([new WorkoutImportDraft { Rows = [row] }], context);
 

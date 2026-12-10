@@ -245,8 +245,8 @@ public sealed class WorkoutImportPrescriptionMappingTests
             User.Admin(),
             WorkoutImportTestCatalogs.Create([exercise]));
 
-        Assert.Equal(WorkoutImportMaterializationIssueCode.NotImplemented, Assert.Single(result.Issues).Code);
-        Assert.Contains("Interval scheduling", Assert.Single(result.Issues).Message);
+        Assert.Equal(WorkoutImportMaterializationIssueCode.InvalidSegment, Assert.Single(result.Issues).Code);
+        Assert.Contains("unresolved fixed interval scheduling", Assert.Single(result.Issues).Message);
         Assert.Null(result.MaterializedWorkout);
     }
 

@@ -198,6 +198,7 @@ public sealed class WorkoutImportMaterializationExceptionTests
                 new()
                 {
                     Name = name,
+                    SourceRowReference = "Sheet!E2",
                     Segments = [new() { Name = name, WorkMode = mode, WorkWindowSeconds = 60, Steps = steps }]
                 }
             ]

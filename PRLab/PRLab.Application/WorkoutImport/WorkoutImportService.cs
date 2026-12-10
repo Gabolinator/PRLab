@@ -2,6 +2,7 @@
 using PRLab.Domain.Utilities.Interface;
 using PRLab.Application.WorkoutImport.Context;
 using PRLab.Application.WorkoutImport.Model.Source;
+using PRLab.Application.WorkoutImport.Normalization;
 using PRLab.Application.WorkoutImport.Result;
 using PRLab.Application.WorkoutImport.Value.Enum;
 
@@ -28,7 +29,10 @@ public sealed class WorkoutImportService(
             ct);
 
         ct.ThrowIfCancellationRequested();
-        var drafts = normalizer.Normalize(interpretedDrafts, context);
+        var drafts =
+            normalizer.Normalize(interpretedDrafts, context)
+                .Select(WorkoutImportStructureResolver.Resolve)
+                .ToArray();
         var validation = await validator.ValidateAsync(drafts, context, ct);
 
         var errorCount = validation.Issues.Count(issue => issue.Severity == WorkoutImportValidationSeverity.Error);

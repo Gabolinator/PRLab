@@ -21,8 +21,10 @@ public sealed record WorkoutBlockImportDraft
     public string? SourceRowReference { get; init; }
     public int? Order { get; init; }
 
-    public static WorkoutBlockImportDraft CreateFromRow(WorkoutImportRowDraft row)
+    public static WorkoutBlockImportDraft CreateFromWorkWindowRow(WorkoutImportRowDraft row)
     {
+        ArgumentNullException.ThrowIfNull(row);
+
         var workWindow = row.WorkWindows.Single();
         var segment = new WorkoutSegmentImportDraft
         {
@@ -32,14 +34,38 @@ public sealed record WorkoutBlockImportDraft
             Steps = row.Steps
         };
 
+        return CreateFromRow(row, workWindow.SourceText, [segment]);
+    }
+
+    public static WorkoutBlockImportDraft CreateFromRow(
+        WorkoutImportRowDraft row,
+        string name,
+        IReadOnlyList<WorkoutSegmentImportDraft> segments,
+        int repeatCount = 1)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        ArgumentNullException.ThrowIfNull(segments);
+        if (!row.HasSourceReference)
+        {
+            throw new ArgumentException("A row-derived block requires a source row reference.", nameof(row));
+        }
+
         return new WorkoutBlockImportDraft
         {
-            Name = workWindow.SourceText,
+            Name = name,
             Order = row.Order,
             SourceRowReference = row.SourceReference,
             BlockType = row.RowSemanticItems.OfType<WorkoutBlockTypeSemantic>().FirstOrDefault()?.Type,
             Intensity = row.RowSemanticItems.OfType<WorkoutIntensitySemantic>().FirstOrDefault()?.Intensity,
-            Segments = [segment]
+            RepeatCount = repeatCount,
+            Segments = segments
         };
+    }
+
+    public bool IsFromRow(WorkoutImportRowDraft row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+
+        return row.MatchesSource(SourceRowReference, Order);
     }
 }
