@@ -9,7 +9,7 @@ public class WorkoutImportException : Exception
 
     public WorkoutImportException(
         string message,
-        Exception innerException)
+        Exception? innerException)
         : base(message, innerException)
     {
     }

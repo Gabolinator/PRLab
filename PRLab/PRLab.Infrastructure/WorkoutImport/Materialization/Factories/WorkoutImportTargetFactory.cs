@@ -17,8 +17,7 @@ internal static class WorkoutImportTargetFactory
         (rate.Metric, rate.Period) switch
         {
             (WorkoutRateMetric.Calories, WorkoutRatePeriod.Hour) => rate.ToTargetIntensity(),
-            _ => throw new WorkoutImportMaterializationException(
-                WorkoutImportMaterializationIssueCode.NotImplemented,
+            _ => throw WorkoutImportMaterializationException.NotImplemented(
                 $"No domain intensity mapping exists for {rate.Metric} per {rate.Period}.")
         };
 
@@ -64,8 +63,7 @@ internal static class WorkoutImportTargetFactory
         }
         catch (ArgumentException exception)
         {
-            throw new WorkoutImportMaterializationException(
-                WorkoutImportMaterializationIssueCode.InvalidPrescription,
+            throw WorkoutImportMaterializationException.InvalidPrescription(
                 $"Rest step '{sourceText}' has an invalid {draftRest.Policy} prescription: {exception.Message}",
                 exception);
         }

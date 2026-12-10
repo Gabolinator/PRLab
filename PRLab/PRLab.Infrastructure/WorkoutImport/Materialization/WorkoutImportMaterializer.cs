@@ -49,12 +49,14 @@ public sealed class WorkoutImportMaterializer(
 
             var blockFactory =
                 new WorkoutImportBlockFactory(catalogs);
-            
-            IReadOnlyList<WorkoutBlock> blocks;
-            
+
             try
             {
-                blocks = CreateWorkoutBlocks(draft, user, blockFactory, ct, logger);
+                var blocks = CreateWorkoutBlocks(draft, user, blockFactory, ct, logger);
+                LogMaterializedBlocks(blocks);
+
+                var workout = CreateWorkoutAggregate(draft, user, blocks);
+                return Task.FromResult(WorkoutImportMaterializationResult.Success(workout, blockFactory.Warnings));
             }
             catch (WorkoutImportMaterializationException exception)
             {
@@ -74,35 +76,10 @@ public sealed class WorkoutImportMaterializer(
 
                 return Task.FromResult(WorkoutImportMaterializationResult.Failed([issue, .. blockFactory.Warnings]));
             }
-
-            logger.Log(
-                nameof(WorkoutImportMaterializer),
-                $"Created {blocks.Count} workout blocks.");
-
-            foreach (var segment in blocks.SelectMany(block => block.Segments)
-                         .Where(segment => segment.WorkMode == WorkMode.MaxWorkInTime))
-            {
-                logger.Log(
-                    nameof(WorkoutImportMaterializer),
-                    $"Materialized segment '{segment.Name}' · {segment.WorkMode} · Work window: {segment.TimeConstraint?.Duration:c} · " +
-                    $"Score type: {segment.ScoreType} · Intensity: {segment.Intent.TargetIntensity?.Level?.ToString() ?? segment.Intent.TargetIntensity?.ToString() ?? "Unspecified"} · " +
-                    $"Materialized steps: {segment.Steps.Count}");
-            }
-
-            // TODO: Construct the Workout aggregate
-            // and assign the materialized blocks.
-
-            var pendingIssue = new WorkoutImportMaterializationIssue(
-                WorkoutImportMaterializationIssueCode.NotImplemented,
-                WorkoutImportMaterializationSeverity.Error,
-                "Workout draft materialization is not implemented.");
-
-            return Task.FromResult(WorkoutImportMaterializationResult.Failed(
-                [pendingIssue, .. blockFactory.Warnings]));
         }
-        catch (Exception exception1)
+        catch (Exception exception)
         {
-            return Task.FromException<WorkoutImportMaterializationResult>(exception1);
+            return Task.FromException<WorkoutImportMaterializationResult>(exception);
         }
     }
 
@@ -122,21 +99,8 @@ public sealed class WorkoutImportMaterializer(
         {
             ct.ThrowIfCancellationRequested();
 
-            var equipment = row.RowSemanticItems.OfType<WorkoutEquipmentSemantic>().FirstOrDefault();
-            if (equipment is not null)
-            {
-                throw new WorkoutImportMaterializationException(
-                    WorkoutImportMaterializationIssueCode.NotImplemented,
-                    $"Row '{row.SourceReference}' has equipment '{equipment.Name}' with no resolved exercise assignment.");
-            }
-
-            var timeCap = row.RowSemanticItems.OfType<WorkoutTimeCapSemantic>().FirstOrDefault();
-            if (timeCap is not null)
-            {
-                throw new WorkoutImportMaterializationException(
-                    WorkoutImportMaterializationIssueCode.NotImplemented,
-                    $"Row '{row.SourceReference}' has a {timeCap.Seconds}-second time cap that requires segment scheduling.");
-            }
+            ValidateRowEquipmentAssignment(row);
+            ValidateTimeCapScheduling(row);
 
             var matchingBlocks =
                 remainingBlockDrafts
@@ -154,15 +118,13 @@ public sealed class WorkoutImportMaterializer(
             if (hasIntervalBlock &&
                 (matchingBlocks.Count > 1 || draft.Rows.Count(matchingBlocks[0].IsFromRow) > 1))
             {
-                throw new WorkoutImportMaterializationException(
-                    WorkoutImportMaterializationIssueCode.InvalidBlock,
+                throw WorkoutImportMaterializationException.InvalidBlock(
                     $"Interval scheduling for row '{row.SourceReference}' requires an unambiguous block association.");
             }
 
             if (!hasIntervalBlock && row.Steps.Any(step => step.Cadence?.HasFixedIntervalInformation == true))
             {
-                throw new WorkoutImportMaterializationException(
-                    WorkoutImportMaterializationIssueCode.InvalidSegment,
+                throw WorkoutImportMaterializationException.InvalidSegment(
                     $"Fixed interval scheduling for row '{row.SourceReference}' conflicts with its associated block.");
             }
 
@@ -203,14 +165,40 @@ public sealed class WorkoutImportMaterializer(
 
         if (remainingBlockDrafts.Count > 0)
         {
-            throw new WorkoutImportMaterializationException(
-                WorkoutImportMaterializationIssueCode.InvalidBlock,
+            throw WorkoutImportMaterializationException.InvalidBlock(
                 $"{remainingBlockDrafts.Count} explicit workout block " +
                 "drafts could not be associated with their source rows.");
         }
 
         return blocks;
     }
+
+    private static void ValidateRowEquipmentAssignment(WorkoutImportRowDraft row)
+    {
+        var equipment = row.RowSemanticItems.OfType<WorkoutEquipmentSemantic>().FirstOrDefault();
+        if (equipment is not null)
+        {
+            throw WorkoutImportMaterializationException.NotImplemented(
+                $"Row '{row.SourceReference}' has equipment '{equipment.Name}' with no resolved exercise assignment.");
+        }
+    }
+
+    private static void ValidateTimeCapScheduling(WorkoutImportRowDraft row)
+    {
+        var timeCap = row.RowSemanticItems.OfType<WorkoutTimeCapSemantic>().FirstOrDefault();
+        if (timeCap is not null)
+        {
+            throw WorkoutImportMaterializationException.NotImplemented(
+                $"Row '{row.SourceReference}' has a {timeCap.Seconds}-second time cap that requires segment scheduling.");
+        }
+    }
+
+    private static Workout CreateWorkoutAggregate(
+        WorkoutImportDraft draft,
+        User user,
+        IReadOnlyList<WorkoutBlock> blocks) =>
+        throw WorkoutImportMaterializationException.NotImplemented(
+            "Workout draft materialization is not implemented.");
 
     private static void FlushPendingRows(
         List<WorkoutBlock> blocks,
@@ -230,6 +218,26 @@ public sealed class WorkoutImportMaterializer(
         blocks.Add(block);
 
         pendingRows.Clear();
+    }
+
+    private void LogMaterializedBlocks(IReadOnlyList<WorkoutBlock> blocks)
+    {
+        logger.Log(
+            nameof(WorkoutImportMaterializer),
+            $"Created {blocks.Count} workout blocks.");
+
+        var amrapSegments =
+            blocks
+                .SelectMany(block => block.Segments)
+                .Where(segment => segment.WorkMode == WorkMode.MaxWorkInTime);
+        foreach (var segment in amrapSegments)
+        {
+            logger.Log(
+                nameof(WorkoutImportMaterializer),
+                $"Materialized segment '{segment.Name}' · {segment.WorkMode} · Work window: {segment.TimeConstraint?.Duration:c} · " +
+                $"Score type: {segment.ScoreType} · Intensity: {segment.Intent.TargetIntensity?.Level?.ToString() ?? segment.Intent.TargetIntensity?.ToString() ?? "Unspecified"} · " +
+                $"Materialized steps: {segment.Steps.Count}");
+        }
     }
 
     private void LogMaterializationPlan(

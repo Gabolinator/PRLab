@@ -3,7 +3,6 @@ using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Model.Materialization;
 using PRLab.Application.WorkoutImport.Validation;
-using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Prescription.Intensity;
@@ -69,15 +68,13 @@ internal sealed class WorkoutImportBlockFactory
 
         if (string.IsNullOrWhiteSpace(draftBlock.Name))
         {
-            throw new WorkoutImportMaterializationException(
-                WorkoutImportMaterializationIssueCode.InvalidBlock,
+            throw WorkoutImportMaterializationException.InvalidBlock(
                 "An explicit workout block requires a name.");
         }
 
         if (WorkoutImportIntervalValidation.GetBlockIssue(draftBlock) is { } intervalIssue)
         {
-            throw new WorkoutImportMaterializationException(
-                WorkoutImportMaterializationIssueCode.InvalidBlock,
+            throw WorkoutImportMaterializationException.InvalidBlock(
                 intervalIssue);
         }
 
@@ -125,8 +122,7 @@ internal sealed class WorkoutImportBlockFactory
         }
         catch (ArgumentException exception)
         {
-            throw new WorkoutImportMaterializationException(
-                WorkoutImportMaterializationIssueCode.InvalidPrescription,
+            throw WorkoutImportMaterializationException.InvalidPrescription(
                 $"Block '{draftBlock.Name}' has an invalid repeat prescription: {exception.Message}",
                 exception);
         }

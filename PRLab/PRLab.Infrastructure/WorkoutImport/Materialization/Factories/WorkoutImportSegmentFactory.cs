@@ -2,7 +2,6 @@ using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
 using PRLab.Application.WorkoutImport.Validation;
-using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
 using PRLab.Domain.Model.Value.Enum.Prescription.Time;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
@@ -60,15 +59,13 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
 
         if (draftRow.Steps.Count == 0)
         {
-            throw new WorkoutImportMaterializationException(
-                WorkoutImportMaterializationIssueCode.InvalidDraft,
+            throw WorkoutImportMaterializationException.InvalidDraft(
                 $"Row '{draftRow.SourceReference}' has no executable steps.");
         }
 
         if (draftRow.WorkWindows.Count > 0)
         {
-            throw new WorkoutImportMaterializationException(
-                WorkoutImportMaterializationIssueCode.InvalidSegment,
+            throw WorkoutImportMaterializationException.InvalidSegment(
                 $"Row '{draftRow.SourceReference}' has a work window without an associated segment draft.");
         }
 
@@ -111,13 +108,21 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
                 scoreType,
                 restAfterSegment),
 
-            WorkMode.ForTime =>
-                throw new NotImplementedException(
-                    "ForTime segment materialization is not implemented."),
+            WorkMode.ForTime => CreateForTimeSegment(
+                blockId,
+                sequence,
+                draftSegment,
+                workIntent,
+                intensity,
+                scoreType),
 
-            WorkMode.ForTimeWithCap =>
-                throw new NotImplementedException(
-                    "ForTimeWithCap segment materialization is not implemented."),
+            WorkMode.ForTimeWithCap => CreateForTimeWithCapSegment(
+                blockId,
+                sequence,
+                draftSegment,
+                workIntent,
+                intensity,
+                scoreType),
 
             WorkMode.Intervals => CreateIntervalSegment(
                 blockId,
@@ -183,6 +188,26 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
             targetIntensity: intensity,
             restAfterSegment: restAfterSegment);
 
+    private static WorkoutBlockSegment CreateForTimeSegment(
+        WorkoutBlockId blockId,
+        int sequence,
+        WorkoutSegmentImportDraft draftSegment,
+        WorkIntent workIntent,
+        TargetIntensity? intensity,
+        WorkoutScoreType scoreType) =>
+        throw WorkoutImportMaterializationException.NotImplemented(
+            "ForTime segment materialization is not implemented.");
+
+    private static WorkoutBlockSegment CreateForTimeWithCapSegment(
+        WorkoutBlockId blockId,
+        int sequence,
+        WorkoutSegmentImportDraft draftSegment,
+        WorkIntent workIntent,
+        TargetIntensity? intensity,
+        WorkoutScoreType scoreType) =>
+        throw WorkoutImportMaterializationException.NotImplemented(
+            "ForTimeWithCap segment materialization is not implemented.");
+
     private static WorkoutBlockSegment CreateIntervalSegment(
         WorkoutBlockId blockId,
         int sequence,
@@ -192,24 +217,95 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
         WorkoutScoreType scoreType,
         RestTarget? restAfterSegment)
     {
-        if (draftSegment.IntervalSeconds is not { } seconds)
+        if (draftSegment.IntervalSeconds is not { } seconds ||
+            seconds <= 0)
         {
-            throw new WorkoutImportMaterializationException(
-                WorkoutImportMaterializationIssueCode.InvalidSegment,
+            throw WorkoutImportMaterializationException.InvalidSegment(
                 $"Interval segment '{draftSegment.Name}' requires a positive interval duration.");
         }
 
-        return WorkoutBlockSegment.EveryXForBlockRepeat(
+        var duration = TimeSpan.FromSeconds(seconds);
+
+        return draftSegment.IntervalScope switch
+        {
+            IntervalScope.PerBlockRepeat => CreatePerBlockRepeatIntervalSegment(
+                blockId,
+                sequence,
+                draftSegment,
+                workIntent,
+                intensity,
+                duration,
+                scoreType,
+                restAfterSegment),
+
+            IntervalScope.PerStep => CreatePerStepIntervalSegment(
+                blockId,
+                sequence,
+                draftSegment,
+                workIntent,
+                intensity,
+                duration,
+                scoreType,
+                restAfterSegment),
+
+            IntervalScope.PerSegment => CreatePerSegmentIntervalSegment(
+                blockId,
+                sequence,
+                draftSegment,
+                workIntent,
+                intensity,
+                duration,
+                scoreType,
+                restAfterSegment),
+
+            _ => throw WorkoutImportMaterializationException.InvalidSegment(
+                $"Invalid interval scope '{draftSegment.IntervalScope}' for segment '{draftSegment.Name}'.")
+        };
+    }
+
+    private static WorkoutBlockSegment CreatePerSegmentIntervalSegment(
+        WorkoutBlockId blockId,
+        int sequence,
+        WorkoutSegmentImportDraft draftSegment,
+        WorkIntent workIntent, 
+        TargetIntensity? intensity,
+        TimeSpan duration,
+        WorkoutScoreType scoreType, 
+        RestTarget? restAfterSegment)
+      =>  throw WorkoutImportMaterializationException.NotImplemented(
+    $"PerSegment interval materialization for segment '{draftSegment.Name}' is not implemented.");
+
+    private static WorkoutBlockSegment CreatePerBlockRepeatIntervalSegment(
+        WorkoutBlockId blockId,
+        int sequence,
+        WorkoutSegmentImportDraft draftSegment,
+        WorkIntent workIntent,
+        TargetIntensity? intensity,
+        TimeSpan duration,
+        WorkoutScoreType scoreType,
+        RestTarget? restAfterSegment) =>
+        WorkoutBlockSegment.EveryXForBlockRepeat(
             blockId,
             draftSegment.Name,
             sequence,
             workIntent,
             intensity,
-            TimeSpan.FromSeconds(seconds),
+            duration,
             scoreType: scoreType,
             restAfterSegment: restAfterSegment);
-    }
-
+    
+    private static WorkoutBlockSegment CreatePerStepIntervalSegment(
+        WorkoutBlockId blockId,
+        int sequence,
+        WorkoutSegmentImportDraft draftSegment,
+        WorkIntent workIntent,
+        TargetIntensity? intensity,
+        TimeSpan duration,
+        WorkoutScoreType scoreType,
+        RestTarget? restAfterSegment) =>
+        throw WorkoutImportMaterializationException.NotImplemented(
+            $"PerStep interval materialization for segment '{draftSegment.Name}' is not implemented.");
+    
     private static WorkoutScoreType ResolveScoreType(
         WorkoutSegmentImportDraft draftSegment,
         WorkMode workMode)
@@ -252,8 +348,7 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
             draftSegment.TimeCapSeconds.HasValue ||
             draftSegment.IntervalSeconds.HasValue)
         {
-            throw new WorkoutImportMaterializationException(
-                WorkoutImportMaterializationIssueCode.InvalidSegment,
+            throw WorkoutImportMaterializationException.InvalidSegment(
                 $"Segment '{draftSegment.Name}' has timing constraints but no resolved work mode.");
         }
 
@@ -276,49 +371,45 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
 
     private static void ValidateScheduling(WorkoutSegmentImportDraft segment, WorkMode mode)
     {
-        if (WorkoutImportIntervalValidation.GetSegmentIssue(segment) is { } issue)
-        {
-            throw new WorkoutImportMaterializationException(
-                WorkoutImportMaterializationIssueCode.InvalidSegment,
-                issue);
-        }
-
-        if (mode == WorkMode.Intervals && segment.IntervalScope != IntervalScope.PerBlockRepeat)
-        {
-            throw new NotImplementedException(
-                $"Interval scope '{segment.IntervalScope}' for segment '{segment.Name}' is not supported by the importer.");
-        }
+        ValidateIntervalScheduling(segment);
 
         if (mode == WorkMode.MaxWorkInTime)
         {
             if (segment.TimeCapSeconds.HasValue)
             {
-                throw new WorkoutImportMaterializationException(
-                    WorkoutImportMaterializationIssueCode.InvalidSegment,
+                throw WorkoutImportMaterializationException.InvalidSegment(
                     $"MaxWorkInTime segment '{segment.Name}' has an incompatible time cap.");
             }
 
             if (segment.WorkWindowSeconds is null or <= 0)
             {
-                throw new WorkoutImportMaterializationException(
-                    WorkoutImportMaterializationIssueCode.InvalidSegment,
+                throw WorkoutImportMaterializationException.InvalidSegment(
                     $"MaxWorkInTime segment '{segment.Name}' requires a positive work window duration.");
             }
         }
 
         if (mode == WorkMode.FixedWork && (segment.TimeCapSeconds.HasValue || segment.WorkWindowSeconds.HasValue))
         {
-            throw new WorkoutImportMaterializationException(
-                WorkoutImportMaterializationIssueCode.InvalidSegment,
+            throw WorkoutImportMaterializationException.InvalidSegment(
                 $"Fixed work segment '{segment.Name}' has an incompatible time cap or work window.");
+        }
+    }
+
+    private static void ValidateIntervalScheduling(
+        WorkoutSegmentImportDraft segment)
+    {
+        if (WorkoutImportIntervalValidation.GetSegmentIssue(segment)
+            is { } issue)
+        {
+            throw WorkoutImportMaterializationException.InvalidSegment(
+                issue);
         }
     }
 
     private static WorkoutImportMaterializationException UnsupportedWorkMode(
         WorkoutSegmentImportDraft draftSegment,
         WorkMode workMode) =>
-        new(
-            WorkoutImportMaterializationIssueCode.InvalidSegment,
+        WorkoutImportMaterializationException.InvalidSegment(
             $"Segment '{draftSegment.Name}' has unsupported work mode '{workMode}'.");
 
     private void AddSteps(

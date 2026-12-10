@@ -80,7 +80,9 @@ public sealed class WorkoutImportSegmentFactoryTests
             RestAfterSegmentSeconds = -1
         };
 
-        Assert.Throws<NotImplementedException>(
+        var issue = Assert.Throws<WorkoutImportMaterializationException>(
             () => factory.CreateSegmentFromDraft(WorkoutBlockId.New(), 1, draft));
+        Assert.Equal(WorkoutImportMaterializationIssueCode.NotImplemented, issue.Code);
+        Assert.Equal($"{mode} segment materialization is not implemented.", issue.Message);
     }
 }

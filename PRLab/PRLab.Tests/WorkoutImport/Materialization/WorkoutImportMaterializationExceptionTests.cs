@@ -1,5 +1,7 @@
 using PRLab.Application.WorkoutImport.Model.Draft;
+using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
+using PRLab.Application.WorkoutImport.Model.Semantic;
 using PRLab.Application.Models.DB.Seeding.Catalog;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Catalog;
@@ -15,6 +17,45 @@ namespace PRLab.Tests.WorkoutImport.Materialization;
 
 public sealed class WorkoutImportMaterializationExceptionTests
 {
+    public static TheoryData<WorkoutImportMaterializationIssueCode> IssueCodes
+    {
+        get
+        {
+            var data = new TheoryData<WorkoutImportMaterializationIssueCode>();
+            foreach (var code in Enum.GetValues<WorkoutImportMaterializationIssueCode>())
+            {
+                data.Add(code);
+            }
+
+            return data;
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(IssueCodes))]
+    public void EachIssueCodeHasANamedFactoryThatPreservesExceptionDetails(WorkoutImportMaterializationIssueCode code)
+    {
+        const string message = "Materialization issue";
+        var innerException = new InvalidOperationException("Underlying failure");
+        var factory = typeof(WorkoutImportMaterializationException).GetMethod(
+            code.ToString(),
+            [typeof(string), typeof(Exception)]);
+
+        Assert.NotNull(factory);
+        Assert.True(factory.IsPublic && factory.IsStatic);
+        var exception = Assert.IsType<WorkoutImportMaterializationException>(
+            factory.Invoke(null, [message, Type.Missing]));
+        var wrapped = Assert.IsType<WorkoutImportMaterializationException>(
+            factory.Invoke(null, [message, innerException]));
+
+        Assert.Equal(code, exception.Code);
+        Assert.Equal(message, exception.Message);
+        Assert.Null(exception.InnerException);
+        Assert.Equal(code, wrapped.Code);
+        Assert.Equal(message, wrapped.Message);
+        Assert.Same(innerException, wrapped.InnerException);
+    }
+
     [Fact]
     public async Task UnassociatedBlockReturnsAnInvalidBlockIssue()
     {
@@ -134,6 +175,33 @@ public sealed class WorkoutImportMaterializationExceptionTests
         Assert.Contains("Sheet!D9", issue.Message);
     }
 
+    [Theory]
+    [InlineData(false, "Row 'Sheet!E2' has a 90-second time cap that requires segment scheduling.")]
+    [InlineData(true, "Row 'Sheet!E2' has equipment 'Barbell' with no resolved exercise assignment.")]
+    public async Task ReportsUnresolvedRowFeaturesBeforeBuildingSegments(bool hasEquipment, string message)
+    {
+        var origin = new WorkoutSemanticOrigin(
+            new WorkoutSemanticSource("Training", "Sheet!E2", 0),
+            new WorkoutScopeSemanticTarget(WorkoutSemanticScope.Row));
+        var timeCap = new WorkoutTimeCapSemantic(origin, 90);
+        var row = new WorkoutImportRowDraft
+        {
+            SourceText = "Training",
+            SourceReference = "Sheet!E2",
+            RowSemanticItems = hasEquipment ? [timeCap, new WorkoutEquipmentSemantic(origin, "Barbell")] : [timeCap]
+        };
+        var materializer = new WorkoutImportMaterializer(new PRLabLogger());
+
+        var result = await materializer.MaterializeAsync(
+            new WorkoutImportDraft { Rows = [row] }, User.Admin(), WorkoutImportTestCatalogs.CreateEmpty());
+
+        Assert.False(result.IsSuccess);
+        var issue = Assert.Single(result.Issues);
+        Assert.Equal(WorkoutImportMaterializationIssueCode.NotImplemented, issue.Code);
+        Assert.Equal(WorkoutImportMaterializationSeverity.Error, issue.Severity);
+        Assert.Equal(message, issue.Message);
+    }
+
     [Fact]
     public async Task DeduplicatesWarningsBeforeALaterFailureAndIsolatesMaterializationCalls()
     {
@@ -154,6 +222,8 @@ public sealed class WorkoutImportMaterializationExceptionTests
         };
 
         var result = await materializer.MaterializeAsync(failingDraft, User.Admin(), catalogs);
+        var aggregateFailure = await materializer.MaterializeAsync(
+            CreateAssociatedBlockDraft(WorkMode.FixedWork, selfPaced), User.Admin(), catalogs);
         var nextResult = await materializer.MaterializeAsync(new WorkoutImportDraft(), User.Admin(), catalogs);
 
         Assert.Collection(result.Issues,
@@ -169,6 +239,14 @@ public sealed class WorkoutImportMaterializationExceptionTests
                 Assert.Equal("'Squat': the domain uses unscheduled timing and cannot store explicit self-paced intent.", warning.Message);
             });
         Assert.False(nextResult.HasWarnings);
+        Assert.False(aggregateFailure.IsSuccess);
+        Assert.Collection(aggregateFailure.Issues,
+            error =>
+            {
+                Assert.Equal(WorkoutImportMaterializationIssueCode.NotImplemented, error.Code);
+                Assert.Equal("Workout draft materialization is not implemented.", error.Message);
+            },
+            warning => Assert.Equal(result.Issues[1], warning));
     }
 
     private static WorkoutImportDraft CreateAssociatedBlockDraft(WorkMode mode, params WorkoutStepImportDraft[] steps)

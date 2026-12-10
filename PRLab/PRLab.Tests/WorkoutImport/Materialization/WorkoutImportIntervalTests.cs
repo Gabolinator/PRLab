@@ -311,8 +311,10 @@ public sealed class WorkoutImportIntervalTests
         {
             Name = "Fixture", WorkMode = WorkMode.Intervals, IntervalSeconds = 50, IntervalScope = scope
         };
-        Assert.Contains(scope.ToString(), Assert.Throws<NotImplementedException>(
-            () => factory.CreateSegmentFromDraft(WorkoutBlockId.New(), 1, segment)).Message);
+        var issue = Assert.Throws<WorkoutImportMaterializationException>(
+            () => factory.CreateSegmentFromDraft(WorkoutBlockId.New(), 1, segment));
+        Assert.Equal(WorkoutImportMaterializationIssueCode.NotImplemented, issue.Code);
+        Assert.Equal($"Interval scope '{scope}' for segment 'Fixture' is not supported by the importer.", issue.Message);
     }
 
     [Theory]

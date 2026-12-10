@@ -1,6 +1,5 @@
 using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Model.Draft;
-using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Prescription.Work;
@@ -32,8 +31,7 @@ internal static class WorkoutImportStepPrescriptionFactory
         }
         catch (ArgumentException exception)
         {
-            throw new WorkoutImportMaterializationException(
-                WorkoutImportMaterializationIssueCode.InvalidPrescription,
+            throw WorkoutImportMaterializationException.InvalidPrescription(
                 $"Step '{draftStep.SourceText}' has an invalid prescription: {exception.Message}",
                 exception);
         }

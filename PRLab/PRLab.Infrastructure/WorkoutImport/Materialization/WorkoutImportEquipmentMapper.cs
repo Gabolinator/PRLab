@@ -74,8 +74,7 @@ internal static class WorkoutImportEquipmentMapper
         }
         catch (ArgumentException exception)
         {
-            throw new WorkoutImportMaterializationException(
-                WorkoutImportMaterializationIssueCode.InvalidPrescription,
+            throw WorkoutImportMaterializationException.InvalidPrescription(
                 $"Equipment for '{exercise.Name}' could not be resolved: {exception.Message}",
                 exception);
         }
@@ -91,16 +90,14 @@ internal static class WorkoutImportEquipmentMapper
             }
             catch (InvalidOperationException exception)
             {
-                throw new WorkoutImportMaterializationException(
-                    WorkoutImportMaterializationIssueCode.EquipmentNotFound,
+                throw WorkoutImportMaterializationException.EquipmentNotFound(
                     $"Equipment '{draft.Name}' ({id}) is missing from the catalog.", exception);
             }
         }
 
         return catalog.TryGetByName(draft.Name, out var equipment) && equipment is not null
             ? equipment
-            : throw new WorkoutImportMaterializationException(
-                WorkoutImportMaterializationIssueCode.EquipmentNotFound,
+            : throw WorkoutImportMaterializationException.EquipmentNotFound(
                 $"Equipment '{draft.Name}' is missing from the catalog.");
     }
 

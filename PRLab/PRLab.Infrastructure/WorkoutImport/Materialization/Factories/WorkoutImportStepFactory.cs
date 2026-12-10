@@ -40,8 +40,7 @@ internal sealed class WorkoutImportStepFactory(
                     draftStep),
 
             _ =>
-                throw new WorkoutImportMaterializationException(
-                    WorkoutImportMaterializationIssueCode.InvalidStep,
+                throw WorkoutImportMaterializationException.InvalidStep(
                     $"Step '{draftStep.SourceText}' has unsupported kind '{draftStep.StepKind}'.")
         };
     }
@@ -51,8 +50,7 @@ internal sealed class WorkoutImportStepFactory(
         int sequence,
         WorkoutStepImportDraft draftStep)
     {
-        var rest = draftStep.Rest ?? throw new WorkoutImportMaterializationException(
-            WorkoutImportMaterializationIssueCode.InvalidPrescription,
+        var rest = draftStep.Rest ?? throw WorkoutImportMaterializationException.InvalidPrescription(
             $"Rest step '{draftStep.SourceText}' requires a rest prescription.");
         var restTarget = WorkoutImportTargetFactory.CreateRestTarget(rest, draftStep.SourceText);
 
@@ -68,17 +66,11 @@ internal sealed class WorkoutImportStepFactory(
         int sequence,
         WorkoutStepImportDraft draftStep)
     {
-        if (draftStep.Partition is not null || draftStep.Execution is not null || draftStep.Cadence is not null)
-        {
-            throw new WorkoutImportMaterializationException(
-                WorkoutImportMaterializationIssueCode.NotImplemented,
-                $"Instruction '{draftStep.SourceText}' has structured work or execution information with no resolved exercise assignment.");
-        }
+        ValidateInstructionPrescription(draftStep);
 
         if (string.IsNullOrWhiteSpace(draftStep.Notes))
         {
-            throw new WorkoutImportMaterializationException(
-                WorkoutImportMaterializationIssueCode.InvalidStep,
+            throw WorkoutImportMaterializationException.InvalidStep(
                 $"Instruction step '{draftStep.SourceText}' requires instruction text.");
         }
 
@@ -88,6 +80,15 @@ internal sealed class WorkoutImportStepFactory(
             sequence);
     }
 
+    private static void ValidateInstructionPrescription(WorkoutStepImportDraft draftStep)
+    {
+        if (draftStep.Partition is not null || draftStep.Execution is not null || draftStep.Cadence is not null)
+        {
+            throw WorkoutImportMaterializationException.NotImplemented(
+                $"Instruction '{draftStep.SourceText}' has structured work or execution information with no resolved exercise assignment.");
+        }
+    }
+
     private WorkoutBlockSegmentStep CreateExerciseStep(
         WorkoutBlockSegment segment,
         int sequence,
@@ -95,8 +96,7 @@ internal sealed class WorkoutImportStepFactory(
     {
         if (draftStep.ExerciseId is not { } exerciseId || exerciseId.Value == Guid.Empty)
         {
-            throw new WorkoutImportMaterializationException(
-                WorkoutImportMaterializationIssueCode.InvalidDraft,
+            throw WorkoutImportMaterializationException.InvalidDraft(
                 $"Exercise step '{draftStep.ExerciseName ?? draftStep.SourceText}' requires a valid ExerciseId.");
         }
 
@@ -133,8 +133,7 @@ internal sealed class WorkoutImportStepFactory(
         }
         catch (InvalidOperationException exception)
         {
-            throw new WorkoutImportMaterializationException(
-                WorkoutImportMaterializationIssueCode.ExerciseNotFound,
+            throw WorkoutImportMaterializationException.ExerciseNotFound(
                 $"Exercise '{draftStep.ExerciseName ?? draftStep.SourceText}' ({exerciseId}) could not be resolved.",
                 exception);
         }

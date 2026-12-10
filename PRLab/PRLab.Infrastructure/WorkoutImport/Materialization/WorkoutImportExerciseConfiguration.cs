@@ -20,6 +20,14 @@ internal static class WorkoutImportExerciseConfiguration
         EquipmentSeedCatalog equipmentCatalog)
     {
         ValidateTechnique(step, exercise);
+        ValidateWorkoutSpecificConfiguration(step, exercise, equipmentCatalog);
+    }
+
+    private static void ValidateWorkoutSpecificConfiguration(
+        WorkoutStepImportDraft step,
+        Exercise exercise,
+        EquipmentSeedCatalog equipmentCatalog)
+    {
         var unsupported = new List<string>();
         if (step.Execution?.Pause is { } pause && !HasIntrinsicPause(exercise, pause))
         {
@@ -41,8 +49,7 @@ internal static class WorkoutImportExerciseConfiguration
 
         if (unsupported.Count > 0)
         {
-            throw new WorkoutImportMaterializationException(
-                WorkoutImportMaterializationIssueCode.NotImplemented,
+            throw WorkoutImportMaterializationException.NotImplemented(
                 $"'{exercise.Name}' requires workout-specific execution or configuration that cannot be represented: " +
                 $"{string.Join(", ", unsupported)}.");
         }
@@ -92,8 +99,7 @@ internal static class WorkoutImportExerciseConfiguration
                     : movements.Length > 1 && movements.Select(item => item.Technique).Distinct().Skip(1).Any()
                         ? "The exercise contains different movement techniques and the source does not identify an internal movement occurrence."
                         : $"Selected movement: {string.Join(", ", movements.Select(item => $"{item.Name} ({item.Technique?.ToString() ?? "unspecified"})"))}. No compatible exercise variant was resolved.";
-            throw new WorkoutImportMaterializationException(
-                WorkoutImportMaterializationIssueCode.InvalidPrescription,
+            throw WorkoutImportMaterializationException.InvalidPrescription(
                 $"'{exercise.Name}' requires technique '{text}' in '{step.SourceText}'. {detail}");
         }
     }
