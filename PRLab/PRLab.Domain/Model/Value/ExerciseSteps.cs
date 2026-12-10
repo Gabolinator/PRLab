@@ -88,8 +88,10 @@ public sealed record ExerciseSteps
         RestTarget? transitionAfterStep = null,
         RepExecutionDetails? executionDetails = null,
         IReadOnlyCollection<EquipmentConfiguration>? equipmentConfigurations = null,
-        ExerciseStepsId? id = null)
+        ExerciseStepsId? id = null,
+        Movement? movement = null)
     {
+        executionDetails?.ValidateForMovement(movementId, movement);
         ArgumentNullException.ThrowIfNull(target);
 
         return new ExerciseSteps(
@@ -101,7 +103,7 @@ public sealed record ExerciseSteps
             loadTarget ?? LoadTarget.None(),
             restBetweenReps ?? RestTarget.None(),
             transitionAfterStep ?? RestTarget.None(),
-            executionDetails ?? RepExecutionDetails.Empty(),
+            executionDetails?.Copy() ?? RepExecutionDetails.Empty(),
             equipmentConfigurations);
     }
 
@@ -213,11 +215,15 @@ public sealed record ExerciseSteps
         TransitionAfterStep = RestTarget.None();
     }
 
-    public void ChangeExecutionDetails(RepExecutionDetails executionDetails)
+    public void ChangeExecutionDetails(RepExecutionDetails executionDetails, Movement? movement = null)
     {
         ArgumentNullException.ThrowIfNull(executionDetails);
 
-        ExecutionDetails = executionDetails;
+        executionDetails.ValidateForMovement(MovementId, movement ?? Movement);
+        if (ExecutionDetails != executionDetails)
+        {
+            ExecutionDetails = executionDetails.Copy();
+        }
     }
 
     public void RemoveExecutionDetails()

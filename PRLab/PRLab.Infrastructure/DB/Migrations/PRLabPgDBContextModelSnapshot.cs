@@ -1920,37 +1920,9 @@ namespace PRLab.Infrastructure.DB.Migrations
                             b1.Property<Guid>("ExerciseStepsId")
                                 .HasColumnType("uuid");
 
-                            b1.Property<string>("BottomIntent")
-                                .HasMaxLength(80)
-                                .HasColumnType("character varying(80)");
-
-                            b1.Property<int?>("BottomPauseSeconds")
-                                .HasColumnType("integer");
-
-                            b1.Property<string>("ConcentricIntent")
-                                .HasMaxLength(80)
-                                .HasColumnType("character varying(80)");
-
-                            b1.Property<int?>("ConcentricSeconds")
-                                .HasColumnType("integer");
-
-                            b1.Property<string>("EccentricIntent")
-                                .HasMaxLength(80)
-                                .HasColumnType("character varying(80)");
-
-                            b1.Property<int?>("EccentricSeconds")
-                                .HasColumnType("integer");
-
                             b1.Property<string>("Intent")
                                 .HasMaxLength(500)
                                 .HasColumnType("character varying(500)");
-
-                            b1.Property<string>("TopIntent")
-                                .HasMaxLength(80)
-                                .HasColumnType("character varying(80)");
-
-                            b1.Property<int?>("TopPauseSeconds")
-                                .HasColumnType("integer");
 
                             b1.HasKey("ExerciseStepsId");
 
@@ -1958,6 +1930,93 @@ namespace PRLab.Infrastructure.DB.Migrations
 
                             b1.WithOwner()
                                 .HasForeignKey("ExerciseStepsId");
+
+                            b1.OwnsMany("PRLab.Domain.Model.Value.Prescription.Work.RepPositionExecutionDetails", "PositionExecutions", b2 =>
+                                {
+                                    b2.Property<Guid>("ExerciseStepId")
+                                        .HasColumnType("uuid");
+
+                                    b2.Property<Guid>("PositionId")
+                                        .HasColumnType("uuid");
+
+                                    b2.Property<int?>("DurationSeconds")
+                                        .HasColumnType("integer");
+
+                                    b2.Property<string>("Intent")
+                                        .IsRequired()
+                                        .HasMaxLength(32)
+                                        .HasColumnType("character varying(32)");
+
+                                    b2.HasKey("ExerciseStepId", "PositionId");
+
+                                    b2.HasIndex("PositionId");
+
+                                    b2.ToTable("ExerciseStepPositionExecution", "public", t =>
+                                        {
+                                            t.HasCheckConstraint("CK_ExerciseStepPositionExecution_Duration", "\"DurationSeconds\" IS NULL OR \"DurationSeconds\" > 0");
+
+                                            t.HasCheckConstraint("CK_ExerciseStepPositionExecution_Intent", "\"Intent\" IN ('Pause', 'IsometricHold')");
+                                        });
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("ExerciseStepId");
+
+                                    b2.HasOne("PRLab.Domain.Model.Entity.MovementExecutionPosition", null)
+                                        .WithMany()
+                                        .HasForeignKey("PositionId")
+                                        .OnDelete(DeleteBehavior.Restrict)
+                                        .IsRequired();
+                                });
+
+                            b1.OwnsOne("PRLab.Domain.Model.Value.Prescription.Work.RepPhaseExecutionDetails", "Concentric", b2 =>
+                                {
+                                    b2.Property<Guid>("RepExecutionDetailsExerciseStepsId")
+                                        .HasColumnType("uuid");
+
+                                    b2.Property<int?>("DurationSeconds")
+                                        .HasColumnType("integer")
+                                        .HasColumnName("ExecutionDetails_ConcentricSeconds");
+
+                                    b2.Property<string>("Intent")
+                                        .HasMaxLength(80)
+                                        .HasColumnType("character varying(80)")
+                                        .HasColumnName("ExecutionDetails_ConcentricIntent");
+
+                                    b2.HasKey("RepExecutionDetailsExerciseStepsId");
+
+                                    b2.ToTable("ExerciseBlock", "public");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("RepExecutionDetailsExerciseStepsId");
+                                });
+
+                            b1.OwnsOne("PRLab.Domain.Model.Value.Prescription.Work.RepPhaseExecutionDetails", "Eccentric", b2 =>
+                                {
+                                    b2.Property<Guid>("RepExecutionDetailsExerciseStepsId")
+                                        .HasColumnType("uuid");
+
+                                    b2.Property<int?>("DurationSeconds")
+                                        .HasColumnType("integer")
+                                        .HasColumnName("ExecutionDetails_EccentricSeconds");
+
+                                    b2.Property<string>("Intent")
+                                        .HasMaxLength(80)
+                                        .HasColumnType("character varying(80)")
+                                        .HasColumnName("ExecutionDetails_EccentricIntent");
+
+                                    b2.HasKey("RepExecutionDetailsExerciseStepsId");
+
+                                    b2.ToTable("ExerciseBlock", "public");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("RepExecutionDetailsExerciseStepsId");
+                                });
+
+                            b1.Navigation("Concentric");
+
+                            b1.Navigation("Eccentric");
+
+                            b1.Navigation("PositionExecutions");
                         });
 
                     b.Navigation("EquipmentConfigurations");

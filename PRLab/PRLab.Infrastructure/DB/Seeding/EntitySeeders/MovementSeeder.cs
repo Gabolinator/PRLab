@@ -176,6 +176,11 @@ public class MovementSeeder(
             existingMovement.AddAlias);
 
         var positionsChanged = ApplyExecutionPositions(existingMovement, seedMovement, SeedUser);
+        if (positionsChanged)
+        {
+            await MovementExecutionReferenceGuard.ValidateChangesAsync(db, existingMovement, ct);
+        }
+
         return hasChanged || aliasesChanged || positionsChanged
             ? (
                 existingMovement,

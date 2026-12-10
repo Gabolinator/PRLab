@@ -111,17 +111,29 @@ internal static class WorkoutImportExerciseConfiguration
             .Any(group => group.All(requirement => requirement.EquipmentId == equipmentId)) == true);
 
     private static bool HasIntrinsicPause(Exercise exercise, WorkoutPauseImportDraft pause) =>
-        pause.Position == WorkoutPausePosition.Top &&
         pause.Scope is WorkoutExecutionScope.Exercise or WorkoutExecutionScope.Rep &&
-        exercise.Steps.Count > 0 &&
-        exercise.Steps.All(step =>
-            pause.DurationSeconds is { } duration
-                ? step.ExecutionDetails?.TopPauseSeconds == duration
-                : step.ExecutionDetails is { TopPauseSeconds: > 0 } or { TopIntent: RepPhaseExecutionIntent.Paused });
+        SatisfiesPositionExecution(exercise, pause.Position, RepPositionExecutionIntent.Pause, pause.DurationSeconds);
 
     private static bool HasIntrinsicHold(Exercise exercise, WorkoutHoldImportDraft hold) =>
-        hold.Position == WorkoutPausePosition.Top && hold.Scope == WorkoutExecutionScope.Rep &&
-        exercise.Steps.Count > 0 &&
-        exercise.Steps.All(step => step.ExecutionDetails is { TopIntent: RepPhaseExecutionIntent.IsometricHold } details &&
-            details.TopPauseSeconds == hold.DurationSeconds);
+        hold.Scope == WorkoutExecutionScope.Rep &&
+        SatisfiesPositionExecution(exercise, hold.Position, RepPositionExecutionIntent.IsometricHold, hold.DurationSeconds);
+
+    private static bool SatisfiesPositionExecution(
+        Exercise exercise,
+        WorkoutPausePosition? position,
+        RepPositionExecutionIntent intent,
+        int? duration)
+    {
+        if (position is null || exercise.Steps.Count == 0)
+        {
+            return false;
+        }
+
+        var positionName = position.ToString();
+        return exercise.Steps.All(step => step.ExecutionDetails.PositionExecutions.Any(execution =>
+            execution.Intent == intent &&
+            (duration is null || execution.DurationSeconds == duration) &&
+            string.Equals(step.Movement?.GetExecutionPosition(execution.PositionId)?.Name,
+                positionName, StringComparison.OrdinalIgnoreCase)));
+    }
 }

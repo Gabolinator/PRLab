@@ -41,6 +41,7 @@ public static class ExerciseUpdateMapper
             RestBetweenReps = ExerciseMapper.ToRestTarget(payload.RestBetweenReps),
             TransitionAfterStep = ExerciseMapper.ToRestTarget(payload.TransitionAfterStep),
             ExecutionDetails = ExerciseMapper.ToRepExecutionDetails(payload.ExecutionDetails),
+            WasExecutionDetailsProvided = payload.WasExecutionDetailsProvided,
             Id = payload.Id,
             EquipmentConfigurations = payload.EquipmentConfigurations?.Select(configuration => configuration.ToDomain()).ToArray()
         };

@@ -1,4 +1,4 @@
-﻿using FluentAssertions;
+using FluentAssertions;
 using PRLab.Domain;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Interface;
@@ -236,18 +236,6 @@ public sealed class ExerciseTests
         var restBetweenReps = RestTarget.SecondsDuration(5);
         var transitionAfterStep = RestTarget.SecondsDuration(120);
 
-        var executionDetails = RepExecutionDetails.New(
-            eccentricSeconds: 3,
-            bottomPauseSeconds: 1,
-            concentricSeconds: 1,
-            topPauseSeconds: 0,
-            eccentricIntent: RepPhaseExecutionIntent.Controlled,
-            bottomIntent: RepPhaseExecutionIntent.Paused,
-            concentricIntent: RepPhaseExecutionIntent.Explosive,
-            topIntent: RepPhaseExecutionIntent.Strict,
-            intent: "Keep the reps clean."
-        );
-
         var movement = Movement.NewBuiltIn(
             movementName,
             movementCategoryId,
@@ -255,6 +243,13 @@ public sealed class ExerciseTests
             defaultWorkTargetType: WorkTargetType.Repetitions,
             laterality: MovementLaterality.Bilateral
         );
+
+        var bottom = movement.AddExecutionPosition("Bottom", MovementPositionType.Intermediate, true, false);
+        var executionDetails = RepExecutionDetails.New(
+            eccentric: RepPhaseExecutionDetails.New(RepPhaseExecutionIntent.Controlled, 3),
+            concentric: RepPhaseExecutionDetails.New(RepPhaseExecutionIntent.Explosive, 1),
+            positionExecutions: [RepPositionExecutionDetails.New(bottom.Id, RepPositionExecutionIntent.Pause, 1)],
+            intent: "Keep the reps clean.");
 
         var exercise = Exercise.FromMovementBuiltIn(
             movement,
@@ -348,8 +343,8 @@ public sealed class ExerciseTests
         var transitionAfterStep = RestTarget.SecondsDuration(120);
 
         var executionDetails = RepExecutionDetails.New(
-            eccentricSeconds: 3,
-            concentricSeconds: 1,
+            eccentric: RepPhaseExecutionDetails.New(durationSeconds: 3),
+            concentric: RepPhaseExecutionDetails.New(durationSeconds: 1),
             intent: "Controlled eccentric, explosive concentric."
         );
 
@@ -849,8 +844,8 @@ public sealed class ExerciseTests
         var stepId = exercise.Steps.First().Id;
 
         var executionDetails = RepExecutionDetails.New(
-            eccentricSeconds: 3,
-            concentricSeconds: 1,
+            eccentric: RepPhaseExecutionDetails.New(durationSeconds: 3),
+            concentric: RepPhaseExecutionDetails.New(durationSeconds: 1),
             intent: "Controlled eccentric."
         );
 
@@ -869,8 +864,8 @@ public sealed class ExerciseTests
         var stepId = exercise.Steps.First().Id;
 
         var executionDetails = RepExecutionDetails.New(
-            eccentricSeconds: 3,
-            concentricSeconds: 1,
+            eccentric: RepPhaseExecutionDetails.New(durationSeconds: 3),
+            concentric: RepPhaseExecutionDetails.New(durationSeconds: 1),
             intent: "Controlled eccentric."
         );
 

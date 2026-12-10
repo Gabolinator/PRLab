@@ -43,7 +43,8 @@ public sealed class CatalogAliasResponseTests
         var logger = new PRLabLogger();
         var equipmentController = new EquipmentController(new EquipmentRepository(database.Db), null!, logger);
         var movementController = new MovementController(new MovementRepository(database.Db), null!, logger);
-        var exerciseController = new ExerciseController(new ExerciseRepository(database.Db), null!, logger);
+        var exerciseController = new ExerciseController(new ExerciseRepository(database.Db), null!, logger,
+            new MovementRepository(database.Db));
         var muscleController = new MuscleController(new MuscleRepository(database.Db), null!, logger);
 
         var equipmentDetail = GetResponse<EquipmentGetDTO>(await equipmentController.GetEquipment(equipment.Id.Value));

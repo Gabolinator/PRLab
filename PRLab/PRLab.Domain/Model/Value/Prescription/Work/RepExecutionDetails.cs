@@ -1,129 +1,96 @@
-﻿using PRLab.Domain.Model.Value.Enum.Prescription;
+using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
+using PRLab.Domain.Model.Value.Identifier;
 
 namespace PRLab.Domain.Model.Value.Prescription.Work;
 
 public sealed record RepExecutionDetails
 {
-    public int? EccentricSeconds { get; private set; }
+    private readonly List<RepPositionExecutionDetails> positionExecutions = [];
 
-    public int? BottomPauseSeconds { get; private set; }
-
-    public int? ConcentricSeconds { get; private set; }
-
-    public int? TopPauseSeconds { get; private set; }
-
-    public RepPhaseExecutionIntent? EccentricIntent { get; private set; }
-
-    public RepPhaseExecutionIntent? BottomIntent { get; private set; }
-
-    public RepPhaseExecutionIntent? ConcentricIntent { get; private set; }
-
-    public RepPhaseExecutionIntent? TopIntent { get; private set; }
-
+    public RepPhaseExecutionDetails? Eccentric { get; private set; }
+    public RepPhaseExecutionDetails? Concentric { get; private set; }
+    public IReadOnlyCollection<RepPositionExecutionDetails> PositionExecutions =>
+        Array.AsReadOnly(positionExecutions.OrderBy(position => position.PositionId.Value).ToArray());
     public string? Intent { get; private set; }
 
-    private RepExecutionDetails()
-    {
-        // EF Core
-    }
+    private RepExecutionDetails() { }
 
-    private RepExecutionDetails(
-        int? eccentricSeconds,
-        int? bottomPauseSeconds,
-        int? concentricSeconds,
-        int? topPauseSeconds,
-        RepPhaseExecutionIntent? eccentricIntent,
-        RepPhaseExecutionIntent? bottomIntent,
-        RepPhaseExecutionIntent? concentricIntent,
-        RepPhaseExecutionIntent? topIntent,
-        string? intent)
-    {
-        EccentricSeconds = ValidateOptionalSeconds(eccentricSeconds);
-        BottomPauseSeconds = ValidateOptionalSeconds(bottomPauseSeconds);
-        ConcentricSeconds = ValidateOptionalSeconds(concentricSeconds);
-        TopPauseSeconds = ValidateOptionalSeconds(topPauseSeconds);
-        EccentricIntent = eccentricIntent;
-        BottomIntent = bottomIntent;
-        ConcentricIntent = concentricIntent;
-        TopIntent = topIntent;
-        Intent = NormalizeIntent(intent);
-    }
-
-    public static RepExecutionDetails Empty()
-    {
-        return new RepExecutionDetails(
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null
-        );
-    }
+    public static RepExecutionDetails Empty() => new();
 
     public static RepExecutionDetails New(
-        int? eccentricSeconds = null,
-        int? bottomPauseSeconds = null,
-        int? concentricSeconds = null,
-        int? topPauseSeconds = null,
-        RepPhaseExecutionIntent? eccentricIntent = null,
-        RepPhaseExecutionIntent? bottomIntent = null,
-        RepPhaseExecutionIntent? concentricIntent = null,
-        RepPhaseExecutionIntent? topIntent = null,
+        RepPhaseExecutionDetails? eccentric = null,
+        RepPhaseExecutionDetails? concentric = null,
+        IEnumerable<RepPositionExecutionDetails>? positionExecutions = null,
         string? intent = null)
     {
-        return new RepExecutionDetails(
-            eccentricSeconds,
-            bottomPauseSeconds,
-            concentricSeconds,
-            topPauseSeconds,
-            eccentricIntent,
-            bottomIntent,
-            concentricIntent,
-            topIntent,
-            intent
-        );
-    }
-
-    public bool IsEmpty()
-    {
-        return EccentricSeconds is null
-               && BottomPauseSeconds is null
-               && ConcentricSeconds is null
-               && TopPauseSeconds is null
-               && EccentricIntent is null
-               && BottomIntent is null
-               && ConcentricIntent is null
-               && TopIntent is null
-               && string.IsNullOrWhiteSpace(Intent);
-    }
-
-    private static int? ValidateOptionalSeconds(int? seconds)
-    {
-        if (seconds is null)
+        var details = new RepExecutionDetails
         {
-            return null;
+            Eccentric = eccentric?.Copy(),
+            Concentric = concentric?.Copy(),
+            Intent = string.IsNullOrWhiteSpace(intent) ? null : intent.Trim()
+        };
+        var positions = new HashSet<MovementExecutionPositionId>();
+        foreach (var execution in positionExecutions ?? [])
+        {
+            ArgumentNullException.ThrowIfNull(execution);
+            if (!positions.Add(execution.PositionId))
+            {
+                throw new ArgumentException($"Position '{execution.PositionId}' has more than one execution prescription.", nameof(positionExecutions));
+            }
+
+            details.positionExecutions.Add(execution.Copy());
         }
 
-        if (seconds < 0)
-        {
-            throw new ArgumentException("Execution detail seconds cannot be negative.");
-        }
-
-        return seconds;
+        return details;
     }
 
-    private static string? NormalizeIntent(string? intent)
+    public bool IsEmpty() =>
+        Eccentric is null && Concentric is null && positionExecutions.Count == 0 && Intent is null;
+
+    public void ValidateForMovement(MovementId movementId, Movement? movement)
     {
-        if (string.IsNullOrWhiteSpace(intent))
+        if (positionExecutions.Count == 0)
         {
-            return null;
+            return;
         }
 
-        return intent.Trim();
+        if (movement is null || movement.Id != movementId)
+        {
+            throw new ArgumentException($"Movement '{movementId}' with its execution positions is required to validate stationary execution.", nameof(movement));
+        }
+
+        foreach (var execution in positionExecutions)
+        {
+            var position = movement.GetExecutionPosition(execution.PositionId) ??
+                throw new ArgumentException($"Position '{execution.PositionId}' does not belong to movement '{movement.Name}'.");
+            var supported = execution.Intent == RepPositionExecutionIntent.Pause
+                ? position.SupportsPause
+                : position.SupportsIsometricHold;
+            if (!supported)
+            {
+                throw new ArgumentException($"Position '{position.Name}' on movement '{movement.Name}' does not support {execution.Intent}.");
+            }
+        }
     }
+
+    public bool Equals(RepExecutionDetails? other) =>
+        other is not null && Eccentric == other.Eccentric && Concentric == other.Concentric &&
+        Intent == other.Intent && PositionExecutions.SequenceEqual(other.PositionExecutions);
+
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        hash.Add(Eccentric);
+        hash.Add(Concentric);
+        hash.Add(Intent);
+        foreach (var execution in PositionExecutions)
+        {
+            hash.Add(execution);
+        }
+
+        return hash.ToHashCode();
+    }
+
+    internal RepExecutionDetails Copy() => New(Eccentric, Concentric, positionExecutions, Intent);
 }

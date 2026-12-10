@@ -6,6 +6,7 @@ using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.System;
+using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription;
 using PRLab.Domain.Model.Value.Prescription.Load;
 using PRLab.Domain.Model.Value.Prescription.Rest;
@@ -170,42 +171,40 @@ public sealed record RestTargetSeedJsonDto
     }
 }
 
+[System.Text.Json.Serialization.JsonUnmappedMemberHandling(System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow)]
 public sealed record RepExecutionDetailsSeedJsonDto
 {
-    public int? EccentricSeconds { get; init; }
-
-    public int? BottomPauseSeconds { get; init; }
-
-    public int? ConcentricSeconds { get; init; }
-
-    public int? TopPauseSeconds { get; init; }
-
-    public RepPhaseExecutionIntent? EccentricIntent { get; init; }
-
-    public RepPhaseExecutionIntent? BottomIntent { get; init; }
-
-    public RepPhaseExecutionIntent? ConcentricIntent { get; init; }
-
-    public RepPhaseExecutionIntent? TopIntent { get; init; }
-
+    public RepPhaseExecutionSeedJsonDto? Eccentric { get; init; }
+    public RepPhaseExecutionSeedJsonDto? Concentric { get; init; }
+    public IReadOnlyList<RepPositionExecutionSeedJsonDto> PositionExecutions { get; init; } = [];
     public string? Intent { get; init; }
 
-    public static RepExecutionDetailsSeedJsonDto FromRepExecutionDetails(
-        RepExecutionDetails executionDetails)
-    {
-        ArgumentNullException.ThrowIfNull(executionDetails);
+    public RepExecutionDetails ToDomain() =>
+        RepExecutionDetails.New(
+            Eccentric?.ToDomain(),
+            Concentric?.ToDomain(),
+            PositionExecutions.Select(position => RepPositionExecutionDetails.New(
+                MovementExecutionPositionId.FromGuid(position.PositionId), position.Intent, position.DurationSeconds)),
+            Intent);
 
-        return new RepExecutionDetailsSeedJsonDto
+    public static RepExecutionDetailsSeedJsonDto FromRepExecutionDetails(RepExecutionDetails details) =>
+        new()
         {
-            EccentricSeconds = executionDetails.EccentricSeconds,
-            BottomPauseSeconds = executionDetails.BottomPauseSeconds,
-            ConcentricSeconds = executionDetails.ConcentricSeconds,
-            TopPauseSeconds = executionDetails.TopPauseSeconds,
-            EccentricIntent = executionDetails.EccentricIntent,
-            BottomIntent = executionDetails.BottomIntent,
-            ConcentricIntent = executionDetails.ConcentricIntent,
-            TopIntent = executionDetails.TopIntent,
-            Intent = executionDetails.Intent,
+            Eccentric = RepPhaseExecutionSeedJsonDto.FromDomain(details.Eccentric),
+            Concentric = RepPhaseExecutionSeedJsonDto.FromDomain(details.Concentric),
+            PositionExecutions = details.PositionExecutions
+                .Select(position => new RepPositionExecutionSeedJsonDto(position.PositionId.Value, position.Intent, position.DurationSeconds))
+                .ToArray(),
+            Intent = details.Intent
         };
-    }
 }
+
+public sealed record RepPhaseExecutionSeedJsonDto(RepPhaseExecutionIntent? Intent, int? DurationSeconds)
+{
+    public RepPhaseExecutionDetails ToDomain() => RepPhaseExecutionDetails.New(Intent, DurationSeconds);
+
+    public static RepPhaseExecutionSeedJsonDto? FromDomain(RepPhaseExecutionDetails? phase) =>
+        phase is null ? null : new(phase.Intent, phase.DurationSeconds);
+}
+
+public sealed record RepPositionExecutionSeedJsonDto(Guid PositionId, RepPositionExecutionIntent Intent, int? DurationSeconds);

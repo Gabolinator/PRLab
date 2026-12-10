@@ -9,10 +9,10 @@
     "EstimatedDuration": null,
     "Blocks": [
       {
-        "Id": "fd5c9433-4e4b-4a5c-b128-5b7673de1216",
+        "Id": "461721e3-4fff-4f76-84cf-21c6b96a600b",
         "Sequence": 1,
         "Block": {
-          "Id": "30a96f24-81ac-45e6-aec7-80f67802eeeb",
+          "Id": "4cb257c0-348b-41f4-9fd3-e38475474eb0",
           "Name": "Ausdauer",
           "NameKey": "ausdauer",
           "BlockType": "Endurance",
@@ -29,7 +29,7 @@
           },
           "Segments": [
             {
-              "Id": "31c414d5-e115-4745-a41c-83867fd4217f",
+              "Id": "f9d8fc68-e929-4588-8028-486daeac4790",
               "Name": "Every 1:30 Rotation",
               "Sequence": 1,
               "WorkMode": "Intervals",
@@ -49,7 +49,7 @@
               "RestAfterSegment": null,
               "Steps": [
                 {
-                  "Id": "356bbb7d-ec77-4619-8009-d660c25b1e16",
+                  "Id": "aa3a9d45-2f82-437d-a0e1-e4fba6542aff",
                   "Sequence": 1,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -77,7 +77,7 @@
                   "Notes": null
                 },
                 {
-                  "Id": "276f490b-e85f-4328-bc53-f77acae025b2",
+                  "Id": "948a6fcb-4427-4fc6-a875-aebf6e277df2",
                   "Sequence": 2,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -105,7 +105,7 @@
                   "Notes": null
                 },
                 {
-                  "Id": "56bbdee9-296c-4f9a-b4e3-d7c7da771ba1",
+                  "Id": "410fc6e8-8ef0-4cbd-be64-bebe72cec0cf",
                   "Sequence": 3,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -133,7 +133,7 @@
                   "Notes": null
                 },
                 {
-                  "Id": "c0bf9530-1235-4a9f-abc3-81bfd7378916",
+                  "Id": "78e3b042-9ad7-4860-856d-41c118de433c",
                   "Sequence": 4,
                   "StepKind": "Rest",
                   "Exercise": null,
@@ -147,7 +147,7 @@
                   "Notes": null
                 },
                 {
-                  "Id": "d196be6e-87a4-44c3-957b-cace75564634",
+                  "Id": "785474dc-9eae-4cf5-af41-00642303bb8c",
                   "Sequence": 5,
                   "StepKind": "Rest",
                   "Exercise": null,
@@ -184,10 +184,10 @@
     "EstimatedDuration": null,
     "Blocks": [
       {
-        "Id": "0372e6d3-b142-43bd-986b-9fe968fd9bf0",
+        "Id": "1db5c386-3bbe-448a-b7b0-2ea4f3153f64",
         "Sequence": 1,
         "Block": {
-          "Id": "f632a40a-0acb-4c39-a82c-0411fd2b9715",
+          "Id": "dba37d51-f29d-4862-87db-526b01b93101",
           "Name": "Back Squat",
           "NameKey": "backsquat",
           "BlockType": "Strength",
@@ -209,7 +209,7 @@
           },
           "Segments": [
             {
-              "Id": "dc699336-42d6-4af8-be43-ac8fe378ab56",
+              "Id": "4cb92287-9d68-46bb-b444-25344dcead81",
               "Name": "Back Squat 1x1",
               "Sequence": 1,
               "WorkMode": "FixedWork",
@@ -229,7 +229,7 @@
               "RestAfterSegment": null,
               "Steps": [
                 {
-                  "Id": "0123f435-d625-473a-9cd7-fd65d02c593b",
+                  "Id": "5473b486-bc6f-41ac-a94d-7102484160b5",
                   "Sequence": 1,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -271,10 +271,10 @@
         }
       },
       {
-        "Id": "3ff41b04-f9a9-421f-aa83-463492ad417c",
+        "Id": "18e79716-5493-4244-b5b9-6b3a1b693d38",
         "Sequence": 2,
         "Block": {
-          "Id": "291ece4a-6de0-488c-9e2b-af4bb6b0548e",
+          "Id": "637e44ac-9848-4440-af2b-bcc020b0f4b3",
           "Name": "Metcon",
           "NameKey": "metcon",
           "BlockType": "Metcon",
@@ -291,7 +291,7 @@
           },
           "Segments": [
             {
-              "Id": "bdf50063-cda0-4892-b2c3-1b69f24361d8",
+              "Id": "9d09c53b-ca3d-4356-bb41-0a58d2667070",
               "Name": "Bike \u002B Dumbbell Hang Power Cleans",
               "Sequence": 1,
               "WorkMode": "ForTimeWithCap",
@@ -315,7 +315,7 @@
               },
               "Steps": [
                 {
-                  "Id": "dca0f4ea-3daf-4fcf-8b2a-1d466ae10074",
+                  "Id": "6b6710c0-9bca-41c1-8c37-b2671dcf4e7d",
                   "Sequence": 1,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -343,7 +343,7 @@
                   "Notes": null
                 },
                 {
-                  "Id": "68c60b6c-613a-4cae-9085-377970be6f16",
+                  "Id": "9f887d03-def6-4060-9b6b-d7d3449d9f56",
                   "Sequence": 2,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -400,10 +400,10 @@
     "EstimatedDuration": null,
     "Blocks": [
       {
-        "Id": "64f69b5c-d913-4c3e-a9f0-17bc66b8cc69",
+        "Id": "ea1cce08-4593-4ca5-9023-eda5bf41fa07",
         "Sequence": 1,
         "Block": {
-          "Id": "5e17615b-d178-4e4d-8543-b63008b95547",
+          "Id": "fbeced3a-8f75-4330-8211-706177221801",
           "Name": "Equipment Configuration Examples",
           "NameKey": "equipmentconfigurationexamples",
           "BlockType": "Custom",
@@ -416,7 +416,7 @@
           },
           "Segments": [
             {
-              "Id": "5f51f329-8e6a-47d9-a6e4-5db738b81827",
+              "Id": "0ea9cc63-cfe7-46c8-ad28-95d8a8809894",
               "Name": "Configured equipment",
               "Sequence": 1,
               "WorkMode": "FixedWork",
@@ -432,7 +432,7 @@
               "RestAfterSegment": null,
               "Steps": [
                 {
-                  "Id": "fe506f7b-cb2f-45aa-8717-0141c25262f2",
+                  "Id": "8387bc4e-b796-4bb4-bc3b-dab5618d4847",
                   "Sequence": 1,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -476,7 +476,7 @@
                   "Notes": null
                 },
                 {
-                  "Id": "6bca7e7f-da09-4931-a14a-5176a530eff8",
+                  "Id": "78af618d-b08f-49ac-927a-9224d66b0c08",
                   "Sequence": 2,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -533,7 +533,7 @@
                   "Notes": null
                 },
                 {
-                  "Id": "6873e1f0-3018-444b-8102-ccae86e244fe",
+                  "Id": "9c265771-c66e-4166-a035-648cc6b3e6e7",
                   "Sequence": 3,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -586,7 +586,7 @@
                   "Notes": null
                 },
                 {
-                  "Id": "d7dc433c-2556-41f9-8551-8f6ad9761783",
+                  "Id": "22ad767c-1083-4d7a-bc56-2278e4f9cb88",
                   "Sequence": 4,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -647,10 +647,10 @@
     "EstimatedDuration": null,
     "Blocks": [
       {
-        "Id": "a166b679-4ad6-4c04-aca7-f90e8cf19ebd",
+        "Id": "c03818ff-3bba-4e8b-a664-6915d2e9e069",
         "Sequence": 1,
         "Block": {
-          "Id": "cf95d9f0-23f4-4501-8beb-c12e87830465",
+          "Id": "9f703226-ff69-47ee-ac1d-dda0fc26a2f3",
           "Name": "Block 1",
           "NameKey": "block1",
           "BlockType": "Metcon",
@@ -668,7 +668,7 @@
           },
           "Segments": [
             {
-              "Id": "3131b1ee-086f-46c3-bc77-f85b39b88ac3",
+              "Id": "cf330a21-a736-4e6f-9f08-685d842e3aec",
               "Name": "Run \u002B Burpee Pull-Up",
               "Sequence": 1,
               "WorkMode": "ForTime",
@@ -693,7 +693,7 @@
               },
               "Steps": [
                 {
-                  "Id": "97f8701b-4305-491c-a50a-522d61437e71",
+                  "Id": "0e0940ac-a56e-4235-94e4-23863a4bd85f",
                   "Sequence": 1,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -724,7 +724,7 @@
                   "Notes": null
                 },
                 {
-                  "Id": "fa070895-29ec-4ff1-822b-932615048c56",
+                  "Id": "0ac7854b-6820-430c-afb7-cf367aee06de",
                   "Sequence": 2,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -754,7 +754,7 @@
               ]
             },
             {
-              "Id": "ad4a3a2a-b971-4541-ac32-d8bc7ad2ca8b",
+              "Id": "2b1c3246-d2a0-4312-b68a-81fc8263bbf5",
               "Name": "Wall Ball \u002B Row",
               "Sequence": 2,
               "WorkMode": "ForTime",
@@ -775,7 +775,7 @@
               },
               "Steps": [
                 {
-                  "Id": "870f4c9e-2b99-42a1-84ee-5ade734f355b",
+                  "Id": "32d8467f-4b22-4115-b87a-cf94859ea2ce",
                   "Sequence": 1,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -816,7 +816,7 @@
                   "Notes": null
                 },
                 {
-                  "Id": "74ef0c71-90b1-40ba-be50-142602e31f87",
+                  "Id": "c9ceea34-5267-4783-963f-5a8827a85387",
                   "Sequence": 2,
                   "StepKind": "Exercise",
                   "Exercise": {
@@ -850,7 +850,7 @@
               ]
             },
             {
-              "Id": "616ea8f6-1751-4efb-b145-9247c1602f6e",
+              "Id": "15549d5d-d13b-4dab-947b-9ef26372d11c",
               "Name": "Deadlift 2RM",
               "Sequence": 3,
               "WorkMode": "FixedWork",
@@ -866,7 +866,7 @@
               "RestAfterSegment": null,
               "Steps": [
                 {
-                  "Id": "6757ca67-9074-4d25-b6d4-d4f4a8aabf01",
+                  "Id": "5895606b-57b8-4e0a-a792-c1e6754c4660",
                   "Sequence": 1,
                   "StepKind": "Exercise",
                   "Exercise": {

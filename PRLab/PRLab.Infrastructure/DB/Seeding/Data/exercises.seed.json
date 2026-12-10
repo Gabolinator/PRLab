@@ -668,14 +668,9 @@
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
         "ExecutionDetails": {
-          "EccentricSeconds": null,
-          "BottomPauseSeconds": null,
-          "ConcentricSeconds": null,
-          "TopPauseSeconds": null,
-          "EccentricIntent": null,
-          "BottomIntent": null,
-          "ConcentricIntent": null,
-          "TopIntent": null,
+          "Eccentric": null,
+          "Concentric": null,
+          "PositionExecutions": [],
           "Intent": "Dead stop, strict"
         }
       }
@@ -2241,14 +2236,9 @@
         "TransitionAfterStep": null,
         "EquipmentConfigurations": [],
         "ExecutionDetails": {
-          "EccentricSeconds": null,
-          "BottomPauseSeconds": null,
-          "ConcentricSeconds": null,
-          "TopPauseSeconds": null,
-          "EccentricIntent": null,
-          "BottomIntent": null,
-          "ConcentricIntent": null,
-          "TopIntent": null,
+          "Eccentric": null,
+          "Concentric": null,
+          "PositionExecutions": [],
           "Intent": "Strict"
         }
       }

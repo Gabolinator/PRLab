@@ -35,6 +35,19 @@ public static class ExerciseSeedValidator
             DataAccessPolicy.ValidateVisibility(
                 seedDto.Origin,
                 seedDto.VisibilityScope);
+
+            foreach (var step in seedDto.Steps)
+            {
+                try
+                {
+                    step.ExecutionDetails?.ToDomain();
+                }
+                catch (ArgumentException exception)
+                {
+                    throw new InvalidOperationException(
+                        $"Step {step.Sequence} has invalid execution details: {exception.Message}", exception);
+                }
+            }
         }
         catch (Exception exception)
         {

@@ -9,6 +9,9 @@ public interface IMovementRepository
 {
     Task<Movement?> GetByIdAsync(MovementId id, CancellationToken ct);
 
+    Task<IReadOnlyDictionary<MovementId, Movement>> GetExecutionMovementsAsync(
+        IReadOnlyCollection<MovementId> ids, CancellationToken ct);
+
     Task<Movement?> GetByNameAsync(string name, CancellationToken ct);
     
     Task<Movement?> GetTrackedByNameAsync(

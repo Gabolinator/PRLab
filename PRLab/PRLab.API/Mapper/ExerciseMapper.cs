@@ -6,6 +6,7 @@ using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.Prescription;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Prescription;
+using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription.Load;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Domain.Model.Value.Prescription.Work;
@@ -81,7 +82,7 @@ public static class ExerciseMapper
 
     public static Exercise ToEntity(
         ExercisePostDTO payload,
-        User createdBy)
+        User createdBy, Func<MovementId, Movement?>? resolveMovement = null)
     {
         ArgumentNullException.ThrowIfNull(payload);
         ArgumentNullException.ThrowIfNull(createdBy);
@@ -107,6 +108,7 @@ public static class ExerciseMapper
                 restBetweenReps: ToRestTarget(Step.RestBetweenReps),
                 transitionAfterStep: ToRestTarget(Step.TransitionAfterStep),
                 executionDetails: ToRepExecutionDetails(Step.ExecutionDetails),
+                movement: Step.ExecutionDetails?.PositionExecutions.Count > 0 ? resolveMovement?.Invoke(Step.MovementId) : null,
                 changedBy: createdBy,
                 equipmentConfigurations: Step.EquipmentConfigurations?.Select(configuration => configuration.ToDomain()).ToArray()
             );
@@ -168,23 +170,19 @@ public static class ExerciseMapper
         );
     }
 
-    private static RepExecutionDetailsGetDTO ToRepExecutionDetailsGetDTO(
-        RepExecutionDetails details)
-    {
-        ArgumentNullException.ThrowIfNull(details);
+    private static RepExecutionDetailsDTO ToRepExecutionDetailsGetDTO(RepExecutionDetails details) =>
+        new()
+        {
+            Eccentric = ToPhaseDTO(details.Eccentric),
+            Concentric = ToPhaseDTO(details.Concentric),
+            PositionExecutions = details.PositionExecutions
+                .Select(position => new RepPositionExecutionDetailsDTO(position.PositionId, position.Intent, position.DurationSeconds))
+                .ToArray(),
+            Intent = details.Intent
+        };
 
-        return new RepExecutionDetailsGetDTO(
-            details.EccentricSeconds,
-            details.BottomPauseSeconds,
-            details.ConcentricSeconds,
-            details.TopPauseSeconds,
-            details.EccentricIntent,
-            details.BottomIntent,
-            details.ConcentricIntent,
-            details.TopIntent,
-            details.Intent
-        );
-    }
+    private static RepPhaseExecutionDetailsDTO? ToPhaseDTO(RepPhaseExecutionDetails? phase) =>
+        phase is null ? null : new(phase.Intent, phase.DurationSeconds);
 
     public static WorkTarget ToWorkTarget(WorkTargetPostDTO payload)
     {
@@ -254,47 +252,16 @@ public static class ExerciseMapper
         return ToRestTarget(payload.Seconds);
     }
 
-    public static RepExecutionDetails? ToRepExecutionDetails(
-        RepExecutionDetailsPostDTO? payload)
-    {
-        if (payload is null)
-        {
-            return null;
-        }
+    public static RepExecutionDetails? ToRepExecutionDetails(RepExecutionDetailsDTO? payload) =>
+        payload is null ? null : RepExecutionDetails.New(
+            ToPhase(payload.Eccentric),
+            ToPhase(payload.Concentric),
+            payload.PositionExecutions.Select(position =>
+                RepPositionExecutionDetails.New(position.PositionId, position.Intent, position.DurationSeconds)),
+            payload.Intent);
 
-        return RepExecutionDetails.New(
-            payload.EccentricSeconds,
-            payload.BottomPauseSeconds,
-            payload.ConcentricSeconds,
-            payload.TopPauseSeconds,
-            payload.EccentricIntent,
-            payload.BottomIntent,
-            payload.ConcentricIntent,
-            payload.TopIntent,
-            payload.Intent
-        );
-    }
-
-    public static RepExecutionDetails? ToRepExecutionDetails(
-        RepExecutionDetailsPutDTO? payload)
-    {
-        if (payload is null)
-        {
-            return null;
-        }
-
-        return RepExecutionDetails.New(
-            payload.EccentricSeconds,
-            payload.BottomPauseSeconds,
-            payload.ConcentricSeconds,
-            payload.TopPauseSeconds,
-            payload.EccentricIntent,
-            payload.BottomIntent,
-            payload.ConcentricIntent,
-            payload.TopIntent,
-            payload.Intent
-        );
-    }
+    private static RepPhaseExecutionDetails? ToPhase(RepPhaseExecutionDetailsDTO? phase) =>
+        phase is null ? null : RepPhaseExecutionDetails.New(phase.Intent, phase.DurationSeconds);
 
     private static LoadTarget ToLoadTarget(
         decimal? value,

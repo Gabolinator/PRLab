@@ -14,10 +14,12 @@ public sealed partial record Exercise
     public bool HasTechnique(MovementTechnique technique) =>
         steps.Count > 0 && steps.All(step => step.Movement?.Technique == technique);
 
-    private void ReplaceSteps(IReadOnlyCollection<ExerciseStepUpdate> updatedSteps)
+    private void ReplaceSteps(
+        IReadOnlyCollection<ExerciseStepUpdate> updatedSteps,
+        Func<MovementId, Movement?>? resolveMovement)
     {
         var available = steps.ToDictionary(step => step.Id);
-        var replacements = new List<(ExerciseSteps? Existing, ExerciseSteps Replacement)>();
+        var replacements = new List<(ExerciseSteps? Existing, ExerciseSteps Replacement, Movement? Movement, bool UpdatesExecution)>();
         var explicitIds = updatedSteps.Select(step => step.Id).OfType<ExerciseStepsId>().ToHashSet();
         foreach (var update in updatedSteps.OrderBy(step => step.Sequence))
         {
@@ -34,6 +36,10 @@ public sealed partial record Exercise
                 available.Remove(existing.Id);
             }
 
+            var updatesExecution = update.WasExecutionDetailsProvided || update.ExecutionDetails is not null;
+            var movement = update.ExecutionDetails?.PositionExecutions.Count > 0
+                ? resolveMovement?.Invoke(update.MovementId) ?? existing?.Movement
+                : null;
             var replacement = ExerciseSteps.New(
                 Id,
                 update.MovementId,
@@ -43,12 +49,13 @@ public sealed partial record Exercise
                 update.RestBetweenReps,
                 update.TransitionAfterStep,
                 update.ExecutionDetails,
-                update.EquipmentConfigurations ?? existing?.EquipmentConfigurations);
-            replacements.Add((existing, replacement));
+                update.EquipmentConfigurations ?? existing?.EquipmentConfigurations,
+                movement: movement);
+            replacements.Add((existing, replacement, movement, updatesExecution));
         }
 
         steps.RemoveAll(step => available.ContainsKey(step.Id));
-        foreach (var (existing, replacement) in replacements)
+        foreach (var (existing, replacement, movement, updatesExecution) in replacements)
         {
             if (existing is null)
             {
@@ -61,7 +68,10 @@ public sealed partial record Exercise
             existing.ChangeLoadTarget(replacement.LoadTarget);
             existing.ChangeRestBetweenReps(replacement.RestBetweenReps);
             existing.ChangeTransitionAfterStep(replacement.TransitionAfterStep);
-            existing.ChangeExecutionDetails(replacement.ExecutionDetails);
+            if (updatesExecution)
+            {
+                existing.ChangeExecutionDetails(replacement.ExecutionDetails, movement);
+            }
             existing.ReplaceEquipmentConfigurations(replacement.EquipmentConfigurations);
         }
 
@@ -111,7 +121,8 @@ public sealed partial record Exercise
         RepExecutionDetails? executionDetails = null,
         User? changedBy = null,
         int? atSequence = null,
-        IReadOnlyCollection<EquipmentConfiguration>? equipmentConfigurations = null)
+        IReadOnlyCollection<EquipmentConfiguration>? equipmentConfigurations = null,
+        Movement? movement = null)
     {
         ArgumentNullException.ThrowIfNull(target);
 
@@ -124,7 +135,8 @@ public sealed partial record Exercise
             restBetweenReps: restBetweenReps,
             transitionAfterStep: transitionAfterStep,
             executionDetails: executionDetails,
-            equipmentConfigurations: equipmentConfigurations
+            equipmentConfigurations: equipmentConfigurations,
+            movement: movement
         );
 
         AddStep(
@@ -143,7 +155,8 @@ public sealed partial record Exercise
         RepExecutionDetails? executionDetails = null,
         User? changedBy = null,
         int? atSequence = null,
-        IReadOnlyCollection<EquipmentConfiguration>? equipmentConfigurations = null)
+        IReadOnlyCollection<EquipmentConfiguration>? equipmentConfigurations = null,
+        Movement? movement = null)
     {
         AddStep(
             movementId: movementId,
@@ -153,6 +166,7 @@ public sealed partial record Exercise
             transitionAfterStep: transitionAfterStep,
             executionDetails: executionDetails,
             equipmentConfigurations: equipmentConfigurations,
+            movement: movement,
             changedBy: changedBy,
             atSequence: atSequence);
     }
@@ -344,7 +358,8 @@ public sealed partial record Exercise
     public void ChangeStepExecutionDetails(
         ExerciseStepsId exerciseStepsId,
         RepExecutionDetails executionDetails,
-        User? changedBy = null)
+        User? changedBy = null,
+        Movement? movement = null)
     {
         var Step = GetStepOrDefault(exerciseStepsId);
 
@@ -353,7 +368,7 @@ public sealed partial record Exercise
             return;
         }
 
-        Step.ChangeExecutionDetails(executionDetails);
+        Step.ChangeExecutionDetails(executionDetails, movement);
 
         MarkUpdated(changedBy);
     }

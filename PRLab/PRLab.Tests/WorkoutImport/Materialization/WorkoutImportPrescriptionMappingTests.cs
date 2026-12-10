@@ -1,3 +1,4 @@
+using PRLab.Tests.InfrastructureTests;
 using System.Text.Json;
 using PRLab.Application.Models.DB.Seeding;
 using PRLab.Application.WorkoutImport.Exceptions;
@@ -250,22 +251,44 @@ public sealed class WorkoutImportPrescriptionMappingTests
         Assert.Null(result.MaterializedWorkout);
     }
 
-    [Fact]
-    public void RetainsAnIntrinsicTopPauseWithoutInventingADurationOrMutatingTheExercise()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RetainsIntrinsicTopExecutionWithoutMutatingTheExercise(bool hold)
     {
         var exercise = Exercise.NewBuiltIn("Paused Shoulder Press", "Press with a top pause");
-        var execution = RepExecutionDetails.New(topIntent: RepPhaseExecutionIntent.Paused);
-        exercise.AddStep(MovementId.New(), WorkTarget.ForReps(1), executionDetails: execution);
+        await using var database = await RepositoryTestDatabase.CreateAsync();
+        var category = MovementCategory.NewBuiltIn("Press", "Fixture", BaseMovementCategory.Resistance);
+        var movement = Movement.NewBuiltIn("Shoulder Press", category.Id, "Fixture",
+            WorkTargetType.Repetitions, MovementLaterality.Bilateral);
+        var top = movement.AddExecutionPosition("Top", MovementPositionType.Intermediate, true, true);
+        var execution = RepExecutionDetails.New(positionExecutions:
+        [
+            hold
+                ? RepPositionExecutionDetails.New(top.Id, RepPositionExecutionIntent.IsometricHold, 5)
+                : RepPositionExecutionDetails.New(top.Id, RepPositionExecutionIntent.Pause)
+        ]);
+        exercise.AddStep(movement.Id, WorkTarget.ForReps(1), executionDetails: execution, movement: movement);
+        database.Db.AddRange(category, movement, exercise);
+        await database.Db.SaveChangesAsync();
+
         var draft = CreateStep(exercise, 8) with
         {
-            Execution = WorkoutExecutionImportDraft.Create(null, new WorkoutPauseImportDraft { Position = WorkoutPausePosition.Top })
+            Execution = hold
+                ? WorkoutExecutionImportDraft.Create(new WorkoutHoldImportDraft
+                {
+                    Position = WorkoutPausePosition.Top,
+                    DurationSeconds = 5,
+                    Scope = WorkoutExecutionScope.Rep
+                }, null)
+                : WorkoutExecutionImportDraft.Create(null, new WorkoutPauseImportDraft { Position = WorkoutPausePosition.Top })
         };
 
         var step = Assert.Single(MaterializeRow(exercise, draft));
         Assert.Same(exercise, step.Exercise);
         var exerciseStep = Assert.Single(exercise.Steps);
         Assert.Equal(execution, exerciseStep.ExecutionDetails);
-        Assert.Null(exerciseStep.ExecutionDetails.TopPauseSeconds);
+        Assert.Equal(hold ? 5 : (int?)null, Assert.Single(exerciseStep.ExecutionDetails.PositionExecutions).DurationSeconds);
     }
 
     [Fact]

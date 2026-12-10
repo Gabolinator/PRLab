@@ -1,4 +1,6 @@
-﻿using FluentAssertions;
+using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Value.Enum.Movement;
+using FluentAssertions;
 using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.Prescription;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
@@ -18,7 +20,9 @@ public sealed class ExerciseStepsTests
     public void New_ShouldCreateExerciseStep_WithProvidedValues()
     {
         var exerciseId = ExerciseId.New();
-        var movementId = MovementId.New();
+        var movement = Movement.NewBuiltIn("Squat", MovementCategoryId.New(), "Fixture",
+            WorkTargetType.Repetitions, MovementLaterality.Bilateral);
+        var movementId = movement.Id;
         var sequence = 1;
 
         var target = WorkTarget.New(
@@ -34,17 +38,17 @@ public sealed class ExerciseStepsTests
         var restBetweenReps = RestTarget.SecondsDuration(5);
         var transitionAfterStep = RestTarget.SecondsDuration(90);
 
+        var bottom = movement.AddExecutionPosition("Bottom", MovementPositionType.Intermediate, true, false);
+        var top = movement.AddExecutionPosition("Top", MovementPositionType.Start | MovementPositionType.End, true, false);
         var executionDetails = RepExecutionDetails.New(
-            eccentricSeconds: 3,
-            bottomPauseSeconds: 1,
-            concentricSeconds: 2,
-            topPauseSeconds: 1,
-            eccentricIntent: RepPhaseExecutionIntent.Controlled,
-            bottomIntent: RepPhaseExecutionIntent.Paused,
-            concentricIntent: RepPhaseExecutionIntent.Explosive,
-            topIntent: RepPhaseExecutionIntent.Strict,
-            intent: "Keep form strict."
-        );
+            eccentric: RepPhaseExecutionDetails.New(RepPhaseExecutionIntent.Controlled, 3),
+            concentric: RepPhaseExecutionDetails.New(RepPhaseExecutionIntent.Explosive, 2),
+            positionExecutions:
+            [
+                RepPositionExecutionDetails.New(bottom.Id, RepPositionExecutionIntent.Pause, 1),
+                RepPositionExecutionDetails.New(top.Id, RepPositionExecutionIntent.Pause, 1)
+            ],
+            intent: "Keep form strict.");
 
         var Step = ExerciseSteps.New(
             exerciseId,
@@ -54,7 +58,8 @@ public sealed class ExerciseStepsTests
             loadTarget,
             restBetweenReps,
             transitionAfterStep,
-            executionDetails
+            executionDetails,
+            movement: movement
         );
 
         Step.ExerciseId.Should().Be(exerciseId);
@@ -292,8 +297,8 @@ public sealed class ExerciseStepsTests
         var Step = CreateDefaultStep();
 
         var executionDetails = RepExecutionDetails.New(
-            eccentricSeconds: 3,
-            concentricSeconds: 1,
+            eccentric: RepPhaseExecutionDetails.New(durationSeconds: 3),
+            concentric: RepPhaseExecutionDetails.New(durationSeconds: 1),
             intent: "Explosive up."
         );
 
@@ -319,8 +324,8 @@ public sealed class ExerciseStepsTests
         var Step = CreateDefaultStep();
 
         var executionDetails = RepExecutionDetails.New(
-            eccentricSeconds: 3,
-            concentricSeconds: 1,
+            eccentric: RepPhaseExecutionDetails.New(durationSeconds: 3),
+            concentric: RepPhaseExecutionDetails.New(durationSeconds: 1),
             intent: "Explosive up."
         );
 

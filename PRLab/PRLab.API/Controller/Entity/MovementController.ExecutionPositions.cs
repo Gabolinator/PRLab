@@ -148,7 +148,14 @@ public sealed partial class MovementController
 
             if (result is not NotFoundResult)
             {
-                await repo.UpdateAsync(movement, ct);
+                try
+                {
+                    await repo.UpdateAsync(movement, ct);
+                }
+                catch (InvalidOperationException exception)
+                {
+                    return Conflict(exception.Message);
+                }
             }
 
             return result;

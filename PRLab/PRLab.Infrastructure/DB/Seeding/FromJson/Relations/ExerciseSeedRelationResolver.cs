@@ -71,8 +71,18 @@ public sealed class ExerciseSeedRelationResolver : IExerciseSeedRelationResolver
                 stepDto.Sequence,
                 nameof(stepDto.TransitionAfterStep));
 
-            var executionDetails = ToRepExecutionDetails(
-                stepDto.ExecutionDetails);
+            RepExecutionDetails? executionDetails;
+            try
+            {
+                executionDetails = stepDto.ExecutionDetails?.ToDomain();
+                executionDetails?.ValidateForMovement(movement.Id, movement);
+            }
+            catch (ArgumentException exception)
+            {
+                throw new InvalidOperationException(
+                    $"Exercise '{exercise.Name}' step {stepDto.Sequence} ('{movement.Name}') has invalid execution details: {exception.Message}",
+                    exception);
+            }
 
             var configurations = stepDto.EquipmentConfigurations?.Select(configuration =>
             {
@@ -94,6 +104,7 @@ public sealed class ExerciseSeedRelationResolver : IExerciseSeedRelationResolver
                 transitionAfterStep: transitionAfterStep,
                 executionDetails: executionDetails,
                 equipmentConfigurations: configurations,
+                movement: movement,
                 id: !options.IgnoreTopLevelIds && stepDto.Id is { } id ? ExerciseStepsId.FromGuid(id) : null);
             PRLab.Domain.Policies.ExerciseEquipmentResolver.ValidateExerciseStep(step, movement);
             exercise.AddStep(step, seedUser, atSequence: stepDto.Sequence);
@@ -252,23 +263,5 @@ public sealed class ExerciseSeedRelationResolver : IExerciseSeedRelationResolver
         return RestTarget.SecondsDuration(dto.Seconds.Value);
     }
 
-    private static RepExecutionDetails ToRepExecutionDetails(
-        RepExecutionDetailsSeedJsonDto? dto)
-    {
-        if (dto is null)
-        {
-            return RepExecutionDetails.Empty();
-        }
 
-        return RepExecutionDetails.New(
-            eccentricSeconds: dto.EccentricSeconds,
-            bottomPauseSeconds: dto.BottomPauseSeconds,
-            concentricSeconds: dto.ConcentricSeconds,
-            topPauseSeconds: dto.TopPauseSeconds,
-            eccentricIntent: dto.EccentricIntent,
-            bottomIntent: dto.BottomIntent,
-            concentricIntent: dto.ConcentricIntent,
-            topIntent: dto.TopIntent,
-            intent: dto.Intent);
-    }
 }

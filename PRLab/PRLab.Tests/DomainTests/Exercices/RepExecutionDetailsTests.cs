@@ -1,9 +1,5 @@
-﻿using FluentAssertions;
-using PRLab.Domain;
-using PRLab.Domain.Model.Value;
-using PRLab.Domain.Model.Value.Enum.Prescription;
 using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
-using PRLab.Domain.Model.Value.Prescription;
+using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription.Work;
 
 namespace PRLab.Tests.DomainTests.Exercices;
@@ -11,96 +7,69 @@ namespace PRLab.Tests.DomainTests.Exercices;
 public sealed class RepExecutionDetailsTests
 {
     [Fact]
-    public void Empty_ShouldCreateEmptyExecutionDetails()
+    public void EmptyAndInstructionOnlyPrescriptionsAreDistinct()
     {
-        var executionDetails = RepExecutionDetails.Empty();
-
-        executionDetails.EccentricSeconds.Should().BeNull();
-        executionDetails.BottomPauseSeconds.Should().BeNull();
-        executionDetails.ConcentricSeconds.Should().BeNull();
-        executionDetails.TopPauseSeconds.Should().BeNull();
-
-        executionDetails.EccentricIntent.Should().BeNull();
-        executionDetails.BottomIntent.Should().BeNull();
-        executionDetails.ConcentricIntent.Should().BeNull();
-        executionDetails.TopIntent.Should().BeNull();
-
-        executionDetails.Intent.Should().BeNull();
-        executionDetails.IsEmpty().Should().BeTrue();
+        var empty = RepExecutionDetails.Empty();
+        Assert.True(empty.IsEmpty());
+        Assert.Null(empty.Eccentric);
+        Assert.Null(empty.Concentric);
+        Assert.Empty(empty.PositionExecutions);
+        Assert.Null(empty.Intent);
+        Assert.Equal(empty, RepExecutionDetails.New(intent: "  "));
+        var instruction = RepExecutionDetails.New(intent: "  Keep form strict.  ");
+        Assert.False(instruction.IsEmpty());
+        Assert.Equal("Keep form strict.", instruction.Intent);
     }
 
     [Fact]
-    public void New_ShouldCreateExecutionDetails_WithProvidedValues()
+    public void DynamicPhasesSupportDurationIntentAndTheirCombination()
     {
-        var eccentricSeconds = 3;
-        var bottomPauseSeconds = 1;
-        var concentricSeconds = 2;
-        var topPauseSeconds = 1;
-
-        var eccentricIntent = RepPhaseExecutionIntent.Controlled;
-        var bottomIntent = RepPhaseExecutionIntent.Paused;
-        var concentricIntent = RepPhaseExecutionIntent.Explosive;
-        var topIntent = RepPhaseExecutionIntent.Strict;
-
-        var intent = "  Keep perfect form.  ";
-
-        var executionDetails = RepExecutionDetails.New(
-            eccentricSeconds,
-            bottomPauseSeconds,
-            concentricSeconds,
-            topPauseSeconds,
-            eccentricIntent,
-            bottomIntent,
-            concentricIntent,
-            topIntent,
-            intent
-        );
-
-        executionDetails.EccentricSeconds.Should().Be(eccentricSeconds);
-        executionDetails.BottomPauseSeconds.Should().Be(bottomPauseSeconds);
-        executionDetails.ConcentricSeconds.Should().Be(concentricSeconds);
-        executionDetails.TopPauseSeconds.Should().Be(topPauseSeconds);
-
-        executionDetails.EccentricIntent.Should().Be(eccentricIntent);
-        executionDetails.BottomIntent.Should().Be(bottomIntent);
-        executionDetails.ConcentricIntent.Should().Be(concentricIntent);
-        executionDetails.TopIntent.Should().Be(topIntent);
-
-        executionDetails.Intent.Should().Be(intent.Trim());
-        executionDetails.IsEmpty().Should().BeFalse();
+        var eccentric = RepPhaseExecutionDetails.New(durationSeconds: 3);
+        var concentric = RepPhaseExecutionDetails.New(RepPhaseExecutionIntent.Explosive);
+        var combined = RepPhaseExecutionDetails.New(RepPhaseExecutionIntent.Controlled, 2);
+        Assert.Equal(3, eccentric.DurationSeconds);
+        Assert.Null(eccentric.Intent);
+        Assert.Equal(RepPhaseExecutionIntent.Explosive, concentric.Intent);
+        Assert.Null(concentric.DurationSeconds);
+        Assert.Equal(2, combined.DurationSeconds);
+        Assert.Equal(RepPhaseExecutionIntent.Controlled, combined.Intent);
+        Assert.Equal(0, RepPhaseExecutionDetails.New(durationSeconds: 0).DurationSeconds);
+        Assert.Null(RepExecutionDetails.New(eccentric: eccentric).Concentric);
+        Assert.Null(RepExecutionDetails.New(concentric: concentric).Eccentric);
+        Assert.Throws<ArgumentException>(() => RepPhaseExecutionDetails.New());
+        Assert.Throws<ArgumentOutOfRangeException>(() => RepPhaseExecutionDetails.New(durationSeconds: -1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => RepPhaseExecutionDetails.New((RepPhaseExecutionIntent)4));
+        Assert.Throws<ArgumentOutOfRangeException>(() => RepPhaseExecutionDetails.New((RepPhaseExecutionIntent)6));
     }
 
     [Fact]
-    public void New_ShouldNormalizeEmptyIntentToNull()
+    public void PositionInstructionsValidateIdentityIntentAndDuration()
     {
-        var intent = "   ";
-
-        var executionDetails = RepExecutionDetails.New(
-            intent: intent
-        );
-
-        executionDetails.Intent.Should().BeNull();
-        executionDetails.IsEmpty().Should().BeTrue();
+        var id = MovementExecutionPositionId.New();
+        Assert.Throws<ArgumentException>(() => RepPositionExecutionDetails.New(default, RepPositionExecutionIntent.Pause));
+        Assert.Throws<ArgumentOutOfRangeException>(() => RepPositionExecutionDetails.New(id, (RepPositionExecutionIntent)0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => RepPositionExecutionDetails.New(id, RepPositionExecutionIntent.Pause, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => RepPositionExecutionDetails.New(id, RepPositionExecutionIntent.IsometricHold, -1));
+        Assert.Null(RepPositionExecutionDetails.New(id, RepPositionExecutionIntent.Pause).DurationSeconds);
     }
 
-    [Theory]
-    [InlineData(-1, null, null, null)]
-    [InlineData(null, -1, null, null)]
-    [InlineData(null, null, -1, null)]
-    [InlineData(null, null, null, -1)]
-    public void New_ShouldThrow_WhenAnySecondsValueIsNegative(
-        int? eccentricSeconds,
-        int? bottomPauseSeconds,
-        int? concentricSeconds,
-        int? topPauseSeconds)
+    [Fact]
+    public void PositionOrderDoesNotAffectValueEqualityAndInputCannotMutateTheValue()
     {
-        var act = () => RepExecutionDetails.New(
-            eccentricSeconds,
-            bottomPauseSeconds,
-            concentricSeconds,
-            topPauseSeconds
-        );
+        var pause = RepPositionExecutionDetails.New(MovementExecutionPositionId.New(), RepPositionExecutionIntent.Pause, 2);
+        var hold = RepPositionExecutionDetails.New(MovementExecutionPositionId.New(), RepPositionExecutionIntent.IsometricHold, 5);
+        List<RepPositionExecutionDetails> source = [pause, hold];
+        var details = RepExecutionDetails.New(positionExecutions: source);
+        source.Clear();
 
-        act.Should().Throw<ArgumentException>();
+        var reordered = RepExecutionDetails.New(positionExecutions: [hold, pause]);
+        Assert.Equal(details, reordered);
+        Assert.Equal(details.GetHashCode(), reordered.GetHashCode());
+        Assert.Equal(2, details.PositionExecutions.Count);
+        Assert.Null(details.Eccentric);
+        Assert.NotEqual(details, RepExecutionDetails.New(
+            eccentric: RepPhaseExecutionDetails.New(durationSeconds: 3), positionExecutions: [hold, pause]));
+        Assert.Throws<ArgumentException>(() => RepExecutionDetails.New(positionExecutions:
+            [pause, RepPositionExecutionDetails.New(pause.PositionId, RepPositionExecutionIntent.IsometricHold, 5)]));
     }
 }

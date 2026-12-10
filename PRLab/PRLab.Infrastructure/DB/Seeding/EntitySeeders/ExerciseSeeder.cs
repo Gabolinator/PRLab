@@ -4,6 +4,7 @@ using PRLab.Application.Interface.DB.Seeding;
 using PRLab.Application.Interface.DB.Seeding.Factory.Entity.Exercise;
 using PRLab.Application.Interface.UserService;
 using PRLab.Application.Models.DB.Seeding;
+using PRLab.Application.Models.DB.Seeding.Catalog.Movement;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Update;
@@ -40,7 +41,7 @@ public class ExerciseSeeder(
 
         foreach (var exerciseSeedItem in exerciseSeedItems)
         {
-            var result = await ApplyExerciseSeedItem(exerciseSeedItem, ct);
+            var result = await ApplyExerciseSeedItem(exerciseSeedItem, movementCatalog, ct);
 
             if (result.change is not null)
             {
@@ -55,6 +56,7 @@ public class ExerciseSeeder(
 
     private async Task<(Exercise? entity, SeedChange? change)> ApplyExerciseSeedItem(
         SeedItem<Exercise> exerciseSeedItem,
+        MovementSeedCatalog movementCatalog,
         CancellationToken ct)
     {
         if (exerciseSeedItem.Action == SeedAction.Ignore)
@@ -96,7 +98,8 @@ public class ExerciseSeeder(
                 seedExercise,
                 (LocalizationHelper.Language?) null,
                 SeedUser,
-                preserveStepIdentities: false));
+                preserveStepIdentities: false),
+            movementCatalog.GetRequiredById);
 
         await PRLab.Infrastructure.DB.Repositories.Entity.EquipmentConfigurationReferences
             .ValidateRemovedExerciseStepsAsync(db, existingExercise, ct);

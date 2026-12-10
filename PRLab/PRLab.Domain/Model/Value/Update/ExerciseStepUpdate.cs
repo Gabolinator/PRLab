@@ -26,6 +26,8 @@ public sealed class ExerciseStepUpdate
 
     public RepExecutionDetails? ExecutionDetails { get; init; }
 
+    public bool WasExecutionDetailsProvided { get; init; }
+
     public static ExerciseStepUpdate FromExerciseStep(ExerciseSteps exerciseSteps, bool preserveIdentity = true)
     {
         ArgumentNullException.ThrowIfNull(exerciseSteps);
@@ -42,7 +44,8 @@ public sealed class ExerciseStepUpdate
             LoadTarget = exerciseSteps.LoadTarget,
             RestBetweenReps = exerciseSteps.RestBetweenReps,
             TransitionAfterStep = exerciseSteps.TransitionAfterStep,
-            ExecutionDetails = exerciseSteps.ExecutionDetails
+            ExecutionDetails = exerciseSteps.ExecutionDetails,
+            WasExecutionDetailsProvided = true
         };
     }
 }

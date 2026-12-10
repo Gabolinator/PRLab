@@ -20,5 +20,18 @@ public sealed record ExerciseStepPutDTO
 
     public RestTargetPutDTO? TransitionAfterStep { get; init; }
 
-    public RepExecutionDetailsPutDTO? ExecutionDetails { get; init; }
+    private RepExecutionDetailsDTO? executionDetails;
+
+    public RepExecutionDetailsDTO? ExecutionDetails
+    {
+        get => executionDetails;
+        init
+        {
+            executionDetails = value;
+            WasExecutionDetailsProvided = true;
+        }
+    }
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool WasExecutionDetailsProvided { get; private set; }
 }

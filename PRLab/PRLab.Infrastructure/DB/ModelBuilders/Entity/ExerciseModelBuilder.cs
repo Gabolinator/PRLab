@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Identifier;
+using PRLab.Domain.Model.Value.Prescription.Work;
 
 namespace PRLab.Infrastructure.DB.ModelBuilders.Entity;
 
@@ -240,35 +241,42 @@ public static class ExerciseModelBuilder
                 restTarget.Property(target => target.Seconds);
             });
 
-            exerciseBlock.OwnsOne(exerciseBlock => exerciseBlock.ExecutionDetails, executionDetails =>
+            exerciseBlock.OwnsOne(step => step.ExecutionDetails, details =>
             {
-                executionDetails.Property(details => details.EccentricSeconds);
-
-                executionDetails.Property(details => details.BottomPauseSeconds);
-
-                executionDetails.Property(details => details.ConcentricSeconds);
-
-                executionDetails.Property(details => details.TopPauseSeconds);
-
-                executionDetails.Property(details => details.EccentricIntent)
-                    .HasConversion<string>()
-                    .HasMaxLength(80);
-
-                executionDetails.Property(details => details.BottomIntent)
-                    .HasConversion<string>()
-                    .HasMaxLength(80);
-
-                executionDetails.Property(details => details.ConcentricIntent)
-                    .HasConversion<string>()
-                    .HasMaxLength(80);
-
-                executionDetails.Property(details => details.TopIntent)
-                    .HasConversion<string>()
-                    .HasMaxLength(80);
-
-                executionDetails.Property(details => details.Intent)
-                    .HasMaxLength(500);
+                details.Property(execution => execution.Intent).HasMaxLength(500);
+                details.OwnsOne(execution => execution.Eccentric, phase =>
+                {
+                    phase.Property(value => value.DurationSeconds).HasColumnName("ExecutionDetails_EccentricSeconds");
+                    phase.Property(value => value.Intent).HasConversion<string>().HasMaxLength(80)
+                        .HasColumnName("ExecutionDetails_EccentricIntent");
+                });
+                details.OwnsOne(execution => execution.Concentric, phase =>
+                {
+                    phase.Property(value => value.DurationSeconds).HasColumnName("ExecutionDetails_ConcentricSeconds");
+                    phase.Property(value => value.Intent).HasConversion<string>().HasMaxLength(80)
+                        .HasColumnName("ExecutionDetails_ConcentricIntent");
+                });
+                details.OwnsMany(execution => execution.PositionExecutions, position =>
+                {
+                    position.ToTable("ExerciseStepPositionExecution", table =>
+                    {
+                        table.HasCheckConstraint("CK_ExerciseStepPositionExecution_Duration",
+                            "\"DurationSeconds\" IS NULL OR \"DurationSeconds\" > 0");
+                        table.HasCheckConstraint("CK_ExerciseStepPositionExecution_Intent",
+                            "\"Intent\" IN ('Pause', 'IsometricHold')");
+                    });
+                    position.WithOwner().HasForeignKey("ExerciseStepId");
+                    position.HasKey("ExerciseStepId", nameof(RepPositionExecutionDetails.PositionId));
+                    position.Property(value => value.PositionId).HasConversion(
+                        id => id.Value, value => MovementExecutionPositionId.FromGuid(value));
+                    position.Property(value => value.Intent).HasConversion<string>().HasMaxLength(32);
+                    position.HasOne<MovementExecutionPosition>().WithMany()
+                        .HasForeignKey(value => value.PositionId).OnDelete(DeleteBehavior.Restrict);
+                });
+                details.Navigation(execution => execution.PositionExecutions)
+                    .HasField("positionExecutions").UsePropertyAccessMode(PropertyAccessMode.Field);
             });
+            exerciseBlock.Navigation(step => step.ExecutionDetails).IsRequired();
         });
     }
 

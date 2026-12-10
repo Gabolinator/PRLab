@@ -18,5 +18,5 @@ public sealed record ExerciseStepPostDTO
 
     public RestTargetPostDTO? TransitionAfterStep { get; init; }
 
-    public RepExecutionDetailsPostDTO? ExecutionDetails { get; init; }
+    public RepExecutionDetailsDTO? ExecutionDetails { get; init; }
 }

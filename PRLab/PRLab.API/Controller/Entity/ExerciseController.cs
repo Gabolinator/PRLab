@@ -16,15 +16,18 @@ namespace PRLab.API.Controller.Entity;
 public sealed class ExerciseController : ControllerBase
 {
     private readonly IExerciseRepository repo;
+    private readonly IMovementRepository movements;
     private readonly IAppLogger logger;
     private readonly ICurrentUserService userService;
 
     public ExerciseController(
         IExerciseRepository repo,
         ICurrentUserService userService,
-        IAppLogger logger)
+        IAppLogger logger,
+        IMovementRepository movements)
     {
         this.repo = repo;
+        this.movements = movements;
         this.logger = logger;
         this.userService = userService;
     }
@@ -141,7 +144,13 @@ public sealed class ExerciseController : ControllerBase
                 return Unauthorized();
             }
 
-            var exercise = ExerciseMapper.ToEntity(payload, activeUser);
+            var movementIds = payload.Steps
+                .Where(step => step.ExecutionDetails?.PositionExecutions.Count > 0)
+                .Select(step => step.MovementId)
+                .Distinct()
+                .ToArray();
+            var executionMovements = await movements.GetExecutionMovementsAsync(movementIds, ct);
+            var exercise = ExerciseMapper.ToEntity(payload, activeUser, executionMovements.GetValueOrDefault);
 
             var createdExercise = await repo.CreateAsync(exercise, ct);
 
@@ -149,6 +158,10 @@ public sealed class ExerciseController : ControllerBase
                 nameof(GetExercise),
                 new { id = createdExercise.Id.Value },
                 ExerciseMapper.ToGetDTO(createdExercise));
+        }
+        catch (ArgumentException exception)
+        {
+            return BadRequest(exception.Message);
         }
         catch (Exception exception)
         {
@@ -197,11 +210,21 @@ public sealed class ExerciseController : ControllerBase
             var activeUser = await userService.GetCurrentUserAsync(ct);
             var update = ExerciseUpdateMapper.ToUpdate(exercise, payload, activeUser);
 
-            exercise.Update(update);
+            var movementIds = (payload.Blocks ?? [])
+                .Where(step => step.ExecutionDetails?.PositionExecutions.Count > 0)
+                .Select(step => step.MovementId)
+                .Distinct()
+                .ToArray();
+            var executionMovements = await movements.GetExecutionMovementsAsync(movementIds, ct);
+            exercise.Update(update, executionMovements.GetValueOrDefault);
 
             await repo.UpdateAsync(exercise, ct);
 
             return Ok(ExerciseMapper.ToGetDTO(exercise));
+        }
+        catch (ArgumentException exception)
+        {
+            return BadRequest(exception.Message);
         }
         catch (Exception exception)
         {

@@ -11,5 +11,5 @@ public sealed record ExerciseStepGetDTO(
     LoadTargetGetDTO LoadTarget,
     RestTargetGetDTO RestBetweenReps,
     RestTargetGetDTO TransitionAfterBlock,
-    RepExecutionDetailsGetDTO ExecutionDetails,
+    RepExecutionDetailsDTO ExecutionDetails,
     IReadOnlyList<EquipmentConfigurationDTO>? EquipmentConfigurations = null);

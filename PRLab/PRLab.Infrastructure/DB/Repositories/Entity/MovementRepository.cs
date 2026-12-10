@@ -7,12 +7,27 @@ using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Utilities;
 using PRLab.Infrastructure.DB.Context;
+using PRLab.Infrastructure.DB.Helpers;
 using PRLab.Infrastructure.DB.Query;
 
 namespace PRLab.Infrastructure.DB.Repositories.Entity;
 
 public sealed class MovementRepository(PRLabPgDBContext db) : IMovementRepository
 {
+    public async Task<IReadOnlyDictionary<MovementId, Movement>> GetExecutionMovementsAsync(
+        IReadOnlyCollection<MovementId> ids, CancellationToken ct)
+    {
+        if (ids.Count == 0)
+        {
+            return new Dictionary<MovementId, Movement>();
+        }
+
+        return await db.Movements.ActiveOnly().AsNoTracking()
+            .Where(movement => ids.Contains(movement.Id))
+            .Include(movement => movement.ExecutionPositions)
+            .ToDictionaryAsync(movement => movement.Id, ct);
+    }
+
     public async Task<Movement?> GetByIdAsync(MovementId id, CancellationToken ct)
     {
         if (id.Value == Guid.Empty)
@@ -189,6 +204,7 @@ public sealed class MovementRepository(PRLabPgDBContext db) : IMovementRepositor
 
         DomainGuard.ValidRequiredId(movement.Id, nameof(Movement));
 
+        await MovementExecutionReferenceGuard.ValidateChangesAsync(db, movement, ct);
         await db.SaveChangesAsync(ct);
 
         return movement;

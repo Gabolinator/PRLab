@@ -288,6 +288,7 @@ public bool UpdateVisibility(
             transitionAfterStep: transitionAfterStep,
             executionDetails: executionDetails,
             equipmentConfigurations: equipmentConfigurations,
+            movement: movement,
             changedBy: owner);
 
         return exercise;
@@ -342,6 +343,7 @@ public bool UpdateVisibility(
             transitionAfterStep: transitionAfterStep,
             executionDetails: executionDetails,
             equipmentConfigurations: equipmentConfigurations,
+            movement: movement,
             changedBy: createdBy);
 
         return exercise;
@@ -377,7 +379,7 @@ public bool UpdateVisibility(
         return true;
     }
 
-    public bool Update(ExerciseUpdate update)
+    public bool Update(ExerciseUpdate update, Func<MovementId, Movement?>? resolveMovement = null)
     {
         ArgumentNullException.ThrowIfNull(update);
 
@@ -400,7 +402,7 @@ public bool UpdateVisibility(
 
         if (update.Steps is not null)
         {
-            ReplaceSteps(update.Steps);
+            ReplaceSteps(update.Steps, resolveMovement);
             hasChanged = true;
         }
 
