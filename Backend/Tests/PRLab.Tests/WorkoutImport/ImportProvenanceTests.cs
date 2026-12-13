@@ -1,6 +1,6 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using PRLab.API.Mapper.WorkoutMappers;
+using PRLab.API.Mapper.Management.WorkoutMappers;
 using PRLab.Common.Utilities;
 using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Domain.Model.Entity;

@@ -1,8 +1,9 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
-using PRLab.API.Controller.Entity;
-using PRLab.API.DTO.Exercise;
-using PRLab.API.DTO.Exercise.Relation;
+using PRLab.API.DTO.Shared.Exercise.Relation;
+using PRLab.API.Controllers.Management;
+using PRLab.API.DTO.Management.Exercise;
+using PRLab.API.DTO.Management.Exercise.Relation;
 using PRLab.Application.Interface.UserService;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Movement;

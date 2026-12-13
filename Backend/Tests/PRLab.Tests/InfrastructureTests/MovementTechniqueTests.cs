@@ -1,8 +1,8 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using PRLab.API.DTO.Movement;
-using PRLab.API.Mapper;
-using PRLab.API.Mapper.UpdateMapper;
+using PRLab.API.DTO.Management.Movement;
+using PRLab.API.Mapper.Management;
+using PRLab.API.Mapper.Management.UpdateMapper;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.Movement;

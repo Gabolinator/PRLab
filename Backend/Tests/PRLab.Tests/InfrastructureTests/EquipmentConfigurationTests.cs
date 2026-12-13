@@ -1,6 +1,6 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using PRLab.API.Mapper;
+using PRLab.API.Mapper.Management;
 using PRLab.Infrastructure.DB.Repositories.Entity;
 using PRLab.Application.Models.DB.Seeding;
 using PRLab.Application.Models.DB.Seeding.Catalog;

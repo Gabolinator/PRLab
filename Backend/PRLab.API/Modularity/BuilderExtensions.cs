@@ -1,7 +1,7 @@
 ﻿
 
 using Microsoft.EntityFrameworkCore;
-using PRLab.API.DTO.Workout;
+using PRLab.API.DTO.Shared.Serialization;
 using PRLab.Common.Logging;
 using PRLab.Common.Utilities;
 using PRLab.Infrastructure.DB.Context;

@@ -1,8 +1,9 @@
 using System.Text.Json;
-using PRLab.API.DTO.Exercise;
-using PRLab.API.DTO.Exercise.Relation;
-using PRLab.API.Mapper;
-using PRLab.API.Mapper.UpdateMapper;
+using PRLab.API.DTO.Shared.Exercise.Relation;
+using PRLab.API.DTO.Management.Exercise;
+using PRLab.API.DTO.Management.Exercise.Relation;
+using PRLab.API.Mapper.Management;
+using PRLab.API.Mapper.Management.UpdateMapper;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.Equipment;

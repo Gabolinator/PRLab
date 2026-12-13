@@ -1,6 +1,6 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using PRLab.API.DTO.Workout.WorkoutBlockSegmentStep;
+using PRLab.API.DTO.Management.Workout.WorkoutBlockSegmentStep;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;

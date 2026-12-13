@@ -1,7 +1,8 @@
 using System.Text.Json;
-using PRLab.API.DTO.Workout;
-using PRLab.API.DTO.Workout.WorkoutBlock;
-using PRLab.API.Mapper.WorkoutMappers;
+using PRLab.API.DTO.Shared.Serialization;
+using PRLab.API.DTO.Management.Workout;
+using PRLab.API.DTO.Management.Workout.WorkoutBlock;
+using PRLab.API.Mapper.Management.WorkoutMappers;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;

@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
-using PRLab.API.Controller.Entity;
-using PRLab.API.DTO.Equipment;
-using PRLab.API.DTO.Exercise;
-using PRLab.API.DTO.Movement;
-using PRLab.API.DTO.Muscle;
+using PRLab.API.Controllers.Management;
+using PRLab.API.DTO.Management.Equipment;
+using PRLab.API.DTO.Management.Exercise;
+using PRLab.API.DTO.Management.Movement;
+using PRLab.API.DTO.Management.Muscle;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Anatomy;
 using PRLab.Domain.Model.Value.Enum.Movement;
@@ -41,7 +41,7 @@ public sealed class CatalogAliasResponseTests
         database.Db.ChangeTracker.Clear();
 
         var logger = new PRLabLogger();
-        var equipmentController = new EquipmentController(new EquipmentRepository(database.Db), null!, logger);
+        var equipmentController = new EquipmentManagementController(new EquipmentRepository(database.Db), null!, logger);
         var movementController = new MovementController(new MovementRepository(database.Db), null!, logger);
         var exerciseController = new ExerciseController(new ExerciseRepository(database.Db), null!, logger,
             new MovementRepository(database.Db));

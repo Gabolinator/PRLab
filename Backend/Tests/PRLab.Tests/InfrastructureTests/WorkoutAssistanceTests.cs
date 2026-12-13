@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using PRLab.API.DTO.Exercise.Relation;
-using PRLab.API.DTO.Workout.WorkoutBlockSegmentStep;
+using PRLab.API.DTO.Management.Exercise.Relation;
+using PRLab.API.DTO.Management.Workout.WorkoutBlockSegmentStep;
 using PRLab.Application.Models.DB.Seeding;
 using PRLab.Application.Models.DB.Seeding.Catalog.Movement;
 using PRLab.Domain.Model.Catalog;
