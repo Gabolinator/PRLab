@@ -1,0 +1,22 @@
+using System.Text.RegularExpressions;
+
+namespace PRLab.Common.Formatting;
+
+public static class StringNormalization
+{
+    public static string NormalizeNullableString(string? content)
+    {
+        return !string.IsNullOrWhiteSpace(content)
+            ? NormalizeNonNullString(content)
+            : string.Empty;
+    }
+
+    public static string NormalizeNonNullString(string content)
+    {
+        return Regex.Replace(
+                content.Trim(),
+                @"\s+",
+                " ")
+            .ToLowerInvariant();
+    }
+}

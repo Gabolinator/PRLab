@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.2" />
+    <PackageReference Include="FluentAssertions" Version="8.10.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.8" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.6.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Backend\PRLab.Application\PRLab.Application.csproj" />
+    <ProjectReference Include="..\..\..\Backend\PRLab.Domain\PRLab.Domain.csproj" />
+    <ProjectReference Include="..\..\..\Backend\PRLab.Infrastructure\PRLab.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\Shared\PRLab.Common\PRLab.Common.csproj" />
+    <ProjectReference Include="..\..\PRLab.Tools\PRLab.Tools.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\..\Backend\Tests\PRLab.Tests\InfrastructureTests\RepositoryTestDatabase.cs"
+             Link="Fixtures\RepositoryTestDatabase.cs" />
+    <Compile Include="..\..\..\Backend\Tests\PRLab.Tests\WorkoutImport\WorkoutImportTestCatalogs.cs"
+             Link="Fixtures\WorkoutImportTestCatalogs.cs" />
+  </ItemGroup>
+
+</Project>
