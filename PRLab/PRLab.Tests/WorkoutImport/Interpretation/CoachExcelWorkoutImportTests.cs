@@ -66,6 +66,7 @@ public sealed class CoachExcelWorkoutImportTests
         var reordered = await interpreter.InterpretAsync(FingerprintSource(second, first, otherDate), context);
 
         Assert.Equal(new[] { "2026-11-28", "2026-11-29" }, drafts.Select(draft => draft.SourceItemIdentifier));
+        Assert.Equal(new DateOnly?[] { new(2026, 11, 28), new(2026, 11, 29) }, drafts.Select(draft => draft.SourceItemDate));
         Assert.Equal(ContentFingerprintCalculator.Calculate("10:back squat6:5 reps10:back squat6:7 reps"), drafts[0].ContentFingerprint);
         Assert.Equal(ContentFingerprintCalculator.Calculate("10:back squat6:5 reps"), drafts[1].ContentFingerprint);
         Assert.Equal(drafts.Select(draft => draft.ContentFingerprint), moved.Select(draft => draft.ContentFingerprint));

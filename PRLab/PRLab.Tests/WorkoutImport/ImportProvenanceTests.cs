@@ -83,12 +83,14 @@ public sealed class ImportProvenanceTests
         {
             Name = "First",
             SourceItemIdentifier = "item-1",
+            SourceItemDate = new DateOnly(2026, 11, 25),
             ContentFingerprint = ContentFingerprintCalculator.Calculate("first")
         };
         var secondDraft = firstDraft with
         {
             Name = "Second",
             SourceItemIdentifier = "item-2",
+            SourceItemDate = null,
             ContentFingerprint = ContentFingerprintCalculator.Calculate("second")
         };
 
@@ -97,10 +99,11 @@ public sealed class ImportProvenanceTests
 
         var first = Assert.IsType<Workout>(firstResult.MaterializedWorkout);
         var second = Assert.IsType<Workout>(secondResult.MaterializedWorkout);
-        var firstExpected = common.WithSourceItem(firstDraft.SourceItemIdentifier, firstDraft.ContentFingerprint);
+        var firstExpected = common.WithSourceItem(firstDraft.SourceItemIdentifier, firstDraft.ContentFingerprint, firstDraft.SourceItemDate);
         Assert.Equal(firstExpected, first.Provenance);
         Assert.Equal(common.WithSourceItem(secondDraft.SourceItemIdentifier, secondDraft.ContentFingerprint), second.Provenance);
         Assert.Null(common.SourceItemIdentifier);
+        Assert.Null(common.SourceItemDate);
         Assert.Null(common.ContentFingerprint);
 
         var originalProvenance = first.Provenance;
@@ -115,10 +118,12 @@ public sealed class ImportProvenanceTests
         Assert.Equal(firstExpected, stored.Provenance);
         Assert.Null((await db.Workouts.SingleAsync(workout => workout.Id == builtIn.Id)).Provenance);
         Assert.Equal(firstExpected.ContentFingerprint, WorkoutMapper.ToGetDTO(stored).Provenance?.ContentFingerprint);
+        Assert.Equal(firstExpected.SourceItemDate, WorkoutMapper.ToGetDTO(stored).Provenance?.SourceItemDate);
         var json = JsonSerializer.Serialize(WorkoutSeedJsonDto.FromWorkout(stored));
         var seedProvenance = Assert.IsType<WorkoutImportProvenanceSeedJsonDto>(
             JsonSerializer.Deserialize<WorkoutSeedJsonDto>(json)?.Provenance);
         Assert.Equal(firstExpected.SourceIdentifier, seedProvenance.SourceIdentifier);
         Assert.Equal(firstExpected.ContentFingerprint, seedProvenance.ContentFingerprint);
+        Assert.Equal(firstExpected.SourceItemDate, seedProvenance.SourceItemDate);
     }
 }

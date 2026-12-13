@@ -59,6 +59,7 @@ public sealed record WorkoutSeedJsonDto
                     provenance.SourceName,
                     provenance.SourceIdentifier,
                     provenance.SourceItemIdentifier,
+                    provenance.SourceItemDate,
                     provenance.ImportProfile,
                     provenance.ContentFingerprint,
                     provenance.ImportedAt)
@@ -73,6 +74,7 @@ public sealed record WorkoutImportProvenanceSeedJsonDto(
     string? SourceName,
     string? SourceIdentifier,
     string? SourceItemIdentifier,
+    DateOnly? SourceItemDate,
     string? ImportProfile,
     string? ContentFingerprint,
     DateTimeOffset ImportedAt);

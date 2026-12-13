@@ -56,6 +56,7 @@ public sealed class CoachExcelWorkoutImportInterpreter(
             Date = date,
             SourceReference = sourceName,
             SourceItemIdentifier = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            SourceItemDate = DateOnly.FromDateTime(date),
             ContentFingerprint = ContentFingerprintCalculator.Calculate(prescription.ToString()),
             Blocks = WorkoutSemanticResolver.ResolveBlocks(rows),
             Rows = rows,

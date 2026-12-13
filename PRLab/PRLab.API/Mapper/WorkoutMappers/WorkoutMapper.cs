@@ -65,6 +65,7 @@ public static class WorkoutMapper
                     provenance.SourceName,
                     provenance.SourceIdentifier,
                     provenance.SourceItemIdentifier,
+                    provenance.SourceItemDate,
                     provenance.ImportProfile,
                     provenance.ContentFingerprint,
                     provenance.ImportedAt)

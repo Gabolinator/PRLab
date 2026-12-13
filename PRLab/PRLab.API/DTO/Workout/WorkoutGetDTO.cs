@@ -22,6 +22,7 @@ public sealed record WorkoutImportProvenanceGetDTO(
     string? SourceName,
     string? SourceIdentifier,
     string? SourceItemIdentifier,
+    DateOnly? SourceItemDate,
     string? ImportProfile,
     string? ContentFingerprint,
     DateTimeOffset ImportedAt);

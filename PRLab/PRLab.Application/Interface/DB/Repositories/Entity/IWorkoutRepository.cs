@@ -23,6 +23,10 @@ public interface IWorkoutRepository
     Task<IReadOnlyList<Workout>> ListAvailableToUserAsync(UserId userId, CancellationToken ct);
     
     Task<IReadOnlyList<Workout>> ListByAuthorIdAsync(UserId userId, CancellationToken ct);
+
+    Task<IReadOnlyList<Workout>> ListImportedBySourceDateAsync(
+        UserId ownerUserId, DateOnly sourceItemDate, CancellationToken ct = default);
+
     Task<Workout> CreateAsync(Workout workout, CancellationToken ct);
 
     Task<Workout> UpdateAsync(Workout workout, CancellationToken ct);

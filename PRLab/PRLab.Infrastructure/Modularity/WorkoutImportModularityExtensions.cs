@@ -1,9 +1,12 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using PRLab.Application.WorkoutFingerprinting;
 using PRLab.Application.WorkoutImport;
 using PRLab.Application.WorkoutImport.Config;
+using PRLab.Application.WorkoutImport.DuplicateDetection;
 using PRLab.Application.WorkoutImport.Interfaces;
 using PRLab.Application.WorkoutImport.Normalization;
+using PRLab.Application.WorkoutImport.Persistence;
 using PRLab.Application.WorkoutImport.Validation;
 using PRLab.Infrastructure.WorkoutImport.Context;
 using PRLab.Infrastructure.WorkoutImport.Extraction;
@@ -31,6 +34,9 @@ public static class WorkoutImportModularityExtensions
             .AddScoped<IWorkoutImportDraftValidator, DeterministicWorkoutImportDraftValidator>()
             .AddScoped<IWorkoutImportMaterializer, WorkoutImportMaterializer>()
             .AddScoped<IWorkoutImportService, WorkoutImportService>()
+            .AddSingleton<IWorkoutFingerprintService, WorkoutFingerprintService>()
+            .AddScoped<IWorkoutImportDuplicateDetector, WorkoutImportDuplicateDetector>()
+            .AddScoped<WorkoutImportPersistenceService>()
             .AddSourceExtraction()
             .AddSourceInterpretation();
     }

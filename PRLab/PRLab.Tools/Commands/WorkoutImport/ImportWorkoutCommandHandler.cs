@@ -1,18 +1,17 @@
 using System.Globalization;
-using PRLab.Application.Interface.DB.Repositories.Entity;
 using PRLab.Application.Interface.UserService;
 using PRLab.Application.WorkoutFormatting;
 using PRLab.Application.WorkoutImport.Context;
 using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Interfaces;
 using PRLab.Application.WorkoutImport.Model.Materialization;
+using PRLab.Application.WorkoutImport.Persistence;
 using PRLab.Domain.Utilities.Interface;
 using PRLab.Tools.Model;
 using PRLab.Application.WorkoutImport.Model.Validation;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Application.WorkoutImport.Result;
 using PRLab.Infrastructure.DB.Helpers;
-using PRLab.Domain.Model.Entity;
 
 namespace PRLab.Tools.Commands.WorkoutImport;
 
@@ -23,7 +22,7 @@ public sealed class ImportWorkoutCommandHandler(
     IWorkoutImportContextFactory contextFactory,
     IAppLogger logger,
     IWorkoutFormattingService formattingService,
-    IWorkoutRepository workoutRepository)
+    WorkoutImportPersistenceService persistenceService)
 {
     public async Task HandleAsync(
         PRToolCommandInputData inputData,
@@ -77,8 +76,7 @@ public sealed class ImportWorkoutCommandHandler(
         
         var materializationResults = new List<WorkoutImportMaterializationResult>();
         var persist = inputData.HasOption(ToolCommandOption.Persist);
-        var persisted = 0;
-        var persistenceFailures = 0;
+        var persistenceResults = new List<WorkoutImportPersistenceResult>();
         var equipmentNames = context.Catalogs.Equipment.GetAll().ToDictionary(item => item.Id, item => item.Name);
         var sourceProvenance = importResult.ImportProvenance;
         foreach (var draft in importResult.Drafts)
@@ -106,17 +104,9 @@ public sealed class ImportWorkoutCommandHandler(
                 var formattedWorkout = formattingService.FormatWorkout(workout, equipmentNames: equipmentNames);
                 logger.Log(nameof(ImportWorkoutCommandHandler), $"{Environment.NewLine}{formattedWorkout}");
 
-                if (persist)
-                {
-                    if (await TryPersistWorkoutAsync(workout, draft.Date, ct))
-                    {
-                        persisted++;
-                    }
-                    else
-                    {
-                        persistenceFailures++;
-                    }
-                }
+                var persistence = await persistenceService.PersistAsync(workout, persist, ct);
+                persistenceResults.Add(persistence);
+                LogPersistenceResult(draft.Date, persistence);
             }
         }
 
@@ -130,26 +120,29 @@ public sealed class ImportWorkoutCommandHandler(
         logger.Log(
             "Workout import persistence",
             persist
-                ? $"Workout import persistence completed. {persisted} saved, {persistenceFailures} failed."
+                ? $"Workout import persistence completed. " +
+                  $"{persistenceResults.Count(result => result.Status == WorkoutImportPersistenceStatus.Persisted)} saved, " +
+                  $"{persistenceResults.Count(result => result.Status == WorkoutImportPersistenceStatus.Failed)} failed, " +
+                  $"{persistenceResults.Count(result => result.Status == WorkoutImportPersistenceStatus.SkippedDuplicate)} duplicates skipped."
                 : $"Dry run. Use {PRToolCommandHelper.GetPrimaryOptionAlias(ToolCommandOption.Persist)} to save materialized workouts.");
     }
 
-    private async Task<bool> TryPersistWorkoutAsync(Workout workout, DateTime date, CancellationToken ct)
+    private void LogPersistenceResult(DateTime date, WorkoutImportPersistenceResult result)
     {
         const string context = "Workout import persistence";
         var workoutDate = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        try
+        switch (result.Status)
         {
-            await workoutRepository.CreateAsync(workout, ct);
+            case WorkoutImportPersistenceStatus.Persisted:
+                logger.Log(context, $"{workoutDate} · Saved workout {result.WorkoutId}.");
+                break;
+            case WorkoutImportPersistenceStatus.SkippedDuplicate:
+                logger.Log(context, $"{workoutDate} · Skipped duplicate of workout {result.WorkoutId}.");
+                break;
+            case WorkoutImportPersistenceStatus.Failed:
+                logger.LogError(context, $"{workoutDate} · Could not save workout. {result.Error}");
+                break;
         }
-        catch (Exception exception) when (exception is not OperationCanceledException && !ct.IsCancellationRequested)
-        {
-            logger.LogError(context, $"{workoutDate} · Could not save workout. {exception.GetBaseException().Message}");
-            return false;
-        }
-
-        logger.Log(context, $"{workoutDate} · Saved workout {workout.Id.Value}.");
-        return true;
     }
 
     private void LogMaterializationIssue(DateTime date, WorkoutImportMaterializationIssue issue)

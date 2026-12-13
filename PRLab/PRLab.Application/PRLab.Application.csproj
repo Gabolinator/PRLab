@@ -9,6 +9,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\PRLab.Domain\PRLab.Domain.csproj" />
+      <InternalsVisibleTo Include="PRLab.Tests" />
     </ItemGroup>
 
     <ItemGroup>

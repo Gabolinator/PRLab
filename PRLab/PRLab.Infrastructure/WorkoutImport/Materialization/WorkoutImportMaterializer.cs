@@ -67,7 +67,8 @@ public sealed class WorkoutImportMaterializer(
 
                 var workoutProvenance = provenance.WithSourceItem(
                     draft.SourceItemIdentifier,
-                    draft.ContentFingerprint);
+                    draft.ContentFingerprint,
+                    draft.SourceItemDate);
 
                 var workout = CreateWorkoutAggregate(
                     draft,

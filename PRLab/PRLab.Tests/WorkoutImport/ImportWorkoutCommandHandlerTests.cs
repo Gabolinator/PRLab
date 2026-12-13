@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using PRLab.Application.Interface.UserService;
+using PRLab.Application.WorkoutFingerprinting;
 using PRLab.Application.WorkoutFormatting;
 using PRLab.Application.WorkoutImport.Context;
+using PRLab.Application.WorkoutImport.DuplicateDetection;
 using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Interfaces;
 using PRLab.Application.WorkoutImport.Model.Draft;
@@ -9,6 +11,7 @@ using PRLab.Application.WorkoutImport.Model.Materialization;
 using PRLab.Application.WorkoutImport.Model.Profile;
 using PRLab.Application.WorkoutImport.Model.Source;
 using PRLab.Application.WorkoutImport.Model.Validation;
+using PRLab.Application.WorkoutImport.Persistence;
 using PRLab.Application.WorkoutImport.Result;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Entity;
@@ -84,7 +87,8 @@ public sealed class ImportWorkoutCommandHandlerTests
         var logger = new RecordingLogger();
         var contextFactory = new RecordingContextFactory();
         var handler = new ImportWorkoutCommandHandler(
-            service, materializer, new CurrentUserStub(), contextFactory, logger, formatting, new WorkoutRepository(database.Db));
+            service, materializer, new CurrentUserStub(), contextFactory, logger, formatting,
+            CreatePersistenceService(new WorkoutRepository(database.Db)));
 
         await handler.HandleAsync(CreateInput(persist));
 
@@ -161,7 +165,8 @@ public sealed class ImportWorkoutCommandHandlerTests
             WorkoutImportMaterializationResult.Success(draft.Date == firstDate ? failing : accepted, []));
         var logger = new RecordingLogger();
         var handler = new ImportWorkoutCommandHandler(
-            service, materializer, userService, new RecordingContextFactory(catalogs), logger, formatting, repository);
+            service, materializer, userService, new RecordingContextFactory(catalogs), logger, formatting,
+            CreatePersistenceService(repository));
 
         await handler.HandleAsync(CreateInput(persist: true));
 
@@ -227,6 +232,38 @@ public sealed class ImportWorkoutCommandHandlerTests
 
         return workout;
     }
+
+    [Fact]
+    public async Task ReportsAndSkipsRepeatedIdenticalItemsInOnePersistentImport()
+    {
+        await using var database = await RepositoryTestDatabase.CreateAsync();
+        var repository = new WorkoutRepository(database.Db);
+        var userService = new CurrentUserStub();
+        var user = await userService.GetRequiredCurrentUserAsync();
+        var source = WorkoutImportTestCatalogs.CreateProvenance();
+        var first = new WorkoutImportDraft { Date = new DateTime(2026, 11, 25), SourceItemIdentifier = "first" };
+        var second = first with { SourceItemIdentifier = "second" };
+        var saved = Workout.NewImported("First", Description.None(), user,
+            source.WithSourceItem("first", sourceItemDate: DateOnly.FromDateTime(first.Date)));
+        var repeated = Workout.NewImported("Second", Description.None(), user,
+            source.WithSourceItem("second", sourceItemDate: DateOnly.FromDateTime(second.Date)));
+        var service = CreateImportService(source, first, second);
+        var materializer = new RecordingMaterializer(draft =>
+            WorkoutImportMaterializationResult.Success(ReferenceEquals(draft, first) ? saved : repeated, []));
+        var logger = new RecordingLogger();
+        var handler = new ImportWorkoutCommandHandler(
+            service, materializer, userService, new RecordingContextFactory(), logger, formatting, CreatePersistenceService(repository));
+
+        await handler.HandleAsync(CreateInput(persist: true));
+
+        Assert.Equal(saved.Id, Assert.Single(await repository.ListAsync(default)).Id);
+        Assert.Contains(logger.Information, message => message.Contains($"Skipped duplicate of workout {saved.Id}"));
+        Assert.Contains(logger.Information, message => message.Contains("1 saved, 0 failed, 1 duplicates skipped"));
+        Assert.Empty(logger.Errors);
+    }
+
+    private static WorkoutImportPersistenceService CreatePersistenceService(WorkoutRepository repository) =>
+        new(new WorkoutImportDuplicateDetector(repository, new WorkoutFingerprintService()), repository);
 
     private static WorkoutStepPrescription CreatePrescription(ExerciseStepsId exerciseStepId, EquipmentId equipmentId) =>
         WorkoutStepPrescription.New(

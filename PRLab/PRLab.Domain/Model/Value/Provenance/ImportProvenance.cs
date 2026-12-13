@@ -12,6 +12,8 @@ public sealed record ImportProvenance
 
     public string? SourceItemIdentifier { get; private set; }
 
+    public DateOnly? SourceItemDate { get; private set; }
+
     public string? ImportProfile { get; private set; }
 
     public string? ContentFingerprint { get; private set; }
@@ -66,11 +68,13 @@ public sealed record ImportProvenance
 
     public ImportProvenance WithSourceItem(
         string? sourceItemIdentifier,
-        string? contentFingerprint = null)
+        string? contentFingerprint = null,
+        DateOnly? sourceItemDate = null)
     {
         return this with
         {
             SourceItemIdentifier = NormalizeOptional(sourceItemIdentifier),
+            SourceItemDate = sourceItemDate,
             ContentFingerprint = NormalizeOptional(contentFingerprint)
         };
     }

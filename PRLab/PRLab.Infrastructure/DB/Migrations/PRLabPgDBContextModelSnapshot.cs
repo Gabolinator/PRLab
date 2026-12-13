@@ -1528,6 +1528,9 @@ namespace PRLab.Infrastructure.DB.Migrations
                             b1.Property<string>("SourceIdentifier")
                                 .HasColumnType("text");
 
+                            b1.Property<DateOnly?>("SourceItemDate")
+                                .HasColumnType("date");
+
                             b1.Property<string>("SourceItemIdentifier")
                                 .HasColumnType("text");
 

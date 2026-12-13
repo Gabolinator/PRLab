@@ -10,6 +10,8 @@ public sealed record WorkoutImportDraft
 
     public string? SourceItemIdentifier { get; init; }
 
+    public DateOnly? SourceItemDate { get; init; }
+
     public string? ContentFingerprint { get; init; }
 
     public IReadOnlyList<WorkoutBlockImportDraft> Blocks { get; init; } = [];

@@ -4,6 +4,7 @@ using PRLab.Application.Interface.DB.Repositories.Entity;
 using PRLab.Application.Models.DB.Querying;
 using PRLab.Domain;
 using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Utilities;
 using PRLab.Infrastructure.DB.Context;
@@ -79,6 +80,20 @@ public class WorkoutRepository(PRLabPgDBContext db) : IWorkoutRepository
             .OrderBy(workout => workout.Name)
             .ToListAsync(ct);
     }
+
+    public async Task<IReadOnlyList<Workout>> ListImportedBySourceDateAsync(
+        UserId ownerUserId, DateOnly sourceItemDate, CancellationToken ct = default)
+    {
+        DomainGuard.NotEmptyId(ownerUserId, nameof(ownerUserId));
+
+        return await ImportedBySourceDateQuery(ownerUserId, sourceItemDate).ToListAsync(ct);
+    }
+
+    internal IQueryable<Workout> ImportedBySourceDateQuery(UserId ownerUserId, DateOnly sourceItemDate) =>
+        BaseWorkoutReadQuery().Where(workout =>
+            workout.Ownership.Origin == DataOrigin.Imported &&
+            workout.Ownership.OwnerUserId == ownerUserId &&
+            workout.Provenance!.SourceItemDate == sourceItemDate);
 
     public async Task<Workout> CreateAsync(Workout workout, CancellationToken ct)
     {
