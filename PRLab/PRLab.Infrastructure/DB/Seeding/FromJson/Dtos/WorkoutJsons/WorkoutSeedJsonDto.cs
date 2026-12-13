@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using PRLab.Application.Models.DB.Seeding.Catalog;
 using PRLab.Application.Models.DB.Seeding;
 using PRLab.Domain.Model.Entity;
@@ -24,6 +25,9 @@ public sealed record WorkoutSeedJsonDto
     public DataOrigin Origin { get; init; } = DataOrigin.BuiltIn;
 
     public Guid? OwnerUserId { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public WorkoutImportProvenanceSeedJsonDto? Provenance { get; init; }
     
     public VisibilityScope? VisibilityScope { get; init; }
 
@@ -49,8 +53,26 @@ public sealed record WorkoutSeedJsonDto
                 .ToList(),
             Origin = workout.Ownership.Origin,
             OwnerUserId = workout.Ownership.OwnerUserId?.Value,
+            Provenance = workout.Provenance is { } provenance
+                ? new WorkoutImportProvenanceSeedJsonDto(
+                    provenance.SourceType,
+                    provenance.SourceName,
+                    provenance.SourceIdentifier,
+                    provenance.SourceItemIdentifier,
+                    provenance.ImportProfile,
+                    provenance.ContentFingerprint,
+                    provenance.ImportedAt)
+                : null,
             Action = SeedAction.Ignore,
             VisibilityScope = workout.Visibility.Scope
         };
     }
 }
+public sealed record WorkoutImportProvenanceSeedJsonDto(
+    ImportSourceType SourceType,
+    string? SourceName,
+    string? SourceIdentifier,
+    string? SourceItemIdentifier,
+    string? ImportProfile,
+    string? ContentFingerprint,
+    DateTimeOffset ImportedAt);

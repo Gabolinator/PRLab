@@ -38,6 +38,7 @@ using PRLab.Infrastructure.WorkoutImport.Extraction.Excel.Model;
 using PRLab.Infrastructure.WorkoutImport.Interpretation.CoachExcel;
 using PRLab.Infrastructure.WorkoutImport.Profile;
 using PRLab.Infrastructure.WorkoutImport.Profile.Excel;
+using PRLab.Tests.WorkoutImport;
 
 namespace PRLab.Tests.InfrastructureTests;
 
@@ -234,7 +235,7 @@ public sealed class CatalogAliasTests
 
         var source = new ExtractedExcelWorkoutSource
         {
-            SourceType = WorkoutImportSourceType.File,
+            SourceType = ImportSourceType.File,
             NormalizedText = string.Empty,
             Sheets =
             [
@@ -265,6 +266,7 @@ public sealed class CatalogAliasTests
             contextFactory,
             new WorkoutImportDraftNormalizer(),
             validator,
+            new WorkoutImportTestClock(),
             logger);
         var existingContext = useExistingContext ? await contextFactory.CreateAsync(profile.Name) : null;
 
@@ -352,7 +354,7 @@ public sealed class CatalogAliasTests
                 .ToArray();
         var source = new ExtractedExcelWorkoutSource
         {
-            SourceType = WorkoutImportSourceType.File,
+            SourceType = ImportSourceType.File,
             NormalizedText = string.Empty,
             Sheets = [new ExtractedWorkoutSheet { Name = "Coach", RawText = string.Empty, Rows = rows }]
         };

@@ -5,8 +5,12 @@ public sealed record WorkoutImportDraft
     public string? Name { get; init; }
 
     public string? Description { get; init; }
-    
+
     public DateTime Date { get; init; }
+
+    public string? SourceItemIdentifier { get; init; }
+
+    public string? ContentFingerprint { get; init; }
 
     public IReadOnlyList<WorkoutBlockImportDraft> Blocks { get; init; } = [];
 

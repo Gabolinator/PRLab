@@ -8,6 +8,7 @@ using PRLab.Application.WorkoutImport.Interfaces;
 using PRLab.Domain.Utilities.Interface;
 using PRLab.Application.WorkoutImport.Model.Source;
 using PRLab.Application.WorkoutImport.Value.Enum;
+using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Infrastructure.WorkoutImport.Extraction.Excel.Model;
 
 namespace PRLab.Infrastructure.WorkoutImport.Extraction.Excel;
@@ -32,7 +33,7 @@ public sealed class ExcelWorkoutSourceExtractor(
     {
         ArgumentNullException.ThrowIfNull(source);
 
-        if (source.Type != WorkoutImportSourceType.File ||
+        if (source.Type != ImportSourceType.File ||
             string.IsNullOrWhiteSpace(source.FileName) ||
             source.Content is null)
         {
@@ -117,7 +118,7 @@ public sealed class ExcelWorkoutSourceExtractor(
 
         return new ExtractedExcelWorkoutSource
         {
-            SourceType = WorkoutImportSourceType.File,
+            SourceType = ImportSourceType.File,
             SourceName = source.SourceReference ?? source.FileName,
             NormalizedText = normalizedText.ToString().Trim(),
             Sheets = sections,

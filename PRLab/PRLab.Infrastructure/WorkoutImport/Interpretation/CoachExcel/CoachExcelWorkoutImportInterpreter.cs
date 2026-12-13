@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text;
+using PRLab.Application.Utilities;
 using PRLab.Domain.Utilities.Interface;
 using PRLab.Application.WorkoutImport.Context;
 using PRLab.Application.WorkoutImport.Interpretation;
@@ -36,7 +39,8 @@ public sealed class CoachExcelWorkoutImportInterpreter(
 
         IReadOnlyList<WorkoutImportDraft> drafts =
             rowsByDate
-                .Select(entry => CreateWorkoutDraft(entry.Key, source.SourceName, entry.Value))
+                .Select(entry => CreateWorkoutDraft(
+                    entry.Key, source.SourceName, entry.Value.Rows, entry.Value.Prescription))
                 .ToList();
 
         return Task.FromResult(drafts);
@@ -45,11 +49,14 @@ public sealed class CoachExcelWorkoutImportInterpreter(
     private static WorkoutImportDraft CreateWorkoutDraft(
         DateTime date,
         string? sourceName,
-        IReadOnlyList<WorkoutImportRowDraft> rows) =>
+        IReadOnlyList<WorkoutImportRowDraft> rows,
+        StringBuilder prescription) =>
         new()
         {
             Date = date,
             SourceReference = sourceName,
+            SourceItemIdentifier = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            ContentFingerprint = ContentFingerprintCalculator.Calculate(prescription.ToString()),
             Blocks = WorkoutSemanticResolver.ResolveBlocks(rows),
             Rows = rows,
             Warnings = CollectImportWarnings(rows)
@@ -82,13 +89,13 @@ public sealed class CoachExcelWorkoutImportInterpreter(
             .ToList();
     }
 
-    private SortedDictionary<DateTime, List<WorkoutImportRowDraft>> InterpretRowsByDate(
+    private SortedDictionary<DateTime, (List<WorkoutImportRowDraft> Rows, StringBuilder Prescription)> InterpretRowsByDate(
         IEnumerable<ExtractedWorkoutRow> sourceRows,
         ILookup<int, WorkoutImportProperty> columns,
         WorkoutRowInterpreter rowInterpreter,
         CancellationToken ct)
     {
-        var rowsByDate = new SortedDictionary<DateTime, List<WorkoutImportRowDraft>>();
+        var rowsByDate = new SortedDictionary<DateTime, (List<WorkoutImportRowDraft> Rows, StringBuilder Prescription)>();
 
         foreach (var row in sourceRows)
         {
@@ -101,17 +108,19 @@ public sealed class CoachExcelWorkoutImportInterpreter(
             }
 
             var date = rowCells.Date;
-            if (!rowsByDate.TryGetValue(date, out var rows))
+            if (!rowsByDate.TryGetValue(date, out var workout))
             {
-                rows = [];
-                rowsByDate.Add(date, rows);
+                workout = ([], new StringBuilder());
+                rowsByDate.Add(date, workout);
             }
+
+            AppendPrescription(workout.Prescription, rowCells);
 
             var recognizedRow = rowInterpreter.Interpret(rowCells);
             var rowDraft = recognizedRow is null ? null : WorkoutSemanticResolver.ResolveRow(recognizedRow);
             if (rowDraft is not null)
             {
-                rows.Add(rowDraft);
+                workout.Rows.Add(rowDraft);
             }
 
             if (logger.Enabled)
@@ -123,4 +132,21 @@ public sealed class CoachExcelWorkoutImportInterpreter(
 
         return rowsByDate;
     }
+
+    private static void AppendPrescription(StringBuilder prescription, WorkoutRowCells row)
+    {
+        var exercise = NormalizePrescriptionText(row.GetExpectedCell(WorkoutImportProperty.Exercise));
+        var details = NormalizePrescriptionText(row.GetExpectedCell(WorkoutImportProperty.Details));
+        if (exercise.Length == 0 && details.Length == 0)
+        {
+            return;
+        }
+
+        // The profile's notes column can contain recorded results. Lengths delimit
+        // the two prescription fields even when either contains punctuation or newlines.
+        prescription.Append(CultureInfo.InvariantCulture, $"{exercise.Length}:{exercise}{details.Length}:{details}");
+    }
+
+    private static string NormalizePrescriptionText(WorkoutRowCell? cell) =>
+        cell?.Text.ReplaceLineEndings("\n").Trim().Normalize() ?? string.Empty;
 }

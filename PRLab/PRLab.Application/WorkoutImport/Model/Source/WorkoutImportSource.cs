@@ -1,10 +1,11 @@
 ﻿using PRLab.Application.WorkoutImport.Value.Enum;
+using PRLab.Domain.Model.Value.Enum.System;
 
 namespace PRLab.Application.WorkoutImport.Model.Source;
 
 public sealed record WorkoutImportSource
 {
-    public WorkoutImportSourceType Type { get; init; }
+    public ImportSourceType Type { get; init; }
 
     public string? SourceReference { get; init; }
 
@@ -38,7 +39,7 @@ public sealed record WorkoutImportSource
 
         return new WorkoutImportSource
         {
-            Type = WorkoutImportSourceType.File,
+            Type = ImportSourceType.File,
             SourceReference = sourceReference,
             FileName = fileName,
             ContentType = contentType,
@@ -54,7 +55,7 @@ public sealed record WorkoutImportSource
 
         return new WorkoutImportSource
         {
-            Type = WorkoutImportSourceType.Text,
+            Type = ImportSourceType.Text,
             SourceReference = sourceReference,
             Text = text
         };

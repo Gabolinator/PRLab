@@ -172,7 +172,7 @@ public sealed class WorkoutImportDraftDiagnosticTests
             Warnings = [new WorkoutImportWarning { Severity = WorkoutImportIssueSeverity.Error, Message = "Invalid import." }]
         };
 
-        var result = await materializer.MaterializeAsync(draft, User.Admin(), catalogs);
+        var result = await materializer.MaterializeAsync(draft, User.Admin(), catalogs, WorkoutImportTestCatalogs.CreateProvenance());
 
         Assert.Equal(WorkoutImportMaterializationStatus.Failed, result.Status);
         var issue = Assert.Single(result.Issues);
@@ -186,7 +186,7 @@ public sealed class WorkoutImportDraftDiagnosticTests
         var materializer = new WorkoutImportMaterializer(new PRLabLogger());
         var catalogs = WorkoutImportTestCatalogs.CreateEmpty();
 
-        var result = await materializer.MaterializeAsync(new WorkoutImportDraft(), User.Admin(), catalogs);
+        var result = await materializer.MaterializeAsync(new WorkoutImportDraft(), User.Admin(), catalogs, WorkoutImportTestCatalogs.CreateProvenance());
 
         Assert.Equal(WorkoutImportMaterializationStatus.Failed, result.Status);
         Assert.Equal(WorkoutImportMaterializationIssueCode.NotImplemented, Assert.Single(result.Issues).Code);

@@ -57,7 +57,19 @@ public static class WorkoutMapper
                             assignment.WorkoutBlock,
                             language)))
                 .ToList(),
-            workout.Visibility.Scope);
+            workout.Visibility.Scope)
+        {
+            Provenance = workout.Provenance is { } provenance
+                ? new WorkoutImportProvenanceGetDTO(
+                    provenance.SourceType,
+                    provenance.SourceName,
+                    provenance.SourceIdentifier,
+                    provenance.SourceItemIdentifier,
+                    provenance.ImportProfile,
+                    provenance.ContentFingerprint,
+                    provenance.ImportedAt)
+                : null
+        };
     }
 
     public static Workout ToEntity(

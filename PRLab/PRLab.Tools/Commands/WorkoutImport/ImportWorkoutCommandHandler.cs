@@ -11,6 +11,7 @@ using PRLab.Application.WorkoutImport.Model.Validation;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Application.WorkoutImport.Result;
 using PRLab.Infrastructure.DB.Helpers;
+using PRLab.Domain.Model.Value.Provenance;
 
 namespace PRLab.Tools.Commands.WorkoutImport;
 
@@ -74,11 +75,18 @@ public sealed class ImportWorkoutCommandHandler(
         
         var materializationResults = new List<WorkoutImportMaterializationResult>();
         var equipmentNames = context.Catalogs.Equipment.GetAll().ToDictionary(item => item.Id, item => item.Name);
+        var sourceProvenance = importResult.ImportProvenance;
         foreach (var draft in importResult.Drafts)
         {
             ct.ThrowIfCancellationRequested();
            
-            var materializationResult = await materializer.MaterializeAsync(draft, currentUser, context.Catalogs, ct);
+            var materializationResult = await materializer.MaterializeAsync(
+                draft,
+                currentUser,
+                context.Catalogs,
+                sourceProvenance,
+                ct);
+
             materializationResults.Add(materializationResult);
 
             foreach (var issue in materializationResult.Issues)
@@ -88,6 +96,11 @@ public sealed class ImportWorkoutCommandHandler(
 
             if (materializationResult.IsSuccess && materializationResult.MaterializedWorkout is { } workout)
             {
+                if (logger.Enabled && workout.Provenance is { } provenance)
+                {
+                    LogProvenance(provenance);
+                }
+
                 var formattedWorkout = formattingService.FormatWorkout(workout, equipmentNames: equipmentNames);
                 logger.Log(nameof(ImportWorkoutCommandHandler), $"{Environment.NewLine}{formattedWorkout}");
             }
@@ -99,6 +112,22 @@ public sealed class ImportWorkoutCommandHandler(
             nameof(ImportWorkoutCommandHandler),
             $"Workout import materialization completed. {materializationResults.Count} workouts processed, " +
             $"{succeeded} succeeded, {failed} failed.");
+    }
+
+    private void LogProvenance(ImportProvenance provenance)
+    {
+        var fields = new[]
+        {
+            $"Type: {provenance.SourceType}",
+            provenance.SourceName is { } sourceName ? $"Source: {sourceName}" : null,
+            provenance.SourceIdentifier is { } sourceId ? $"Source ID: {sourceId}" : null,
+            provenance.SourceItemIdentifier is { } itemId ? $"Item: {itemId}" : null,
+            provenance.ImportProfile is { } profile ? $"Profile: {profile}" : null,
+            provenance.ContentFingerprint is { } fingerprint ? $"SHA-256: {fingerprint}" : null,
+            $"Imported: {provenance.ImportedAt.ToString("O", CultureInfo.InvariantCulture)}"
+        };
+
+        logger.Log("Workout import provenance", string.Join(" · ", fields.OfType<string>()));
     }
 
     private void LogMaterializationIssue(DateTime date, WorkoutImportMaterializationIssue issue)

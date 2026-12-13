@@ -8,6 +8,7 @@ using PRLab.Application.WorkoutImport.Interfaces;
 using PRLab.Application.WorkoutImport.Model.Profile;
 using PRLab.Application.WorkoutImport.Model.Source;
 using PRLab.Application.WorkoutImport.Value.Enum;
+using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Infrastructure.Utilities;
 using PRLab.Infrastructure.WorkoutImport.Extraction;
@@ -94,7 +95,7 @@ public sealed class WorkoutImportExceptionTests
         var context = CreateContext();
         var workbook = new ExtractedExcelWorkoutSource
         {
-            SourceType = WorkoutImportSourceType.File,
+            SourceType = ImportSourceType.File,
             NormalizedText = string.Empty
         };
 
@@ -155,7 +156,7 @@ public sealed class WorkoutImportExceptionTests
 
     private sealed class TextSource : IExtractedWorkoutSource
     {
-        public WorkoutImportSourceType SourceType => WorkoutImportSourceType.Text;
+        public ImportSourceType SourceType => ImportSourceType.Text;
         public string? SourceName => null;
         public string NormalizedText => string.Empty;
     }

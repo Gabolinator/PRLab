@@ -66,7 +66,7 @@ public sealed class WorkoutImportMaterializationExceptionTests
             Blocks = [new WorkoutBlockImportDraft { Name = "Metcon" }]
         };
 
-        var result = await materializer.MaterializeAsync(draft, User.Admin(), catalogs);
+        var result = await materializer.MaterializeAsync(draft, User.Admin(), catalogs, WorkoutImportTestCatalogs.CreateProvenance());
 
         Assert.False(result.IsSuccess);
         var issue = Assert.Single(result.Issues);
@@ -88,7 +88,7 @@ public sealed class WorkoutImportMaterializationExceptionTests
             StepKind = WorkoutStepKind.Exercise
         });
 
-        var result = await materializer.MaterializeAsync(draft, User.Admin(), catalogs);
+        var result = await materializer.MaterializeAsync(draft, User.Admin(), catalogs, WorkoutImportTestCatalogs.CreateProvenance());
 
         Assert.False(result.IsSuccess);
         var issue = Assert.Single(result.Issues);
@@ -113,7 +113,7 @@ public sealed class WorkoutImportMaterializationExceptionTests
             StepKind = WorkoutStepKind.Exercise
         });
 
-        await materializer.MaterializeAsync(draft, User.Admin(), catalogs);
+        await materializer.MaterializeAsync(draft, User.Admin(), catalogs, WorkoutImportTestCatalogs.CreateProvenance());
 
         Assert.Same(exercise, Assert.Single(exerciseCatalog.ResolvedExercises));
     }
@@ -130,7 +130,7 @@ public sealed class WorkoutImportMaterializationExceptionTests
             Rest = new WorkoutRestImportDraft { Policy = RestPolicy.Fixed, Seconds = -5 }
         });
 
-        var result = await materializer.MaterializeAsync(draft, User.Admin(), catalogs);
+        var result = await materializer.MaterializeAsync(draft, User.Admin(), catalogs, WorkoutImportTestCatalogs.CreateProvenance());
 
         Assert.False(result.IsSuccess);
         var issue = Assert.Single(result.Issues);
@@ -147,14 +147,14 @@ public sealed class WorkoutImportMaterializationExceptionTests
         var draft = CreateAssociatedBlockDraft(WorkMode.ForTime);
         var user = User.Admin();
 
-        var result = await materializer.MaterializeAsync(draft, user, catalogs);
+        var result = await materializer.MaterializeAsync(draft, user, catalogs, WorkoutImportTestCatalogs.CreateProvenance());
 
         Assert.False(result.IsSuccess);
         var issue = Assert.Single(result.Issues);
         Assert.Equal(WorkoutImportMaterializationIssueCode.NotImplemented, issue.Code);
         Assert.Contains(nameof(WorkMode.ForTime), issue.Message);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
-            () => materializer.MaterializeAsync(draft, user, catalogs, new CancellationToken(canceled: true)));
+            () => materializer.MaterializeAsync(draft, user, catalogs, WorkoutImportTestCatalogs.CreateProvenance(), new CancellationToken(canceled: true)));
     }
 
     [Fact]
@@ -167,7 +167,7 @@ public sealed class WorkoutImportMaterializationExceptionTests
             Rows = [new() { SourceText = "Back squat 3x5", SourceReference = "Sheet!D9" }]
         };
 
-        var result = await materializer.MaterializeAsync(draft, User.Admin(), catalogs);
+        var result = await materializer.MaterializeAsync(draft, User.Admin(), catalogs, WorkoutImportTestCatalogs.CreateProvenance());
 
         Assert.False(result.IsSuccess);
         var issue = Assert.Single(result.Issues);
@@ -193,7 +193,7 @@ public sealed class WorkoutImportMaterializationExceptionTests
         var materializer = new WorkoutImportMaterializer(new PRLabLogger());
 
         var result = await materializer.MaterializeAsync(
-            new WorkoutImportDraft { Rows = [row] }, User.Admin(), WorkoutImportTestCatalogs.CreateEmpty());
+            new WorkoutImportDraft { Rows = [row] }, User.Admin(), WorkoutImportTestCatalogs.CreateEmpty(), WorkoutImportTestCatalogs.CreateProvenance());
 
         Assert.False(result.IsSuccess);
         var issue = Assert.Single(result.Issues);
@@ -221,10 +221,10 @@ public sealed class WorkoutImportMaterializationExceptionTests
             Rows = [new() { SourceText = "Training", SourceReference = "Sheet!E2", Steps = [selfPaced, selfPaced, invalidRest] }]
         };
 
-        var result = await materializer.MaterializeAsync(failingDraft, User.Admin(), catalogs);
+        var result = await materializer.MaterializeAsync(failingDraft, User.Admin(), catalogs, WorkoutImportTestCatalogs.CreateProvenance());
         var aggregateFailure = await materializer.MaterializeAsync(
-            CreateAssociatedBlockDraft(WorkMode.FixedWork, selfPaced), User.Admin(), catalogs);
-        var nextResult = await materializer.MaterializeAsync(new WorkoutImportDraft(), User.Admin(), catalogs);
+            CreateAssociatedBlockDraft(WorkMode.FixedWork, selfPaced), User.Admin(), catalogs, WorkoutImportTestCatalogs.CreateProvenance());
+        var nextResult = await materializer.MaterializeAsync(new WorkoutImportDraft(), User.Admin(), catalogs, WorkoutImportTestCatalogs.CreateProvenance());
 
         Assert.Collection(result.Issues,
             error =>

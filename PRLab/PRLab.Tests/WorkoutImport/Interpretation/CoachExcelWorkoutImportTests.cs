@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
+using PRLab.Application.Utilities;
 using PRLab.Application.WorkoutImport.Config;
 using PRLab.Domain.Model.Value.Enum.Equipment;
 using PRLab.Domain.Model.Value.Enum.Movement;
@@ -29,6 +30,7 @@ using PRLab.Infrastructure.WorkoutImport.Materialization;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Domain.Model.Value;
+using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Prescription.Work;
 using PRLab.Infrastructure.WorkoutImport.Materialization.Factories;
 
@@ -36,6 +38,42 @@ namespace PRLab.Tests.WorkoutImport.Interpretation;
 
 public sealed class CoachExcelWorkoutImportTests
 {
+    [Fact]
+    public async Task FingerprintsEachWorkoutInSourceOrderWithoutNotesOrCoordinates()
+    {
+        var logger = new PRLabLogger();
+        logger.ToggleLogging(false);
+        var profiles = new JsonWorkoutImportProfileProvider(Options.Create(new WorkoutImportOptions()), logger);
+        var context = new WorkoutImportContext
+        {
+            UserId = UserId.New(),
+            Profile = await profiles.GetAsync("crossfit-coach"),
+            Catalogs = WorkoutImportTestCatalogs.CreateEmpty(),
+            Exercises = [Reference("Back Squat", WorkTargetType.Repetitions)]
+        };
+        var interpreter = new CoachExcelWorkoutImportInterpreter(logger);
+        var first = PrescriptionRow(2, "2026-11-28", "5 reps", "Felt easy");
+        var second = PrescriptionRow(3, "2026-11-28", "7 reps", "Felt hard");
+        var otherDate = PrescriptionRow(4, "2026-11-29", "5 reps", "No notes");
+
+        var drafts = await interpreter.InterpretAsync(FingerprintSource(first, second, otherDate), context);
+        var moved = await interpreter.InterpretAsync(FingerprintSource(
+            PrescriptionRow(12, "2026-11-28", " 5 reps ", "New result"),
+            PrescriptionRow(13, "2026-11-28", "7 reps", "New result"),
+            otherDate), context);
+        var changed = await interpreter.InterpretAsync(FingerprintSource(
+            first, PrescriptionRow(3, "2026-11-28", "8 reps", "Felt hard"), otherDate), context);
+        var reordered = await interpreter.InterpretAsync(FingerprintSource(second, first, otherDate), context);
+
+        Assert.Equal(new[] { "2026-11-28", "2026-11-29" }, drafts.Select(draft => draft.SourceItemIdentifier));
+        Assert.Equal(ContentFingerprintCalculator.Calculate("10:back squat6:5 reps10:back squat6:7 reps"), drafts[0].ContentFingerprint);
+        Assert.Equal(ContentFingerprintCalculator.Calculate("10:back squat6:5 reps"), drafts[1].ContentFingerprint);
+        Assert.Equal(drafts.Select(draft => draft.ContentFingerprint), moved.Select(draft => draft.ContentFingerprint));
+        Assert.NotEqual(drafts[0].ContentFingerprint, changed[0].ContentFingerprint);
+        Assert.NotEqual(drafts[0].ContentFingerprint, reordered[0].ContentFingerprint);
+        Assert.Equal(drafts[1].ContentFingerprint, changed[1].ContentFingerprint);
+    }
+
     [Fact]
     public async Task ImportsStickWithoutCatalogEquipmentAndLeavesNotesUnconsumed()
     {
@@ -930,7 +968,7 @@ public sealed class CoachExcelWorkoutImportTests
         };
         var source = new ExtractedExcelWorkoutSource
         {
-            SourceType = WorkoutImportSourceType.File,
+            SourceType = ImportSourceType.File,
             NormalizedText = string.Empty,
             Sheets = [new ExtractedWorkoutSheet { Name = "Coach", RawText = string.Empty, Rows = [row] }]
         };
@@ -941,4 +979,21 @@ public sealed class CoachExcelWorkoutImportTests
 
     private static ExtractedWorkoutCell Cell(int column, string? text) =>
         new() { ColumnIndex = column, Value = text ?? string.Empty, SourceReference = $"column-{column}" };
+
+    private static ExtractedWorkoutRow PrescriptionRow(int rowNumber, string date, string details, string notes) =>
+        new()
+        {
+            RowNumber = rowNumber,
+            Cells = new[] { Cell(0, date), Cell(2, "back squat"), Cell(3, details), Cell(4, notes) }
+                .Select(cell => cell with { SourceReference = $"row-{rowNumber}-column-{cell.ColumnIndex}" })
+                .ToArray()
+        };
+
+    private static ExtractedExcelWorkoutSource FingerprintSource(params ExtractedWorkoutRow[] rows) =>
+        new()
+        {
+            SourceType = ImportSourceType.File,
+            NormalizedText = string.Empty,
+            Sheets = [new ExtractedWorkoutSheet { Name = "Coach", RawText = string.Empty, Rows = rows }]
+        };
 }

@@ -3,6 +3,9 @@ using PRLab.Application.WorkoutImport.Context;
 using PRLab.Domain.Model.Catalog;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Identifier;
+using PRLab.Domain.Model.Value.Enum.System;
+using PRLab.Domain.Model.Value.Provenance;
+using PRLab.Domain.Utilities.Interface;
 
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
@@ -11,8 +14,16 @@ using PRLab.Tests.InfrastructureTests;
 
 namespace PRLab.Tests.WorkoutImport;
 
+internal sealed class WorkoutImportTestClock : IClock
+{
+    public DateTimeOffset UtcNow { get; } = new(2026, 12, 11, 9, 0, 0, TimeSpan.Zero);
+}
+
 internal static class WorkoutImportTestCatalogs
 {
+    public static ImportProvenance CreateProvenance() =>
+        ImportProvenance.New(ImportSourceType.File, new WorkoutImportTestClock().UtcNow, "fixture.xlsx");
+
     public static WorkoutImportCatalogs CreateEmpty() => Create();
 
     public static async Task<Exercise> CreateExerciseWithTechnique(string name, MovementTechnique? technique)

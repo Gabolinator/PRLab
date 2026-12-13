@@ -1,10 +1,11 @@
 ﻿using PRLab.Application.WorkoutImport.Value.Enum;
+using PRLab.Domain.Model.Value.Enum.System;
 
 namespace PRLab.Application.WorkoutImport.Model.Source;
 
 public interface IExtractedWorkoutSource
 {
-    WorkoutImportSourceType SourceType { get; }
+    ImportSourceType SourceType { get; }
 
     string? SourceName { get; }
 

@@ -12,4 +12,16 @@ public sealed record WorkoutGetDTO(
     DescriptionGetDTO? Description,
     EstimatedDuration? EstimatedDuration,
     IReadOnlyList<WorkoutBlockAssignmentGetDTO> Blocks,
-    VisibilityScope Visibility);
+    VisibilityScope Visibility)
+{
+    public WorkoutImportProvenanceGetDTO? Provenance { get; init; }
+}
+
+public sealed record WorkoutImportProvenanceGetDTO(
+    ImportSourceType SourceType,
+    string? SourceName,
+    string? SourceIdentifier,
+    string? SourceItemIdentifier,
+    string? ImportProfile,
+    string? ContentFingerprint,
+    DateTimeOffset ImportedAt);

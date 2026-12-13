@@ -16,6 +16,7 @@ using PRLab.Domain.Model.Join;
 using PRLab.Domain.Model.Value.Access;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Ownership;
+using PRLab.Domain.Model.Value.Provenance;
 using PRLab.Infrastructure.WorkoutImport.Materialization.Factories;
 
 namespace PRLab.Infrastructure.WorkoutImport.Materialization;
@@ -28,12 +29,14 @@ public sealed class WorkoutImportMaterializer(
         WorkoutImportDraft draft,
         User user,
         WorkoutImportCatalogs catalogs,
+        ImportProvenance provenance,
         CancellationToken ct = default)
     {
         try
         {
             ArgumentNullException.ThrowIfNull(draft);
             ArgumentNullException.ThrowIfNull(user);
+            ArgumentNullException.ThrowIfNull(provenance);
 
             ct.ThrowIfCancellationRequested();
 
@@ -62,7 +65,16 @@ public sealed class WorkoutImportMaterializer(
                 var blocks = CreateWorkoutBlocks(draft, user, blockFactory, ct, logger);
                 LogMaterializedBlocks(blocks);
 
-                var workout = CreateWorkoutAggregate(draft, user, blocks, null);
+                var workoutProvenance = provenance.WithSourceItem(
+                    draft.SourceItemIdentifier,
+                    draft.ContentFingerprint);
+
+                var workout = CreateWorkoutAggregate(
+                    draft,
+                    user,
+                    blocks,
+                    workoutProvenance,
+                    null);
                 return Task.FromResult(WorkoutImportMaterializationResult.Success(workout, blockFactory.Warnings));
             }
             catch (WorkoutImportMaterializationException exception)
@@ -204,6 +216,7 @@ public sealed class WorkoutImportMaterializer(
         WorkoutImportDraft draft,
         User user,
         IReadOnlyList<WorkoutBlock> orderedBlocks,
+        ImportProvenance provenance,
         VisibilityScope? visibilityScope)
     {
         ArgumentNullException.ThrowIfNull(draft);
@@ -217,6 +230,7 @@ public sealed class WorkoutImportMaterializer(
             name,
             description,
             user,
+            provenance,
             visibilityScope: visibilityScope);
         
         for (var index = 0; index < orderedBlocks.Count; index++)

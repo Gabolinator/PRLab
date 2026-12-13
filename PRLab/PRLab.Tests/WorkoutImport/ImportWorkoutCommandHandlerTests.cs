@@ -11,7 +11,9 @@ using PRLab.Application.WorkoutImport.Model.Validation;
 using PRLab.Application.WorkoutImport.Result;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Identifier;
+using PRLab.Domain.Model.Value.Provenance;
 using PRLab.Domain.Utilities.Interface;
 using PRLab.Infrastructure.Utilities;
 using PRLab.Infrastructure.WorkoutImport.Extraction.Excel.Model;
@@ -49,11 +51,13 @@ public sealed class ImportWorkoutCommandHandlerTests
     {
         var firstDate = new DateTime(2026, 11, 25);
         var secondDate = firstDate.AddDays(1);
+        var provenance = WorkoutImportTestCatalogs.CreateProvenance();
         var service = new ImportServiceStub(() => Task.FromResult(new WorkoutImportResult
         {
+            ImportProvenance = provenance,
             ExtractedSource = new ExtractedExcelWorkoutSource
             {
-                SourceType = WorkoutImportSourceType.File,
+                SourceType = ImportSourceType.File,
                 NormalizedText = string.Empty
             },
             Drafts = [new() { Date = firstDate }, new() { Date = secondDate }],
@@ -62,7 +66,7 @@ public sealed class ImportWorkoutCommandHandlerTests
         var failed = WorkoutImportMaterializationResult.Failed(
             [new(WorkoutImportMaterializationIssueCode.NotImplemented, WorkoutImportMaterializationSeverity.Error, "Pending implementation.")]);
         var succeeded = WorkoutImportMaterializationResult.Success(
-            Workout.NewBuiltIn("Training", "Imported workout"),
+            Workout.NewImported("Training", Description.None(), User.Admin(), provenance.WithSourceItem("2026-11-26", "ABC")),
             [new(WorkoutImportMaterializationIssueCode.UnresolvedLoadReference, WorkoutImportMaterializationSeverity.Warning, "Check the load reference.")]);
         var materializer = new RecordingMaterializer(draft => draft.Date == firstDate ? failed : succeeded);
         var logger = new RecordingLogger();
@@ -76,6 +80,9 @@ public sealed class ImportWorkoutCommandHandlerTests
         Assert.Equal(new[] { firstDate, secondDate }, materializer.ProcessedDates);
         Assert.Equal(2, materializer.ReceivedCatalogs.Count);
         Assert.All(materializer.ReceivedCatalogs, catalogs => Assert.Same(contextFactory.Context.Catalogs, catalogs));
+        Assert.All(materializer.ReceivedProvenance, received => Assert.Same(provenance, received));
+        Assert.Contains(logger.Information, message =>
+            message.Contains("Item: 2026-11-26") && message.Contains("SHA-256: ABC"));
         Assert.Contains("2026-11-25 · [NotImplemented] Pending implementation.", Assert.Single(logger.Errors));
         Assert.Contains("2026-11-26 · [UnresolvedLoadReference] Check the load reference.", Assert.Single(logger.Warnings));
         var summary = Assert.Single(logger.Information, message => message.Contains("Workout import materialization completed", StringComparison.Ordinal));
@@ -137,15 +144,18 @@ public sealed class ImportWorkoutCommandHandlerTests
         public List<DateTime> ProcessedDates { get; } = [];
 
         public List<WorkoutImportCatalogs> ReceivedCatalogs { get; } = [];
+        public List<ImportProvenance> ReceivedProvenance { get; } = [];
 
         public Task<WorkoutImportMaterializationResult> MaterializeAsync(
             WorkoutImportDraft draft,
             User user,
             WorkoutImportCatalogs catalogs,
+            ImportProvenance provenance,
             CancellationToken ct = default)
         {
             ProcessedDates.Add(draft.Date);
             ReceivedCatalogs.Add(catalogs);
+            ReceivedProvenance.Add(provenance);
             return Task.FromResult(execute(draft));
         }
     }

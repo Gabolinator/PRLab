@@ -244,7 +244,8 @@ public sealed class WorkoutImportPrescriptionMappingTests
         var result = await materializer.MaterializeAsync(
             new WorkoutImportDraft { Rows = [Row([step])] },
             User.Admin(),
-            WorkoutImportTestCatalogs.Create([exercise]));
+            WorkoutImportTestCatalogs.Create([exercise]),
+            WorkoutImportTestCatalogs.CreateProvenance());
 
         Assert.Equal(WorkoutImportMaterializationIssueCode.InvalidSegment, Assert.Single(result.Issues).Code);
         Assert.Contains("unresolved fixed interval scheduling", Assert.Single(result.Issues).Message);
@@ -332,7 +333,7 @@ public sealed class WorkoutImportPrescriptionMappingTests
         var result = await materializer.MaterializeAsync(
             new WorkoutImportDraft { Rows = [Row([step])] },
             User.Admin(),
-            catalogs);
+            catalogs, WorkoutImportTestCatalogs.CreateProvenance());
 
         var issue = Assert.Single(result.Issues);
         Assert.Equal(WorkoutImportMaterializationIssueCode.NotImplemented, issue.Code);

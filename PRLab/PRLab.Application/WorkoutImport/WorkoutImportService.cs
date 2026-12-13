@@ -5,6 +5,8 @@ using PRLab.Application.WorkoutImport.Model.Source;
 using PRLab.Application.WorkoutImport.Normalization;
 using PRLab.Application.WorkoutImport.Result;
 using PRLab.Application.WorkoutImport.Value.Enum;
+using PRLab.Domain.Model.Value.Enum.System;
+using PRLab.Domain.Model.Value.Provenance;
 
 namespace PRLab.Application.WorkoutImport;
 
@@ -14,6 +16,7 @@ public sealed class WorkoutImportService(
     IWorkoutImportContextFactory contextFactory,
     IWorkoutImportDraftNormalizer normalizer,
     IWorkoutImportDraftValidator validator,
+    IClock clock,
     IAppLogger logger)
     : IWorkoutImportService
 {
@@ -23,6 +26,22 @@ public sealed class WorkoutImportService(
         WorkoutImportContext context,
         CancellationToken ct = default)
     {
+        ArgumentNullException.ThrowIfNull(extractedSource);
+        ArgumentNullException.ThrowIfNull(context);
+        ct.ThrowIfCancellationRequested();
+
+        var sourceName = extractedSource.SourceName;
+        if (extractedSource.SourceType == ImportSourceType.File && sourceName is not null)
+        {
+            sourceName = Path.GetFileName(sourceName.Replace('\\', '/'));
+        }
+
+        var provenance = ImportProvenance.New(
+            sourceType: extractedSource.SourceType,
+            importedAt: clock.UtcNow,
+            sourceName: sourceName,
+            importProfile: context.Profile.Name);
+
         var interpretedDrafts = await interpreter.InterpretAsync(
             extractedSource,
             context,
@@ -44,6 +63,7 @@ public sealed class WorkoutImportService(
         
         return new WorkoutImportResult
         {
+            ImportProvenance = provenance,
             ExtractedSource = extractedSource,
             Drafts = drafts,
             Validation = validation

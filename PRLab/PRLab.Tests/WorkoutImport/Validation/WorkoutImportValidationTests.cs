@@ -18,6 +18,7 @@ using PRLab.Application.WorkoutImport.Model.Validation;
 using PRLab.Application.WorkoutImport.Normalization;
 using PRLab.Application.WorkoutImport.Validation;
 using PRLab.Application.WorkoutImport.Value.Enum;
+using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Infrastructure.WorkoutImport.Extraction.Excel.Model;
 using static PRLab.Application.WorkoutImport.Model.Validation.WorkoutImportValidationCodes;
 
@@ -270,7 +271,7 @@ public sealed class WorkoutImportValidationTests
         var logger = new PRLabLogger();
         var source = new ExtractedExcelWorkoutSource
         {
-            SourceType = WorkoutImportSourceType.File,
+            SourceType = ImportSourceType.File,
             NormalizedText = string.Empty,
             Sheets = []
         };
@@ -280,6 +281,7 @@ public sealed class WorkoutImportValidationTests
             null!,
             new WorkoutImportDraftNormalizer(),
             new DeterministicWorkoutImportDraftValidator(),
+            new WorkoutImportTestClock(),
             logger);
 
         var result = await service.InterpretAsync(source, Context(equipment: [equipment]));
@@ -307,14 +309,21 @@ public sealed class WorkoutImportValidationTests
         }]);
         var service = new WorkoutImportService(
             null!,
-            new StubInterpreter([new WorkoutImportDraft { Rows = [row] }]),
+            new StubInterpreter([new WorkoutImportDraft
+            {
+                Rows = [row],
+                SourceItemIdentifier = "item",
+                ContentFingerprint = "fingerprint"
+            }]),
             null!,
             new WorkoutImportDraftNormalizer(),
             new DeterministicWorkoutImportDraftValidator(),
+            new WorkoutImportTestClock(),
             new PRLabLogger());
         var source = new ExtractedExcelWorkoutSource
         {
-            SourceType = WorkoutImportSourceType.File,
+            SourceType = ImportSourceType.File,
+            SourceName = @"C:\Coach\Training.xlsx",
             NormalizedText = string.Empty,
             Sheets = []
         };
@@ -323,7 +332,16 @@ public sealed class WorkoutImportValidationTests
         var result = await service.InterpretAsync(source, context);
 
         Assert.True(result.Validation.IsValid);
+        Assert.Equal(ImportSourceType.File, result.ImportProvenance.SourceType);
+        Assert.Equal("Training.xlsx", result.ImportProvenance.SourceName);
+        Assert.Equal(context.Profile.Name, result.ImportProvenance.ImportProfile);
+        Assert.Equal(new WorkoutImportTestClock().UtcNow, result.ImportProvenance.ImportedAt);
+        Assert.Null(result.ImportProvenance.SourceIdentifier);
+        Assert.Null(result.ImportProvenance.SourceItemIdentifier);
+        Assert.Null(result.ImportProvenance.ContentFingerprint);
         var draft = Assert.Single(result.Drafts);
+        Assert.Equal("item", draft.SourceItemIdentifier);
+        Assert.Equal("fingerprint", draft.ContentFingerprint);
         var block = Assert.Single(draft.Blocks);
         Assert.Equal(1, block.RepeatCount);
         var segment = Assert.Single(block.Segments);

@@ -48,6 +48,12 @@ public static class WorkoutSeedValidator
 
     private static void ValidateSeedSpecificRules(WorkoutSeedJsonDto seedDto)
     {
+        if (seedDto.Provenance is not null && seedDto.Origin != DataOrigin.Imported)
+        {
+            throw new InvalidOperationException(
+                $"Workout seed '{seedDto.Name}' has import provenance but its origin is '{seedDto.Origin}'.");
+        }
+
         if (seedDto.Id.HasValue &&
             seedDto.Origin != DataOrigin.BuiltIn)
         {

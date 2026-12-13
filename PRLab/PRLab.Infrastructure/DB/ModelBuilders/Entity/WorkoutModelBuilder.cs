@@ -77,6 +77,12 @@ public static class WorkoutModelBuilder
                 workout => workout.Visibility,
                 "Workout");
 
+            workout.OwnsOne(workout => workout.Provenance, provenance =>
+            {
+                provenance.ToJson("ImportProvenance");
+                provenance.Property(value => value.SourceType).HasConversion<string>();
+            });
+
             workout.HasMany(workout => workout.Blocks)
                 .WithOne()
                 .HasForeignKey(assignment => assignment.WorkoutId)

@@ -6,13 +6,14 @@ using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Ownership;
 using PRLab.Domain.Model.Value.Prescription.Common;
+using PRLab.Domain.Model.Value.Provenance;
 using PRLab.Domain.Model.Value.Update;
 using PRLab.Domain.Policies;
 using PRLab.Domain.Utilities;
 
 namespace PRLab.Domain.Model.Entity;
 
-public sealed partial record Workout : IAudited, IDescribed, IOwnedData, IVisibilityScoped
+public sealed partial record Workout : IAudited, IDescribed, IOwnedData, IVisibilityScoped, IImportable
 {
     public WorkoutId Id { get; init; }
 
@@ -25,6 +26,8 @@ public sealed partial record Workout : IAudited, IDescribed, IOwnedData, IVisibi
     public Description Description { get; private set; } = null!;
 
     public OwnershipInfo Ownership { get; private set; } = null!;
+
+    public ImportProvenance? Provenance { get; private set; }
 
     public AuditInfo Audit { get; private set; } = null!;
     
@@ -47,7 +50,8 @@ public sealed partial record Workout : IAudited, IDescribed, IOwnedData, IVisibi
         Description description,
         AuditInfo audit,
         OwnershipInfo ownership,
-        VisibilityInfo visibility)
+        VisibilityInfo visibility,
+        ImportProvenance? provenance = null)
     {
         DomainGuard.NotEmptyId(
             id.Value,
@@ -70,12 +74,20 @@ public sealed partial record Workout : IAudited, IDescribed, IOwnedData, IVisibi
             ownership.Origin,
             visibility.Scope);
 
+        if (provenance is not null && ownership.Origin != DataOrigin.Imported)
+        {
+            throw new ArgumentException(
+                "Import provenance can only be assigned to imported workouts.",
+                nameof(provenance));
+        }
+
         Id = id;
         SetName(name);
         Description = description;
         Audit = audit;
         Ownership = ownership;
         Visibility = visibility;
+        Provenance = provenance;
     }
 
     public static Workout NewBuiltIn(
@@ -197,9 +209,11 @@ public sealed partial record Workout : IAudited, IDescribed, IOwnedData, IVisibi
         string name,
         Description description,
         User owner,
+        ImportProvenance provenance,
         VisibilityScope? visibilityScope = null)
     {
         ArgumentNullException.ThrowIfNull(owner);
+        ArgumentNullException.ThrowIfNull(provenance);
 
         var ownership = OwnershipInfo.Imported(owner);
 
@@ -209,7 +223,8 @@ public sealed partial record Workout : IAudited, IDescribed, IOwnedData, IVisibi
             description,
             AuditInfo.New(owner),
             ownership,
-            VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope)
+            VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope),
+            provenance
         );
     }
 
@@ -387,5 +402,4 @@ public sealed partial record Workout : IAudited, IDescribed, IOwnedData, IVisibi
 
         return hasChanged;
     }
-    
 }
