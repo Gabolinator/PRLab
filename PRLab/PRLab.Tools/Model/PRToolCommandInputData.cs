@@ -85,6 +85,7 @@ public sealed class PRToolCommandInputData
             switch (commandValue)
             {
                 case ToolCommands.Seed:
+                case ToolCommands.ShowWorkout:
                     target = GetPositionalArgument(positionalArguments, config.TargetIndex);
                     break;
                 case ToolCommands.Export:

@@ -10,7 +10,8 @@ public sealed class ToolCommandHandler(
     ToolCommandUsageLogger usageLogger,
     SeedToolCommandHandler seedToolCommandHandler,
     ExportSeedToolCommandHandler exportSeedToolCommandHandler,
-    ImportWorkoutCommandHandler importWorkoutCommandHandler)
+    ImportWorkoutCommandHandler importWorkoutCommandHandler,
+    ShowWorkoutCommandHandler showWorkoutCommandHandler)
 {
     public async Task HandleAsync(PRToolCommandInputData inputData, PRToolConfig config)
     {
@@ -56,6 +57,10 @@ public sealed class ToolCommandHandler(
             case ToolCommands.ImportWorkout:
                 await importWorkoutCommandHandler.HandleAsync(
                     inputData);
+                return;
+
+            case ToolCommands.ShowWorkout:
+                await showWorkoutCommandHandler.HandleAsync(inputData);
                 return;
 
             default:

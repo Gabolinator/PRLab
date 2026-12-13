@@ -17,7 +17,10 @@ public sealed class ToolCommandUsageLogger(
     {
         var profile = PRToolCommandHelper.GetPrimaryOptionAlias(ToolCommandOption.Profile);
         var persist = PRToolCommandHelper.GetPrimaryOptionAlias(ToolCommandOption.Persist);
-        logger.Log($"  dotnet run --project PRLab.Tools -- import-workout <file> [{profile} <profile>] [{persist}]", Color.Red);
+        var importWorkout = PRToolCommandHelper.CommandAliases[ToolCommands.ImportWorkout];
+        var showWorkout = PRToolCommandHelper.CommandAliases[ToolCommands.ShowWorkout];
+        logger.Log($"  dotnet run --project PRLab.Tools -- {importWorkout} <file> [{profile} <profile>] [{persist}]", Color.Red);
+        logger.Log($"  dotnet run --project PRLab.Tools -- {showWorkout} <workout-id>", Color.Red);
 
         var exportOrchestrator = services.GetService<ISeedDataExportOrchestrator>();
 

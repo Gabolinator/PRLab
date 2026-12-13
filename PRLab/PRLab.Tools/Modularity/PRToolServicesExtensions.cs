@@ -16,7 +16,8 @@ public static class PRToolServicesExtensions
             .AddScoped<ToolCommandHandler>()
             .AddScoped<ToolCommandUsageLogger>()
             .AddSeedHandling()
-            .AddToolImportHandling(configuration);
+            .AddToolImportHandling(configuration)
+            .AddScoped<ShowWorkoutCommandHandler>();
     }
 
     public static IServiceCollection AddSeedHandling(this IServiceCollection services)

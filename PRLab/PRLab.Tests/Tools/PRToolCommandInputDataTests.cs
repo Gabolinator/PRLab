@@ -15,7 +15,7 @@ public sealed class PRToolCommandInputDataTests
 {
     private static readonly PRToolConfig Config = PRToolConfig.FromOptions(new PRToolOptions
     {
-        Commands = [ToolCommands.Seed, ToolCommands.Export, ToolCommands.ImportWorkout]
+        Commands = [ToolCommands.Seed, ToolCommands.Export, ToolCommands.ImportWorkout, ToolCommands.ShowWorkout]
     });
 
     [Theory]
@@ -97,6 +97,7 @@ public sealed class PRToolCommandInputDataTests
     [InlineData("seed", "equipment", "--persist")]
     [InlineData("export-seed", "equipment", "--reseed")]
     [InlineData("import-workout", "Training.xlsx", "--full-reseed")]
+    [InlineData("show-workout", "71dd13f0-5c2d-49c8-a6d5-cdf9925fd6c5", "--persist")]
     public void ReportsOptionsThatTheCommandDoesNotSupport(string command, string target, string option)
     {
         var input = PRToolCommandInputData.FromInput([command, target, option], Config);
@@ -116,6 +117,20 @@ public sealed class PRToolCommandInputDataTests
     }
 
     [Fact]
+    public void ShowWorkoutParsesItsIdFromTheTargetPosition()
+    {
+        var workoutId = Guid.NewGuid().ToString();
+        var input = PRToolCommandInputData.FromInput(["SHOW-WORKOUT", "--verbose", workoutId], Config);
+
+        Assert.True(PRToolCommandHelper.TryGetCommand(input.Command, Config, out var command));
+        Assert.Equal(ToolCommands.ShowWorkout, command);
+        Assert.Equal(workoutId, input.Target);
+        Assert.Null(input.FilePath);
+        Assert.True(input.HasOption(ToolCommandOption.Verbose));
+        Assert.Empty(input.Errors);
+    }
+
+    [Fact]
     public async Task RoutesValidSeedAndExportCommandsWithTheirExpectedArguments()
     {
         var seeder = new RecordingSeeder();
@@ -128,7 +143,7 @@ public sealed class PRToolCommandInputDataTests
         var usage = new ToolCommandUsageLogger(services, logger);
         var exportHandler = new ExportSeedToolCommandHandler(services, logger, usage);
         var seedHandler = new SeedToolCommandHandler(services, logger, usage, exportHandler);
-        var handler = new ToolCommandHandler(logger, usage, seedHandler, exportHandler, null!);
+        var handler = new ToolCommandHandler(logger, usage, seedHandler, exportHandler, null!, null!);
         var outputPath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.json");
 
         await handler.HandleAsync(PRToolCommandInputData.FromInput(["seed", "--verbose", "equipment"], Config), Config);
@@ -145,7 +160,7 @@ public sealed class PRToolCommandInputDataTests
         using var services = new ServiceCollection().BuildServiceProvider();
         var logger = new PRLabLogger();
         var usage = new ToolCommandUsageLogger(services, logger);
-        var handler = new ToolCommandHandler(logger, usage, null!, null!, null!);
+        var handler = new ToolCommandHandler(logger, usage, null!, null!, null!, null!);
         var input = PRToolCommandInputData.FromInput(["seed", "equipment", "--persist"], Config);
 
         await handler.HandleAsync(input, Config);

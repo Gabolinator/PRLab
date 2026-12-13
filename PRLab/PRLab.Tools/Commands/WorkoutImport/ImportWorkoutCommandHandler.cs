@@ -12,7 +12,6 @@ using PRLab.Application.WorkoutImport.Model.Validation;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Application.WorkoutImport.Result;
 using PRLab.Infrastructure.DB.Helpers;
-using PRLab.Domain.Model.Value.Provenance;
 using PRLab.Domain.Model.Entity;
 
 namespace PRLab.Tools.Commands.WorkoutImport;
@@ -102,10 +101,7 @@ public sealed class ImportWorkoutCommandHandler(
 
             if (materializationResult.IsSuccess && materializationResult.MaterializedWorkout is { } workout)
             {
-                if (logger.Enabled && workout.Provenance is { } provenance)
-                {
-                    LogProvenance(provenance);
-                }
+                WorkoutProvenanceLogger.Log(logger, workout.Provenance);
 
                 var formattedWorkout = formattingService.FormatWorkout(workout, equipmentNames: equipmentNames);
                 logger.Log(nameof(ImportWorkoutCommandHandler), $"{Environment.NewLine}{formattedWorkout}");
@@ -154,22 +150,6 @@ public sealed class ImportWorkoutCommandHandler(
 
         logger.Log(context, $"{workoutDate} · Saved workout {workout.Id.Value}.");
         return true;
-    }
-
-    private void LogProvenance(ImportProvenance provenance)
-    {
-        var fields = new[]
-        {
-            $"Type: {provenance.SourceType}",
-            provenance.SourceName is { } sourceName ? $"Source: {sourceName}" : null,
-            provenance.SourceIdentifier is { } sourceId ? $"Source ID: {sourceId}" : null,
-            provenance.SourceItemIdentifier is { } itemId ? $"Item: {itemId}" : null,
-            provenance.ImportProfile is { } profile ? $"Profile: {profile}" : null,
-            provenance.ContentFingerprint is { } fingerprint ? $"SHA-256: {fingerprint}" : null,
-            $"Imported: {provenance.ImportedAt.ToString("O", CultureInfo.InvariantCulture)}"
-        };
-
-        logger.Log("Workout import provenance", string.Join(" · ", fields.OfType<string>()));
     }
 
     private void LogMaterializationIssue(DateTime date, WorkoutImportMaterializationIssue issue)

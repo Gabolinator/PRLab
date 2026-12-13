@@ -6,7 +6,8 @@ public enum ToolCommands
 {
     Seed,
     Export,
-    ImportWorkout
+    ImportWorkout,
+    ShowWorkout
 }
 
 public static class PRToolCommandHelper
@@ -16,12 +17,13 @@ public static class PRToolCommandHelper
         {
             [ToolCommands.Seed] = "seed",
             [ToolCommands.Export] = "export-seed",
-            [ToolCommands.ImportWorkout] = "import-workout"
+            [ToolCommands.ImportWorkout] = "import-workout",
+            [ToolCommands.ShowWorkout] = "show-workout"
         };
 
     private static readonly ToolCommandOptionDefinition[] OptionDefinitions =
     [
-        new(ToolCommandOption.Verbose, ["--verbose"], false, [ToolCommands.Seed, ToolCommands.Export, ToolCommands.ImportWorkout]),
+        new(ToolCommandOption.Verbose, ["--verbose"], false, [ToolCommands.Seed, ToolCommands.Export, ToolCommands.ImportWorkout, ToolCommands.ShowWorkout]),
         new(ToolCommandOption.ForceReseed, ["--force-reseed", "--full-reseed", "--reseed"], false, [ToolCommands.Seed]),
         new(ToolCommandOption.Profile, ["--profile"], true, [ToolCommands.ImportWorkout]),
         new(ToolCommandOption.Persist, ["--persist"], false, [ToolCommands.ImportWorkout])

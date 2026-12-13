@@ -25,7 +25,7 @@ public sealed class PRToolConfig
         ArgumentNullException.ThrowIfNull(options);
 
         var commands = options.Commands.Length == 0
-            ? [ToolCommands.Seed, ToolCommands.Export]
+            ? [ToolCommands.Seed, ToolCommands.Export, ToolCommands.ShowWorkout]
             : options.Commands;
 
         var targets = options.Targets.Length == 0
