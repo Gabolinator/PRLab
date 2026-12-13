@@ -19,6 +19,22 @@ public static class PRToolCommandHelper
             [ToolCommands.ImportWorkout] = "import-workout"
         };
 
+    private static readonly ToolCommandOptionDefinition[] OptionDefinitions =
+    [
+        new(ToolCommandOption.Verbose, ["--verbose"], false, [ToolCommands.Seed, ToolCommands.Export, ToolCommands.ImportWorkout]),
+        new(ToolCommandOption.ForceReseed, ["--force-reseed", "--full-reseed", "--reseed"], false, [ToolCommands.Seed]),
+        new(ToolCommandOption.Profile, ["--profile"], true, [ToolCommands.ImportWorkout]),
+        new(ToolCommandOption.Persist, ["--persist"], false, [ToolCommands.ImportWorkout])
+    ];
+
+    public static IReadOnlyDictionary<string, ToolCommandOptionDefinition> GetOptionAliases() =>
+        OptionDefinitions
+            .SelectMany(definition => definition.Aliases.Select(alias => (Alias: alias, Definition: definition)))
+            .ToDictionary(entry => entry.Alias, entry => entry.Definition, StringComparer.OrdinalIgnoreCase);
+
+    public static string GetPrimaryOptionAlias(ToolCommandOption option) =>
+        OptionDefinitions.Single(definition => definition.Option == option).Aliases[0];
+
     public static IReadOnlyDictionary<string, ToolCommands> GetCommandAliases(
         IReadOnlyCollection<ToolCommands> availableCommands)
     {

@@ -85,8 +85,28 @@ public class WorkoutRepository(PRLabPgDBContext db) : IWorkoutRepository
         ArgumentNullException.ThrowIfNull(workout);
        
         await EquipmentConfigurationReferences.ValidateWorkoutAsync(db, workout, ct);
-        await db.Workouts.AddAsync(workout, ct);
-        await db.SaveChangesAsync(ct);
+        var previouslyTracked = db.ChangeTracker.Entries()
+            .Select(entry => entry.Entity)
+            .ToHashSet(ReferenceEqualityComparer.Instance);
+
+        try
+        {
+            await db.Workouts.AddAsync(workout, ct);
+            await db.SaveChangesAsync(ct);
+        }
+        catch
+        {
+            // A rolled-back insert remains pending in EF. Remove only this attempt's new entries.
+            var newEntries = db.ChangeTracker.Entries()
+                .Where(entry => !previouslyTracked.Contains(entry.Entity))
+                .ToArray();
+            foreach (var entry in newEntries)
+            {
+                entry.State = EntityState.Detached;
+            }
+
+            throw;
+        }
 
         return workout;
     }

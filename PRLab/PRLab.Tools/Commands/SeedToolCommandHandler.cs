@@ -148,7 +148,7 @@ public sealed class SeedToolCommandHandler(
     private static SeedExecutionOptions ResolveSeedExecutionOptions(
         PRToolCommandInputData data)
     {
-        if (data.HasOption("--full-reseed", "--reseed"))
+        if (data.HasOption(ToolCommandOption.ForceReseed))
         {
             return SeedExecutionOptions.FullReseed;
         }

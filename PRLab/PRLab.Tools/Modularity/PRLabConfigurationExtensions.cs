@@ -7,14 +7,13 @@ namespace PRLab.Tools.Modularity;
 
 public static class PRLabConfigurationExtensions
 {
-    public static void PRLabToolConfiguration(this HostApplicationBuilder builder, string[] args)
+    public static void PRLabToolConfiguration(this HostApplicationBuilder builder)
     {
         builder.Configuration
             .AddJsonFile(
                 Path.Combine(AppContext.BaseDirectory, "appsettings.Development.json"),
                 optional: false)
-            .AddEnvironmentVariables()
-            .AddCommandLine(args);
+            .AddEnvironmentVariables();
 
         builder.ConfigurePRLabToolOptions();
     }

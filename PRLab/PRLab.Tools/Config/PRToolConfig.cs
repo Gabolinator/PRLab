@@ -10,6 +10,8 @@ public sealed class PRToolConfig
 {
     public required IReadOnlyDictionary<string, ToolCommands> CommandAliases { get; init; }
 
+    public required IReadOnlyDictionary<string, ToolCommandOptionDefinition> OptionAliases { get; init; }
+
     public required IReadOnlyDictionary<string, EntityType> TargetAliases { get; init; }
 
     public required int CommandIndex { get; init; }
@@ -34,6 +36,7 @@ public sealed class PRToolConfig
         {
             TargetAliases = SeedReferences.GetTargetAliases(targets),
             CommandAliases = PRToolCommandHelper.GetCommandAliases(commands),
+            OptionAliases = PRToolCommandHelper.GetOptionAliases(),
             CommandIndex = options.CommandIndex,
             TargetIndex = options.TargetIndex,
             FilePathIndex = options.FilePathIndex,

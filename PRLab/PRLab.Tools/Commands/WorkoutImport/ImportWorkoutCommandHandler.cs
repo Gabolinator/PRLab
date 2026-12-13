@@ -1,4 +1,5 @@
 using System.Globalization;
+using PRLab.Application.Interface.DB.Repositories.Entity;
 using PRLab.Application.Interface.UserService;
 using PRLab.Application.WorkoutFormatting;
 using PRLab.Application.WorkoutImport.Context;
@@ -12,6 +13,7 @@ using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Application.WorkoutImport.Result;
 using PRLab.Infrastructure.DB.Helpers;
 using PRLab.Domain.Model.Value.Provenance;
+using PRLab.Domain.Model.Entity;
 
 namespace PRLab.Tools.Commands.WorkoutImport;
 
@@ -21,7 +23,8 @@ public sealed class ImportWorkoutCommandHandler(
     ICurrentUserService userService,
     IWorkoutImportContextFactory contextFactory,
     IAppLogger logger,
-    IWorkoutFormattingService formattingService)
+    IWorkoutFormattingService formattingService,
+    IWorkoutRepository workoutRepository)
 {
     public async Task HandleAsync(
         PRToolCommandInputData inputData,
@@ -45,7 +48,7 @@ public sealed class ImportWorkoutCommandHandler(
         try
         {
             context = await contextFactory.CreateAsync(
-                inputData.Profile,
+                inputData.GetOptionValue(ToolCommandOption.Profile),
                 ct);
 
             
@@ -74,6 +77,9 @@ public sealed class ImportWorkoutCommandHandler(
         }
         
         var materializationResults = new List<WorkoutImportMaterializationResult>();
+        var persist = inputData.HasOption(ToolCommandOption.Persist);
+        var persisted = 0;
+        var persistenceFailures = 0;
         var equipmentNames = context.Catalogs.Equipment.GetAll().ToDictionary(item => item.Id, item => item.Name);
         var sourceProvenance = importResult.ImportProvenance;
         foreach (var draft in importResult.Drafts)
@@ -103,6 +109,18 @@ public sealed class ImportWorkoutCommandHandler(
 
                 var formattedWorkout = formattingService.FormatWorkout(workout, equipmentNames: equipmentNames);
                 logger.Log(nameof(ImportWorkoutCommandHandler), $"{Environment.NewLine}{formattedWorkout}");
+
+                if (persist)
+                {
+                    if (await TryPersistWorkoutAsync(workout, draft.Date, ct))
+                    {
+                        persisted++;
+                    }
+                    else
+                    {
+                        persistenceFailures++;
+                    }
+                }
             }
         }
 
@@ -112,6 +130,30 @@ public sealed class ImportWorkoutCommandHandler(
             nameof(ImportWorkoutCommandHandler),
             $"Workout import materialization completed. {materializationResults.Count} workouts processed, " +
             $"{succeeded} succeeded, {failed} failed.");
+
+        logger.Log(
+            "Workout import persistence",
+            persist
+                ? $"Workout import persistence completed. {persisted} saved, {persistenceFailures} failed."
+                : $"Dry run. Use {PRToolCommandHelper.GetPrimaryOptionAlias(ToolCommandOption.Persist)} to save materialized workouts.");
+    }
+
+    private async Task<bool> TryPersistWorkoutAsync(Workout workout, DateTime date, CancellationToken ct)
+    {
+        const string context = "Workout import persistence";
+        var workoutDate = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        try
+        {
+            await workoutRepository.CreateAsync(workout, ct);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException && !ct.IsCancellationRequested)
+        {
+            logger.LogError(context, $"{workoutDate} · Could not save workout. {exception.GetBaseException().Message}");
+            return false;
+        }
+
+        logger.Log(context, $"{workoutDate} · Saved workout {workout.Id.Value}.");
+        return true;
     }
 
     private void LogProvenance(ImportProvenance provenance)

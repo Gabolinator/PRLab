@@ -14,6 +14,17 @@ public sealed class ToolCommandHandler(
 {
     public async Task HandleAsync(PRToolCommandInputData inputData, PRToolConfig config)
     {
+        if (inputData.Errors.Count > 0)
+        {
+            foreach (var error in inputData.Errors)
+            {
+                logger.LogWarning(error);
+            }
+
+            usageLogger.PrintUsage();
+            return;
+        }
+
         if (!inputData.IsValid())
         {
             logger.LogWarning("Input is Invalid");
@@ -26,6 +37,11 @@ public sealed class ToolCommandHandler(
             logger.LogWarning($"Unknown command: {inputData.Command}");
             usageLogger.PrintUsage();
             return;
+        }
+
+        if (inputData.HasOption(ToolCommandOption.Verbose))
+        {
+            logger.EnableAllLevels();
         }
 
         switch (command)

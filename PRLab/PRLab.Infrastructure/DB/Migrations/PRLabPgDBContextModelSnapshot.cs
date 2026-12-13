@@ -1511,6 +1511,43 @@ namespace PRLab.Infrastructure.DB.Migrations
                                 .HasForeignKey("WorkoutId");
                         });
 
+                    b.OwnsOne("PRLab.Domain.Model.Value.Provenance.ImportProvenance", "Provenance", b1 =>
+                        {
+                            b1.Property<Guid>("WorkoutId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("ContentFingerprint")
+                                .HasColumnType("text");
+
+                            b1.Property<string>("ImportProfile")
+                                .HasColumnType("text");
+
+                            b1.Property<DateTimeOffset>("ImportedAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<string>("SourceIdentifier")
+                                .HasColumnType("text");
+
+                            b1.Property<string>("SourceItemIdentifier")
+                                .HasColumnType("text");
+
+                            b1.Property<string>("SourceName")
+                                .HasColumnType("text");
+
+                            b1.Property<string>("SourceType")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.HasKey("WorkoutId");
+
+                            b1.ToTable("Workout", "public");
+
+                            b1.ToJson("ImportProvenance");
+
+                            b1.WithOwner()
+                                .HasForeignKey("WorkoutId");
+                        });
+
                     b.Navigation("Audit")
                         .IsRequired();
 
@@ -1520,6 +1557,8 @@ namespace PRLab.Infrastructure.DB.Migrations
 
                     b.Navigation("Ownership")
                         .IsRequired();
+
+                    b.Navigation("Provenance");
 
                     b.Navigation("Visibility")
                         .IsRequired();

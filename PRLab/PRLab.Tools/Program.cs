@@ -1,5 +1,4 @@
 ﻿using System.Drawing;
-using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
@@ -12,7 +11,6 @@ using PRLab.Tools.Modularity;
 
 var settings = new HostApplicationBuilderSettings
 {
-    Args = args,
     EnvironmentName = Environments.Development
 };
 
@@ -21,7 +19,7 @@ var builder = Host.CreateApplicationBuilder(settings);
 var logger = new PRLabLogger("PRTools", Color.Cyan);
 var clock = new Clock();
 
-builder.PRLabToolConfiguration(args);
+builder.PRLabToolConfiguration();
 
 builder.Services.AddPRLabToolServices(builder.Configuration, builder.Environment.IsDevelopment() ,clock, logger);
 

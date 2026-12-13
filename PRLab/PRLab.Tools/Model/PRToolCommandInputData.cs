@@ -1,4 +1,4 @@
-﻿using PRLab.Tools.Commands;
+using PRLab.Tools.Commands;
 using PRLab.Tools.Config;
 
 namespace PRLab.Tools.Model;
@@ -13,67 +13,86 @@ public sealed class PRToolCommandInputData
 
     public string? FilePath { get; init; }
 
-    public string? Profile { get; init; }
+    public required IReadOnlyDictionary<ToolCommandOption, string?> Options { get; init; }
 
-    public IReadOnlyList<string> Options { get; init; } = [];
+    public IReadOnlyList<string> Errors { get; init; } = [];
 
     public bool TargetIsAll =>
         !string.IsNullOrWhiteSpace(Target)
-        && string.Equals(
-            Target,
-            SeedTargets.All,
-            StringComparison.OrdinalIgnoreCase);
+        && string.Equals(Target, SeedTargets.All, StringComparison.OrdinalIgnoreCase);
 
-    public static PRToolCommandInputData FromInput(
-        string[] args,
-        PRToolConfig config)
+    public static PRToolCommandInputData FromInput(string[] args, PRToolConfig config)
     {
         ArgumentNullException.ThrowIfNull(args);
         ArgumentNullException.ThrowIfNull(config);
 
-        var command = args.Length > 0
-            ? args[0]
-            : null;
+        var positionalArguments = new List<string>();
+        var parsedOptions = new Dictionary<ToolCommandOption, string?>();
+        var optionTokens = new List<(string Alias, ToolCommandOptionDefinition Definition)>();
+        var errors = new List<string>();
 
-        var options = args
-            .Where(argument =>
-                argument.StartsWith("--", StringComparison.Ordinal))
-            .ToList();
+        for (var index = 0; index < args.Length; index++)
+        {
+            var argument = args[index];
+            if (!config.OptionAliases.TryGetValue(argument, out var definition))
+            {
+                if (HasOptionPrefix(argument))
+                {
+                    errors.Add($"Unknown option '{argument}'.");
+                }
+                else
+                {
+                    positionalArguments.Add(argument);
+                }
 
-        var profile = GetOptionValue(
-            args,
-            "--profile");
+                continue;
+            }
 
+            optionTokens.Add((argument, definition));
+            string? value = null;
+            if (definition.RequiresValue)
+            {
+                if (index + 1 < args.Length &&
+                    !HasOptionPrefix(args[index + 1]) &&
+                    !config.OptionAliases.ContainsKey(args[index + 1]))
+                {
+                    value = args[++index];
+                }
+
+                if (string.IsNullOrWhiteSpace(value))
+                {
+                    errors.Add($"Option '{argument}' requires a value.");
+                    continue;
+                }
+            }
+
+            parsedOptions.TryAdd(definition.Option, value);
+        }
+
+        var command = GetPositionalArgument(positionalArguments, config.CommandIndex);
         string? target = null;
         string? filePath = null;
-
-        if (PRToolCommandHelper.TryGetCommand(
-                command,
-                config,
-                out var commandValue))
+        if (PRToolCommandHelper.TryGetCommand(command, config, out var commandValue))
         {
+            foreach (var (alias, definition) in optionTokens)
+            {
+                if (!definition.SupportedCommands.Contains(commandValue))
+                {
+                    errors.Add($"Option '{alias}' is not supported by command '{command}'.");
+                }
+            }
+
             switch (commandValue)
             {
                 case ToolCommands.Seed:
-                    target = GetPositionalArgument(
-                        args,
-                        1);
+                    target = GetPositionalArgument(positionalArguments, config.TargetIndex);
                     break;
-
                 case ToolCommands.Export:
-                    target = GetPositionalArgument(
-                        args,
-                        1);
-
-                    filePath = GetPositionalArgument(
-                        args,
-                        2);
+                    target = GetPositionalArgument(positionalArguments, config.TargetIndex);
+                    filePath = GetPositionalArgument(positionalArguments, config.FilePathIndex);
                     break;
-
                 case ToolCommands.ImportWorkout:
-                    filePath = GetPositionalArgument(
-                        args,
-                        1);
+                    filePath = GetPositionalArgument(positionalArguments, config.TargetIndex);
                     break;
             }
         }
@@ -84,102 +103,27 @@ public sealed class PRToolCommandInputData
             Command = command,
             Target = target,
             FilePath = filePath,
-            Profile = profile,
-            Options = options
+            Options = parsedOptions.AsReadOnly(),
+            Errors = errors.AsReadOnly()
         };
     }
 
-    public bool HasOption(
-        params string[] optionAliases)
-    {
-        return Options.Any(option =>
-            optionAliases.Any(alias =>
-                string.Equals(
-                    option,
-                    alias,
-                    StringComparison.OrdinalIgnoreCase)));
-    }
+    public bool HasOption(ToolCommandOption option) => Options.ContainsKey(option);
 
-    public bool IsValid()
-    {
-        return Input.Length > 0
-               && HasCommand();
-    }
+    public string? GetOptionValue(ToolCommandOption option) => Options.GetValueOrDefault(option);
 
-    public bool HasCommand()
-    {
-        return !string.IsNullOrWhiteSpace(Command);
-    }
+    public bool IsValid() => Input.Length > 0 && HasCommand() && Errors.Count == 0;
 
-    public bool IsValidForSeed()
-    {
-        return HasCommand()
-               && !string.IsNullOrWhiteSpace(Target);
-    }
+    public bool HasCommand() => !string.IsNullOrWhiteSpace(Command);
 
-    public bool IsValidForExport()
-    {
-        return HasCommand()
-               && !string.IsNullOrWhiteSpace(Target);
-    }
+    public bool IsValidForSeed() => IsValid() && !string.IsNullOrWhiteSpace(Target);
 
-    public bool IsValidForWorkoutImport()
-    {
-        return HasCommand()
-               && !string.IsNullOrWhiteSpace(FilePath);
-    }
+    public bool IsValidForExport() => IsValid() && !string.IsNullOrWhiteSpace(Target);
 
-    private static string? GetOptionValue(
-        IReadOnlyList<string> args,
-        string optionName)
-    {
-        for (var index = 0; index < args.Count; index++)
-        {
-            if (!string.Equals(
-                    args[index],
-                    optionName,
-                    StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
+    public bool IsValidForWorkoutImport() => IsValid() && !string.IsNullOrWhiteSpace(FilePath);
 
-            var valueIndex = index + 1;
+    private static bool HasOptionPrefix(string argument) => argument.StartsWith("--", StringComparison.Ordinal);
 
-            if (valueIndex >= args.Count ||
-                args[valueIndex].StartsWith(
-                    "--",
-                    StringComparison.Ordinal))
-            {
-                return null;
-            }
-
-            return args[valueIndex];
-        }
-
-        return null;
-    }
-
-    private static string? GetPositionalArgument(
-        IReadOnlyList<string> args,
-        int positionalIndex)
-    {
-        var positionalArguments = new List<string>();
-
-        for (var index = 0; index < args.Count; index++)
-        {
-            if (args[index].StartsWith(
-                    "--",
-                    StringComparison.Ordinal))
-            {
-                index++;
-                continue;
-            }
-
-            positionalArguments.Add(args[index]);
-        }
-
-        return positionalArguments.Count > positionalIndex
-            ? positionalArguments[positionalIndex]
-            : null;
-    }
+    private static string? GetPositionalArgument(IReadOnlyList<string> arguments, int index) =>
+        index >= 0 && index < arguments.Count ? arguments[index] : null;
 }

@@ -5,6 +5,7 @@ using PRLab.Application.Interface.DB.Seeding.Export;
 using PRLab.Domain;
 using PRLab.Domain.Utilities.Interface;
 using PRLab.Infrastructure.DB.Seeding.Export;
+using PRLab.Tools.Commands;
 
 namespace PRLab.Tools;
 
@@ -14,6 +15,10 @@ public sealed class ToolCommandUsageLogger(
 {
     public void PrintUsage()
     {
+        var profile = PRToolCommandHelper.GetPrimaryOptionAlias(ToolCommandOption.Profile);
+        var persist = PRToolCommandHelper.GetPrimaryOptionAlias(ToolCommandOption.Persist);
+        logger.Log($"  dotnet run --project PRLab.Tools -- import-workout <file> [{profile} <profile>] [{persist}]", Color.Red);
+
         var exportOrchestrator = services.GetService<ISeedDataExportOrchestrator>();
 
         if (exportOrchestrator is not null)

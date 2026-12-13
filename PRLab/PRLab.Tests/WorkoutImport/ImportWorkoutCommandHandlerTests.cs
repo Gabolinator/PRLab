@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using PRLab.Application.Interface.UserService;
 using PRLab.Application.WorkoutFormatting;
 using PRLab.Application.WorkoutImport.Context;
@@ -12,12 +13,30 @@ using PRLab.Application.WorkoutImport.Result;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.System;
+using PRLab.Domain.Model.Value.Enum.Movement;
+using PRLab.Domain.Model.Value.Enum.Prescription.Load;
+using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
+using PRLab.Domain.Model.Value.Enum.Prescription.Work;
+using PRLab.Domain.Model.Value.Enum.Workout;
+using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Identifier;
+using PRLab.Domain.Model.Value.Prescription.Load;
+using PRLab.Domain.Model.Value.Prescription.Rest;
+using PRLab.Domain.Model.Value.Prescription.Work;
+using PRLab.Domain.Model.Value.Prescription.Workout;
 using PRLab.Domain.Model.Value.Provenance;
+using PRLab.Domain.Model.Value.WorkoutStructure;
+using PRLab.Domain.Model.Value.WorkoutValue;
+using PRLab.Domain.Model.Join;
 using PRLab.Domain.Utilities.Interface;
+using PRLab.Infrastructure.DB.Repositories.Entity;
 using PRLab.Infrastructure.Utilities;
+using PRLab.Infrastructure.WorkoutImport.Context;
 using PRLab.Infrastructure.WorkoutImport.Extraction.Excel.Model;
+using PRLab.Tests.InfrastructureTests;
+using PRLab.Tools.Commands;
 using PRLab.Tools.Commands.WorkoutImport;
+using PRLab.Tools.Config;
 using PRLab.Tools.Model;
 
 namespace PRLab.Tests.WorkoutImport;
@@ -38,7 +57,7 @@ public sealed class ImportWorkoutCommandHandlerTests
         var service = new ImportServiceStub(() => Task.FromException<WorkoutImportResult>(failure));
         var materializer = new RecordingMaterializer(_ => throw new InvalidOperationException());
         var logger = new RecordingLogger();
-        var handler = new ImportWorkoutCommandHandler(service, materializer, new CurrentUserStub(), new RecordingContextFactory(), logger, formatting);
+        var handler = new ImportWorkoutCommandHandler(service, materializer, new CurrentUserStub(), new RecordingContextFactory(), logger, formatting, null!);
 
         await handler.HandleAsync(CreateInput());
 
@@ -46,23 +65,16 @@ public sealed class ImportWorkoutCommandHandlerTests
         Assert.Empty(materializer.ProcessedDates);
     }
 
-    [Fact]
-    public async Task LogsIssuesAndContinuesMaterializingTheNextDraft()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LogsIssuesAndSavesOnlySuccessfulDraftsWhenRequested(bool persist)
     {
+        await using var database = await RepositoryTestDatabase.CreateAsync();
         var firstDate = new DateTime(2026, 11, 25);
         var secondDate = firstDate.AddDays(1);
         var provenance = WorkoutImportTestCatalogs.CreateProvenance();
-        var service = new ImportServiceStub(() => Task.FromResult(new WorkoutImportResult
-        {
-            ImportProvenance = provenance,
-            ExtractedSource = new ExtractedExcelWorkoutSource
-            {
-                SourceType = ImportSourceType.File,
-                NormalizedText = string.Empty
-            },
-            Drafts = [new() { Date = firstDate }, new() { Date = secondDate }],
-            Validation = new WorkoutImportValidationResult()
-        }));
+        var service = CreateImportService(provenance, new() { Date = firstDate }, new() { Date = secondDate });
         var failed = WorkoutImportMaterializationResult.Failed(
             [new(WorkoutImportMaterializationIssueCode.NotImplemented, WorkoutImportMaterializationSeverity.Error, "Pending implementation.")]);
         var succeeded = WorkoutImportMaterializationResult.Success(
@@ -71,11 +83,13 @@ public sealed class ImportWorkoutCommandHandlerTests
         var materializer = new RecordingMaterializer(draft => draft.Date == firstDate ? failed : succeeded);
         var logger = new RecordingLogger();
         var contextFactory = new RecordingContextFactory();
-        var handler = new ImportWorkoutCommandHandler(service, materializer, new CurrentUserStub(), contextFactory, logger, formatting);
+        var handler = new ImportWorkoutCommandHandler(
+            service, materializer, new CurrentUserStub(), contextFactory, logger, formatting, new WorkoutRepository(database.Db));
 
-        await handler.HandleAsync(CreateInput());
+        await handler.HandleAsync(CreateInput(persist));
 
         Assert.Equal(1, contextFactory.CallCount);
+        Assert.Equal("crossfit-coach", contextFactory.ReceivedProfile);
         Assert.Same(contextFactory.Context, service.ReceivedContext);
         Assert.Equal(new[] { firstDate, secondDate }, materializer.ProcessedDates);
         Assert.Equal(2, materializer.ReceivedCatalogs.Count);
@@ -87,6 +101,8 @@ public sealed class ImportWorkoutCommandHandlerTests
         Assert.Contains("2026-11-26 · [UnresolvedLoadReference] Check the load reference.", Assert.Single(logger.Warnings));
         var summary = Assert.Single(logger.Information, message => message.Contains("Workout import materialization completed", StringComparison.Ordinal));
         Assert.Contains("2 workouts processed, 1 succeeded, 1 failed", summary);
+        Assert.Equal(persist ? 1 : 0, await database.Db.Workouts.CountAsync());
+        Assert.Contains(logger.Information, message => message.Contains(persist ? "1 saved, 0 failed" : "Dry run."));
     }
 
     [Fact]
@@ -97,7 +113,7 @@ public sealed class ImportWorkoutCommandHandlerTests
         var materializer = new RecordingMaterializer(_ => throw new InvalidOperationException());
         var logger = new RecordingLogger();
         var contextFactory = new RecordingContextFactory();
-        var handler = new ImportWorkoutCommandHandler(service, materializer, new CurrentUserStub(), contextFactory, logger, formatting);
+        var handler = new ImportWorkoutCommandHandler(service, materializer, new CurrentUserStub(), contextFactory, logger, formatting, null!);
 
         Assert.Same(unexpected, await Assert.ThrowsAsync<InvalidOperationException>(
             () => handler.HandleAsync(CreateInput())));
@@ -109,8 +125,150 @@ public sealed class ImportWorkoutCommandHandlerTests
         Assert.Equal(1, contextFactory.CallCount);
     }
 
-    private static PRToolCommandInputData CreateInput() =>
-        new() { Input = ["import-workout", "workout.xlsx"], Command = "import-workout", FilePath = "workout.xlsx" };
+    [Fact]
+    public async Task RollsBackFailedWorkoutAndPersistsTheNextCompleteAggregate()
+    {
+        await using var database = await RepositoryTestDatabase.CreateAsync();
+        var db = database.Db;
+        var repository = new WorkoutRepository(db);
+        var category = MovementCategory.NewBuiltIn("Strength", "Fixture", BaseMovementCategory.Resistance);
+        var movement = Movement.NewBuiltIn("Squat", category.Id, "Fixture", WorkTargetType.Repetitions, MovementLaterality.Bilateral);
+        var equipment = Equipment.NewBuiltIn("Plyometric Box", "Fixture");
+        var exercise = Exercise.NewBuiltIn("Squat", "Fixture");
+        exercise.AddStep(movement.Id, WorkTarget.ForReps(1), movement: movement,
+            equipmentConfigurations: [EquipmentConfiguration.New(equipment.Id)]);
+        db.AddRange(category, movement, equipment, exercise);
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        // Fail at the database after EF has started inserting the aggregate.
+        await db.Database.ExecuteSqlRawAsync("""
+            CREATE TRIGGER reject_workout_step BEFORE INSERT ON "WorkoutBlockSegmentStep"
+            WHEN NEW."Notes" = 'reject this step'
+            BEGIN SELECT RAISE(ABORT, 'fixture rejected workout step'); END;
+            """);
+        var catalogs = await new WorkoutImportCatalogProvider(db).GetAsync();
+        var trackedExercise = catalogs.Exercises.GetRequiredById(exercise.Id);
+
+        var userService = new CurrentUserStub();
+        var user = await userService.GetRequiredCurrentUserAsync();
+        var source = WorkoutImportTestCatalogs.CreateProvenance();
+        var failing = CreateWorkout(trackedExercise, equipment.Id, user, source.WithSourceItem("failed"), "reject this step");
+        var accepted = CreateWorkout(trackedExercise, equipment.Id, user, source.WithSourceItem("accepted", "A1"), "record timing");
+        var firstDate = new DateTime(2026, 11, 25);
+        var service = CreateImportService(source, new() { Date = firstDate }, new() { Date = firstDate.AddDays(1) });
+        var materializer = new RecordingMaterializer(draft =>
+            WorkoutImportMaterializationResult.Success(draft.Date == firstDate ? failing : accepted, []));
+        var logger = new RecordingLogger();
+        var handler = new ImportWorkoutCommandHandler(
+            service, materializer, userService, new RecordingContextFactory(catalogs), logger, formatting, repository);
+
+        await handler.HandleAsync(CreateInput(persist: true));
+
+        Assert.Contains("fixture rejected workout step", Assert.Single(logger.Errors));
+        Assert.Contains(logger.Information, message => message.Contains("2 workouts processed, 2 succeeded, 0 failed"));
+        Assert.Contains(logger.Information, message => message.Contains("1 saved, 1 failed"));
+        db.ChangeTracker.Clear();
+        Assert.Equal(1, await db.Workouts.CountAsync());
+        Assert.Equal(2, await db.WorkoutBlocks.CountAsync());
+        Assert.Equal(2, await db.WorkoutBlockAssignments.CountAsync());
+        Assert.Equal(4, await db.WorkoutBlockSegments.CountAsync());
+        Assert.Equal(8, await db.WorkoutBlockSegmentSteps.CountAsync());
+        Assert.Equal(1, await db.Exercises.CountAsync());
+        Assert.Equal(1, await db.Movements.CountAsync());
+        Assert.Equal(1, await db.Equipments.CountAsync());
+
+        var stored = Assert.IsType<Workout>(await repository.GetByIdAsync(accepted.Id, default));
+        Assert.Equal(accepted.Provenance, stored.Provenance);
+        Assert.Equal(accepted.Description.GetContent(), stored.Description.GetContent());
+        Assert.Equal(accepted.Ownership, stored.Ownership);
+        Assert.Equal(accepted.Visibility, stored.Visibility);
+        Assert.Equal(accepted.Blocks.Select(assignment => assignment.Id), stored.Blocks.Select(assignment => assignment.Id));
+        Assert.Equal(new[] { 1, 2 }, stored.Blocks.Select(assignment => assignment.Sequence));
+        var expectedPrescription = CreatePrescription(Assert.Single(trackedExercise.Steps).Id, equipment.Id);
+        Assert.All(stored.Blocks, assignment =>
+        {
+            var block = assignment.WorkoutBlock;
+            Assert.Equal(2, block.BlockRepeatPrescription.RepeatCount);
+            Assert.Equal(accepted.Ownership, block.Ownership);
+            Assert.Equal(accepted.Visibility, block.Visibility);
+            Assert.Equal(new[] { 1, 2 }, block.Segments.Select(segment => segment.Sequence));
+            Assert.All(block.Segments, segment =>
+            {
+                var steps = segment.Steps.ToArray();
+                Assert.Equal(new[] { 1, 2 }, steps.Select(step => step.Sequence));
+                Assert.Equal(exercise.Id, steps[0].Exercise?.Id);
+                Assert.Equal(expectedPrescription, steps[0].Prescription);
+                Assert.Equal("record timing", steps[0].Notes);
+                Assert.Equal(RestTarget.Fixed(60), steps[1].Rest);
+            });
+        });
+    }
+
+    private static Workout CreateWorkout(
+        Exercise exercise, EquipmentId equipmentId, User user, ImportProvenance provenance, string notes)
+    {
+        var workout = Workout.NewImported("Training", Description.New("Imported training"), user, provenance);
+        var exerciseStepId = Assert.Single(exercise.Steps).Id;
+        foreach (var blockSequence in new[] { 1, 2 })
+        {
+            var block = WorkoutBlock.NewImported($"Strength {blockSequence}", WorkoutBlockType.Strength, user, BlockRepeatPrescription.Repeat(2));
+            foreach (var segmentSequence in new[] { 1, 2 })
+            {
+                var segment = WorkoutBlockSegment.FixedWork(block.Id, $"Squat {segmentSequence}", segmentSequence, WorkIntent.Normal);
+                var prescription = CreatePrescription(exerciseStepId, equipmentId);
+                segment.AddStep(WorkoutBlockSegmentStep.NewExerciseStep(segment.Id, exercise, 1, prescription, notes));
+                segment.AddStep(WorkoutBlockSegmentStep.NewRestStep(segment.Id, RestTarget.Fixed(60), 2));
+                block.AddSegment(segment);
+            }
+
+            workout.AddBlock(WorkoutBlockAssignment.New(workout.Id, block, blockSequence));
+        }
+
+        return workout;
+    }
+
+    private static WorkoutStepPrescription CreatePrescription(ExerciseStepsId exerciseStepId, EquipmentId equipmentId) =>
+        WorkoutStepPrescription.New(
+            workTarget: WorkTarget.ForReps(5),
+            loadTarget: LoadTarget.ExternalLoad(40, LoadUnit.Kilogram),
+            restAfterStep: RestTarget.Fixed(30),
+            equipmentConfigurationOverrides:
+            [
+                new EquipmentConfigurationOverride(EquipmentConfiguration.New(equipmentId, quantity: 2), exerciseStepId)
+            ],
+            executionOverrides:
+            [
+                new RepExecutionOverride(exerciseStepId, RepExecutionDetails.New(
+                    concentric: RepPhaseExecutionDetails.New(RepPhaseExecutionIntent.Explosive)))
+            ],
+            assistanceOverrides:
+            [
+                new WorkoutAssistanceOverride(exerciseStepId,
+                    [AssistanceConfiguration.New(AssistanceMechanism.SelfSupport, equipmentId: equipmentId, instructions: "Hand on box")])
+            ]);
+
+    private static ImportServiceStub CreateImportService(ImportProvenance provenance, params WorkoutImportDraft[] drafts) =>
+        new(() => Task.FromResult(new WorkoutImportResult
+        {
+            ImportProvenance = provenance,
+            ExtractedSource = new ExtractedExcelWorkoutSource
+            {
+                SourceType = ImportSourceType.File,
+                NormalizedText = string.Empty
+            },
+            Drafts = drafts,
+            Validation = new WorkoutImportValidationResult()
+        }));
+
+    private static PRToolCommandInputData CreateInput(bool persist = false)
+    {
+        string[] args = persist
+            ? ["import-workout", "workout.xlsx", "--profile", "crossfit-coach", "--persist"]
+            : ["import-workout", "workout.xlsx", "--profile", "crossfit-coach"];
+        var config = PRToolConfig.FromOptions(new PRToolOptions { Commands = [ToolCommands.ImportWorkout] });
+        return PRToolCommandInputData.FromInput(args, config);
+    }
 
     private sealed class ImportServiceStub(Func<Task<WorkoutImportResult>> execute) : IWorkoutImportService
     {
@@ -160,20 +318,23 @@ public sealed class ImportWorkoutCommandHandlerTests
         }
     }
 
-    private sealed class RecordingContextFactory : IWorkoutImportContextFactory
+    private sealed class RecordingContextFactory(WorkoutImportCatalogs? catalogs = null) : IWorkoutImportContextFactory
     {
         public WorkoutImportContext Context { get; } = new()
         {
             UserId = UserId.New(),
             Profile = new WorkoutImportProfile { Name = "CLI test" },
-            Catalogs = WorkoutImportTestCatalogs.CreateEmpty()
+            Catalogs = catalogs ?? WorkoutImportTestCatalogs.CreateEmpty()
         };
 
         public int CallCount { get; private set; }
 
+        public string? ReceivedProfile { get; private set; }
+
         public Task<WorkoutImportContext> CreateAsync(string? profileName = null, CancellationToken ct = default)
         {
             CallCount++;
+            ReceivedProfile = profileName;
             return Task.FromResult(Context);
         }
     }
