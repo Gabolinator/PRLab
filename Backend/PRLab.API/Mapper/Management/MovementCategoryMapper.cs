@@ -1,4 +1,5 @@
-﻿using Riok.Mapperly.Abstractions;
+﻿using PRLab.API.Mapper.Shared;
+using Riok.Mapperly.Abstractions;
 using PRLab.API.DTO.Management.Description;
 using PRLab.Domain.Model.Value.Access;
 using PRLab.API.DTO.Shared.MovementCategory;
@@ -9,6 +10,7 @@ using PRLab.Domain.Utilities;
 namespace PRLab.API.Mapper.Management;
 
 [Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target, AutoUserMappings = false)]
+[UseStaticMapper(typeof(IdentifierMapper))]
 public static partial class MovementCategoryMapper
 {
     public static MovementCategoryGetDTO ToGetDTO(
@@ -74,5 +76,5 @@ public static partial class MovementCategoryMapper
     [MapProperty(nameof(MovementCategory.BaseMovementCategory), nameof(MovementCategoryGetDTO.BaseCategory))]
     private static partial MovementCategoryGetDTO MapResponse(
         MovementCategory category,
-        DescriptionGetDTO? description);
+        DescriptionGetDTO description);
 }

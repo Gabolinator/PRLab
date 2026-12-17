@@ -18,7 +18,29 @@ namespace PRLab.Tests.APITests;
 
 public sealed class MapperRegressionTests
 {
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    private static readonly JsonSerializerOptions JsonOptions = ApiTestJson.Options;
+
+    [Fact]
+    public void JsonUsesUtcTimestampsIsoDatesAndDurationsAndStringEnums()
+    {
+        var instant = new DateTimeOffset(2026, 12, 17, 11, 0, 0, TimeSpan.FromHours(2));
+        var payload = new
+        {
+            AppliedAt = instant,
+            SourceDate = new DateOnly(2026, 12, 17),
+            Elapsed = TimeSpan.FromMinutes(25),
+            Visibility = VisibilityScope.Public
+        };
+        var json = JsonSerializer.SerializeToElement(payload, JsonOptions);
+
+        Assert.Equal("2026-12-17T09:00:00Z", json.GetProperty("appliedAt").GetString());
+        Assert.Equal("2026-12-17", json.GetProperty("sourceDate").GetString());
+        Assert.Equal("PT25M", json.GetProperty("elapsed").GetString());
+        Assert.Equal("Public", json.GetProperty("visibility").GetString());
+        Assert.Equal(TimeSpan.FromMinutes(25), json.GetProperty("elapsed").Deserialize<TimeSpan>(JsonOptions));
+        Assert.Equal(TimeSpan.Zero, JsonSerializer.Deserialize<DateTimeOffset>("\"2026-12-17T11:00:00+02:00\"", JsonOptions).Offset);
+        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<VisibilityScope>("0", JsonOptions));
+    }
 
     [Theory]
     [InlineData(LocalizationHelper.Language.FR, LocalizationHelper.Language.FR, "Poids libre.")]
@@ -40,14 +62,14 @@ public sealed class MapperRegressionTests
         var management = EquipmentMapper.ToGetDTO(equipment, requestedLanguage);
         var expectedManagement = new
         {
-            equipment.Id,
+            Id = equipment.Id.Value,
             Name = "Dumbbell",
-            Descriptor = new { equipment.Description.Id, RequestedLanguage = requestedLanguage, ResolvedLanguage = resolvedLanguage, Content = content },
+            Descriptor = new { Id = equipment.Description.Id.Value, RequestedLanguage = requestedLanguage, ResolvedLanguage = resolvedLanguage, Content = content },
             Visibility = VisibilityScope.Shared,
             Aliases = new[] { "DB", "Dumb Bell" }
         };
         AssertJsonEquals(expectedManagement, management);
-        AssertJsonEquals(new { equipment.Id, Name = "Dumbbell" }, EquipmentSummaryMapper.ToSummaryDTO(equipment));
+        AssertJsonEquals(new { Id = equipment.Id.Value, Name = "Dumbbell" }, EquipmentSummaryMapper.ToSummaryDTO(equipment));
         Assert.True(equipment.Ownership.IsOwnedBy(owner));
     }
 

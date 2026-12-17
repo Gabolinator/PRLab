@@ -1,7 +1,6 @@
-﻿using PRLab.Domain.Model.Value.Identifier;
-
+﻿
 namespace PRLab.API.DTO.Shared.Equipment;
 
 public record EquipmentSummaryDTO(
-    EquipmentId Id,
+    Guid Id,
     string Name);

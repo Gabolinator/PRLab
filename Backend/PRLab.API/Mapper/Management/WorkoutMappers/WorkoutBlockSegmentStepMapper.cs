@@ -1,4 +1,5 @@
-﻿using Riok.Mapperly.Abstractions;
+﻿using PRLab.API.Mapper.Shared;
+using Riok.Mapperly.Abstractions;
 using PRLab.API.DTO.Management.Exercise;
 using PRLab.API.DTO.Management.Workout.WorkoutBlockSegmentStep;
 using PRLab.Domain.Model.Value.Enum.Workout;
@@ -9,6 +10,7 @@ using PRLab.Domain.Utilities;
 namespace PRLab.API.Mapper.Management.WorkoutMappers;
 
 [Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target, AutoUserMappings = false)]
+[UseStaticMapper(typeof(IdentifierMapper))]
 public static partial class WorkoutBlockSegmentStepMapper
 {
     public static IReadOnlyCollection<WorkoutBlockSegmentStepGetDTO> ToGetDTOs(
@@ -74,7 +76,7 @@ public static partial class WorkoutBlockSegmentStepMapper
             WorkoutStepKind.Exercise =>
                 WorkoutBlockSegmentStep.NewExerciseStep(
                     segmentId: segmentId,
-                    exerciseId: stepPayload.ExerciseId!.Value,
+                    exerciseId: IdentifierMapper.ToExerciseId(stepPayload.ExerciseId!.Value),
                     sequence: stepPayload.Sequence,
                     prescription: stepPayload.Prescription!,
                     notes: stepPayload.Notes),
@@ -142,7 +144,7 @@ public static partial class WorkoutBlockSegmentStepMapper
         WorkoutBlockSegmentStepPostDTO payload)
     {
         if (!payload.ExerciseId.HasValue ||
-            payload.ExerciseId.Value.Value == Guid.Empty)
+            payload.ExerciseId.Value == Guid.Empty)
         {
             throw new ArgumentException(
                 "An exercise step requires a non-empty exercise id.",

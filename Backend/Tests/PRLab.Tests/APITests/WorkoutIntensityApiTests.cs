@@ -26,10 +26,7 @@ namespace PRLab.Tests.APITests;
 
 public sealed class WorkoutIntensityApiTests
 {
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
-    {
-        Converters = { new TargetIntensityJsonConverter() }
-    };
+    private static readonly JsonSerializerOptions JsonOptions = ApiTestJson.Options;
 
     [Fact]
     public async Task WorkoutBlockPostAndGetKeepSegmentAndStepIntensities()
@@ -125,13 +122,13 @@ public sealed class WorkoutIntensityApiTests
         Assert.Equal(2, responseBlock.GetProperty("executionDetails").GetProperty("eccentric").GetProperty("durationSeconds").GetInt32());
         Assert.Equal(JsonValueKind.Null, responseBlock.GetProperty("executionDetails").GetProperty("concentric").ValueKind);
         Assert.Equal(equipmentId.Value, responseBlock.GetProperty("equipmentConfigurations")[0]
-            .GetProperty("equipmentId").GetProperty("value").GetGuid());
+            .GetProperty("equipmentId").GetGuid());
         var level = responseSegment.GetProperty("intent").GetProperty("targetIntensity").GetProperty("level");
         var rate = responseSegment.GetProperty("steps")[0].GetProperty("prescription")
             .GetProperty("intentOverride").GetProperty("targetIntensity");
 
-        Assert.Equal((int)IntensityLevel.Low, level.GetInt32());
-        Assert.Equal((int)IntensityMeasureType.CaloriesPerHour, rate.GetProperty("type").GetInt32());
+        Assert.Equal(nameof(IntensityLevel.Low), level.GetString());
+        Assert.Equal(nameof(IntensityMeasureType.CaloriesPerHour), rate.GetProperty("type").GetString());
         Assert.Equal(650m, rate.GetProperty("value").GetDecimal());
         Assert.False(rate.TryGetProperty("level", out _));
     }
@@ -183,15 +180,15 @@ public sealed class WorkoutIntensityApiTests
         using var response = JsonDocument.Parse(JsonSerializer.Serialize(WorkoutBlockSegmentMapper.ToGetDTO(segment), JsonOptions));
         var restJson = response.RootElement.GetProperty("steps")[0].GetProperty("prescription")
             .GetProperty("partition").GetProperty("restBetweenRepeats");
-        Assert.Equal((int)RestPolicy.AtLeast, restJson.GetProperty("policy").GetInt32());
+        Assert.Equal(nameof(RestPolicy.AtLeast), restJson.GetProperty("policy").GetString());
         Assert.Equal(120, restJson.GetProperty("seconds").GetInt32());
     }
 
     [Theory]
-    [InlineData("""{"type":13}""")]
-    [InlineData("""{"type":13,"level":0}""")]
-    [InlineData("""{"type":13,"level":2,"value":2}""")]
-    [InlineData("""{"type":8,"value":650,"level":2}""")]
+    [InlineData("""{"type":"Qualitative"}""")]
+    [InlineData("""{"type":"Qualitative","level":0}""")]
+    [InlineData("""{"type":"Qualitative","level":"Low","value":2}""")]
+    [InlineData("""{"type":"CaloriesPerHour","value":650,"level":"Low"}""")]
     public void RejectsInvalidIntensityPayloads(string json)
     {
         Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<TargetIntensity>(json, JsonOptions));
@@ -200,7 +197,7 @@ public sealed class WorkoutIntensityApiTests
     [Fact]
     public void ExistingPacePayloadKeepsItsShape()
     {
-        const string json = """{"type":5,"paceTarget":{"unit":0,"duration":"00:05:00"}}""";
+        const string json = """{"type":"Pace","paceTarget":{"unit":"PerKilometer","duration":"PT5M"}}""";
 
         var intensity = JsonSerializer.Deserialize<TargetIntensity>(json, JsonOptions);
 

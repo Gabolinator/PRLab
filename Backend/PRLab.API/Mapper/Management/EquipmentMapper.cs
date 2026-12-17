@@ -1,4 +1,5 @@
-﻿using Riok.Mapperly.Abstractions;
+﻿using PRLab.API.Mapper.Shared;
+using Riok.Mapperly.Abstractions;
 using PRLab.API.DTO.Management.Description;
 using PRLab.Domain.Model.Value.Access;
 using PRLab.API.DTO.Management.Equipment;
@@ -8,6 +9,7 @@ using PRLab.Domain.Utilities;
 namespace PRLab.API.Mapper.Management;
 
 [Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target, AutoUserMappings = false)]
+[UseStaticMapper(typeof(IdentifierMapper))]
 public static partial class EquipmentMapper
 {
     public static EquipmentGetDTO ToGetDTO(Equipment equipment)
@@ -78,6 +80,6 @@ public static partial class EquipmentMapper
     [MapProperty(nameof(Equipment.Visibility) + "." + nameof(VisibilityInfo.Scope), nameof(EquipmentGetDTO.Visibility))]
     private static partial EquipmentGetDTO MapResponse(
         Equipment equipment,
-        DescriptionGetDTO? descriptor,
+        DescriptionGetDTO descriptor,
         IReadOnlyList<string> aliases);
 }

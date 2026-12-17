@@ -6,14 +6,13 @@ using PRLab.API.DTO.Management.Movement.Relation;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.System;
-using PRLab.Domain.Model.Value.Identifier;
 
 namespace PRLab.API.DTO.Management.Movement;
 
 public sealed record MovementGetDTO(
-    MovementId Id,
+    Guid Id,
     string Name,
-    DescriptionGetDTO? Description,
+    DescriptionGetDTO Description,
     MovementCategorySummaryDTO? Category,
     WorkTargetType DefaultWorkTargetType,
     IReadOnlyList<WorkTargetType> AllowedWorkTargetTypes,
@@ -32,7 +31,7 @@ public sealed record MovementGetDTO(
 
     public IReadOnlyList<MovementExecutionPositionGetDTO> ExecutionPositions { get; init; } = [];
 
-    public MovementExecutionPositionId? DefaultPausePositionId { get; init; }
+    public Guid? DefaultPausePositionId { get; init; }
 
     public IReadOnlyList<MovementDefaultExecutionPositionGetDTO> DefaultExecutionPositions { get; init; } = [];
 

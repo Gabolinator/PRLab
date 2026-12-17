@@ -3,7 +3,6 @@ using PRLab.API.DTO.Management.Description;
 using PRLab.API.DTO.Management.Muscle.Relation;
 using PRLab.Domain;
 using PRLab.Domain.Model.Value.Enum.Anatomy;
-using PRLab.Domain.Model.Value.Identifier;
 
 namespace PRLab.API.DTO.Management.Muscle;
 
@@ -23,7 +22,7 @@ public sealed record MusclePostDTO
 
     public IReadOnlyList<MuscleFunctionInputDTO> Functions { get; init; } = [];
 
-    public IReadOnlyList<MuscleId> AntagonistIds { get; init; } = [];
+    public IReadOnlyList<Guid> AntagonistIds { get; init; } = [];
 }
 
 public static class MusclePostDTOExtensions

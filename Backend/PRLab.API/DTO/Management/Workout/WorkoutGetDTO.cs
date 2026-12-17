@@ -1,15 +1,14 @@
 ﻿using PRLab.API.DTO.Management.Description;
 using PRLab.API.DTO.Management.Workout.WorkoutBlockAssignment;
 using PRLab.Domain.Model.Value.Enum.System;
-using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription.Common;
 
 namespace PRLab.API.DTO.Management.Workout;
 
 public sealed record WorkoutGetDTO(
-    WorkoutId Id,
+    Guid Id,
     string Name,
-    DescriptionGetDTO? Description,
+    DescriptionGetDTO Description,
     EstimatedDuration? EstimatedDuration,
     IReadOnlyList<WorkoutBlockAssignmentGetDTO> Blocks,
     VisibilityScope Visibility)

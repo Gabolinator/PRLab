@@ -36,6 +36,10 @@ public static class AppExtension
     
     public static void ConfigureRequestPipeline(this WebApplication app)
     {
+        app.UseExceptionHandler(error => error.Run(context =>
+            Results.Problem(statusCode: StatusCodes.Status500InternalServerError).ExecuteAsync(context)));
+        app.UseStatusCodePages();
+
         if (app.Environment.IsDevelopment())
         {
             app.ConfigureSwagger();
@@ -50,7 +54,7 @@ public static class AppExtension
     public static void MapEndpoints(this WebApplication app)
     {
         app.MapControllers();
-        app.MapGet("/healthz", HandleHealthz);
+        app.MapGet("/healthz", () => TypedResults.Ok(new HealthResponse(true))).WithName("Health");
     }
 
     public static async Task RunApplicationAsync(
@@ -103,8 +107,5 @@ public static class AppExtension
         logger.Log("Seeding development data - Completed");
     }
 
-    private static IResult HandleHealthz()
-    {
-        return Results.Ok(new { ok = true });
-    }
+    private sealed record HealthResponse(bool Ok);
 }

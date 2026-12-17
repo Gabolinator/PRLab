@@ -1,5 +1,4 @@
 ﻿using PRLab.Domain.Model.Value.Enum.Workout;
-using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Domain.Model.Value.Prescription.Workout;
 
@@ -14,7 +13,7 @@ public sealed record WorkoutBlockSegmentStepPostDTO
     [Range(1, int.MaxValue)]
     public required int Sequence { get; init; }
 
-    public ExerciseId? ExerciseId { get; init; }
+    public Guid? ExerciseId { get; init; }
 
     public WorkoutStepPrescription? Prescription { get; init; }
 

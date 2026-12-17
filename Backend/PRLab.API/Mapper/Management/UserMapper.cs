@@ -1,4 +1,5 @@
-﻿using Riok.Mapperly.Abstractions;
+﻿using PRLab.API.Mapper.Shared;
+using Riok.Mapperly.Abstractions;
 using PRLab.Domain.Model.Value;
 using PRLab.API.DTO.Management.User;
 using PRLab.Domain.Model.Entity;
@@ -6,6 +7,7 @@ using PRLab.Domain.Model.Entity;
 namespace PRLab.API.Mapper.Management;
 
 [Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target, AutoUserMappings = false)]
+[UseStaticMapper(typeof(IdentifierMapper))]
 public static partial class UserMapper
 {
     public static UserGetDTO ToGetDTO(User user)

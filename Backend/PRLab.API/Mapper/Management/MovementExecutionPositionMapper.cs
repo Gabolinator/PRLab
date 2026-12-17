@@ -1,3 +1,4 @@
+using PRLab.API.Mapper.Shared;
 using Riok.Mapperly.Abstractions;
 using PRLab.Domain.Model.Value;
 using PRLab.API.DTO.Management.Movement.Relation;
@@ -7,6 +8,7 @@ using PRLab.Domain.Model.Value.Identifier;
 namespace PRLab.API.Mapper.Management;
 
 [Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target, AutoUserMappings = false)]
+[UseStaticMapper(typeof(IdentifierMapper))]
 public static partial class MovementExecutionPositionMapper
 {
     public static partial MovementExecutionPositionGetDTO ToGetDTO(MovementExecutionPosition position);

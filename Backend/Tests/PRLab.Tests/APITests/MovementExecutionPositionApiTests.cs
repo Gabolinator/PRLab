@@ -12,7 +12,6 @@ using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Infrastructure.DB.Repositories.Entity;
-using PRLab.Common.Logging;
 using PRLab.Tests.InfrastructureTests;
 
 namespace PRLab.Tests.APITests;
@@ -28,7 +27,7 @@ public sealed class MovementExecutionPositionApiTests
         await database.Db.SaveChangesAsync();
         var owner = User.Existing(UserId.New(), "Owner", UserRole.User);
         var users = new PositionTestUserService { CurrentUser = owner };
-        var controller = new MovementController(new MovementRepository(database.Db), users, new PRLabLogger());
+        var controller = new MovementController(new MovementRepository(database.Db), users);
         var payload = new MovementPostDTO
         {
             Name = "Squat",
@@ -48,26 +47,26 @@ public sealed class MovementExecutionPositionApiTests
             ]
         };
         var movement = Assert.IsType<MovementGetDTO>(
-            Assert.IsType<CreatedAtActionResult>(await controller.CreateMovement(payload)).Value);
+            Assert.IsType<CreatedAtActionResult>((await controller.CreateMovement(payload)).Result).Value);
         var other = Assert.IsType<MovementGetDTO>(Assert.IsType<CreatedAtActionResult>(
-            await controller.CreateMovement(payload with { Name = "Other", ExecutionPositions = [], DefaultPausePositionName = null })).Value);
+            (await controller.CreateMovement(payload with { Name = "Other", ExecutionPositions = [], DefaultPausePositionName = null })).Result).Value);
         Assert.Empty(other.ExecutionPositions);
         Assert.Null(other.DefaultPausePositionId);
 
-        var id = movement.Id.Value;
+        var id = movement.Id;
         var bottom = Assert.Single(movement.ExecutionPositions);
         Assert.Equal(bottom.Id, movement.DefaultPausePositionId);
-        var full = Assert.IsType<MovementGetDTO>(Assert.IsType<OkObjectResult>(await controller.GetMovement(id)).Value);
+        var full = Assert.IsType<MovementGetDTO>(Assert.IsType<OkObjectResult>((await controller.GetMovement(id)).Result).Value);
         Assert.True(full.SupportsPause);
         Assert.False(full.SupportsIsometricHold);
         Assert.Equal(bottom, Assert.IsType<MovementExecutionPositionGetDTO>(
-            Assert.IsType<OkObjectResult>(await controller.GetExecutionPosition(id, bottom.Id.Value)).Value));
+            Assert.IsType<OkObjectResult>((await controller.GetExecutionPosition(id, bottom.Id)).Result).Value));
         Assert.Single(Assert.IsType<MovementExecutionPositionGetDTO[]>(
-            Assert.IsType<OkObjectResult>(await controller.GetExecutionPositions(id)).Value));
-        Assert.IsType<NotFoundResult>(await controller.GetExecutionPosition(other.Id.Value, bottom.Id.Value));
-        Assert.IsType<NotFoundResult>(await controller.DeleteExecutionPosition(other.Id.Value, bottom.Id.Value));
-        Assert.IsType<BadRequestObjectResult>(await controller.SetDefaultPausePosition(other.Id.Value, new() { PositionId = bottom.Id }));
-        Assert.IsType<ConflictObjectResult>(await controller.DeleteExecutionPosition(id, bottom.Id.Value));
+            Assert.IsType<OkObjectResult>((await controller.GetExecutionPositions(id)).Result).Value));
+        Assert.IsType<NotFoundResult>((await controller.GetExecutionPosition(other.Id, bottom.Id)).Result);
+        Assert.IsType<NotFoundResult>(await controller.DeleteExecutionPosition(other.Id, bottom.Id));
+        Assert.IsType<BadRequestObjectResult>(await controller.SetDefaultPausePosition(other.Id, new() { PositionId = bottom.Id }));
+        Assert.IsType<ConflictObjectResult>(await controller.DeleteExecutionPosition(id, bottom.Id));
 
         var standingPayload = new MovementExecutionPositionWriteDTO
         {
@@ -77,22 +76,22 @@ public sealed class MovementExecutionPositionApiTests
             SupportsIsometricHold = true
         };
         users.CurrentUser = null;
-        Assert.IsType<UnauthorizedResult>(await controller.CreateExecutionPosition(id, standingPayload));
+        Assert.IsType<UnauthorizedResult>((await controller.CreateExecutionPosition(id, standingPayload)).Result);
         users.CurrentUser = User.Existing(UserId.New(), "Other user", UserRole.User);
-        Assert.Equal(403, Assert.IsType<StatusCodeResult>(await controller.CreateExecutionPosition(id, standingPayload)).StatusCode);
+        Assert.Equal(403, Assert.IsType<StatusCodeResult>((await controller.CreateExecutionPosition(id, standingPayload)).Result).StatusCode);
         users.CurrentUser = owner;
         var standing = Assert.IsType<MovementExecutionPositionGetDTO>(
-            Assert.IsType<CreatedAtActionResult>(await controller.CreateExecutionPosition(id, standingPayload)).Value);
+            Assert.IsType<CreatedAtActionResult>((await controller.CreateExecutionPosition(id, standingPayload)).Result).Value);
         Assert.IsType<BadRequestObjectResult>(await controller.SetDefaultPausePosition(id, new() { PositionId = standing.Id }));
         var updated = Assert.IsType<MovementExecutionPositionGetDTO>(Assert.IsType<OkObjectResult>(
-            await controller.UpdateExecutionPosition(id, standing.Id.Value,
-                standingPayload with { Name = "Standing lockout", SupportsPause = true })).Value);
+            (await controller.UpdateExecutionPosition(id, standing.Id,
+                standingPayload with { Name = "Standing lockout", SupportsPause = true })).Result).Value);
         Assert.Equal(standing.Id, updated.Id);
         Assert.IsType<NoContentResult>(await controller.SetDefaultPausePosition(id, new() { PositionId = standing.Id }));
         Assert.IsType<NoContentResult>(await controller.SetDefaultExecutionPosition(
             id, RepPositionExecutionIntent.IsometricHold, new() { PositionId = standing.Id }));
         var defaults = Assert.IsType<MovementDefaultExecutionPositionGetDTO[]>(
-            Assert.IsType<OkObjectResult>(await controller.GetDefaultExecutionPositions(id)).Value);
+            Assert.IsType<OkObjectResult>((await controller.GetDefaultExecutionPositions(id)).Result).Value);
         Assert.Equal(new[]
         {
             new MovementDefaultExecutionPositionGetDTO(RepPositionExecutionIntent.Pause, standing.Id),
@@ -106,14 +105,14 @@ public sealed class MovementExecutionPositionApiTests
             DefaultWorkTargetType = WorkTargetType.Repetitions
         };
         var renamed = Assert.IsType<MovementGetDTO>(
-            Assert.IsType<OkObjectResult>(await controller.UpdateMovement(id, parentUpdate)).Value);
+            Assert.IsType<OkObjectResult>((await controller.UpdateMovement(id, parentUpdate)).Result).Value);
         Assert.Equal(standing.Id, renamed.DefaultPausePositionId);
         Assert.Equal(2, renamed.ExecutionPositions.Count);
         Assert.IsType<NoContentResult>(await controller.ClearDefaultPausePosition(id));
-        Assert.IsType<ConflictObjectResult>(await controller.DeleteExecutionPosition(id, standing.Id.Value));
+        Assert.IsType<ConflictObjectResult>(await controller.DeleteExecutionPosition(id, standing.Id));
         Assert.IsType<NoContentResult>(await controller.ClearDefaultExecutionPosition(id, RepPositionExecutionIntent.IsometricHold));
-        Assert.IsType<NoContentResult>(await controller.DeleteExecutionPosition(id, standing.Id.Value));
-        var cleared = Assert.IsType<MovementGetDTO>(Assert.IsType<OkObjectResult>(await controller.GetMovement(id)).Value);
+        Assert.IsType<NoContentResult>(await controller.DeleteExecutionPosition(id, standing.Id));
+        var cleared = Assert.IsType<MovementGetDTO>(Assert.IsType<OkObjectResult>((await controller.GetMovement(id)).Result).Value);
         Assert.Null(cleared.DefaultPausePositionId);
         Assert.Equal(bottom.Id, Assert.Single(cleared.ExecutionPositions).Id);
     }
@@ -125,11 +124,11 @@ public sealed class MovementExecutionPositionApiTests
             WorkTargetType.Repetitions, MovementLaterality.Bilateral);
         var position = movement.AddExecutionPosition("Bottom", MovementPositionType.Intermediate, true, true);
         movement.SetDefaultPausePosition(position.Id);
-        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        var options = ApiTestJson.Options;
         var serialized = JsonSerializer.Serialize(MovementMapper.ToGetDTO(movement), options);
         var dto = JsonSerializer.Deserialize<MovementGetDTO>(serialized, options)!;
-        Assert.Equal(position.Id, dto.DefaultPausePositionId);
-        Assert.Equal(position.Id, Assert.Single(dto.ExecutionPositions).Id);
+        Assert.Equal(position.Id.Value, dto.DefaultPausePositionId);
+        Assert.Equal(position.Id.Value, Assert.Single(dto.ExecutionPositions).Id);
         Assert.DoesNotContain("executionPositions", JsonSerializer.Serialize(MovementMapper.ToSummaryDTO(movement), options));
     }
 

@@ -1,3 +1,4 @@
+using PRLab.API.Mapper.Shared;
 using Riok.Mapperly.Abstractions;
 using PRLab.Domain.Model.Value;
 using PRLab.API.DTO.Shared.Exercise.Relation;
@@ -9,6 +10,7 @@ using PRLab.Domain.Model.Value.Update;
 namespace PRLab.API.Mapper.Management.UpdateMapper;
 
 [Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Both, AutoUserMappings = false)]
+[UseStaticMapper(typeof(IdentifierMapper))]
 [UseStaticMapper(typeof(DescriptionUpdateMapper))]
 [UseStaticMapper(typeof(ExerciseMapper))]
 public static partial class ExerciseUpdateMapper

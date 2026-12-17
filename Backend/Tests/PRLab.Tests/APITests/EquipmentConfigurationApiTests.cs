@@ -16,7 +16,7 @@ namespace PRLab.Tests.APITests;
 
 public sealed class EquipmentConfigurationApiTests
 {
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    private static readonly JsonSerializerOptions JsonOptions = ApiTestJson.Options;
 
     [Fact]
     public void ExercisePostAndPutPreserveOptionalSettingsAndExplicitClearing()

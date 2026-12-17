@@ -1,3 +1,4 @@
+using PRLab.API.Modularity;
 using Microsoft.AspNetCore.Mvc;
 using PRLab.API.DTO.Shared.Equipment;
 using PRLab.API.Mapper.Shared;
@@ -13,7 +14,7 @@ namespace PRLab.API.Controllers.Consumer;
 public sealed class EquipmentController(IEquipmentRepository repository) : ControllerBase
 {
     [HttpGet(Name = "ListConsumerEquipment")]
-    [ProducesResponseType<IReadOnlyList<EquipmentSummaryDTO>>(StatusCodes.Status200OK)]
+    [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.GetAll))]
     public async Task<ActionResult<IReadOnlyList<EquipmentSummaryDTO>>> ListEquipment(
         CancellationToken ct = default)
     {
@@ -28,21 +29,16 @@ public sealed class EquipmentController(IEquipmentRepository repository) : Contr
     }
 
     [HttpGet("{id:guid}", Name = "GetConsumerEquipment")]
-    [ProducesResponseType<EquipmentSummaryDTO>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<EquipmentSummaryDTO>> GetEquipment(
         Guid id,
         CancellationToken ct = default)
     {
         if (id == Guid.Empty)
         {
-            return Problem(
-                statusCode: StatusCodes.Status400BadRequest,
-                detail: "Equipment id cannot be empty.");
+            return BadRequest("Equipment id cannot be empty.");
         }
 
-        var equipment = await repository.GetByIdAsync(EquipmentId.FromGuid(id), ct);
+        var equipment = await repository.GetByIdAsync(IdentifierMapper.ToEquipmentId(id), ct);
         if (equipment is null || !IsPublic(equipment))
         {
             return NotFound();

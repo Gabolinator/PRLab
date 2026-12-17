@@ -1,11 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using PRLab.API.Mapper.Shared;
+using PRLab.API.Modularity;
+using Microsoft.AspNetCore.Mvc;
 using PRLab.API.DTO.Management.Description;
 using PRLab.API.Mapper.Management;
 using PRLab.Application.Interface.DB.Repositories;
 using PRLab.Application.Interface.DB.Repositories.Entity;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Utilities;
-using PRLab.Common.Logging;
 
 namespace PRLab.API.Controllers.Management;
 
@@ -14,18 +15,15 @@ namespace PRLab.API.Controllers.Management;
 public sealed class DescriptionController : ControllerBase
 {
     private readonly IDescriptionRepository repo;
-    private readonly IAppLogger logger;
 
     public DescriptionController(
-        IDescriptionRepository repo,
-        IAppLogger logger)
+        IDescriptionRepository repo)
     {
         this.repo = repo;
-        this.logger = logger;
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<IActionResult> GetDescription(
+    public async Task<ActionResult<DescriptionGetDTO>> GetDescription(
         Guid id,
         [FromQuery] string? languageCode = null,
         CancellationToken ct = default)
@@ -35,52 +33,34 @@ public sealed class DescriptionController : ControllerBase
             return BadRequest("Description id cannot be empty.");
         }
 
-        try
+        var description = await repo.GetByIdAsync(
+            IdentifierMapper.ToDescriptionId(id),
+            ct);
+
+        if (description is null)
         {
-            var description = await repo.GetByIdAsync(
-                DescriptionId.FromGuid(id),
-                ct);
-
-            if (description is null)
-            {
-                return NotFound();
-            }
-
-            return Ok(DescriptionMapper.ToGetDTO(description, languageCode));
+            return NotFound();
         }
-        catch (Exception exception)
-        {
-            logger.Log(
-                nameof(DescriptionController),
-                $"Failed to get description {id}: {exception.Message}");
 
-            return StatusCode(
-                StatusCodes.Status500InternalServerError,
-                $"An unexpected error occurred. {exception.GetBaseException().Message}");
-        }
+        return Ok(DescriptionMapper.ToGetDTO(description, languageCode));
     }
-    
+
     [HttpGet()]
-    public async Task<IActionResult> GetAllDescriptions(
+    [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.Search))]
+    public async Task<ActionResult<IReadOnlyList<DescriptionGetDTO>>> GetAllDescriptions(
         [FromQuery] LocalizationHelper.Language? languageCode = null,
         CancellationToken ct = default)
     {
-        try
-        {
-            var descriptions = await repo.ListAsync(ct);
-            return Ok(DescriptionMapper.ToGetDTOs(descriptions.ToList(), LocalizationHelper.ValidateLanguageOrDefault(languageCode)));
-        }
-        catch (Exception exception)
-        {
-            return StatusCode(
-                StatusCodes.Status500InternalServerError,
-                $"An unexpected error occurred. {exception.GetBaseException().Message}");
-        }
+        var descriptions = await repo.ListAsync(ct);
+        return Ok(DescriptionMapper.ToGetDTOs(descriptions.ToList(), LocalizationHelper.ValidateLanguageOrDefault(languageCode)));
     }
 
 
     [HttpPost]
-    public async Task<IActionResult> PostDescription(
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
+    public async Task<ActionResult<DescriptionGetDTO>> PostDescription(
         [FromBody] DescriptionPostDTO? payload,
         CancellationToken ct = default)
     {
@@ -89,33 +69,21 @@ public sealed class DescriptionController : ControllerBase
             return BadRequest("Payload cannot be null.");
         }
 
-        try
-        {
-            var description = DescriptionMapper.ToEntity(payload);
+        var description = DescriptionMapper.ToEntity(payload);
 
-            var createdDescription = await repo.CreateAsync(description, ct);
+        var createdDescription = await repo.CreateAsync(description, ct);
 
-            var response = DescriptionMapper.ToGetDTO(createdDescription, payload.Language);
+        var response = DescriptionMapper.ToGetDTO(createdDescription, payload.Language);
 
-            return CreatedAtAction(
-                nameof(GetDescription),
-                new { id = response.Id },
-                response);
-        }
-        catch (Exception exception)
-        {
-            logger.Log(
-                nameof(DescriptionController),
-                $"Failed to create description: {exception.Message}");
-
-            return StatusCode(
-                StatusCodes.Status500InternalServerError,
-                $"An unexpected error occurred {exception.GetBaseException().Message}.");
-        }
+        return CreatedAtAction(
+            nameof(GetDescription),
+            new { id = response.Id },
+            response);
     }
 
     [HttpPut("{id:guid}")]
-    public async Task<IActionResult> PutDescription(
+    [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.Get))]
+    public async Task<ActionResult<DescriptionGetDTO>> PutDescription(
         Guid id,
         [FromBody] DescriptionPutDTO? payload,
         CancellationToken ct = default)
@@ -130,32 +98,19 @@ public sealed class DescriptionController : ControllerBase
             return BadRequest("Payload cannot be null.");
         }
 
-        try
+        var description = await repo.GetByIdAsync(
+            IdentifierMapper.ToDescriptionId(id),
+            ct);
+
+        if (description is null)
         {
-            var description = await repo.GetByIdAsync(
-                DescriptionId.FromGuid(id),
-                ct);
-
-            if (description is null)
-            {
-                return NotFound();
-            }
-
-            description.ChangeContent(payload.Content);
-
-            var updatedDescription = await repo.UpdateAsync(description, ct);
-
-            return Ok(DescriptionMapper.ToGetDTO(updatedDescription));
+            return NotFound();
         }
-        catch (Exception exception)
-        {
-            logger.Log(
-                nameof(DescriptionController),
-                $"Failed to update description {id}: {exception.Message}");
 
-            return StatusCode(
-                StatusCodes.Status500InternalServerError,
-                "An unexpected error occurred.");
-        }
+        description.ChangeContent(payload.Content);
+
+        var updatedDescription = await repo.UpdateAsync(description, ct);
+
+        return Ok(DescriptionMapper.ToGetDTO(updatedDescription));
     }
 }

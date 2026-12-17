@@ -1,4 +1,5 @@
-﻿using Riok.Mapperly.Abstractions;
+﻿using PRLab.API.Mapper.Shared;
+using Riok.Mapperly.Abstractions;
 using PRLab.Domain.Model.Value.Access;
 using PRLab.API.DTO.Management.Workout.WorkoutBlock;
 using PRLab.API.DTO.Management.Workout.WorkoutSegments;
@@ -11,6 +12,7 @@ using PRLab.Domain.Utilities;
 namespace PRLab.API.Mapper.Management.WorkoutMappers;
 
 [Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target, AutoUserMappings = false)]
+[UseStaticMapper(typeof(IdentifierMapper))]
 public static partial class WorkoutBlockMapper
 {
     public static IReadOnlyCollection<WorkoutBlockGetDTO> ToGetDTOs(

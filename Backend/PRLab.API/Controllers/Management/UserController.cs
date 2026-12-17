@@ -1,10 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using PRLab.API.Modularity;
+using Microsoft.AspNetCore.Mvc;
 using PRLab.API.DTO.Management.User;
 using PRLab.API.Mapper.Management;
 using PRLab.API.Mapper.Management.UpdateMapper;
 using PRLab.Application.Interface.DB.Repositories;
 using PRLab.Application.Interface.UserService;
-using PRLab.Common.Logging;
 
 namespace PRLab.API.Controllers.Management;
 
@@ -12,12 +12,14 @@ namespace PRLab.API.Controllers.Management;
 [Route("api/management/users")]
 public sealed class UserController(
     IUserRepository userRepository,
-    ICurrentUserService currentUserService,
-    IAppLogger logger)
+    ICurrentUserService currentUserService)
     : ControllerBase
 {
     [HttpGet("me")]
-    public async Task<IActionResult> GetCurrentUser(
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
+    public async Task<ActionResult<UserGetDTO>> GetCurrentUser(
         CancellationToken ct = default)
     {
         try
@@ -31,18 +33,16 @@ public sealed class UserController(
         {
             return Unauthorized();
         }
-        catch (Exception exception)
-        {
-            logger.Log(
-                nameof(UserController),
-                $"Failed to get current user: {exception.Message}");
-
-            return UnexpectedError();
-        }
     }
 
     [HttpPut("me")]
-    public async Task<IActionResult> UpdateCurrentUser(
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
+    public async Task<ActionResult<UserGetDTO>> UpdateCurrentUser(
         [FromBody] CurrentUserPutDTO payload,
         CancellationToken ct = default)
     {
@@ -77,25 +77,21 @@ public sealed class UserController(
         {
             return Unauthorized();
         }
-        catch (ArgumentException exception)
+        catch (ArgumentException)
         {
-            return BadRequest(exception.Message);
+            return BadRequest("The request contains invalid values.");
         }
-        catch (InvalidOperationException exception)
+        catch (InvalidOperationException)
         {
-            return Conflict(exception.Message);
-        }
-        catch (Exception exception)
-        {
-            logger.Log(
-                nameof(UserController),
-                $"Failed to update current user: {exception.Message}");
-
-            return UnexpectedError();
+            return Conflict("The operation conflicts with the current resource state.");
         }
     }
 
     [HttpDelete("me")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
     public async Task<IActionResult> DeleteCurrentUser(
         CancellationToken ct = default)
     {
@@ -122,20 +118,6 @@ public sealed class UserController(
         {
             return Unauthorized();
         }
-        catch (Exception exception)
-        {
-            logger.Log(
-                nameof(UserController),
-                $"Failed to delete current user: {exception.Message}");
-
-            return UnexpectedError();
-        }
     }
 
-    private ObjectResult UnexpectedError()
-    {
-        return StatusCode(
-            StatusCodes.Status500InternalServerError,
-            "An unexpected error occurred.");
-    }
 }

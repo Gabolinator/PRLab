@@ -2,14 +2,13 @@
 using PRLab.API.DTO.Management.Exercise.Relation;
 using PRLab.Domain.Model.Value.Access;
 using PRLab.Domain.Model.Value.Enum.System;
-using PRLab.Domain.Model.Value.Identifier;
 
 namespace PRLab.API.DTO.Management.Exercise;
 
 public sealed record ExerciseGetDTO(
-    ExerciseId Id,
+    Guid Id,
     string Name,
-    DescriptionGetDTO? Description,
+    DescriptionGetDTO Description,
     IReadOnlyList<ExerciseStepGetDTO> Blocks,
     VisibilityScope Visibility)
 {

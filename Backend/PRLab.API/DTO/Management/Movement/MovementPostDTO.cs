@@ -3,7 +3,6 @@ using PRLab.API.DTO.Management.Movement.Relation;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.System;
-using PRLab.Domain.Model.Value.Identifier;
 
 namespace PRLab.API.DTO.Management.Movement;
 
@@ -11,7 +10,7 @@ public sealed record MovementPostDTO
 {
     public required string Name { get; init; }
 
-    public required MovementCategoryId MovementCategoryId { get; init; }
+    public required Guid MovementCategoryId { get; init; }
 
     public DescriptionPostDTO? Descriptor { get; init; }
 
@@ -32,7 +31,7 @@ public sealed record MovementPostDTO
     [System.ComponentModel.DataAnnotations.EnumDataType(typeof(MovementTechnique))]
     public MovementTechnique? Technique { get; init; }
 
-    public MovementId? VariantOfMovementId { get; init; }
+    public Guid? VariantOfMovementId { get; init; }
 
     public IReadOnlyList<MovementExecutionPositionWriteDTO> ExecutionPositions { get; init; } = [];
 

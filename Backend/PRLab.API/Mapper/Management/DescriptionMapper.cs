@@ -1,4 +1,5 @@
-﻿using PRLab.API.DTO.Management.Description;
+﻿using PRLab.API.Mapper.Shared;
+using PRLab.API.DTO.Management.Description;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Utilities;
 
@@ -37,7 +38,7 @@ public static class DescriptionMapper
 
         return new DescriptionGetDTO
         {
-            Id = description.Id,
+            Id = IdentifierMapper.ToGuid(description.Id),
             RequestedLanguage = language,
             ResolvedLanguage = resolvedLanguage,
             Content = description.GetContent(language) ?? string.Empty,

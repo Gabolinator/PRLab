@@ -1,4 +1,5 @@
-﻿using Riok.Mapperly.Abstractions;
+﻿using PRLab.API.Mapper.Shared;
+using Riok.Mapperly.Abstractions;
 using PRLab.API.DTO.Management.Description;
 using PRLab.API.DTO.Management.Workout.WorkoutBlock;
 using PRLab.Domain.Model.Value.Access;
@@ -12,6 +13,7 @@ using PRLab.Domain.Utilities;
 namespace PRLab.API.Mapper.Management.WorkoutMappers;
 
 [Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target, AutoUserMappings = false)]
+[UseStaticMapper(typeof(IdentifierMapper))]
 public static partial class WorkoutMapper
 {
     public static IReadOnlyCollection<WorkoutGetDTO> ToGetDTOs(
@@ -133,7 +135,7 @@ public static partial class WorkoutMapper
     [MapProperty(nameof(Workout.Visibility) + "." + nameof(VisibilityInfo.Scope), nameof(WorkoutGetDTO.Visibility))]
     private static partial WorkoutGetDTO MapResponse(
         Workout workout,
-        DescriptionGetDTO? description,
+        DescriptionGetDTO description,
         IReadOnlyList<WorkoutBlockAssignmentGetDTO> blocks);
 
     private static partial WorkoutBlockAssignmentGetDTO MapAssignment(

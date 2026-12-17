@@ -1,3 +1,4 @@
+using PRLab.API.Mapper.Shared;
 using Riok.Mapperly.Abstractions;
 using PRLab.API.DTO.Management.Movement;
 using PRLab.Domain.Model.Entity;
@@ -7,6 +8,7 @@ using PRLab.Domain.Model.Value.Update;
 namespace PRLab.API.Mapper.Management.UpdateMapper;
 
 [Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Both, AutoUserMappings = false)]
+[UseStaticMapper(typeof(IdentifierMapper))]
 [UseStaticMapper(typeof(DescriptionUpdateMapper))]
 public static partial class MovementUpdateMapper
 {
@@ -26,7 +28,7 @@ public static partial class MovementUpdateMapper
                         .Select(equipmentId =>
                             MovementEquipmentRequirement.New(
                                 movementId: movement.Id,
-                                equipmentId: equipmentId,
+                                equipmentId: IdentifierMapper.ToEquipmentId(equipmentId),
                                 groupKey: requirement.GroupKey,
                                 kind: requirement.Kind)))
                 .ToList();
@@ -37,7 +39,7 @@ public static partial class MovementUpdateMapper
                 .Select(muscle =>
                     MovementMuscle.New(
                         movementId: movement.Id,
-                        muscleId: muscle.MuscleId,
+                        muscleId: IdentifierMapper.ToMuscleId(muscle.MuscleId),
                         role: muscle.Role))
                 .ToList();
 

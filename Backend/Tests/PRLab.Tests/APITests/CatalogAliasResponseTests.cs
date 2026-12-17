@@ -9,7 +9,6 @@ using PRLab.Domain.Model.Value.Enum.Anatomy;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Infrastructure.DB.Repositories.Entity;
-using PRLab.Common.Logging;
 using PRLab.Tests.InfrastructureTests;
 
 namespace PRLab.Tests.APITests;
@@ -40,12 +39,12 @@ public sealed class CatalogAliasResponseTests
         await database.Db.SaveChangesAsync();
         database.Db.ChangeTracker.Clear();
 
-        var logger = new PRLabLogger();
-        var equipmentController = new EquipmentManagementController(new EquipmentRepository(database.Db), null!, logger);
-        var movementController = new MovementController(new MovementRepository(database.Db), null!, logger);
-        var exerciseController = new ExerciseController(new ExerciseRepository(database.Db), null!, logger,
+
+        var equipmentController = new EquipmentManagementController(new EquipmentRepository(database.Db), null!);
+        var movementController = new MovementController(new MovementRepository(database.Db), null!);
+        var exerciseController = new ExerciseController(new ExerciseRepository(database.Db), null!,
             new MovementRepository(database.Db));
-        var muscleController = new MuscleController(new MuscleRepository(database.Db), null!, logger);
+        var muscleController = new MuscleController(new MuscleRepository(database.Db), null!);
 
         var equipmentDetail = GetResponse<EquipmentGetDTO>(await equipmentController.GetEquipment(equipment.Id.Value));
         var equipmentList = GetResponse<IReadOnlyCollection<EquipmentGetDTO>>(await equipmentController.GetAllEquipments());
@@ -72,6 +71,6 @@ public sealed class CatalogAliasResponseTests
         Assert.Equal(muscleDetail.Aliases, Assert.Single(muscleList).Aliases);
     }
 
-    private static T GetResponse<T>(IActionResult response) =>
-        Assert.IsAssignableFrom<T>(Assert.IsType<OkObjectResult>(response).Value);
+    private static T GetResponse<T>(ActionResult<T> response) =>
+        Assert.IsAssignableFrom<T>(Assert.IsType<OkObjectResult>(response.Result).Value);
 }

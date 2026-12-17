@@ -20,6 +20,7 @@ using PRLab.Domain.Utilities;
 namespace PRLab.API.Mapper.Management;
 
 [Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target, AutoUserMappings = false)]
+[UseStaticMapper(typeof(IdentifierMapper))]
 public static partial class MovementMapper
 {
     public static MovementGetDTO ToGetDTO(Movement movement)
@@ -89,7 +90,7 @@ public static partial class MovementMapper
 
         var movement = Movement.NewUserCreated(
             name: payload.Name,
-            movementCategoryId: payload.MovementCategoryId,
+            movementCategoryId: IdentifierMapper.ToMovementCategoryId(payload.MovementCategoryId),
             description: payload.Descriptor?.Content,
             owner: currentUser,
             defaultWorkTargetType: payload.DefaultWorkTargetType,
@@ -117,7 +118,7 @@ public static partial class MovementMapper
         if (payload.VariantOfMovementId.HasValue)
         {
             movement.MakeVariantOf(
-                payload.VariantOfMovementId.Value,
+                IdentifierMapper.ToMovementId(payload.VariantOfMovementId.Value),
                 currentUser);
         }
 
@@ -197,14 +198,14 @@ public static partial class MovementMapper
                 if (requirement.Kind == EquipmentRequirementKind.Optional)
                 {
                     movement.AddOptionalEquipment(
-                        equipmentId,
+                        IdentifierMapper.ToEquipmentId(equipmentId),
                         requirement.GroupKey,
                         currentUser);
                 }
                 else
                 {
                     movement.AddRequiredEquipmentOption(
-                        equipmentId,
+                        IdentifierMapper.ToEquipmentId(equipmentId),
                         requirement.GroupKey,
                         currentUser);
                 }
@@ -225,7 +226,7 @@ public static partial class MovementMapper
         foreach (var muscle in muscles.DistinctBy(muscle => muscle.MuscleId))
         {
             movement.AddMuscle(
-                muscle.MuscleId,
+                IdentifierMapper.ToMuscleId(muscle.MuscleId),
                 muscle.Role,
                 currentUser);
         }
@@ -269,7 +270,7 @@ public static partial class MovementMapper
     [MapPropertyFromSource(nameof(MovementGetDTO.ExecutionPositions), Use = nameof(MapExecutionPositions))]
     private static partial MovementGetDTO MapResponse(
         Movement movement,
-        DescriptionGetDTO? description,
+        DescriptionGetDTO description,
         MovementCategorySummaryDTO? category,
         IReadOnlyList<string> aliases,
         IReadOnlyList<MovementDefaultExecutionPositionGetDTO> defaultExecutionPositions);

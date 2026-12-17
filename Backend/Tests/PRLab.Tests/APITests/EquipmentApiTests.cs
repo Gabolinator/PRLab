@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ApiExplorer;
+using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using PRLab.API.Controllers.Consumer;
@@ -10,7 +11,6 @@ using PRLab.API.Controllers.Management;
 using PRLab.API.DTO.Management.Equipment;
 using PRLab.API.DTO.Shared.Equipment;
 using PRLab.API.Modularity;
-using PRLab.Common.Logging;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Interface;
 using PRLab.Domain.Model.Value.Enum.System;
@@ -43,29 +43,30 @@ public sealed class EquipmentApiTests
 
         var repository = new EquipmentRepository(database.Db);
         var consumer = new EquipmentController(repository);
-        var management = new EquipmentManagementController(repository, null!, new PRLabLogger());
+        var management = new EquipmentManagementController(repository, null!);
         var list = await consumer.ListEquipment();
         var summaries = Assert.IsAssignableFrom<IReadOnlyList<EquipmentSummaryDTO>>(
             Assert.IsType<OkObjectResult>(list.Result).Value);
         var summary = Assert.Single(summaries);
-        Assert.Equal(publicEquipment.Id, summary.Id);
+        Assert.Equal(publicEquipment.Id.Value, summary.Id);
         Assert.Equal(publicEquipment.Name, summary.Name);
 
         var detail = await consumer.GetEquipment(publicEquipment.Id.Value);
         var payload = Assert.IsType<EquipmentSummaryDTO>(Assert.IsType<OkObjectResult>(detail.Result).Value);
         Assert.Equal(summary, payload);
-        var json = JsonSerializer.SerializeToElement(payload, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        var json = JsonSerializer.SerializeToElement(payload, ApiTestJson.Options);
         Assert.Equal(["id", "name"], json.EnumerateObject().Select(property => property.Name).Order());
+        Assert.Equal(publicEquipment.Id.Value, json.GetProperty("id").GetGuid());
 
         foreach (var id in new[] { privateEquipment.Id.Value, sharedEquipment.Id.Value, deletedEquipment.Id.Value, Guid.NewGuid() })
         {
             Assert.IsType<NotFoundResult>((await consumer.GetEquipment(id)).Result);
         }
 
-        var badRequest = Assert.IsType<ObjectResult>((await consumer.GetEquipment(Guid.Empty)).Result);
+        var badRequest = Assert.IsType<BadRequestObjectResult>((await consumer.GetEquipment(Guid.Empty)).Result);
         Assert.Equal(StatusCodes.Status400BadRequest, badRequest.StatusCode);
 
-        var managementResponse = Assert.IsType<OkObjectResult>(await management.GetEquipment(publicEquipment.Id.Value));
+        var managementResponse = Assert.IsType<OkObjectResult>((await management.GetEquipment(publicEquipment.Id.Value)).Result);
         var full = Assert.IsType<EquipmentGetDTO>(managementResponse.Value);
         Assert.Equal("A free weight.", full.Descriptor?.Content);
         Assert.Equal(["DB"], full.Aliases);
@@ -79,7 +80,7 @@ public sealed class EquipmentApiTests
         {
             ApplicationName = typeof(EquipmentController).Assembly.GetName().Name
         });
-        builder.Services.AddControllers();
+        builder.Services.AddPRLabControllers();
         builder.Services.AddSwagger();
         await using var app = builder.Build();
         app.MapEndpoints();
@@ -105,13 +106,45 @@ public sealed class EquipmentApiTests
             .ApiDescriptionGroups.Items.SelectMany(group => group.Items).ToArray();
         AssertResponseType(descriptions, "GET", "api/equipment", StatusCodes.Status200OK, typeof(IReadOnlyList<EquipmentSummaryDTO>));
         AssertResponseType(descriptions, "GET", "api/equipment/{id}", StatusCodes.Status200OK, typeof(EquipmentSummaryDTO));
+        AssertResponseType(descriptions, "GET", "api/equipment/{id}", StatusCodes.Status400BadRequest, typeof(ValidationProblemDetails));
         AssertResponseType(descriptions, "GET", "api/equipment/{id}", StatusCodes.Status404NotFound, typeof(ProblemDetails));
         AssertResponseType(descriptions, "GET", "api/management/equipment/{id}", StatusCodes.Status200OK, typeof(EquipmentGetDTO));
         AssertResponseType(descriptions, "POST", "api/management/equipment", StatusCodes.Status201Created, typeof(EquipmentGetDTO));
+        AssertStatusCodes(descriptions, "POST", "api/management/equipment", 201, 400, 401, 409, 500);
+        AssertStatusCodes(descriptions, "POST", "api/management/muscles", 201, 400, 409, 500);
+        AssertStatusCodes(descriptions, "DELETE", "api/management/movements/{id}/execution-positions/{positionId}",
+            204, 400, 401, 403, 404, 409, 500);
+        AssertStatusCodes(descriptions, "DELETE", "api/management/workouts/{id}/blocks/{assignmentId}",
+            200, 400, 401, 404, 500);
+        AssertStatusCodes(descriptions, "PUT", "api/management/workouts/{id}", 400, 404, 409, 500);
 
-        var openApi = app.Services.GetRequiredService<ISwaggerProvider>().GetSwagger("v1");
+        var swagger = app.Services.GetRequiredService<ISwaggerProvider>();
+        var openApi = swagger.GetSwagger("v1");
         Assert.Contains("/api/equipment/{id}", openApi.Paths.Keys);
         Assert.Contains("/api/management/equipment/{id}", openApi.Paths.Keys);
+        Assert.All(swagger.GetSwagger("consumer").Paths.Keys, path => Assert.StartsWith("/api/equipment", path));
+        Assert.All(swagger.GetSwagger("management").Paths.Keys, path => Assert.StartsWith("/api/management/", path));
+        Assert.Equal(2, swagger.GetSwagger("consumer").Paths.Count);
+
+        var operations = openApi.Paths.Values.SelectMany(path => path.Operations!.Values).ToArray();
+        Assert.Equal(routes.Count(route => route.Contains(" /api/", StringComparison.Ordinal)), operations.Length);
+        Assert.All(operations, operation => Assert.False(string.IsNullOrWhiteSpace(operation.OperationId)));
+        Assert.Equal(operations.Length, operations.Select(operation => operation.OperationId).Distinct().Count());
+        Assert.Contains(operations, operation => operation.OperationId == "ConsumerEquipment_GetEquipment");
+        Assert.Contains(operations, operation => operation.OperationId == "ManagementEquipment_GetEquipment");
+
+        var schemas = openApi.Components!.Schemas!;
+        Assert.Equal("uuid", schemas["EquipmentSummaryDTO"].Properties!["id"].Format);
+        Assert.Equal("uuid", schemas["RepExecutionOverride"].Properties!["exerciseStepId"].Format);
+        Assert.Equal("duration", schemas["PaceTarget"].Properties!["duration"].Format);
+        Assert.NotEmpty(schemas["VisibilityScope"].Enum!);
+
+        Assert.All(descriptions.Where(action => action.ActionDescriptor is ControllerActionDescriptor), action =>
+        {
+            Assert.Contains(action.SupportedResponseTypes, response => response.StatusCode == StatusCodes.Status500InternalServerError);
+            Assert.DoesNotContain(action.SupportedResponseTypes, response =>
+                response.StatusCode is StatusCodes.Status200OK or StatusCodes.Status201Created && response.Type == typeof(void));
+        });
     }
 
     private static void AssertResponseType(
@@ -122,6 +155,21 @@ public sealed class EquipmentApiTests
         Type type)
     {
         var action = Assert.Single(descriptions, description => description.HttpMethod == method && description.RelativePath == path);
-        Assert.Equal(type, Assert.Single(action.SupportedResponseTypes, response => response.StatusCode == status).Type);
+        var response = Assert.Single(action.SupportedResponseTypes, response => response.StatusCode == status);
+        Assert.Equal(type, response.Type);
+        if (status >= 400)
+        {
+            Assert.Contains(response.ApiResponseFormats, format => format.MediaType == "application/problem+json");
+        }
+    }
+
+    private static void AssertStatusCodes(
+        IReadOnlyCollection<ApiDescription> descriptions,
+        string method,
+        string path,
+        params int[] statuses)
+    {
+        var action = Assert.Single(descriptions, description => description.HttpMethod == method && description.RelativePath == path);
+        Assert.Equal(statuses, action.SupportedResponseTypes.Select(response => response.StatusCode).Order());
     }
 }

@@ -1,4 +1,5 @@
-﻿using Riok.Mapperly.Abstractions;
+﻿using PRLab.API.Mapper.Shared;
+using Riok.Mapperly.Abstractions;
 using PRLab.API.DTO.Management.Description;
 using PRLab.API.DTO.Shared.Muscle;
 using PRLab.API.DTO.Management.Muscle;
@@ -11,6 +12,7 @@ using PRLab.Domain.Utilities;
 namespace PRLab.API.Mapper.Management;
 
 [Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target, AutoUserMappings = false)]
+[UseStaticMapper(typeof(IdentifierMapper))]
 public static partial class MuscleMapper
 {
     public static MuscleGetDTO ToGetDTO(Muscle muscle)
@@ -134,7 +136,7 @@ public static partial class MuscleMapper
         foreach (var antagonistId in payload.AntagonistIds.Distinct())
         {
             muscle.AddAntagonist(
-                antagonistId,
+                IdentifierMapper.ToMuscleId(antagonistId),
                 currentUser
             );
         }
@@ -144,7 +146,7 @@ public static partial class MuscleMapper
 
     private static partial MuscleGetDTO MapResponse(
         Muscle muscle,
-        DescriptionGetDTO? description,
+        DescriptionGetDTO description,
         IReadOnlyList<MuscleFunctionGetDTO> functions,
         IReadOnlyList<MuscleSummaryDTO> antagonists,
         IReadOnlyList<string> aliases);

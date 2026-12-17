@@ -1,11 +1,10 @@
-﻿using PRLab.Domain.Model.Value.Identifier;
-using PRLab.Domain.Utilities;
+﻿using PRLab.Domain.Utilities;
 
 namespace PRLab.API.DTO.Management.Description;
 
 public record DescriptionGetDTO
 {
-    public DescriptionId Id { get; init; }
+    public Guid Id { get; init; }
 
     public LocalizationHelper.Language? RequestedLanguage { get; init; }
 

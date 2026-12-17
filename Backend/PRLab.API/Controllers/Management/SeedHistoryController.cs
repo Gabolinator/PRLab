@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using PRLab.API.Mapper.Management;
+using PRLab.API.DTO.Management.SeedHistory;
+using Microsoft.AspNetCore.Mvc;
 using PRLab.Application.Interface.DB.Repositories;
 
 namespace PRLab.API.Controllers.Management;
@@ -8,19 +10,9 @@ namespace PRLab.API.Controllers.Management;
 public class SeedHistoryController(ISeedHistoryRepository repository) : ControllerBase
 {
     [HttpGet]
-    public async Task<IActionResult> GetAllSeedHistory(CancellationToken ct = default)
+    public async Task<ActionResult<IReadOnlyList<SeedHistoryDTO>>> GetAllSeedHistory(CancellationToken ct = default)
     {
-        try
-        {
-            var history = await repository.ListAsync(ct);
-            return Ok(history);
-        }
-
-        catch (Exception e)
-        {
-            return StatusCode(
-                StatusCodes.Status500InternalServerError,
-                $"An unexpected error occurred. {e.GetBaseException().Message}");
-        }
+        var history = await repository.ListAsync(ct);
+        return Ok(history.Select(SeedHistoryMapper.ToGetDTO).ToArray());
     }
 }

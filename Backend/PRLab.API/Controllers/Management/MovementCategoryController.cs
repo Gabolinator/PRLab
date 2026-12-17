@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using PRLab.API.Mapper.Shared;
+using PRLab.API.Modularity;
+using Microsoft.AspNetCore.Mvc;
 using PRLab.API.DTO.Management.MovementCategory;
 using PRLab.API.Mapper.Management;
 using PRLab.API.Mapper.Management.UpdateMapper;
@@ -10,7 +12,6 @@ using PRLab.Domain;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Utilities;
-using PRLab.Common.Logging;
 
 namespace PRLab.API.Controllers.Management;
 
@@ -19,21 +20,18 @@ namespace PRLab.API.Controllers.Management;
 public sealed class MovementCategoryController : ControllerBase
 {
     private readonly IMovementCategoryRepository repo;
-    private readonly IAppLogger logger;
     private readonly ICurrentUserService userService;
 
     public MovementCategoryController(
         IMovementCategoryRepository repo,
-        ICurrentUserService userService,
-        IAppLogger logger)
+        ICurrentUserService userService)
     {
         this.repo = repo;
-        this.logger = logger;
         this.userService = userService;
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<IActionResult> GetMovementCategory(
+    public async Task<ActionResult<MovementCategoryGetDTO>> GetMovementCategory(
         Guid id,
         [FromQuery] LocalizationHelper.Language? language = null,
         CancellationToken ct = default)
@@ -43,59 +41,35 @@ public sealed class MovementCategoryController : ControllerBase
             return BadRequest("Movement category id cannot be empty.");
         }
 
-        try
+        var movementCategory = await repo.GetTrackedByIdAsync(
+            IdentifierMapper.ToMovementCategoryId(id),
+            ct);
+
+        if (movementCategory is null)
         {
-            var movementCategory = await repo.GetTrackedByIdAsync(
-                MovementCategoryId.FromGuid(id),
-                ct);
-
-            if (movementCategory is null)
-            {
-                return NotFound();
-            }
-
-            return Ok(MovementCategoryMapper.ToGetDTO(movementCategory, language));
+            return NotFound();
         }
-        catch (Exception exception)
-        {
-            logger.Log(
-                nameof(MovementCategoryController),
-                $"Failed to get movement category {id}: {exception.Message}");
 
-            return StatusCode(
-                StatusCodes.Status500InternalServerError,
-                $"An unexpected error occurred. {exception.GetBaseException().Message}");
-        }
+        return Ok(MovementCategoryMapper.ToGetDTO(movementCategory, language));
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetAllMovementCategories(
+    [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.Search))]
+    public async Task<ActionResult<IReadOnlyCollection<MovementCategoryGetDTO>>> GetAllMovementCategories(
         [FromQuery] LocalizationHelper.Language? language = null,
         [FromQuery] BaseMovementCategory? baseCategory = null,
         CancellationToken ct = default)
     {
-        try
-        {
-            var movementCategories = baseCategory.HasValue
-                ? await repo.ListByBaseCategoryAsync(baseCategory.Value, ct)
-                : await repo.ListAsync(ct);
+        var movementCategories = baseCategory.HasValue
+            ? await repo.ListByBaseCategoryAsync(baseCategory.Value, ct)
+            : await repo.ListAsync(ct);
 
-            return Ok(MovementCategoryMapper.ToGetDTOs(movementCategories, language));
-        }
-        catch (Exception exception)
-        {
-            logger.Log(
-                nameof(MovementCategoryController),
-                $"Failed to get movement categories: {exception.Message}");
-
-            return StatusCode(
-                StatusCodes.Status500InternalServerError,
-                $"An unexpected error occurred. {exception.GetBaseException().Message}");
-        }
+        return Ok(MovementCategoryMapper.ToGetDTOs(movementCategories, language));
     }
 
     [HttpGet("by-name/{name}")]
-    public async Task<IActionResult> GetMovementCategoryByName(
+    [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.Get))]
+    public async Task<ActionResult<MovementCategoryGetDTO>> GetMovementCategoryByName(
         string name,
         [FromQuery] LocalizationHelper.Language? language = null,
         CancellationToken ct = default)
@@ -105,76 +79,51 @@ public sealed class MovementCategoryController : ControllerBase
             return BadRequest("Movement category name cannot be empty.");
         }
 
-        try
+        var movementCategory = await repo.GetByNameAsync(name, ct);
+
+        if (movementCategory is null)
         {
-            var movementCategory = await repo.GetByNameAsync(name, ct);
-
-            if (movementCategory is null)
-            {
-                return NotFound();
-            }
-
-            return Ok(MovementCategoryMapper.ToGetDTO(movementCategory, language));
+            return NotFound();
         }
-        catch (Exception exception)
-        {
-            logger.Log(
-                nameof(MovementCategoryController),
-                $"Failed to get movement category by name {name}: {exception.Message}");
 
-            return StatusCode(
-                StatusCodes.Status500InternalServerError,
-                $"An unexpected error occurred. {exception.GetBaseException().Message}");
-        }
+        return Ok(MovementCategoryMapper.ToGetDTO(movementCategory, language));
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateMovementCategory(
+    [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.CreateWithCurrentUser))]
+    public async Task<ActionResult<MovementCategoryGetDTO>> CreateMovementCategory(
         MovementCategoryPostDTO payload,
         CancellationToken ct = default)
     {
-        try
+        var nameExists = await repo.NameExistsAsync(
+            payload.Name,
+            null,
+            ct);
+
+        if (nameExists)
         {
-            var nameExists = await repo.NameExistsAsync(
-                payload.Name,
-                null,
-                ct);
-
-            if (nameExists)
-            {
-                return Conflict("A movement category with this name already exists.");
-            }
-
-            var activeUser = await userService.GetCurrentUserAsync(ct);
-
-            if (activeUser is null)
-            {
-                return Unauthorized();
-            }
-
-            var movementCategory = MovementCategoryMapper.ToEntity(payload, activeUser);
-
-            var createdMovementCategory = await repo.CreateAsync(movementCategory, ct);
-
-            return CreatedAtAction(
-                nameof(GetMovementCategory),
-                new { id = createdMovementCategory.Id.Value },
-                MovementCategoryMapper.ToGetDTO(createdMovementCategory));
+            return Conflict("A movement category with this name already exists.");
         }
-        catch (Exception exception)
+
+        var activeUser = await userService.GetCurrentUserAsync(ct);
+
+        if (activeUser is null)
         {
-            logger.Log(
-                nameof(MovementCategoryController),
-                $"Failed to create movement category: {exception.Message}");
-
-            return StatusCode(
-                StatusCodes.Status500InternalServerError,
-                $"An unexpected error occurred. {exception.GetBaseException().Message}");
+            return Unauthorized();
         }
+
+        var movementCategory = MovementCategoryMapper.ToEntity(payload, activeUser);
+
+        var createdMovementCategory = await repo.CreateAsync(movementCategory, ct);
+
+        return CreatedAtAction(
+            nameof(GetMovementCategory),
+            new { id = createdMovementCategory.Id.Value },
+            MovementCategoryMapper.ToGetDTO(createdMovementCategory));
     }
 
     [HttpPut("{id:guid}")]
-    public async Task<IActionResult> UpdateMovementCategory(
+    public async Task<ActionResult<MovementCategoryGetDTO>> UpdateMovementCategory(
         Guid id,
         MovementCategoryPutDTO payload,
         CancellationToken ct = default)
@@ -184,48 +133,35 @@ public sealed class MovementCategoryController : ControllerBase
             return BadRequest("Movement category id cannot be empty.");
         }
 
-        try
+        var movementCategoryId = IdentifierMapper.ToMovementCategoryId(id);
+
+        var movementCategory = await repo.GetByIdAsync(movementCategoryId, ct);
+
+        if (movementCategory is null)
         {
-            var movementCategoryId = MovementCategoryId.FromGuid(id);
-
-            var movementCategory = await repo.GetByIdAsync(movementCategoryId, ct);
-
-            if (movementCategory is null)
-            {
-                return NotFound();
-            }
-
-            if (!string.IsNullOrWhiteSpace(payload.Name))
-            {
-                var nameExists = await repo.NameExistsAsync(
-                    payload.Name,
-                    movementCategoryId,
-                    ct);
-
-                if (nameExists)
-                {
-                    return Conflict("Another movement category with this name already exists.");
-                }
-            }
-
-            var activeUser = await userService.GetCurrentUserAsync(ct);
-            var update = MovementCategoryUpdateMapper.ToUpdate(payload, activeUser);
-
-            movementCategory.Update(update);
-
-            await repo.UpdateAsync(movementCategory, ct);
-
-            return Ok(MovementCategoryMapper.ToGetDTO(movementCategory));
+            return NotFound();
         }
-        catch (Exception exception)
+
+        if (!string.IsNullOrWhiteSpace(payload.Name))
         {
-            logger.Log(
-                nameof(MovementCategoryController),
-                $"Failed to update movement category {id}: {exception.Message}");
+            var nameExists = await repo.NameExistsAsync(
+                payload.Name,
+                movementCategoryId,
+                ct);
 
-            return StatusCode(
-                StatusCodes.Status500InternalServerError,
-                $"An unexpected error occurred. {exception.GetBaseException().Message}");
+            if (nameExists)
+            {
+                return Conflict("Another movement category with this name already exists.");
+            }
         }
+
+        var activeUser = await userService.GetCurrentUserAsync(ct);
+        var update = MovementCategoryUpdateMapper.ToUpdate(payload, activeUser);
+
+        movementCategory.Update(update);
+
+        await repo.UpdateAsync(movementCategory, ct);
+
+        return Ok(MovementCategoryMapper.ToGetDTO(movementCategory));
     }
 }

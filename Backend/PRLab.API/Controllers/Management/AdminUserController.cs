@@ -1,11 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using PRLab.API.Mapper.Shared;
+using PRLab.API.Modularity;
+using Microsoft.AspNetCore.Mvc;
 using PRLab.API.DTO.Management.User;
 using PRLab.API.Mapper.Management;
 using PRLab.API.Mapper.Management.UpdateMapper;
 using PRLab.Application.Interface.DB.Repositories;
 using PRLab.Application.Interface.UserService;
 using PRLab.Domain.Model.Value.Identifier;
-using PRLab.Common.Logging;
 
 namespace PRLab.API.Controllers.Management;
 
@@ -15,31 +16,21 @@ namespace PRLab.API.Controllers.Management;
 [Route("api/management/users")]
 public sealed class AdminUserController(
     IUserRepository userRepository,
-    ISystemUserProvider systemUserProvider, 
-    IAppLogger logger)
+    ISystemUserProvider systemUserProvider)
     : ControllerBase
 {
     [HttpGet]
-    public async Task<IActionResult> ListUsers(
+    [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.GetAll))]
+    public async Task<ActionResult<IReadOnlyList<UserGetDTO>>> ListUsers(
         CancellationToken ct = default)
     {
-        try
-        {
-            var users = await userRepository.ListAsync(ct);
+        var users = await userRepository.ListAsync(ct);
 
-            return Ok(UserMapper.ToGetDTOs(users));
-        }
-        catch (Exception exception)
-        {
-            LogFailure(
-                $"Failed to list users: {exception.Message}");
-
-            return UnexpectedError();
-        }
+        return Ok(UserMapper.ToGetDTOs(users));
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<IActionResult> GetUser(
+    public async Task<ActionResult<UserGetDTO>> GetUser(
         Guid id,
         CancellationToken ct = default)
     {
@@ -51,7 +42,7 @@ public sealed class AdminUserController(
         try
         {
             var user = await userRepository.GetByIdAsync(
-                UserId.FromGuid(id),
+                IdentifierMapper.ToUserId(id),
                 ct);
 
             if (user is null)
@@ -61,21 +52,14 @@ public sealed class AdminUserController(
 
             return Ok(UserMapper.ToGetDTO(user));
         }
-        catch (ArgumentException exception)
+        catch (ArgumentException)
         {
-            return BadRequest(exception.Message);
-        }
-        catch (Exception exception)
-        {
-            LogFailure(
-                $"Failed to get user '{id}': {exception.Message}");
-
-            return UnexpectedError();
+            return BadRequest("The request contains invalid values.");
         }
     }
 
     [HttpPut("{id:guid}")]
-    public async Task<IActionResult> UpdateUser(
+    public async Task<ActionResult<UserGetDTO>> UpdateUser(
         Guid id,
         [FromBody] UserPutDTO payload,
         CancellationToken ct = default)
@@ -88,7 +72,7 @@ public sealed class AdminUserController(
         try
         {
             var user = await userRepository.GetForUpdateAsync(
-                UserId.FromGuid(id),
+                IdentifierMapper.ToUserId(id),
                 ct);
 
             if (user is null)
@@ -106,25 +90,18 @@ public sealed class AdminUserController(
 
             return Ok(UserMapper.ToGetDTO(user));
         }
-        catch (ArgumentException exception)
+        catch (ArgumentException)
         {
-            return BadRequest(exception.Message);
+            return BadRequest("The request contains invalid values.");
         }
-        catch (InvalidOperationException exception)
+        catch (InvalidOperationException)
         {
-            return Conflict(exception.Message);
-        }
-        catch (Exception exception)
-        {
-            LogFailure(
-                $"Failed to update user '{id}': {exception.Message}");
-
-            return UnexpectedError();
+            return Conflict("The operation conflicts with the current resource state.");
         }
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateUser(
+    public async Task<ActionResult<UserGetDTO>> CreateUser(
         [FromBody] UserPostDTO payload,
         CancellationToken ct = default)
     {
@@ -151,27 +128,22 @@ public sealed class AdminUserController(
                 new { id = createdUser.Id.Value },
                 UserMapper.ToGetDTO(createdUser));
         }
-        catch (ArgumentException exception)
+        catch (ArgumentException)
         {
-            return BadRequest(exception.Message);
+            return BadRequest("The request contains invalid values.");
         }
-        catch (InvalidOperationException exception)
+        catch (InvalidOperationException)
         {
-            return Conflict(exception.Message);
-        }
-        catch (Exception exception)
-        {
-            logger.Log(
-                nameof(AdminUserController),
-                $"Failed to create user: {exception.Message}");
-
-            return StatusCode(
-                StatusCodes.Status500InternalServerError,
-                "An unexpected error occurred.");
+            return Conflict("The operation conflicts with the current resource state.");
         }
     }
-    
+
     [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
     public async Task<IActionResult> DeleteUser(
         Guid id,
         CancellationToken ct = default)
@@ -184,7 +156,7 @@ public sealed class AdminUserController(
         try
         {
             var user = await userRepository.GetForUpdateAsync(
-                UserId.FromGuid(id),
+                IdentifierMapper.ToUserId(id),
                 ct);
 
             if (user is null)
@@ -203,34 +175,13 @@ public sealed class AdminUserController(
 
             return NoContent();
         }
-        catch (ArgumentException exception)
+        catch (ArgumentException)
         {
-            return BadRequest(exception.Message);
+            return BadRequest("The request contains invalid values.");
         }
-        catch (InvalidOperationException exception)
+        catch (InvalidOperationException)
         {
-            return Conflict(exception.Message);
+            return Conflict("The operation conflicts with the current resource state.");
         }
-        catch (Exception exception)
-        {
-            LogFailure(
-                $"Failed to delete user '{id}': {exception.Message}");
-
-            return UnexpectedError();
-        }
-    }
-
-    private ObjectResult UnexpectedError()
-    {
-        return StatusCode(
-            StatusCodes.Status500InternalServerError,
-            "An unexpected error occurred.");
-    }
-
-    private void LogFailure(string message)
-    {
-        logger.Log(
-            nameof(AdminUserController),
-            message);
     }
 }

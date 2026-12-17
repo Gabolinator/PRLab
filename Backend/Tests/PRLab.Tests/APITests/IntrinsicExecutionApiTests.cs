@@ -12,7 +12,6 @@ using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Infrastructure.DB.Repositories.Entity;
-using PRLab.Common.Logging;
 using PRLab.Tests.InfrastructureTests;
 
 namespace PRLab.Tests.APITests;
@@ -33,7 +32,7 @@ public sealed class IntrinsicExecutionApiTests
         database.Db.ChangeTracker.Clear();
 
         var users = new ExecutionUserService();
-        var controller = new ExerciseController(new ExerciseRepository(database.Db), users, new PRLabLogger(),
+        var controller = new ExerciseController(new ExerciseRepository(database.Db), users,
             new MovementRepository(database.Db));
         var execution = new RepExecutionDetailsDTO
         {
@@ -53,7 +52,7 @@ public sealed class IntrinsicExecutionApiTests
             ExecutionDetails = execution
         };
         var post = new ExercisePostDTO { Name = "Tempo bench", Steps = [step], Visibility = VisibilityScope.Private };
-        Assert.IsType<UnauthorizedResult>(await controller.CreateExercise(post));
+        Assert.IsType<UnauthorizedResult>((await controller.CreateExercise(post)).Result);
         users.User = User.Admin();
         foreach (var invalid in new[]
         {
@@ -61,37 +60,37 @@ public sealed class IntrinsicExecutionApiTests
             new RepPositionExecutionDetailsDTO(chest.Id, RepPositionExecutionIntent.IsometricHold, 1)
         })
         {
-            Assert.IsType<BadRequestObjectResult>(await controller.CreateExercise(post with
+            Assert.IsType<BadRequestObjectResult>((await controller.CreateExercise(post with
             {
                 Steps = [step with { ExecutionDetails = execution with { PositionExecutions = [invalid] } }]
-            }));
+            })).Result);
         }
 
         var created = Assert.IsType<ExerciseGetDTO>(
-            Assert.IsType<CreatedAtActionResult>(await controller.CreateExercise(post)).Value);
+            Assert.IsType<CreatedAtActionResult>((await controller.CreateExercise(post)).Result).Value);
         var createdStep = Assert.Single(created.Blocks);
-        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        var options = ApiTestJson.Options;
         var omitted = JsonSerializer.Deserialize<ExerciseStepPutDTO>(JsonSerializer.Serialize(new
         {
             id = createdStep.Id,
-            movementId = movement.Id,
+            movementId = movement.Id.Value,
             sequence = 1,
             target = new { value = 5, targetType = WorkTargetType.Repetitions }
         }, options), options)!;
         Assert.False(omitted.WasExecutionDetailsProvided);
         database.Db.ChangeTracker.Clear();
         var loaded = Assert.IsType<ExerciseGetDTO>(
-            Assert.IsType<OkObjectResult>(await controller.GetExercise(created.Id.Value)).Value);
+            Assert.IsType<OkObjectResult>((await controller.GetExercise(created.Id)).Result).Value);
         Assert.Equal(2, Assert.Single(loaded.Blocks).ExecutionDetails.PositionExecutions.Count);
 
         var put = new ExercisePutDTO { Name = post.Name, Blocks = [omitted] };
         var preserved = Assert.IsType<ExerciseGetDTO>(
-            Assert.IsType<OkObjectResult>(await controller.UpdateExercise(created.Id.Value, put)).Value);
+            Assert.IsType<OkObjectResult>((await controller.UpdateExercise(created.Id, put)).Result).Value);
         Assert.Equal(2, Assert.Single(preserved.Blocks).ExecutionDetails.PositionExecutions.Count);
         database.Db.ChangeTracker.Clear();
         var clear = put with { Blocks = [omitted with { ExecutionDetails = null }] };
         var cleared = Assert.IsType<ExerciseGetDTO>(
-            Assert.IsType<OkObjectResult>(await controller.UpdateExercise(created.Id.Value, clear)).Value);
+            Assert.IsType<OkObjectResult>((await controller.UpdateExercise(created.Id, clear)).Result).Value);
         Assert.Equal(createdStep.Id, Assert.Single(cleared.Blocks).Id);
         Assert.Empty(Assert.Single(cleared.Blocks).ExecutionDetails.PositionExecutions);
     }

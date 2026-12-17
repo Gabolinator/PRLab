@@ -1,11 +1,10 @@
 using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
-using PRLab.Domain.Model.Value.Identifier;
 
 namespace PRLab.API.DTO.Management.Movement.Relation;
 
 public sealed record MovementDefaultExecutionPositionGetDTO(
     RepPositionExecutionIntent Intent,
-    MovementExecutionPositionId PositionId);
+    Guid PositionId);
 
 public sealed record MovementDefaultExecutionPositionPostDTO(
     RepPositionExecutionIntent Intent,
@@ -13,5 +12,5 @@ public sealed record MovementDefaultExecutionPositionPostDTO(
 
 public sealed record MovementDefaultExecutionPositionPutDTO
 {
-    public required MovementExecutionPositionId PositionId { get; init; }
+    public required Guid PositionId { get; init; }
 }

@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using PRLab.API.Mapper.Shared;
+using PRLab.API.Modularity;
+using Microsoft.AspNetCore.Mvc;
 using PRLab.API.DTO.Management.Muscle;
 using PRLab.API.DTO.Management.Muscle.Query;
 using PRLab.API.DTO.Management.Muscle.Relation;
@@ -11,7 +13,6 @@ using PRLab.Application.Interface.UserService;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Utilities;
-using PRLab.Common.Logging;
 
 namespace PRLab.API.Controllers.Management;
 
@@ -20,21 +21,18 @@ namespace PRLab.API.Controllers.Management;
 public sealed class MuscleController : ControllerBase
 {
     private readonly IMuscleRepository repo;
-    private readonly IAppLogger logger;
     private readonly ICurrentUserService userService;
 
     public MuscleController(
         IMuscleRepository repo,
-        ICurrentUserService userService,
-        IAppLogger logger)
+        ICurrentUserService userService)
     {
         this.repo = repo;
-        this.logger = logger;
         this.userService = userService;
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<IActionResult> GetMuscle(
+    public async Task<ActionResult<MuscleGetDTO>> GetMuscle(
         Guid id,
         [FromQuery] LocalizationHelper.Language? language = null,
         CancellationToken ct = default)
@@ -44,85 +42,59 @@ public sealed class MuscleController : ControllerBase
             return BadRequest("Muscle id cannot be empty.");
         }
 
-        try
+        var muscle = await repo.GetByIdAsync(IdentifierMapper.ToMuscleId(id), ct);
+
+        if (muscle is null)
         {
-            var muscle = await repo.GetByIdAsync(MuscleId.FromGuid(id), ct);
-
-            if (muscle is null)
-            {
-                return NotFound();
-            }
-
-            return Ok(MuscleMapper.ToGetDTO(muscle, language));
+            return NotFound();
         }
-        catch (Exception exception)
-        {
-            logger.Log(
-                nameof(MuscleController),
-                $"Failed to get muscle {id}: {exception.Message}");
 
-            return StatusCode(
-                StatusCodes.Status500InternalServerError,
-                $"An unexpected error occurred. {exception.GetBaseException().Message}");
-        }
+        return Ok(MuscleMapper.ToGetDTO(muscle, language));
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetAllMuscles(
+    [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.Search))]
+    public async Task<ActionResult<IReadOnlyCollection<MuscleGetDTO>>> GetAllMuscles(
         [FromQuery] LocalizationHelper.Language? language = null,
         CancellationToken ct = default)
     {
-        try
-        {
-            var muscles = await repo.ListAsync(ct);
+        var muscles = await repo.ListAsync(ct);
 
-            return Ok(MuscleMapper.ToGetDTOs(muscles, language));
-        }
-        catch (Exception exception)
-        {
-            logger.Log(
-                nameof(MuscleController),
-                $"Failed to get muscles: {exception.Message}");
-
-            return StatusCode(
-                StatusCodes.Status500InternalServerError,
-                $"An unexpected error occurred.{exception.GetBaseException().Message}");
-        }
+        return Ok(MuscleMapper.ToGetDTOs(muscles, language));
     }
 
     [HttpGet("by-functions")]
-public async Task<IActionResult> GetMusclesByFunctions(
-    [FromQuery] MuscleFunctionQueryDTO query,
-    CancellationToken ct = default)
-{
-    ArgumentNullException.ThrowIfNull(query);
-
-    if (!Enum.IsDefined(query.MatchMode))
+    [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.Search))]
+    public async Task<ActionResult<IReadOnlyCollection<MuscleGetDTO>>> GetMusclesByFunctions(
+        [FromQuery] MuscleFunctionQueryDTO query,
+        CancellationToken ct = default)
     {
-        return BadRequest(
-            $"Unsupported function match mode '{query.MatchMode}'.");
-    }
+        ArgumentNullException.ThrowIfNull(query);
 
-    var invalidFunction = query.Functions
-        .FirstOrDefault(function => !Enum.IsDefined(function));
+        if (!Enum.IsDefined(query.MatchMode))
+        {
+            return BadRequest(
+                $"Unsupported function match mode '{query.MatchMode}'.");
+        }
 
-    if (query.Functions.Any(function => !Enum.IsDefined(function)))
-    {
-        return BadRequest(
-            $"Unsupported muscle function '{invalidFunction}'.");
-    }
+        var invalidFunction = query.Functions
+            .FirstOrDefault(function => !Enum.IsDefined(function));
 
-    var invalidRole = query.Roles
-        .FirstOrDefault(role => !Enum.IsDefined(role));
+        if (query.Functions.Any(function => !Enum.IsDefined(function)))
+        {
+            return BadRequest(
+                $"Unsupported muscle function '{invalidFunction}'.");
+        }
 
-    if (query.Roles.Any(role => !Enum.IsDefined(role)))
-    {
-        return BadRequest(
-            $"Unsupported muscle function role '{invalidRole}'.");
-    }
+        var invalidRole = query.Roles
+            .FirstOrDefault(role => !Enum.IsDefined(role));
 
-    try
-    {
+        if (query.Roles.Any(role => !Enum.IsDefined(role)))
+        {
+            return BadRequest(
+                $"Unsupported muscle function role '{invalidRole}'.");
+        }
+
         var distinctFunctions = query.Functions
             .Distinct()
             .ToList();
@@ -156,60 +128,35 @@ public async Task<IActionResult> GetMusclesByFunctions(
                 muscles,
                 query.Language));
     }
-    catch (Exception exception)
-    {
-        logger.Log(
-            nameof(MuscleController),
-            $"Failed to get muscles by functions: " +
-            $"{exception.Message}");
 
-        return StatusCode(
-            StatusCodes.Status500InternalServerError,
-            "An unexpected error occurred.");
-    }
-}
-    
     [HttpPost]
-    public async Task<IActionResult> CreateMuscle(
+    public async Task<ActionResult<MuscleGetDTO>> CreateMuscle(
         MusclePostDTO payload,
         CancellationToken ct = default)
     {
-        try
+        var nameExists = await repo.NameExistsAsync(
+            payload.Name,
+            null,
+            ct);
+
+        if (nameExists)
         {
-            var nameExists = await repo.NameExistsAsync(
-                payload.Name,
-                null,
-                ct);
-
-            if (nameExists)
-            {
-                return Conflict("A muscle with this name already exists.");
-            }
-
-            var activeUser = await userService.GetCurrentUserAsync(ct);
-            var muscle = MuscleMapper.ToEntity(payload, activeUser);
-
-            var createdMuscle = await repo.CreateAsync(muscle, ct);
-
-            return CreatedAtAction(
-                nameof(GetMuscle),
-                new { id = createdMuscle.Id.Value },
-                MuscleMapper.ToGetDTO(createdMuscle));
+            return Conflict("A muscle with this name already exists.");
         }
-        catch (Exception exception)
-        {
-            logger.Log(
-                nameof(MuscleController),
-                $"Failed to create muscle: {exception.Message}");
 
-            return StatusCode(
-                StatusCodes.Status500InternalServerError,
-                $"An unexpected error occurred. {exception.GetBaseException().Message}");
-        }
+        var activeUser = await userService.GetCurrentUserAsync(ct);
+        var muscle = MuscleMapper.ToEntity(payload, activeUser);
+
+        var createdMuscle = await repo.CreateAsync(muscle, ct);
+
+        return CreatedAtAction(
+            nameof(GetMuscle),
+            new { id = createdMuscle.Id.Value },
+            MuscleMapper.ToGetDTO(createdMuscle));
     }
 
     [HttpPut("{id:guid}")]
-    public async Task<IActionResult> UpdateMuscle(
+    public async Task<ActionResult<MuscleGetDTO>> UpdateMuscle(
         Guid id,
         MusclePutDTO payload,
         CancellationToken ct = default)
@@ -219,50 +166,38 @@ public async Task<IActionResult> GetMusclesByFunctions(
             return BadRequest("Muscle id cannot be empty.");
         }
 
-        try
+        var muscleId = IdentifierMapper.ToMuscleId(id);
+
+        var muscle = await repo.GetTrackedByIdAsync(muscleId, ct);
+
+        if (muscle is null)
         {
-            var muscleId = MuscleId.FromGuid(id);
-
-            var muscle = await repo.GetTrackedByIdAsync(muscleId, ct);
-
-            if (muscle is null)
-            {
-                return NotFound();
-            }
-
-            var nameExists = await repo.NameExistsAsync(
-                payload.Name,
-                muscleId,
-                ct);
-
-            if (nameExists)
-            {
-                return Conflict("Another muscle with this name already exists.");
-            }
-
-            var activeUser = await userService.GetCurrentUserAsync(ct);
-            var update = MuscleUpdateMapper.ToUpdate(payload, activeUser);
-
-            muscle.Update(update);
-
-            await repo.UpdateAsync(muscle, ct);
-
-            return Ok(MuscleMapper.ToGetDTO(muscle));
+            return NotFound();
         }
-        catch (Exception exception)
+
+        var nameExists = await repo.NameExistsAsync(
+            payload.Name,
+            muscleId,
+            ct);
+
+        if (nameExists)
         {
-            logger.Log(
-                nameof(MuscleController),
-                $"Failed to update muscle {id}: {exception.Message}");
-
-            return StatusCode(
-                StatusCodes.Status500InternalServerError,
-                $"An unexpected error occurred. {exception.GetBaseException().Message}");
+            return Conflict("Another muscle with this name already exists.");
         }
+
+        var activeUser = await userService.GetCurrentUserAsync(ct);
+        var update = MuscleUpdateMapper.ToUpdate(payload, activeUser);
+
+        muscle.Update(update);
+
+        await repo.UpdateAsync(muscle, ct);
+
+        return Ok(MuscleMapper.ToGetDTO(muscle));
     }
 
     [HttpPost("{id:guid}/antagonists/{antagonistId:guid}")]
-    public async Task<IActionResult> AddAntagonist(
+    [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.Get))]
+    public async Task<ActionResult<MuscleGetDTO>> AddAntagonist(
         Guid id,
         Guid antagonistId,
         CancellationToken ct = default)
@@ -282,45 +217,33 @@ public async Task<IActionResult> GetMusclesByFunctions(
             return BadRequest("A muscle cannot be its own antagonist.");
         }
 
-        try
+        var muscleId = IdentifierMapper.ToMuscleId(id);
+        var antagonistMuscleId = IdentifierMapper.ToMuscleId(antagonistId);
+
+        var muscle = await repo.GetByIdAsync(muscleId, ct);
+
+        if (muscle is null)
         {
-            var muscleId = MuscleId.FromGuid(id);
-            var antagonistMuscleId = MuscleId.FromGuid(antagonistId);
-
-            var muscle = await repo.GetByIdAsync(muscleId, ct);
-
-            if (muscle is null)
-            {
-                return NotFound("Muscle was not found.");
-            }
-
-            var antagonistExists = await repo.ExistsAsync(antagonistMuscleId, ct);
-
-            if (!antagonistExists)
-            {
-                return NotFound("Antagonist muscle was not found.");
-            }
-
-            muscle.AddAntagonist(antagonistMuscleId);
-
-            await repo.UpdateAsync(muscle, ct);
-
-            return Ok(MuscleMapper.ToGetDTO(muscle));
+            return NotFound("Muscle was not found.");
         }
-        catch (Exception exception)
+
+        var antagonistExists = await repo.ExistsAsync(antagonistMuscleId, ct);
+
+        if (!antagonistExists)
         {
-            logger.Log(
-                nameof(MuscleController),
-                $"Failed to add antagonist {antagonistId} to muscle {id}: {exception.Message}");
-
-            return StatusCode(
-                StatusCodes.Status500InternalServerError,
-                $"An unexpected error occurred. {exception.GetBaseException().Message}");
+            return NotFound("Antagonist muscle was not found.");
         }
+
+        muscle.AddAntagonist(antagonistMuscleId);
+
+        await repo.UpdateAsync(muscle, ct);
+
+        return Ok(MuscleMapper.ToGetDTO(muscle));
     }
 
     [HttpDelete("{id:guid}/antagonists/{antagonistId:guid}")]
-    public async Task<IActionResult> RemoveAntagonist(
+    [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.Get))]
+    public async Task<ActionResult<MuscleGetDTO>> RemoveAntagonist(
         Guid id,
         Guid antagonistId,
         CancellationToken ct = default)
@@ -335,35 +258,23 @@ public async Task<IActionResult> GetMusclesByFunctions(
             return BadRequest("Antagonist muscle id cannot be empty.");
         }
 
-        try
+        var muscle = await repo.GetByIdAsync(IdentifierMapper.ToMuscleId(id), ct);
+
+        if (muscle is null)
         {
-            var muscle = await repo.GetByIdAsync(MuscleId.FromGuid(id), ct);
-
-            if (muscle is null)
-            {
-                return NotFound();
-            }
-
-            muscle.RemoveAntagonist(MuscleId.FromGuid(antagonistId));
-
-            await repo.UpdateAsync(muscle, ct);
-
-            return Ok(MuscleMapper.ToGetDTO(muscle));
+            return NotFound();
         }
-        catch (Exception exception)
-        {
-            logger.Log(
-                nameof(MuscleController),
-                $"Failed to remove antagonist {antagonistId} from muscle {id}: {exception.Message}");
 
-            return StatusCode(
-                StatusCodes.Status500InternalServerError,
-                $"An unexpected error occurred. {exception.GetBaseException().Message}");
-        }
+        muscle.RemoveAntagonist(IdentifierMapper.ToMuscleId(antagonistId));
+
+        await repo.UpdateAsync(muscle, ct);
+
+        return Ok(MuscleMapper.ToGetDTO(muscle));
     }
 
     [HttpPut("{id:guid}/antagonists")]
-    public async Task<IActionResult> UpdateAntagonists(
+    [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.Get))]
+    public async Task<ActionResult<MuscleGetDTO>> UpdateAntagonists(
         Guid id,
         MuscleAntagonistsPutDTO payload,
         CancellationToken ct = default)
@@ -373,54 +284,42 @@ public async Task<IActionResult> GetMusclesByFunctions(
             return BadRequest("Muscle id cannot be empty.");
         }
 
-        if (payload.AntagonistIds.Any(antagonistId => antagonistId.Value == Guid.Empty))
+        if (payload.AntagonistIds.Any(antagonistId => antagonistId == Guid.Empty))
         {
             return BadRequest("Antagonist ids cannot contain empty values.");
         }
 
-        if (payload.AntagonistIds.Any(antagonistId => antagonistId.Value == id))
+        if (payload.AntagonistIds.Any(antagonistId => antagonistId == id))
         {
             return BadRequest("A muscle cannot be its own antagonist.");
         }
 
-        try
+        var muscleId = IdentifierMapper.ToMuscleId(id);
+
+        var muscleExists = await repo.ExistsAsync(muscleId, ct);
+
+        if (!muscleExists)
         {
-            var muscleId = MuscleId.FromGuid(id);
-
-            var muscleExists = await repo.ExistsAsync(muscleId, ct);
-
-            if (!muscleExists)
-            {
-                return NotFound("Muscle was not found.");
-            }
-
-            var distinctAntagonistIds = payload.AntagonistIds
-                .Distinct()
-                .ToList();
-
-            var allAntagonistsExist = await repo.AllExistAsync(distinctAntagonistIds, ct);
-
-            if (!allAntagonistsExist)
-            {
-                return NotFound("One or more antagonist muscles were not found.");
-            }
-
-            var updatedMuscle = await repo.UpdateAntagonistsAsync(
-                muscleId,
-                distinctAntagonistIds,
-                ct);
-
-            return Ok(MuscleMapper.ToGetDTO(updatedMuscle));
+            return NotFound("Muscle was not found.");
         }
-        catch (Exception exception)
+
+        var distinctAntagonistIds = payload.AntagonistIds
+            .Select(IdentifierMapper.ToMuscleId)
+            .Distinct()
+            .ToList();
+
+        var allAntagonistsExist = await repo.AllExistAsync(distinctAntagonistIds, ct);
+
+        if (!allAntagonistsExist)
         {
-            logger.Log(
-                nameof(MuscleController),
-                $"Failed to update antagonists for muscle {id}: {exception.Message}");
-
-            return StatusCode(
-                StatusCodes.Status500InternalServerError,
-                $"An unexpected error occurred. {exception.GetBaseException().Message}");
+            return NotFound("One or more antagonist muscles were not found.");
         }
+
+        var updatedMuscle = await repo.UpdateAntagonistsAsync(
+            muscleId,
+            distinctAntagonistIds,
+            ct);
+
+        return Ok(MuscleMapper.ToGetDTO(updatedMuscle));
     }
 }

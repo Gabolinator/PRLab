@@ -1,6 +1,5 @@
 using System.Text.Json.Serialization;
 using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
-using PRLab.Domain.Model.Value.Identifier;
 
 namespace PRLab.API.DTO.Shared.Exercise.Relation;
 
@@ -16,4 +15,4 @@ public sealed record RepExecutionDetailsDTO
 public sealed record RepPhaseExecutionDetailsDTO(RepPhaseExecutionIntent? Intent, int? DurationSeconds);
 
 public sealed record RepPositionExecutionDetailsDTO(
-    MovementExecutionPositionId PositionId, RepPositionExecutionIntent Intent, int? DurationSeconds);
+    Guid PositionId, RepPositionExecutionIntent Intent, int? DurationSeconds);

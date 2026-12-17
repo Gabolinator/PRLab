@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using PRLab.API.Mapper.Shared;
+using PRLab.API.Modularity;
+using Microsoft.AspNetCore.Mvc;
 using PRLab.API.DTO.Management.Equipment;
 using PRLab.API.Mapper.Management;
 using PRLab.API.Mapper.Management.UpdateMapper;
@@ -7,7 +9,6 @@ using PRLab.Application.Interface.DB.Repositories;
 using PRLab.Application.Interface.DB.Repositories.Entity;
 using PRLab.Application.Interface.UserService;
 using PRLab.Domain.Model.Value.Identifier;
-using PRLab.Common.Logging;
 
 namespace PRLab.API.Controllers.Management;
 
@@ -16,22 +17,18 @@ namespace PRLab.API.Controllers.Management;
 public sealed class EquipmentManagementController : ControllerBase
 {
     private readonly IEquipmentRepository repo;
-    private readonly IAppLogger logger;
     private readonly ICurrentUserService userService;
-    
+
     public EquipmentManagementController(
         IEquipmentRepository repo,
-        ICurrentUserService userService,
-        IAppLogger logger)
+        ICurrentUserService userService)
     {
         this.repo = repo;
-        this.logger = logger;
         this.userService = userService;
     }
 
     [HttpGet("{id:guid}")]
-    [ProducesResponseType<EquipmentGetDTO>(StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetEquipment(
+    public async Task<ActionResult<EquipmentGetDTO>> GetEquipment(
         Guid id,
         CancellationToken ct = default)
     {
@@ -40,52 +37,29 @@ public sealed class EquipmentManagementController : ControllerBase
             return BadRequest("Equipment id cannot be empty.");
         }
 
-        try
+        var equipment = await repo.GetByIdAsync(IdentifierMapper.ToEquipmentId(id), ct);
+
+        if (equipment is null)
         {
-            var equipment = await repo.GetByIdAsync(EquipmentId.FromGuid(id), ct);
-
-            if (equipment is null)
-            {
-                return NotFound();
-            }
-
-            return Ok(EquipmentMapper.ToGetDTO(equipment));
+            return NotFound();
         }
-        catch (Exception exception)
-        {
-            logger.Log(
-                nameof(EquipmentManagementController),
-                $"Failed to get Equipment {id}: {exception.Message}");
 
-            return StatusCode(
-                StatusCodes.Status500InternalServerError,
-                $"An unexpected error occurred. {exception.GetBaseException().Message}");
-        }
+        return Ok(EquipmentMapper.ToGetDTO(equipment));
     }
-    
+
     [HttpGet]
-    [ProducesResponseType<IReadOnlyCollection<EquipmentGetDTO>>(StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetAllEquipments(
+    public async Task<ActionResult<IReadOnlyCollection<EquipmentGetDTO>>> GetAllEquipments(
         CancellationToken ct = default)
     {
-        try
-        {
-            var equipments = await repo.ListAsync(ct);
+        var equipments = await repo.ListAsync(ct);
 
-            return Ok(EquipmentMapper.ToGetDTOs(equipments));
-        }
-        catch (Exception exception)
-        {
-            return StatusCode(
-                StatusCodes.Status500InternalServerError,
-                $"An unexpected error occurred. {exception.GetBaseException().Message}");
-        }
+        return Ok(EquipmentMapper.ToGetDTOs(equipments));
     }
 
 
     [HttpPost]
-    [ProducesResponseType<EquipmentGetDTO>(StatusCodes.Status201Created)]
-    public async Task<IActionResult> PostEquipment(
+    [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.CreateWithCurrentUser))]
+    public async Task<ActionResult<EquipmentGetDTO>> PostEquipment(
         [FromBody] EquipmentPostDTO? payload,
         CancellationToken ct = default)
     {
@@ -94,56 +68,43 @@ public sealed class EquipmentManagementController : ControllerBase
             return BadRequest("Payload cannot be null.");
         }
 
-        try
+        var nameExists = await repo.NameExistsAsync(
+            payload.Name,
+            null,
+            ct);
+
+        if (nameExists)
         {
-            var nameExists = await repo.NameExistsAsync(
-                payload.Name,
-                null,
-                ct);
-
-            if (nameExists)
-            {
-                return Conflict("An equipment with this name already exists.");
-            }
-
-            var activeUser = await userService.GetCurrentUserAsync(ct);
-
-            if (activeUser is null)
-            {
-                return Unauthorized();
-            }
-
-
-            var equipment = EquipmentMapper.ToEntity(
-                payload,
-                activeUser);
-
-            var createdEquipment = await repo.CreateAsync(
-                equipment,
-                ct);
-
-            var response = EquipmentMapper.ToGetDTO(createdEquipment);
-
-            return CreatedAtAction(
-                nameof(GetEquipment),
-                new { id = response.Id.Value },
-                response);
+            return Conflict("An equipment with this name already exists.");
         }
-        catch (Exception exception)
+
+        var activeUser = await userService.GetCurrentUserAsync(ct);
+
+        if (activeUser is null)
         {
-            logger.Log(
-                nameof(EquipmentManagementController),
-                $"Failed to create Equipment: {exception.Message}");
-
-            return StatusCode(
-                StatusCodes.Status500InternalServerError,
-                $"An unexpected error occurred {exception.GetBaseException().Message}.");
+            return Unauthorized();
         }
+
+
+        var equipment = EquipmentMapper.ToEntity(
+            payload,
+            activeUser);
+
+        var createdEquipment = await repo.CreateAsync(
+            equipment,
+            ct);
+
+        var response = EquipmentMapper.ToGetDTO(createdEquipment);
+
+        return CreatedAtAction(
+            nameof(GetEquipment),
+            new { id = response.Id },
+            response);
     }
 
     [HttpPut("{id:guid}")]
-    [ProducesResponseType<EquipmentGetDTO>(StatusCodes.Status200OK)]
-    public async Task<IActionResult> PutEquipment(
+    [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.Update))]
+    public async Task<ActionResult<EquipmentGetDTO>> PutEquipment(
         Guid id,
         [FromBody] EquipmentPutDTO? payload,
         CancellationToken ct = default)
@@ -158,51 +119,38 @@ public sealed class EquipmentManagementController : ControllerBase
             return BadRequest("Payload cannot be null.");
         }
 
-        try
+        var equipmentId = IdentifierMapper.ToEquipmentId(id);
+
+        var equipment = await repo.GetTrackedByIdAsync(
+            IdentifierMapper.ToEquipmentId(id),
+            ct);
+
+        if (equipment is null)
         {
-            var equipmentId = EquipmentId.FromGuid(id);
-
-            var equipment = await repo.GetTrackedByIdAsync(
-                EquipmentId.FromGuid(id),
-                ct);
-
-            if (equipment is null)
-            {
-                return NotFound();
-            }
-
-            var nameExists = await repo.NameExistsAsync(
-                payload.Name,
-                equipmentId,
-                ct);
-
-            if (nameExists)
-            {
-                return Conflict("Another equipment with this name already exists.");
-            }
-
-            var activeUser = await userService.GetCurrentUserAsync(ct);
-
-            equipment.Update(
-                EquipmentUpdateMapper.ToUpdate(
-                    payload,
-                    activeUser));
-
-            var updatedEquipment = await repo.UpdateAsync(
-                equipment,
-                ct);
-
-            return Ok(EquipmentMapper.ToGetDTO(updatedEquipment));
+            return NotFound();
         }
-        catch (Exception exception)
+
+        var nameExists = await repo.NameExistsAsync(
+            payload.Name,
+            equipmentId,
+            ct);
+
+        if (nameExists)
         {
-            logger.Log(
-                nameof(EquipmentManagementController),
-                $"Failed to update Equipment {id}: {exception.Message}");
-
-            return StatusCode(
-                StatusCodes.Status500InternalServerError,
-                $"An unexpected error occurred. {exception.GetBaseException().Message}");
+            return Conflict("Another equipment with this name already exists.");
         }
+
+        var activeUser = await userService.GetCurrentUserAsync(ct);
+
+        equipment.Update(
+            EquipmentUpdateMapper.ToUpdate(
+                payload,
+                activeUser));
+
+        var updatedEquipment = await repo.UpdateAsync(
+            equipment,
+            ct);
+
+        return Ok(EquipmentMapper.ToGetDTO(updatedEquipment));
     }
 }

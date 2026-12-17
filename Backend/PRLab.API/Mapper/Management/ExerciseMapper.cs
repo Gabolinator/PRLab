@@ -19,6 +19,7 @@ using PRLab.Domain.Utilities;
 namespace PRLab.API.Mapper.Management;
 
 [Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target, AutoUserMappings = false)]
+[UseStaticMapper(typeof(IdentifierMapper))]
 [UseStaticMapper(typeof(EquipmentConfigurationMapper))]
 [UseStaticMapper(typeof(MovementMapper))]
 public static partial class ExerciseMapper
@@ -104,14 +105,14 @@ public static partial class ExerciseMapper
         foreach (var Step in payload.Steps.OrderBy(Step => Step.Sequence))
         {
             exercise.AddStep(
-                movementId: Step.MovementId,
+                movementId: IdentifierMapper.ToMovementId(Step.MovementId),
                 value: Step.Target.Value,
                 targetType: Step.Target.TargetType,
                 loadTarget: ToLoadTarget(Step.LoadTarget),
                 restBetweenReps: ToRestTarget(Step.RestBetweenReps),
                 transitionAfterStep: ToRestTarget(Step.TransitionAfterStep),
                 executionDetails: ToRepExecutionDetails(Step.ExecutionDetails),
-                movement: Step.ExecutionDetails?.PositionExecutions.Count > 0 ? resolveMovement?.Invoke(Step.MovementId) : null,
+                movement: Step.ExecutionDetails?.PositionExecutions.Count > 0 ? resolveMovement?.Invoke(IdentifierMapper.ToMovementId(Step.MovementId)) : null,
                 changedBy: createdBy,
                 equipmentConfigurations: Step.EquipmentConfigurations?.Select(configuration => configuration.ToDomain()).ToArray(),
                 assistanceConfigurations: Step.AssistanceConfigurations
@@ -198,7 +199,7 @@ public static partial class ExerciseMapper
             ToPhase(payload.Eccentric),
             ToPhase(payload.Concentric),
             payload.PositionExecutions.Select(position =>
-                RepPositionExecutionDetails.New(position.PositionId, position.Intent, position.DurationSeconds)),
+                RepPositionExecutionDetails.New(IdentifierMapper.ToMovementExecutionPositionId(position.PositionId), position.Intent, position.DurationSeconds)),
             payload.Intent);
 
     private static RepPhaseExecutionDetails? ToPhase(RepPhaseExecutionDetailsDTO? phase) =>
@@ -274,7 +275,7 @@ public static partial class ExerciseMapper
     [MapProperty(nameof(Exercise.Visibility) + "." + nameof(VisibilityInfo.Scope), nameof(ExerciseGetDTO.Visibility))]
     private static partial ExerciseGetDTO MapResponse(
         Exercise exercise,
-        DescriptionGetDTO? description,
+        DescriptionGetDTO description,
         IReadOnlyList<ExerciseStepGetDTO> blocks,
         IReadOnlyList<string> aliases);
 

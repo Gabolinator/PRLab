@@ -31,8 +31,6 @@ public static class BuilderExtensions
        services.AddUtilities(clock, logger)
            .AddInfrastructure(configuration, builder.Environment.IsDevelopment() ,logger)
            .AddSwagger()
-           .AddControllers()
-           .AddJsonOptions(options =>
-               options.JsonSerializerOptions.Converters.Add(new TargetIntensityJsonConverter()));
+           .AddPRLabControllers();
    }
 }
