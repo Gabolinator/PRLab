@@ -1,3 +1,6 @@
+using Riok.Mapperly.Abstractions;
+using PRLab.Domain.Model.Value;
+using PRLab.API.DTO.Shared.Exercise.Relation;
 using PRLab.API.DTO.Management.Exercise;
 using PRLab.API.DTO.Management.Exercise.Relation;
 using PRLab.Domain.Model.Entity;
@@ -5,7 +8,10 @@ using PRLab.Domain.Model.Value.Update;
 
 namespace PRLab.API.Mapper.Management.UpdateMapper;
 
-public static class ExerciseUpdateMapper
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Both, AutoUserMappings = false)]
+[UseStaticMapper(typeof(DescriptionUpdateMapper))]
+[UseStaticMapper(typeof(ExerciseMapper))]
+public static partial class ExerciseUpdateMapper
 {
     public static ExerciseUpdate ToUpdate(
         Exercise exercise,
@@ -15,36 +21,26 @@ public static class ExerciseUpdateMapper
         ArgumentNullException.ThrowIfNull(exercise);
         ArgumentNullException.ThrowIfNull(payload);
 
-        return new ExerciseUpdate
-        {
-            Name = payload.Name,
-            Description = payload.Description is null
-                ? null
-                : DescriptionUpdateMapper.ToUpdate(payload.Description),
-            Steps = payload.Blocks?.OrderBy(block => block.Sequence)
-                .Select(ToBlockUpdate)
-                .ToList(),
-            UpdatedBy = activeUser
-        };
+        var steps =
+            payload.Blocks?
+                .OrderBy(block => block.Sequence)
+                .Select(MapStepUpdate)
+                .ToList();
+
+        return MapUpdate(payload, steps, activeUser);
     }
 
-    private static ExerciseStepUpdate ToBlockUpdate(ExerciseStepPutDTO payload)
-    {
-        ArgumentNullException.ThrowIfNull(payload);
+    [MapperIgnoreSource(nameof(ExercisePutDTO.Blocks))]
+    private static partial ExerciseUpdate MapUpdate(
+        ExercisePutDTO payload,
+        IReadOnlyCollection<ExerciseStepUpdate>? steps,
+        User? updatedBy);
 
-        return new ExerciseStepUpdate
-        {
-            MovementId = payload.MovementId,
-            Sequence = payload.Sequence,
-            Target = ExerciseMapper.ToWorkTarget(payload.Target),
-            LoadTarget = ExerciseMapper.ToLoadTarget(payload.LoadTarget),
-            RestBetweenReps = ExerciseMapper.ToRestTarget(payload.RestBetweenReps),
-            TransitionAfterStep = ExerciseMapper.ToRestTarget(payload.TransitionAfterStep),
-            ExecutionDetails = ExerciseMapper.ToRepExecutionDetails(payload.ExecutionDetails),
-            WasExecutionDetailsProvided = payload.WasExecutionDetailsProvided,
-            Id = payload.Id,
-            EquipmentConfigurations = payload.EquipmentConfigurations?.Select(configuration => configuration.ToDomain()).ToArray(),
-            AssistanceConfigurations = payload.AssistanceConfigurations
-        };
-    }
+    [MapProperty(nameof(ExerciseStepPutDTO.EquipmentConfigurations), nameof(ExerciseStepUpdate.EquipmentConfigurations), Use = nameof(MapEquipmentConfigurations))]
+    private static partial ExerciseStepUpdate MapStepUpdate(ExerciseStepPutDTO payload);
+
+    private static IReadOnlyCollection<EquipmentConfiguration>? MapEquipmentConfigurations(
+        IReadOnlyList<EquipmentConfigurationDTO>? configurations) =>
+        configurations?.Select(configuration => configuration.ToDomain()).ToArray();
+
 }

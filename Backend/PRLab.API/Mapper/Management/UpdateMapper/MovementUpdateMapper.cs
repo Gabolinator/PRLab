@@ -1,3 +1,4 @@
+using Riok.Mapperly.Abstractions;
 using PRLab.API.DTO.Management.Movement;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Join;
@@ -5,7 +6,9 @@ using PRLab.Domain.Model.Value.Update;
 
 namespace PRLab.API.Mapper.Management.UpdateMapper;
 
-public static class MovementUpdateMapper
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Both, AutoUserMappings = false)]
+[UseStaticMapper(typeof(DescriptionUpdateMapper))]
+public static partial class MovementUpdateMapper
 {
     public static MovementUpdate ToUpdate(
         Movement movement,
@@ -15,16 +18,8 @@ public static class MovementUpdateMapper
         ArgumentNullException.ThrowIfNull(movement);
         ArgumentNullException.ThrowIfNull(payload);
 
-        return new MovementUpdate
-        {
-            Name = payload.Name,
-            MovementCategoryId = payload.MovementCategoryId,
-            Description = payload.Description is null
-                ? null
-                : DescriptionUpdateMapper.ToUpdate(payload.Description),
-            DefaultWorkTargetType = payload.DefaultWorkTargetType,
-            AllowedWorkTargetTypes = payload.AllowedWorkTargetTypes,
-            EquipmentRequirements = payload.EquipmentRequirements
+        var equipmentRequirements =
+            payload.EquipmentRequirements
                 .SelectMany(requirement =>
                     requirement.EquipmentIds
                         .Distinct()
@@ -34,28 +29,45 @@ public static class MovementUpdateMapper
                                 equipmentId: equipmentId,
                                 groupKey: requirement.GroupKey,
                                 kind: requirement.Kind)))
-                .ToList(),
-            Muscles = payload.Muscles
+                .ToList();
+
+        var muscles =
+            payload.Muscles
                 .DistinctBy(muscle => muscle.MuscleId)
                 .Select(muscle =>
                     MovementMuscle.New(
                         movementId: movement.Id,
                         muscleId: muscle.MuscleId,
                         role: muscle.Role))
-                .ToList(),
-            PrimaryPattern = payload.PrimaryPattern,
-            Patterns = payload.Patterns
+                .ToList();
+
+        var patterns =
+            payload.Patterns
                 .Distinct()
                 .Select(pattern =>
                     MovementPatternTag.New(
                         movementId: movement.Id,
                         pattern: pattern))
-                .ToList(),
-            Technique = payload.Technique,
-            WasTechniqueProvided = payload.WasTechniqueProvided,
-            VariantOfId = payload.VariantOfMovementId,
-            WasVariantOfProvided = true,
-            UpdatedBy = updatedBy
-        };
+                .ToList();
+
+        return MapUpdate(payload, equipmentRequirements, muscles, patterns, updatedBy);
     }
+
+    // The existing movement PUT leaves laterality and allowed load targets untouched.
+    [MapperIgnoreSource(nameof(MovementPutDTO.Laterality))]
+    // These collections have already been built by the domain factories above.
+    [MapperIgnoreSource(nameof(MovementPutDTO.EquipmentRequirements))]
+    [MapperIgnoreSource(nameof(MovementPutDTO.Muscles))]
+    [MapperIgnoreSource(nameof(MovementPutDTO.Patterns))]
+    [MapperIgnoreTarget(nameof(MovementUpdate.Laterality))]
+    [MapperIgnoreTarget(nameof(MovementUpdate.AllowedLoadTargetTypes))]
+    [MapProperty(nameof(MovementPutDTO.VariantOfMovementId), nameof(MovementUpdate.VariantOfId))]
+    [MapValue(nameof(MovementUpdate.WasVariantOfProvided), true)]
+    private static partial MovementUpdate MapUpdate(
+        MovementPutDTO payload,
+        IReadOnlyCollection<MovementEquipmentRequirement> equipmentRequirements,
+        IReadOnlyCollection<MovementMuscle> muscles,
+        IReadOnlyCollection<MovementPatternTag> patterns,
+        User? updatedBy);
+
 }

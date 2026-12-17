@@ -1,10 +1,13 @@
-﻿using PRLab.API.DTO.Management.MovementCategory;
+﻿using Riok.Mapperly.Abstractions;
+using PRLab.API.DTO.Management.MovementCategory;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Update;
 
 namespace PRLab.API.Mapper.Management.UpdateMapper;
 
-public static class MovementCategoryUpdateMapper
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Both, AutoUserMappings = false)]
+[UseStaticMapper(typeof(DescriptionUpdateMapper))]
+public static partial class MovementCategoryUpdateMapper
 {
     public static MovementCategoryUpdate ToUpdate(
         MovementCategoryPutDTO payload,
@@ -12,14 +15,8 @@ public static class MovementCategoryUpdateMapper
     {
         ArgumentNullException.ThrowIfNull(payload);
 
-        return new MovementCategoryUpdate
-        {
-            Name = payload.Name,
-            BaseMovementCategory = payload.BaseMovementCategory,
-            Description = payload.Description is null
-                ? null
-                : DescriptionUpdateMapper.ToUpdate(payload.Description),
-            UpdatedBy = updatedBy,
-        };
+        return MapUpdate(payload, updatedBy);
     }
+
+    private static partial MovementCategoryUpdate MapUpdate(MovementCategoryPutDTO payload, User? updatedBy);
 }

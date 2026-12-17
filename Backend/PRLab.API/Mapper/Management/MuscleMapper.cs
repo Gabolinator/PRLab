@@ -1,4 +1,6 @@
-﻿using PRLab.API.DTO.Shared.Muscle;
+﻿using Riok.Mapperly.Abstractions;
+using PRLab.API.DTO.Management.Description;
+using PRLab.API.DTO.Shared.Muscle;
 using PRLab.API.DTO.Management.Muscle;
 using PRLab.API.DTO.Management.Muscle.Relation;
 using PRLab.Domain.Model.Entity;
@@ -8,7 +10,8 @@ using PRLab.Domain.Utilities;
 
 namespace PRLab.API.Mapper.Management;
 
-public static class MuscleMapper
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target, AutoUserMappings = false)]
+public static partial class MuscleMapper
 {
     public static MuscleGetDTO ToGetDTO(Muscle muscle)
     {
@@ -30,20 +33,18 @@ public static class MuscleMapper
                 .Select(relation => relation.Alias.Value)
                 .ToArray();
 
-        return new MuscleGetDTO(
-            muscle.Id,
-            muscle.Name,
-            muscle.LatinName,
-            muscle.BodySection,
-            DescriptionMapper.ToGetDTO(muscle.Description, language),
-            ToGetDTOs(muscle.Functions),
+        var antagonists =
             muscle.Antagonists
                 .Where(antagonist => antagonist.AntagonistMuscle is not null)
                 .Select(antagonist => ToSummaryDTO(antagonist.AntagonistMuscle))
-                .ToList())
-        {
-            Aliases = aliases
-        };
+                .ToList();
+
+        return MapResponse(
+            muscle,
+            DescriptionMapper.ToGetDTO(muscle.Description, language),
+            ToGetDTOs(muscle.Functions),
+            antagonists,
+            aliases);
     }
     
     public static IReadOnlyList<MuscleFunctionAssignment> ToAssignments(
@@ -68,9 +69,7 @@ public static class MuscleMapper
         return functions
             .OrderBy(muscleFunction => muscleFunction.Role)
             .ThenBy(muscleFunction => muscleFunction.Function)
-            .Select(muscleFunction => new MuscleFunctionGetDTO(
-                muscleFunction.Function,
-                muscleFunction.Role))
+            .Select(MapFunction)
             .ToList();
     }
 
@@ -98,12 +97,7 @@ public static class MuscleMapper
     {
         ArgumentNullException.ThrowIfNull(muscle);
 
-        return new MuscleSummaryDTO(
-            muscle.Id,
-            muscle.Name,
-            muscle.LatinName,
-            muscle.BodySection
-        );
+        return MapSummary(muscle);
     }
 
     public static IReadOnlyCollection<MuscleSummaryDTO> ToSummaryDTOs(
@@ -147,4 +141,15 @@ public static class MuscleMapper
 
         return muscle;
     }
+
+    private static partial MuscleGetDTO MapResponse(
+        Muscle muscle,
+        DescriptionGetDTO? description,
+        IReadOnlyList<MuscleFunctionGetDTO> functions,
+        IReadOnlyList<MuscleSummaryDTO> antagonists,
+        IReadOnlyList<string> aliases);
+
+    private static partial MuscleSummaryDTO MapSummary(Muscle muscle);
+
+    private static partial MuscleFunctionGetDTO MapFunction(MuscleFunctionAssignment assignment);
 }

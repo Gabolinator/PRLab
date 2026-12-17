@@ -1,3 +1,4 @@
+using PRLab.API.Mapper.Shared;
 using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.Equipment;
 using PRLab.Domain.Model.Value.Identifier;
@@ -12,11 +13,7 @@ public sealed record EquipmentConfigurationDTO(
     bool IsQuantityFixed = false)
 {
     public static EquipmentConfigurationDTO FromDomain(EquipmentConfiguration configuration) =>
-        new(configuration.EquipmentId, configuration.Quantity,
-            configuration.Measurement is { } measurement
-                ? new EquipmentMeasurementDTO(measurement.Type, measurement.Value, measurement.Unit)
-                : null,
-            configuration.Usage, configuration.IsQuantityFixed);
+        EquipmentConfigurationMapper.ToGetDTO(configuration);
 
     public EquipmentConfiguration ToDomain() =>
         EquipmentConfiguration.New(EquipmentId, Quantity,

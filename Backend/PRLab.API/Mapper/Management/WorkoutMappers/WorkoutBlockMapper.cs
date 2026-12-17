@@ -1,4 +1,6 @@
-﻿using PRLab.API.DTO.Management.Workout.WorkoutBlock;
+﻿using Riok.Mapperly.Abstractions;
+using PRLab.Domain.Model.Value.Access;
+using PRLab.API.DTO.Management.Workout.WorkoutBlock;
 using PRLab.API.DTO.Management.Workout.WorkoutSegments;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Join;
@@ -8,7 +10,8 @@ using PRLab.Domain.Utilities;
 
 namespace PRLab.API.Mapper.Management.WorkoutMappers;
 
-public static class WorkoutBlockMapper
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target, AutoUserMappings = false)]
+public static partial class WorkoutBlockMapper
 {
     public static IReadOnlyCollection<WorkoutBlockGetDTO> ToGetDTOs(
         IReadOnlyCollection<WorkoutBlock> workoutBlocks)
@@ -43,19 +46,9 @@ public static class WorkoutBlockMapper
     {
         ArgumentNullException.ThrowIfNull(workoutBlock);
 
-        return new WorkoutBlockGetDTO(
-            workoutBlock.Id,
-            workoutBlock.Name,
-            workoutBlock.BlockType,
-            workoutBlock.BlockRepeatPrescription,
-            workoutBlock.Segments
-                .OrderBy(segment => segment.Sequence)
-                .Select(segment =>
-                    WorkoutBlockSegmentMapper.ToGetDTO(
-                        segment,
-                        language))
-                .ToList(),
-            workoutBlock.Visibility.Scope);
+        return MapResponse(
+            workoutBlock,
+            WorkoutBlockSegmentMapper.ToGetDTOs(workoutBlock.Segments, language));
     }
     
     public static WorkoutBlock ToEntity(
@@ -125,4 +118,10 @@ public static class WorkoutBlockMapper
                 nameof(segments));
         }
     }
+
+    [MapProperty(nameof(WorkoutBlock.Visibility) + "." + nameof(VisibilityInfo.Scope), nameof(WorkoutBlockGetDTO.Visibility))]
+    [MapProperty(nameof(WorkoutBlock.BlockRepeatPrescription), nameof(WorkoutBlockGetDTO.RepeatPrescription))]
+    private static partial WorkoutBlockGetDTO MapResponse(
+        WorkoutBlock workoutBlock,
+        IReadOnlyCollection<WorkoutBlockSegmentGetDTO> segments);
 }

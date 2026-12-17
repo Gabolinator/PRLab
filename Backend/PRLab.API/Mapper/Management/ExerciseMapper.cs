@@ -1,8 +1,10 @@
-using PRLab.API.DTO.Shared.Movement;
+using Riok.Mapperly.Abstractions;
+using PRLab.API.DTO.Management.Description;
+using PRLab.API.Mapper.Shared;
+using PRLab.Domain.Model.Value.Access;
 using PRLab.API.DTO.Shared.Exercise.Relation;
 using PRLab.API.DTO.Management.Exercise;
 using PRLab.API.DTO.Management.Exercise.Relation;
-using PRLab.API.DTO.Management.Movement;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.Prescription;
@@ -16,7 +18,10 @@ using PRLab.Domain.Utilities;
 
 namespace PRLab.API.Mapper.Management;
 
-public static class ExerciseMapper
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target, AutoUserMappings = false)]
+[UseStaticMapper(typeof(EquipmentConfigurationMapper))]
+[UseStaticMapper(typeof(MovementMapper))]
+public static partial class ExerciseMapper
 {
     public static ExerciseGetDTO ToGetDTO(Exercise exercise)
     {
@@ -38,18 +43,17 @@ public static class ExerciseMapper
                 .Select(relation => relation.Alias.Value)
                 .ToArray();
 
-        return new ExerciseGetDTO(
-            exercise.Id,
-            exercise.Name,
-            DescriptionMapper.ToGetDTO(exercise.Description, language),
+        var blocks =
             exercise.Steps
-                .OrderBy(Step => Step.Sequence)
-                .Select(Step => ToStepGetDTO(Step, language))
-                .ToList(),
-            exercise.Visibility.Scope)
-        {
-            Aliases = aliases
-        };
+                .OrderBy(step => step.Sequence)
+                .Select(ToStepGetDTO)
+                .ToList();
+
+        return MapResponse(
+            exercise,
+            DescriptionMapper.ToGetDTO(exercise.Description, language),
+            blocks,
+            aliases);
     }
 
     public static IReadOnlyCollection<ExerciseGetDTO> ToGetDTOs(
@@ -76,10 +80,7 @@ public static class ExerciseMapper
     {
         ArgumentNullException.ThrowIfNull(exercise);
 
-        return new ExerciseSummaryDTO(
-            exercise.Id,
-            exercise.Name
-        );
+        return MapSummary(exercise);
     }
 
     public static Exercise ToEntity(
@@ -120,74 +121,6 @@ public static class ExerciseMapper
         return exercise;
     }
 
-    private static ExerciseStepGetDTO ToStepGetDTO(
-        ExerciseSteps steps,
-        LocalizationHelper.Language? language)
-    {
-        ArgumentNullException.ThrowIfNull(steps);
-
-        return new ExerciseStepGetDTO(
-            steps.Id,
-            steps.Sequence,
-            new MovementSummaryDTO(
-                steps.Movement.Id,
-                steps.Movement.Name,
-                steps.Movement.Technique
-            ),
-            ToWorkTargetGetDTO(steps.Target),
-            ToLoadTargetGetDTO(steps.LoadTarget),
-            ToRestTargetGetDTO(steps.RestBetweenReps),
-            ToRestTargetGetDTO(steps.TransitionAfterStep),
-            ToRepExecutionDetailsGetDTO(steps.ExecutionDetails),
-            steps.EquipmentConfigurations.Select(EquipmentConfigurationDTO.FromDomain).ToArray(),
-            steps.AssistanceConfigurations
-        );
-    }
-
-    private static WorkTargetGetDTO ToWorkTargetGetDTO(WorkTarget target)
-    {
-        ArgumentNullException.ThrowIfNull(target);
-
-        return new WorkTargetGetDTO(
-            target.Value,
-            target.TargetType
-        );
-    }
-
-    private static LoadTargetGetDTO ToLoadTargetGetDTO(LoadTarget target)
-    {
-        ArgumentNullException.ThrowIfNull(target);
-
-        return new LoadTargetGetDTO(
-            target.Value,
-            target.Type,
-            target.Unit
-        );
-    }
-
-    private static RestTargetGetDTO ToRestTargetGetDTO(RestTarget target)
-    {
-        ArgumentNullException.ThrowIfNull(target);
-
-        return new RestTargetGetDTO(
-            target.Seconds
-        );
-    }
-
-    private static RepExecutionDetailsDTO ToRepExecutionDetailsGetDTO(RepExecutionDetails details) =>
-        new()
-        {
-            Eccentric = ToPhaseDTO(details.Eccentric),
-            Concentric = ToPhaseDTO(details.Concentric),
-            PositionExecutions = details.PositionExecutions
-                .Select(position => new RepPositionExecutionDetailsDTO(position.PositionId, position.Intent, position.DurationSeconds))
-                .ToArray(),
-            Intent = details.Intent
-        };
-
-    private static RepPhaseExecutionDetailsDTO? ToPhaseDTO(RepPhaseExecutionDetails? phase) =>
-        phase is null ? null : new(phase.Intent, phase.DurationSeconds);
-
     public static WorkTarget ToWorkTarget(WorkTargetPostDTO payload)
     {
         ArgumentNullException.ThrowIfNull(payload);
@@ -198,6 +131,7 @@ public static class ExerciseMapper
         );
     }
 
+    [UserMapping]
     public static WorkTarget ToWorkTarget(WorkTargetPutDTO payload)
     {
         ArgumentNullException.ThrowIfNull(payload);
@@ -222,6 +156,7 @@ public static class ExerciseMapper
         );
     }
 
+    [UserMapping]
     public static LoadTarget? ToLoadTarget(LoadTargetPutDTO? payload)
     {
         if (payload is null)
@@ -246,6 +181,7 @@ public static class ExerciseMapper
         return ToRestTarget(payload.Seconds);
     }
 
+    [UserMapping]
     public static RestTarget? ToRestTarget(RestTargetPutDTO? payload)
     {
         if (payload is null)
@@ -256,6 +192,7 @@ public static class ExerciseMapper
         return ToRestTarget(payload.Seconds);
     }
 
+    [UserMapping]
     public static RepExecutionDetails? ToRepExecutionDetails(RepExecutionDetailsDTO? payload) =>
         payload is null ? null : RepExecutionDetails.New(
             ToPhase(payload.Eccentric),
@@ -333,4 +270,24 @@ public static class ExerciseMapper
 
         return unit.Value;
     }
+
+    [MapProperty(nameof(Exercise.Visibility) + "." + nameof(VisibilityInfo.Scope), nameof(ExerciseGetDTO.Visibility))]
+    private static partial ExerciseGetDTO MapResponse(
+        Exercise exercise,
+        DescriptionGetDTO? description,
+        IReadOnlyList<ExerciseStepGetDTO> blocks,
+        IReadOnlyList<string> aliases);
+
+    private static partial ExerciseSummaryDTO MapSummary(Exercise exercise);
+
+    [MapProperty(nameof(ExerciseSteps.TransitionAfterStep), nameof(ExerciseStepGetDTO.TransitionAfterBlock))]
+    private static partial ExerciseStepGetDTO ToStepGetDTO(ExerciseSteps step);
+
+    private static partial WorkTargetGetDTO MapWorkTarget(WorkTarget target);
+
+    private static partial LoadTargetGetDTO MapLoadTarget(LoadTarget target);
+
+    private static partial RestTargetGetDTO MapRestTarget(RestTarget target);
+
+    private static partial RepExecutionDetailsDTO MapExecutionDetails(RepExecutionDetails details);
 }

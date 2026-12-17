@@ -1,10 +1,11 @@
+using Riok.Mapperly.Abstractions;
 using PRLab.API.DTO.Shared.Equipment;
 using PRLab.Domain.Model.Entity;
 
 namespace PRLab.API.Mapper.Shared;
 
-public static class EquipmentSummaryMapper
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target, AutoUserMappings = false)]
+public static partial class EquipmentSummaryMapper
 {
-    public static EquipmentSummaryDTO ToSummaryDTO(Equipment equipment) =>
-        new(equipment.Id, equipment.Name);
+    public static partial EquipmentSummaryDTO ToSummaryDTO(Equipment equipment);
 }

@@ -1,4 +1,5 @@
-﻿using PRLab.API.DTO.Management.Workout.WorkoutBlockSegmentStep;
+﻿using Riok.Mapperly.Abstractions;
+using PRLab.API.DTO.Management.Workout.WorkoutBlockSegmentStep;
 using PRLab.API.DTO.Management.Workout.WorkoutSegments;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.WorkoutValue;
@@ -6,7 +7,8 @@ using PRLab.Domain.Utilities;
 
 namespace PRLab.API.Mapper.Management.WorkoutMappers;
 
-public static class WorkoutBlockSegmentMapper
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target, AutoUserMappings = false)]
+public static partial class WorkoutBlockSegmentMapper
 {
     public static IReadOnlyCollection<WorkoutBlockSegmentGetDTO> ToGetDTOs(
         IReadOnlyCollection<WorkoutBlockSegment> segments)
@@ -42,25 +44,9 @@ public static class WorkoutBlockSegmentMapper
     {
         ArgumentNullException.ThrowIfNull(segment);
 
-        return new WorkoutBlockSegmentGetDTO(
-            segment.Id,
-            segment.Name,
-            segment.Sequence,
-            segment.WorkMode,
-            segment.Intent,
-            segment.ScoreType,
-            segment.TimeConstraint,
-            segment.IntervalPrescription,
-            segment.EstimatedSegmentDuration,
-            segment.RestAfterStep,
-            segment.RestAfterSegment,
-            segment.Steps
-                .OrderBy(step => step.Sequence)
-                .Select(step =>
-                    WorkoutBlockSegmentStepMapper.ToGetDTO(
-                        step,
-                        language))
-                .ToList());
+        return MapResponse(
+            segment,
+            WorkoutBlockSegmentStepMapper.ToGetDTOs(segment.Steps, language));
     }
 
     public static WorkoutBlockSegment ToEntity(
@@ -134,4 +120,8 @@ public static class WorkoutBlockSegmentMapper
                 nameof(steps));
         }
     }
+
+    private static partial WorkoutBlockSegmentGetDTO MapResponse(
+        WorkoutBlockSegment segment,
+        IReadOnlyCollection<WorkoutBlockSegmentStepGetDTO> steps);
 }

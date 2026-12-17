@@ -1,18 +1,20 @@
+using Riok.Mapperly.Abstractions;
+using PRLab.Domain.Model.Value;
 using PRLab.API.DTO.Management.Movement.Relation;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Identifier;
 
 namespace PRLab.API.Mapper.Management;
 
-public static class MovementExecutionPositionMapper
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target, AutoUserMappings = false)]
+public static partial class MovementExecutionPositionMapper
 {
-    public static MovementExecutionPositionGetDTO ToGetDTO(MovementExecutionPosition position) =>
-        new(position.Id, position.Name, position.PositionType, position.SupportsPause, position.SupportsIsometricHold);
+    public static partial MovementExecutionPositionGetDTO ToGetDTO(MovementExecutionPosition position);
 
     public static IReadOnlyList<MovementDefaultExecutionPositionGetDTO> ToDefaultPositionDTOs(Movement movement) =>
         movement.DefaultExecutionPositions
             .OrderBy(entry => entry.Intent)
-            .Select(entry => new MovementDefaultExecutionPositionGetDTO(entry.Intent, entry.PositionId))
+            .Select(MapDefaultPosition)
             .ToArray();
 
     public static MovementExecutionPosition Add(
@@ -38,4 +40,7 @@ public static class MovementExecutionPositionMapper
             payload.SupportsPause,
             payload.SupportsIsometricHold,
             user);
+
+    private static partial MovementDefaultExecutionPositionGetDTO MapDefaultPosition(
+        MovementDefaultExecutionPosition position);
 }

@@ -1,4 +1,6 @@
-﻿using PRLab.API.DTO.Management.Workout.WorkoutBlockSegmentStep;
+﻿using Riok.Mapperly.Abstractions;
+using PRLab.API.DTO.Management.Exercise;
+using PRLab.API.DTO.Management.Workout.WorkoutBlockSegmentStep;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.WorkoutValue;
@@ -6,7 +8,8 @@ using PRLab.Domain.Utilities;
 
 namespace PRLab.API.Mapper.Management.WorkoutMappers;
 
-public static class WorkoutBlockSegmentStepMapper
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target, AutoUserMappings = false)]
+public static partial class WorkoutBlockSegmentStepMapper
 {
     public static IReadOnlyCollection<WorkoutBlockSegmentStepGetDTO> ToGetDTOs(
         IReadOnlyCollection<WorkoutBlockSegmentStep> steps)
@@ -44,18 +47,11 @@ public static class WorkoutBlockSegmentStepMapper
 
         ValidateEntityState(step);
 
-        return new WorkoutBlockSegmentStepGetDTO(
-            step.Id,
-            step.StepKind,
-            step.Sequence,
-            step.Exercise is null
-                ? null
-                : ExerciseMapper.ToGetDTO(
-                    step.Exercise,
-                    language),
-            step.Prescription,
-            step.Rest,
-            step.Notes);
+        var exercise = step.Exercise is null
+            ? null
+            : ExerciseMapper.ToGetDTO(step.Exercise, language);
+
+        return MapResponse(step, exercise);
     }
 
     public static WorkoutBlockSegmentStep ToEntity(
@@ -275,4 +271,8 @@ public static class WorkoutBlockSegmentStepMapper
                     $"Step '{step.Id}' has unsupported kind '{step.StepKind}'.");
         }
     }
+
+    private static partial WorkoutBlockSegmentStepGetDTO MapResponse(
+        WorkoutBlockSegmentStep step,
+        ExerciseGetDTO? exercise);
 }

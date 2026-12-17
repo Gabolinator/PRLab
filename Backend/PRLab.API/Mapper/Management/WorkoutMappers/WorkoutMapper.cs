@@ -1,4 +1,9 @@
-﻿using PRLab.API.DTO.Management.Workout;
+﻿using Riok.Mapperly.Abstractions;
+using PRLab.API.DTO.Management.Description;
+using PRLab.API.DTO.Management.Workout.WorkoutBlock;
+using PRLab.Domain.Model.Value.Access;
+using PRLab.Domain.Model.Value.Provenance;
+using PRLab.API.DTO.Management.Workout;
 using PRLab.API.DTO.Management.Workout.WorkoutBlockAssignment;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Join;
@@ -6,7 +11,8 @@ using PRLab.Domain.Utilities;
 
 namespace PRLab.API.Mapper.Management.WorkoutMappers;
 
-public static class WorkoutMapper
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target, AutoUserMappings = false)]
+public static partial class WorkoutMapper
 {
     public static IReadOnlyCollection<WorkoutGetDTO> ToGetDTOs(
         IReadOnlyCollection<Workout> workouts)
@@ -40,37 +46,18 @@ public static class WorkoutMapper
     {
         ArgumentNullException.ThrowIfNull(workout);
 
-        return new WorkoutGetDTO(
-            workout.Id,
-            workout.Name,
-            DescriptionMapper.ToGetDTO(
-                workout.Description,
-                language),
-            workout.EstimatedDuration,
+        var blocks =
             workout.Blocks
                 .OrderBy(assignment => assignment.Sequence)
-                .Select(assignment =>
-                    new WorkoutBlockAssignmentGetDTO(
-                        assignment.Id,
-                        assignment.Sequence,
-                        WorkoutBlockMapper.ToGetDTO(
-                            assignment.WorkoutBlock,
-                            language)))
-                .ToList(),
-            workout.Visibility.Scope)
-        {
-            Provenance = workout.Provenance is { } provenance
-                ? new WorkoutImportProvenanceGetDTO(
-                    provenance.SourceType,
-                    provenance.SourceName,
-                    provenance.SourceIdentifier,
-                    provenance.SourceItemIdentifier,
-                    provenance.SourceItemDate,
-                    provenance.ImportProfile,
-                    provenance.ContentFingerprint,
-                    provenance.ImportedAt)
-                : null
-        };
+                .Select(assignment => MapAssignment(
+                    assignment,
+                    WorkoutBlockMapper.ToGetDTO(assignment.WorkoutBlock, language)))
+                .ToList();
+
+        return MapResponse(
+            workout,
+            DescriptionMapper.ToGetDTO(workout.Description, language),
+            blocks);
     }
 
     public static Workout ToEntity(
@@ -142,4 +129,16 @@ public static class WorkoutMapper
             }
         }
     }
+
+    [MapProperty(nameof(Workout.Visibility) + "." + nameof(VisibilityInfo.Scope), nameof(WorkoutGetDTO.Visibility))]
+    private static partial WorkoutGetDTO MapResponse(
+        Workout workout,
+        DescriptionGetDTO? description,
+        IReadOnlyList<WorkoutBlockAssignmentGetDTO> blocks);
+
+    private static partial WorkoutBlockAssignmentGetDTO MapAssignment(
+        WorkoutBlockAssignment assignment,
+        WorkoutBlockGetDTO block);
+
+    private static partial WorkoutImportProvenanceGetDTO MapProvenance(ImportProvenance provenance);
 }

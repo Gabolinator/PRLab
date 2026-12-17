@@ -1,20 +1,23 @@
-﻿using PRLab.API.DTO.Management.Equipment;
+﻿using Riok.Mapperly.Abstractions;
+using PRLab.API.DTO.Management.Equipment;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Update;
 
 namespace PRLab.API.Mapper.Management.UpdateMapper;
 
-public static class EquipmentUpdateMapper
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Both, AutoUserMappings = false)]
+[UseStaticMapper(typeof(DescriptionUpdateMapper))]
+public static partial class EquipmentUpdateMapper
 {
     public static EquipmentUpdate ToUpdate(EquipmentPutDTO payload, User? currentUser)
     {
         ArgumentNullException.ThrowIfNull(payload);
 
-        return new EquipmentUpdate
-        {
-            Name = payload.Name,
-            DescriptionUpdate = DescriptionUpdateMapper.ToUpdate(payload.Description),
-            UpdatedBy = currentUser,
-        };
+        return MapUpdate(payload, currentUser);
     }
+
+    // Equipment PUT has no field for changing supported configuration types.
+    [MapperIgnoreTarget(nameof(EquipmentUpdate.SupportedConfigurationTypes))]
+    [MapProperty(nameof(EquipmentPutDTO.Description), nameof(EquipmentUpdate.DescriptionUpdate))]
+    private static partial EquipmentUpdate MapUpdate(EquipmentPutDTO payload, User? updatedBy);
 }

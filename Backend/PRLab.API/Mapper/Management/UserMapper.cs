@@ -1,19 +1,18 @@
-﻿using PRLab.API.DTO.Management.User;
+﻿using Riok.Mapperly.Abstractions;
+using PRLab.Domain.Model.Value;
+using PRLab.API.DTO.Management.User;
 using PRLab.Domain.Model.Entity;
 
 namespace PRLab.API.Mapper.Management;
 
-public static class UserMapper
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target, AutoUserMappings = false)]
+public static partial class UserMapper
 {
     public static UserGetDTO ToGetDTO(User user)
     {
         ArgumentNullException.ThrowIfNull(user);
 
-        return new UserGetDTO(
-            user.Id,
-            user.Name,
-            user.Role,
-            user.Audit.CreatedAt);
+        return MapResponse(user);
     }
 
     public static IReadOnlyList<UserGetDTO> ToGetDTOs(
@@ -30,9 +29,7 @@ public static class UserMapper
     {
         ArgumentNullException.ThrowIfNull(user);
 
-        return new UserSummaryDTO(
-            user.Id,
-            user.Name);
+        return MapSummary(user);
     }
 
     public static User ToEntity(UserPostDTO payload)
@@ -43,4 +40,9 @@ public static class UserMapper
             payload.Name,
             payload.Role);
     }
+
+    [MapProperty(nameof(User.Audit) + "." + nameof(AuditInfo.CreatedAt), nameof(UserGetDTO.CreatedAtUtc))]
+    private static partial UserGetDTO MapResponse(User user);
+
+    private static partial UserSummaryDTO MapSummary(User user);
 }

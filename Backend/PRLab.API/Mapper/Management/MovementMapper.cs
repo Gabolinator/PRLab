@@ -1,3 +1,9 @@
+using PRLab.API.DTO.Shared.MovementCategory;
+using Riok.Mapperly.Abstractions;
+using PRLab.API.DTO.Management.Description;
+using PRLab.API.DTO.Shared.Muscle;
+using PRLab.Domain.Model.Value.Access;
+using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.API.DTO.Shared.Movement;
 using PRLab.API.DTO.Management.Movement;
 using PRLab.API.DTO.Management.Movement.Relation;
@@ -13,7 +19,8 @@ using PRLab.Domain.Utilities;
 
 namespace PRLab.API.Mapper.Management;
 
-public static class MovementMapper
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target, AutoUserMappings = false)]
+public static partial class MovementMapper
 {
     public static MovementGetDTO ToGetDTO(Movement movement)
     {
@@ -34,55 +41,16 @@ public static class MovementMapper
                 .Select(relation => relation.Alias.Value)
                 .ToArray();
 
-        return new MovementGetDTO(
-            movement.Id,
-            movement.Name,
+        var category = movement.MovementCategory is null
+            ? null
+            : MovementCategoryMapper.ToSummaryDTO(movement.MovementCategory);
+
+        return MapResponse(
+            movement,
             DescriptionMapper.ToGetDTO(movement.Description, language),
-            movement.MovementCategory is null
-                ? null
-                : MovementCategoryMapper.ToSummaryDTO(movement.MovementCategory),
-            movement.DefaultWorkTargetType,
-            movement.AllowedWorkTargets
-                .Select(allowedWorkTarget => allowedWorkTarget.TargetType)
-                .OrderBy(targetType => targetType)
-                .ToList(),
-            ToEquipmentRequirementGetDTOs(movement.EquipmentRequirements),
-            movement.Muscles
-                .Where(movementMuscle =>
-                    movementMuscle.Role == MuscleRole.Primary
-                    && movementMuscle.Muscle is not null)
-                .Select(movementMuscle =>
-                    MuscleMapper.ToSummaryDTO(movementMuscle.Muscle))
-                .ToList(),
-            movement.Muscles
-                .Where(movementMuscle =>
-                    movementMuscle.Role == MuscleRole.Secondary
-                    && movementMuscle.Muscle is not null)
-                .Select(movementMuscle =>
-                    MuscleMapper.ToSummaryDTO(movementMuscle.Muscle))
-                .ToList(),
-            movement.PrimaryPattern,
-            movement.Patterns
-                .Select(pattern => pattern.Pattern)
-                .OrderBy(pattern => pattern)
-                .ToList(),
-            movement.Laterality,
-            movement.VariantOf is null
-                ? null
-                : ToSummaryDTO(movement.VariantOf),
-            movement.Visibility.Scope)
-        {
-            Aliases = aliases,
-            Technique = movement.Technique,
-            ExecutionPositions = movement.ExecutionPositions
-                .OrderBy(position => position.NameKey, StringComparer.Ordinal)
-                .Select(MovementExecutionPositionMapper.ToGetDTO)
-                .ToArray(),
-            DefaultPausePositionId = movement.DefaultPausePositionId,
-            DefaultExecutionPositions = MovementExecutionPositionMapper.ToDefaultPositionDTOs(movement),
-            SupportsPause = movement.SupportsPause,
-            SupportsIsometricHold = movement.SupportsIsometricHold
-        };
+            category,
+            aliases,
+            MovementExecutionPositionMapper.ToDefaultPositionDTOs(movement));
     }
 
     public static IReadOnlyCollection<MovementGetDTO> ToGetDTOs(
@@ -104,14 +72,12 @@ public static class MovementMapper
             .ToList();
     }
 
+    [UserMapping]
     public static MovementSummaryDTO ToSummaryDTO(Movement movement)
     {
         ArgumentNullException.ThrowIfNull(movement);
 
-        return new MovementSummaryDTO(
-            movement.Id,
-            movement.Name,
-            movement.Technique);
+        return MapSummary(movement);
     }
 
     public static Movement ToEntity(
@@ -292,4 +258,53 @@ public static class MovementMapper
             movement.AutoResolvePrimaryPattern(currentUser);
         }
     }
+
+    [MapProperty(nameof(Movement.Visibility) + "." + nameof(VisibilityInfo.Scope), nameof(MovementGetDTO.Visibility))]
+    [MapProperty(nameof(Movement.AllowedWorkTargets), nameof(MovementGetDTO.AllowedWorkTargetTypes), Use = nameof(MapAllowedWorkTargetTypes))]
+    [MapProperty(nameof(Movement.EquipmentRequirements), nameof(MovementGetDTO.EquipmentRequirements), Use = nameof(ToEquipmentRequirementGetDTOs))]
+    [MapPropertyFromSource(nameof(MovementGetDTO.PrimaryMuscles), Use = nameof(MapPrimaryMuscles))]
+    [MapPropertyFromSource(nameof(MovementGetDTO.SecondaryMuscles), Use = nameof(MapSecondaryMuscles))]
+    [MapPropertyFromSource(nameof(MovementGetDTO.Patterns), Use = nameof(MapPatterns))]
+    [MapProperty(nameof(Movement.VariantOf), nameof(MovementGetDTO.VariantOfMovement))]
+    [MapPropertyFromSource(nameof(MovementGetDTO.ExecutionPositions), Use = nameof(MapExecutionPositions))]
+    private static partial MovementGetDTO MapResponse(
+        Movement movement,
+        DescriptionGetDTO? description,
+        MovementCategorySummaryDTO? category,
+        IReadOnlyList<string> aliases,
+        IReadOnlyList<MovementDefaultExecutionPositionGetDTO> defaultExecutionPositions);
+
+    [UserMapping(Default = false)]
+    private static partial MovementSummaryDTO MapSummary(Movement movement);
+
+    private static IReadOnlyList<WorkTargetType> MapAllowedWorkTargetTypes(
+        IReadOnlyCollection<MovementAllowedWorkTarget> targets) =>
+        targets
+            .Select(target => target.TargetType)
+            .OrderBy(targetType => targetType)
+            .ToList();
+
+    private static IReadOnlyList<MuscleSummaryDTO> MapPrimaryMuscles(Movement movement) =>
+        MapMuscles(movement, MuscleRole.Primary);
+
+    private static IReadOnlyList<MuscleSummaryDTO> MapSecondaryMuscles(Movement movement) =>
+        MapMuscles(movement, MuscleRole.Secondary);
+
+    private static IReadOnlyList<MuscleSummaryDTO> MapMuscles(Movement movement, MuscleRole role) =>
+        movement.Muscles
+            .Where(muscle => muscle.Role == role && muscle.Muscle is not null)
+            .Select(muscle => MuscleMapper.ToSummaryDTO(muscle.Muscle))
+            .ToList();
+
+    private static IReadOnlyList<MovementPattern> MapPatterns(Movement movement) =>
+        movement.Patterns
+            .Select(pattern => pattern.Pattern)
+            .OrderBy(pattern => pattern)
+            .ToList();
+
+    private static IReadOnlyList<MovementExecutionPositionGetDTO> MapExecutionPositions(Movement movement) =>
+        movement.ExecutionPositions
+            .OrderBy(position => position.NameKey, StringComparer.Ordinal)
+            .Select(MovementExecutionPositionMapper.ToGetDTO)
+            .ToArray();
 }

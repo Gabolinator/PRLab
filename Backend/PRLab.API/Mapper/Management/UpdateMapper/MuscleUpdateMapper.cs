@@ -1,10 +1,12 @@
-﻿using PRLab.API.DTO.Management.Muscle;
+﻿using Riok.Mapperly.Abstractions;
+using PRLab.API.DTO.Management.Muscle;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Update;
 
 namespace PRLab.API.Mapper.Management.UpdateMapper;
 
-public static class MuscleUpdateMapper
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Both, AutoUserMappings = false)]
+public static partial class MuscleUpdateMapper
 {
     public static MuscleUpdate ToUpdate(
         MusclePutDTO payload,
@@ -12,14 +14,17 @@ public static class MuscleUpdateMapper
     {
         ArgumentNullException.ThrowIfNull(payload);
 
-        return new MuscleUpdate
-        {
-            Name = payload.Name,
-            LatinName = payload.LatinName,
-            LatinNameWasProvided = true,
-            BodySection = payload.BodySection,
-            DescriptionUpdate = DescriptionUpdateMapper.ToUpdate(payload.Description),
-            UpdatedBy = currentUser,
-        };
+        // Preserve the existing validation when a description is omitted.
+        return MapUpdate(
+            payload,
+            DescriptionUpdateMapper.ToUpdate(payload.Description!),
+            currentUser);
     }
+
+    [MapperIgnoreSource(nameof(MusclePutDTO.Description))]
+    [MapValue(nameof(MuscleUpdate.LatinNameWasProvided), true)]
+    private static partial MuscleUpdate MapUpdate(
+        MusclePutDTO payload,
+        DescriptionUpdate descriptionUpdate,
+        User? updatedBy);
 }

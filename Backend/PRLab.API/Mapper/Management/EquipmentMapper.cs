@@ -1,10 +1,14 @@
-﻿using PRLab.API.DTO.Management.Equipment;
+﻿using Riok.Mapperly.Abstractions;
+using PRLab.API.DTO.Management.Description;
+using PRLab.Domain.Model.Value.Access;
+using PRLab.API.DTO.Management.Equipment;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Utilities;
 
 namespace PRLab.API.Mapper.Management;
 
-public static class EquipmentMapper
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target, AutoUserMappings = false)]
+public static partial class EquipmentMapper
 {
     public static EquipmentGetDTO ToGetDTO(Equipment equipment)
     {
@@ -26,14 +30,10 @@ public static class EquipmentMapper
                 .Select(relation => relation.Alias.Value)
                 .ToArray();
 
-        return new EquipmentGetDTO(
-            equipment.Id,
-            equipment.Name,
+        return MapResponse(
+            equipment,
             DescriptionMapper.ToGetDTO(equipment.Description, language),
-            equipment.Visibility.Scope)
-        {
-            Aliases = aliases
-        };
+            aliases);
     }
 
     public static IReadOnlyCollection<EquipmentGetDTO> ToGetDTOs(
@@ -74,4 +74,10 @@ public static class EquipmentMapper
             payload.VisibilityScope
         );
     }
+
+    [MapProperty(nameof(Equipment.Visibility) + "." + nameof(VisibilityInfo.Scope), nameof(EquipmentGetDTO.Visibility))]
+    private static partial EquipmentGetDTO MapResponse(
+        Equipment equipment,
+        DescriptionGetDTO? descriptor,
+        IReadOnlyList<string> aliases);
 }

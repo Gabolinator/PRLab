@@ -1,25 +1,16 @@
-﻿using PRLab.API.DTO.Management.User;
+﻿using Riok.Mapperly.Abstractions;
+using PRLab.API.DTO.Management.User;
 using PRLab.Domain.Model.Value.Update;
 
 namespace PRLab.API.Mapper.Management.UpdateMapper;
 
-public static class UserUpdateMapper
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Both, AutoUserMappings = false)]
+public static partial class UserUpdateMapper
 {
-    public static UserUpdate ToUpdate(UserPutDTO payload)
-    {
-       return new UserUpdate
-       {
-         Name = payload.Name,
-         Role = payload.Role
-       };
-    }
-    
-    public static UserUpdate ToUpdate(CurrentUserPutDTO payload)
-    {
-        return new UserUpdate
-        {
-            Name = payload.Name,
-            Role = null,
-        };
-    }
+    public static partial UserUpdate ToUpdate(UserPutDTO payload);
+
+    // A self-service request cannot set the user's role.
+    [MapperIgnoreTarget(nameof(UserUpdate.Role))]
+    public static partial UserUpdate ToUpdate(CurrentUserPutDTO payload);
+
 }

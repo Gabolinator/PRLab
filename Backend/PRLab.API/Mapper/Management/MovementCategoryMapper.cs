@@ -1,12 +1,15 @@
-﻿using PRLab.API.DTO.Shared.MovementCategory;
+﻿using Riok.Mapperly.Abstractions;
+using PRLab.API.DTO.Management.Description;
+using PRLab.Domain.Model.Value.Access;
+using PRLab.API.DTO.Shared.MovementCategory;
 using PRLab.API.DTO.Management.MovementCategory;
-using PRLab.API.DTO.Management.Muscle;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Utilities;
 
 namespace PRLab.API.Mapper.Management;
 
-public static class MovementCategoryMapper
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target, AutoUserMappings = false)]
+public static partial class MovementCategoryMapper
 {
     public static MovementCategoryGetDTO ToGetDTO(
         MovementCategory movementCategory)
@@ -22,12 +25,9 @@ public static class MovementCategoryMapper
     {
         ArgumentNullException.ThrowIfNull(movementCategory);
 
-        return new MovementCategoryGetDTO(
-            movementCategory.Id,
-            movementCategory.Name,
-            DescriptionMapper.ToGetDTO(movementCategory.Description, language),
-            movementCategory.BaseMovementCategory,
-            movementCategory.Visibility.Scope);
+        return MapResponse(
+            movementCategory,
+            DescriptionMapper.ToGetDTO(movementCategory.Description, language));
     }
 
     public static IReadOnlyCollection<MovementCategoryGetDTO> ToGetDTOs(
@@ -68,6 +68,11 @@ public static class MovementCategoryMapper
             payload.Visibility);
     }
     
-    public static MovementCategorySummaryDTO? ToSummaryDTO(MovementCategory category) =>
-        new(category.Id, category.Name);
+    public static partial MovementCategorySummaryDTO? ToSummaryDTO(MovementCategory category);
+
+    [MapProperty(nameof(MovementCategory.Visibility) + "." + nameof(VisibilityInfo.Scope), nameof(MovementCategoryGetDTO.Visibility))]
+    [MapProperty(nameof(MovementCategory.BaseMovementCategory), nameof(MovementCategoryGetDTO.BaseCategory))]
+    private static partial MovementCategoryGetDTO MapResponse(
+        MovementCategory category,
+        DescriptionGetDTO? description);
 }
