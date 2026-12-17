@@ -5,6 +5,7 @@
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <RootNamespace>PRLab.API</RootNamespace>
+        <GenerateApiClient Condition="'$(GenerateApiClient)' == ''">true</GenerateApiClient>
     </PropertyGroup>
 
     <ItemGroup>
@@ -23,5 +24,11 @@
       <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.7" />
       <PackageReference Include="System.Text.Encoding.CodePages" Version="9.0.23" />
     </ItemGroup>
+
+    <Target Name="GeneratePRLabApiClient"
+            AfterTargets="Build"
+            Condition="'$(GenerateApiClient)' == 'true' and '$(DesignTimeBuild)' != 'true'">
+        <Exec Command="pwsh -NoProfile -NonInteractive -File &quot;$(MSBuildProjectDirectory)/../../Scripts/Generate-ApiClients.ps1&quot; -ApiAssembly &quot;$(TargetPath)&quot;" />
+    </Target>
 
 </Project>

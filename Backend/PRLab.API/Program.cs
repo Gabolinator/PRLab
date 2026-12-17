@@ -2,6 +2,11 @@ using PRLab.API.Modularity;
 using PRLab.Common.Logging;
 using PRLab.Common.Utilities;
 
+if (await OpenApiExport.TryRunAsync(args))
+{
+    return;
+}
+
 var logger = new PRLabLogger("API");
 logger.ToggleDecoration(false);
 var clock = new Clock();

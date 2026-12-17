@@ -1,0 +1,35 @@
+{
+  "runtime": "Net90",
+  "documentGenerator": {
+    "fromDocument": {
+      "url": "$(Input)"
+    }
+  },
+  "codeGenerators": {
+    "openApiToCSharpClient": {
+      "generateClientClasses": true,
+      "generateClientInterfaces": true,
+      "generateDtoTypes": true,
+      "injectHttpClient": true,
+      "disposeHttpClient": false,
+      "useBaseUrl": false,
+      "generateBaseUrlProperty": false,
+      "generateExceptionClasses": true,
+      "generateOptionalParameters": true,
+      "generateNullableReferenceTypes": true,
+      "generateOptionalPropertiesAsNullable": false,
+      "operationGenerationMode": "MultipleClientsFromOperationId",
+      "className": "{controller}Client",
+      "jsonLibrary": "SystemTextJson",
+      "dateType": "System.DateOnly",
+      "dateTimeType": "System.DateTimeOffset",
+      "timeSpanType": "System.TimeSpan",
+      "generateDefaultValues": false,
+      "output": "$(Output)",
+      "newLineBehavior": "LF",
+      "clientBaseClass": "PRLab.ApiClient.PRLabClientBase",
+      "generateUpdateJsonSerializerSettingsMethod": false,
+      "namespace": "PRLab.ApiClient.Management"
+    }
+  }
+}

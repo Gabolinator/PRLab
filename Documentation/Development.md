@@ -12,6 +12,8 @@ The existing Development profile exposes Swagger at [https://localhost:7024/swag
 
 See the [API route guide](API.md) for the management URLs and consumer Equipment contract.
 
+API builds also regenerate the shared clients. The [API client guide](ApiClient.md) covers the opt-out property, manual regeneration, and dependency injection.
+
 ## PRTool
 
 Run PRTool without arguments to display usage. Import without the persist option to preview an import. Preview still reads the database for catalogs. Imports with `--persist` also check for duplicates before saving. Relative workout input paths and explicit export output paths are relative to the shell's working directory.

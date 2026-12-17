@@ -5,6 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
+    <!-- For direct project builds, resolve the API reference before compiling its generated client. -->
+    <BuildInParallel>false</BuildInParallel>
   </PropertyGroup>
 
   <ItemGroup>
@@ -30,6 +32,7 @@
     <ProjectReference Include="..\..\PRLab.Application\PRLab.Application.csproj" />
     <ProjectReference Include="..\..\PRLab.Domain\PRLab.Domain.csproj" />
     <ProjectReference Include="..\..\PRLab.Infrastructure\PRLab.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\Shared\PRLab.ApiClient\PRLab.ApiClient.csproj" />
   </ItemGroup>
 
   <ItemGroup>

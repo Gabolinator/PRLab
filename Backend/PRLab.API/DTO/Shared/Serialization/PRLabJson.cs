@@ -14,6 +14,7 @@ public static class PRLabJson
         options.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
         options.Converters.Add(new UtcTimestampConverter());
         options.Converters.Add(new DurationConverter());
+        options.Converters.Add(new EstimatedDurationJsonConverter());
         options.Converters.Add(new TargetIntensityJsonConverter());
 
         // Prescription value objects retain their domain factories and use UUIDs on the wire.

@@ -37,6 +37,7 @@ public static class DIExtensions
                 options.CustomOperationIds(GetOperationId);
                 options.TagActionsBy(action => [GetClientGroup(action)]);
                 options.SupportNonNullableReferenceTypes();
+                options.UseAllOfToExtendReferenceSchemas();
                 options.MapType<TimeSpan>(() => new OpenApiSchema { Type = JsonSchemaType.String, Format = "duration" });
                 options.MapType<EquipmentId>(UuidSchema);
                 options.MapType<ExerciseId>(UuidSchema);

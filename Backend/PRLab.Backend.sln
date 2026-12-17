@@ -12,6 +12,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PRLab.Tests", "Tests\PRLab.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PRLab.Common", "..\Shared\PRLab.Common\PRLab.Common.csproj", "{18CEB6F1-8D49-4D69-893D-D900CDE761BC}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PRLab.ApiClient", "..\Shared\PRLab.ApiClient\PRLab.ApiClient.csproj", "{E13B76CF-02DD-4553-B234-55AD2902B470}"
+	ProjectSection(ProjectDependencies) = postProject
+		{D449F91A-52CB-4CF3-AE81-9B74F86A00AA} = {D449F91A-52CB-4CF3-AE81-9B74F86A00AA}
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -42,6 +47,10 @@ Global
 		{18CEB6F1-8D49-4D69-893D-D900CDE761BC}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{18CEB6F1-8D49-4D69-893D-D900CDE761BC}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{18CEB6F1-8D49-4D69-893D-D900CDE761BC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E13B76CF-02DD-4553-B234-55AD2902B470}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E13B76CF-02DD-4553-B234-55AD2902B470}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E13B76CF-02DD-4553-B234-55AD2902B470}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E13B76CF-02DD-4553-B234-55AD2902B470}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
