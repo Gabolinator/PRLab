@@ -18,3 +18,5 @@ public sealed record CreateEquipmentCommand(
 public sealed record UpdateEquipmentCommand(
     EquipmentId EquipmentId,
     EquipmentUpdate Update) : IRequest<Result<EquipmentEntity>>;
+
+public sealed record DeleteEquipmentCommand(EquipmentId EquipmentId) : IRequest<Result<bool>>;

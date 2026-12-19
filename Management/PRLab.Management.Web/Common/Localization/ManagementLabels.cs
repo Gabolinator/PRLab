@@ -61,5 +61,13 @@ public static class ManagementLabels
         public const string Conflict = "The request conflicts with existing data. Review your changes and try again.";
         public const string TooManyRequests = "Too many requests. Wait a moment and try again.";
         public const string OperationFailed = "Unable to complete the operation. Try again.";
+        public const string EquipmentVisibilityUpdated = "Equipment visibility updated.";
+        public const string ConfirmUpdateTitle = "Confirm update";
+        public const string ConfirmUpdateMessage = "Save changes to {0}?";
+        public const string ConfirmDeleteTitle = "Confirm deletion";
+        public const string ConfirmDeleteMessage = "Delete equipment '{0}'?";
+        public const string EquipmentDeleted = "Equipment deleted.";
+        public const string EquipmentDeleteFailed = "Unable to delete equipment. Try again.";
+        public const string EquipmentDeleteConflict = "Equipment is referenced by other entities and cannot be deleted.";
     }
 }

@@ -96,7 +96,8 @@ public sealed class EquipmentApiTests
                     .Select(method => $"{method} /{endpoint.RoutePattern.RawText}"))
                 .ToArray();
         Assert.Equal(routes.Length, routes.Distinct(StringComparer.OrdinalIgnoreCase).Count());
-        Assert.Equal(58, routes.Count(route => route.Contains(" /api/management/", StringComparison.Ordinal)));
+        Assert.Equal(60, routes.Count(route => route.Contains(" /api/management/", StringComparison.Ordinal)));
+        Assert.Contains("PUT /api/management/visibility/{entityType}/{id}", routes);
         Assert.Contains("GET /api/management/users/me", routes);
         Assert.Contains("GET /api/management/users/{id:guid}", routes);
         Assert.Contains("POST /api/management/equipment", routes);
@@ -116,6 +117,7 @@ public sealed class EquipmentApiTests
         AssertResponseType(descriptions, "PUT", "api/management/equipment/{id}", StatusCodes.Status200OK, typeof(EquipmentGetDTO));
         AssertStatusCodes(descriptions, "POST", "api/management/equipment", 201, 400, 401, 409, 500);
         AssertStatusCodes(descriptions, "PUT", "api/management/equipment/{id}", 200, 400, 404, 409, 500);
+        AssertStatusCodes(descriptions, "PUT", "api/management/visibility/{entityType}/{id}", 204, 400, 401, 403, 404, 500);
         AssertStatusCodes(descriptions, "POST", "api/management/muscles", 201, 400, 409, 500);
         AssertStatusCodes(descriptions, "DELETE", "api/management/movements/{id}/execution-positions/{positionId}",
             204, 400, 401, 403, 404, 409, 500);

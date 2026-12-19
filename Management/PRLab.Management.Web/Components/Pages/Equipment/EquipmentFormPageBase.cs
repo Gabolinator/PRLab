@@ -2,8 +2,10 @@ using Fluxor;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using MudBlazor;
+using PRLab.ApiClient.Management;
 using PRLab.Management.Web.Common.Localization;
 using PRLab.Management.Web.Common.Navigation;
+using PRLab.Management.Web.Components.Common;
 using PRLab.Management.Web.Models.Forms;
 using PRLab.Management.Web.Models.Forms.Equipment;
 using PRLab.Management.Web.Store.Common;
@@ -16,6 +18,7 @@ public abstract class EquipmentFormPageBase : ComponentBase, IDisposable
     private EquipmentFormModel? originalModel;
     private ValidationMessageStore? serverMessages;
     private bool disposed;
+    private bool isConfirming;
 
     [Inject]
     protected IState<EquipmentState> EquipmentState { get; set; } = default!;
@@ -57,6 +60,15 @@ public abstract class EquipmentFormPageBase : ComponentBase, IDisposable
         ResetForm();
     }
 
+    protected void UpdateReadOnlyVisibility(VisibilityScope visibility)
+    {
+        if (Mode == EntityFormMode.Edit && originalModel is not null && FormModel is not null)
+        {
+            originalModel.Visibility = visibility;
+            FormModel.Visibility = visibility;
+        }
+    }
+
     protected void ClearForm()
     {
         SubmissionLoadingState = LoadingState.Initial();
@@ -82,17 +94,32 @@ public abstract class EquipmentFormPageBase : ComponentBase, IDisposable
         SubmissionLoadingState = LoadingState.Initial();
     }
 
-    protected Task SubmitAsync(EditContext context)
+    protected async Task SubmitAsync(EditContext context)
     {
-        if (IsSubmitting || FormModel is null || context != FormEditContext)
+        if (IsSubmitting || isConfirming || FormModel is null || context != FormEditContext)
         {
-            return Task.CompletedTask;
+            return;
+        }
+
+        if (Mode == EntityFormMode.Edit)
+        {
+            isConfirming = true;
+            try
+            {
+                if (!await PRLabConfirmationDialog.ShowAsync(DialogService, ManagementLabels.Messages.ConfirmUpdateTitle,
+                        string.Format(ManagementLabels.Messages.ConfirmUpdateMessage, FormModel.Name), ManagementLabels.Actions.SaveChanges) ||
+                    disposed || context != FormEditContext || IsSubmitting)
+                    return;
+            }
+            finally
+            {
+                isConfirming = false;
+            }
         }
 
         var requestId = Guid.NewGuid();
         SubmissionLoadingState = LoadingState.Loading(requestId);
         DispatchSubmission(requestId, FormModel);
-        return Task.CompletedTask;
     }
 
     protected async Task CancelAsync()

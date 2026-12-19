@@ -2,8 +2,10 @@ using FluentAssertions;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using PRLab.Application.Features.Equipment;
+using PRLab.Application.Features.Visibility;
 using PRLab.Application.Interface.DB.Repositories.Entity;
 using PRLab.Application.Results;
+using PRLab.Application.Services.Visibility;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.System;
@@ -239,8 +241,101 @@ public sealed class EquipmentRequestHandlerTests
         repository.CreateCount.Should().Be(0);
     }
 
+    [Fact]
+    public async Task ChangeVisibility_WhenAuthorized_ShouldPersistOnlyMeaningfulChangesAndPropagateCancellation()
+    {
+        var owner = User.New("Owner");
+        var equipment = EquipmentEntity.NewUserCreated("Barbell", "Description", owner);
+        equipment.AddAlias("BB");
+        var repository = new RepositoryProbe(equipment);
+        var currentUser = new CurrentUserProbe(owner);
+        var handler = new ChangeEntityVisibilityCommandHandler(new EntityVisibilityService(repository, null!, null!, null!, null!, currentUser));
+        var command = new ChangeEntityVisibilityCommand(EntityType.Equipment, equipment.Id.Value, VisibilityScope.Public);
+        using var cancellation = new CancellationTokenSource();
+        var originalOwnership = equipment.Ownership;
+        var originalAudit = equipment.Audit;
+
+        var result = await handler.Handle(command, cancellation.Token);
+        result.Success.Should().BeTrue();
+        result.Value.Should().BeTrue();
+        equipment.Visibility.Scope.Should().Be(VisibilityScope.Public);
+        equipment.Ownership.Should().Be(originalOwnership);
+        equipment.Audit.CreatedBy.Should().Be(originalAudit.CreatedBy);
+        equipment.Audit.UpdatedBy.Should().Be(owner.Id);
+        equipment.Audit.UpdatedAt.Should().NotBeNull();
+        equipment.Name.Should().Be("Barbell");
+        equipment.Aliases.Select(relation => relation.Alias.Value).Should().Equal("BB");
+        var updatedAudit = equipment.Audit;
+
+        var repeated = await handler.Handle(command, cancellation.Token);
+        repeated.Success.Should().BeTrue();
+        repeated.Value.Should().BeFalse();
+        equipment.Audit.Should().Be(updatedAudit);
+        repository.UpdateCount.Should().Be(1);
+        repository.Tokens.Should().OnlyContain(token => token == cancellation.Token);
+        currentUser.Tokens.Should().OnlyContain(token => token == cancellation.Token);
+    }
+
+    [Fact]
+    public async Task ChangeVisibility_WhenForbiddenOrInvalid_ShouldNotMutateOrPersist()
+    {
+        var owner = User.New("Owner");
+        var equipment = EquipmentEntity.NewUserCreated("Barbell", "Description", owner);
+        var builtIn = EquipmentEntity.NewBuiltIn("Built-in", "Description");
+        var repository = new RepositoryProbe(equipment, builtIn);
+        var otherUser = new CurrentUserProbe(User.New("Other"));
+        var handler = new ChangeEntityVisibilityCommandHandler(new EntityVisibilityService(repository, null!, null!, null!, null!, otherUser));
+        var command = new ChangeEntityVisibilityCommand(EntityType.Equipment, equipment.Id.Value, VisibilityScope.Public);
+        (await handler.Handle(command, default)).Error!.Kind.Should().Be(ApplicationErrorKind.NotFound);
+        (await handler.Handle(command with { EntityId = builtIn.Id.Value }, default)).Error!.Kind.Should().Be(ApplicationErrorKind.Forbidden);
+        (await handler.Handle(command with { EntityType = EntityType.User }, default)).Error!.Kind.Should().Be(ApplicationErrorKind.Validation);
+        (await handler.Handle(command with { VisibilityScope = (VisibilityScope)999 }, default)).Error!.Kind.Should().Be(ApplicationErrorKind.Validation);
+
+        var adminHandler = new ChangeEntityVisibilityCommandHandler(new EntityVisibilityService(repository, null!, null!, null!, null!, new CurrentUserProbe(User.Admin())));
+        var invalid = await adminHandler.Handle(command with { EntityId = builtIn.Id.Value, VisibilityScope = VisibilityScope.Private }, default);
+        invalid.Error!.ValidationErrors.Should().ContainKey("visibilityScope");
+        var anonymousHandler = new ChangeEntityVisibilityCommandHandler(new EntityVisibilityService(repository, null!, null!, null!, null!, new CurrentUserProbe(null)));
+        (await anonymousHandler.Handle(command, default)).Error!.Kind.Should().Be(ApplicationErrorKind.Unauthorized);
+        repository.UpdateCount.Should().Be(0);
+        equipment.Visibility.Scope.Should().Be(VisibilityScope.Private);
+        builtIn.Visibility.Scope.Should().Be(VisibilityScope.Public);
+    }
+
+    [Fact]
+    public async Task DeleteEquipment_WhenAuthorizedAndUnreferenced_ShouldSoftDelete()
+    {
+        var owner = User.New("Owner");
+        var equipment = EquipmentEntity.NewUserCreated("Barbell", "Description", owner);
+        var repository = new RepositoryProbe(equipment);
+        using var services = EquipmentTestServices.Create(repository, new CurrentUserProbe(owner));
+        var sender = services.GetRequiredService<ISender>();
+        repository.HasDependencies = true;
+        (await sender.Send(new DeleteEquipmentCommand(equipment.Id))).Error!.Kind.Should().Be(ApplicationErrorKind.Conflict);
+        equipment.Audit.IsDeleted.Should().BeFalse();
+        repository.UpdateCount.Should().Be(0);
+        repository.HasDependencies = false;
+        (await sender.Send(new DeleteEquipmentCommand(equipment.Id))).Success.Should().BeTrue();
+        equipment.Audit.IsDeleted.Should().BeTrue();
+        equipment.Audit.DeletedBy.Should().Be(owner.Id);
+        repository.UpdateCount.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task DeleteEquipment_WhenUnauthorized_ShouldPreserveEquipment()
+    {
+        var equipment = EquipmentEntity.NewBuiltIn("Barbell", "Description");
+        var repository = new RepositoryProbe(equipment);
+        using var services = EquipmentTestServices.Create(repository, new CurrentUserProbe(User.New("Other")));
+        var result = await services.GetRequiredService<ISender>().Send(new DeleteEquipmentCommand(equipment.Id));
+        result.Error!.Kind.Should().Be(ApplicationErrorKind.Forbidden);
+        equipment.Audit.IsDeleted.Should().BeFalse();
+        repository.UpdateCount.Should().Be(0);
+    }
+
     private sealed class RepositoryProbe(params EquipmentEntity[] equipments) : IEquipmentRepository
     {
+        public bool HasDependencies { get; set; }
+        public Task<bool> HasDependenciesAsync(EquipmentId id, CancellationToken ct) => Task.FromResult(HasDependencies);
         public List<EquipmentEntity> Entries { get; } = [..equipments];
         public List<CancellationToken> Tokens { get; } = [];
         public int CreateCount { get; private set; }

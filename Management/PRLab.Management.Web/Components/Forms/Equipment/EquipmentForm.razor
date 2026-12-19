@@ -11,13 +11,8 @@
                   Immediate="true" Disabled="LoadingState.IsLoading" Required="true" Variant="Variant.Outlined" />
     <MudTextField T="string" Label="@ManagementLabels.Columns.Description" @bind-Value="Model.Description" For="@(() => Model.Description)"
                   Immediate="true" Disabled="LoadingState.IsLoading" Required="Model.RequiresDescription" Lines="5" Variant="Variant.Outlined" />
-    <MudSelect T="VisibilityScope?" Label="@ManagementLabels.Columns.Visibility" @bind-Value="Model.Visibility" For="@(() => Model.Visibility)"
-               Disabled="@(LoadingState.IsLoading || Mode == EntityFormMode.Edit)" Clearable="@(Mode == EntityFormMode.Create)" Variant="Variant.Outlined">
-        @foreach (var visibility in Enum.GetValues<VisibilityScope>())
-        {
-            <MudSelectItem T="VisibilityScope?" Value="@((VisibilityScope?)visibility)">@visibility</MudSelectItem>
-        }
-    </MudSelect>
+    <PRLabVisibilitySelector @bind-Value="Model.Visibility" For="@(() => Model.Visibility)"
+                             Disabled="@(LoadingState.IsLoading || Mode == EntityFormMode.Edit)" Clearable="@(Mode == EntityFormMode.Create)" />
     <MudStack Spacing="1">
         <MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.Aliases</MudText>
         <MudStack Row="true" AlignItems="AlignItems.Center">

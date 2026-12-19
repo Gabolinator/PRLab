@@ -37,6 +37,20 @@ Aliases are trimmed, limited to 256 characters, and compared by the domain's nor
 
 Equipment GET responses expose the current aliases. The existing shared alias table and owner links support additions and removals, including clearing the collection. Removing an alias detaches its Equipment relation, preserving any shared references.
 
+### Equipment deletion
+
+`DELETE /api/management/equipment/{id}` performs an audited soft deletion through the Equipment MediatR command. A successful deletion returns 204 and removes the equipment from subsequent active list and detail queries. The current owner or an administrator must authorize the operation. Equipment referenced by movements, exercise configurations or workout overrides returns 409. Invalid identifiers return 400, a missing current user returns 401, and inaccessible or missing equipment returns 404. Public equipment the caller cannot manage returns 403.
+
+### Entity visibility
+
+`PUT /api/management/visibility/{entityType}/{id}` sets the visibility of a supported entity. For example, send `{"visibilityScope":"Public"}` to `/api/management/visibility/equipment/{id}`. The required body accepts the existing `Private`, `Public` and `Shared` enum names. The supported entity types are Equipment, Movement, MovementCategory, Exercise and Workout.
+
+The endpoint returns `204 No Content` for both a change and an idempotent request. Actual changes update the audit information. Ownership and other entity properties are preserved. Initial visibility remains part of creation requests. Subsequent visibility changes use this endpoint independently of ordinary updates.
+
+The server resolves the authenticated or development user and applies the existing owner or administrator management rule and the aggregate's visibility policy. Built-in data must remain public. Missing or inaccessible entities return 404, publicly visible entities that the caller cannot manage return 403, and a missing current user returns 401. Invalid identifiers, scopes, unsupported entity types and disallowed transitions return 400. Shared access grants remain unimplemented.
+
+The Management OpenAPI operation is `ManagementVisibility_SetVisibility`, exposed through the generated `IManagementVisibilityClient.SetVisibilityAsync`.
+
 ## Consumer Equipment
 
 | Method and path | Successful response |

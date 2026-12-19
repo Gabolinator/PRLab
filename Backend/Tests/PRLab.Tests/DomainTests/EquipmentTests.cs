@@ -1,6 +1,7 @@
 ﻿using FluentAssertions;
 using PRLab.Domain;
 using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Value.Access;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Update;
 using PRLab.Domain.Utilities;
@@ -9,6 +10,46 @@ namespace PRLab.Tests.DomainTests;
 
 public sealed class EquipmentTests
 {
+    [Fact]
+    public void UpdateVisibility_WhenScopeChanges_ShouldPreserveOwnershipAndOtherData()
+    {
+        var owner = User.New("Equipment owner");
+        var equipment = Equipment.NewUserCreated("Barbell", "Description", owner);
+        equipment.AddAlias("BB");
+        var originalAudit = equipment.Audit;
+        var ownership = equipment.Ownership;
+        var description = equipment.Description;
+
+        equipment.UpdateVisibility(VisibilityInfo.Public(), owner).Should().BeTrue();
+        equipment.Visibility.Scope.Should().Be(VisibilityScope.Public);
+        equipment.Ownership.Should().Be(ownership);
+        equipment.Description.Should().Be(description);
+        equipment.Name.Should().Be("Barbell");
+        equipment.Aliases.Select(alias => alias.Alias.Value).Should().Equal("BB");
+        equipment.Audit.CreatedAt.Should().Be(originalAudit.CreatedAt);
+        equipment.Audit.CreatedBy.Should().Be(owner.Id);
+        equipment.Audit.UpdatedBy.Should().Be(owner.Id);
+        equipment.Audit.UpdatedAt.Should().NotBeNull();
+        var updatedAudit = equipment.Audit;
+
+        equipment.UpdateVisibility(VisibilityInfo.Public(), owner).Should().BeFalse();
+        equipment.Audit.Should().Be(updatedAudit);
+    }
+
+    [Fact]
+    public void UpdateVisibility_WhenBuiltInScopeIsInvalid_ShouldLeaveAggregateUnchanged()
+    {
+        var equipment = Equipment.NewBuiltIn("Barbell", "Description");
+        var audit = equipment.Audit;
+        var ownership = equipment.Ownership;
+        var change = () => equipment.UpdateVisibility(VisibilityInfo.Private(), User.Admin());
+
+        change.Should().Throw<ArgumentException>().WithParameterName("scope");
+        equipment.Visibility.Scope.Should().Be(VisibilityScope.Public);
+        equipment.Audit.Should().Be(audit);
+        equipment.Ownership.Should().Be(ownership);
+    }
+
     [Fact]
     public void NewBuiltIn_ShouldCreateEquipment_WithNormalizedName()
     {

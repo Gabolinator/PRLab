@@ -100,6 +100,7 @@ public sealed class GeneratedApiClientTests
 
         var swagger = app.Services.GetRequiredService<ISwaggerProvider>();
         AssertGeneratedOperations(swagger, "management", typeof(Management.IManagementEquipmentClient), managementServices);
+        AssertGeneratedOperations(swagger, "management", typeof(Management.IManagementVisibilityClient), managementServices);
         AssertGeneratedOperations(swagger, "consumer", typeof(Consumer.IConsumerEquipmentClient), consumerServices);
     }
 
@@ -194,6 +195,29 @@ public sealed class GeneratedApiClientTests
         empty.Aliases.Should().BeEmpty();
         var absent = await client.PostEquipmentAsync(new Management.EquipmentPostDTO { Name = "No aliases" });
         absent.Aliases.Should().BeEmpty();
+
+        var category = MovementCategory.NewUserCreated("Deletion category", "Description",
+            PRLab.Domain.Model.Value.Enum.Movement.BaseMovementCategory.Hybrid, owner);
+        var movement = Movement.NewUserCreated("Dependent movement", category.Id, "Description", owner,
+            PRLab.Domain.Model.Value.Enum.Prescription.Work.WorkTargetType.Repetitions,
+            PRLab.Domain.Model.Value.Enum.Movement.MovementLaterality.Bilateral);
+        movement.AddOptionalEquipment(EquipmentId.FromGuid(empty.Id), "optional", owner);
+        database.Db.AddRange(category, movement);
+        await database.Db.SaveChangesAsync();
+        database.Db.ChangeTracker.Clear();
+        var conflictDelete = await Assert.ThrowsAsync<Management.ApiException<Management.ProblemDetails>>(
+            () => client.DeleteEquipmentAsync(empty.Id));
+        conflictDelete.StatusCode.Should().Be(409);
+
+        await client.DeleteEquipmentAsync(absent.Id);
+        database.Db.ChangeTracker.Clear();
+        (await client.GetAllEquipmentsAsync()).Should().NotContain(item => item.Id == absent.Id);
+        var deleted = (await database.Db.Equipments.FindAsync(EquipmentId.FromGuid(absent.Id)))!;
+        deleted.Audit.IsDeleted.Should().BeTrue();
+        deleted.Audit.DeletedBy.Should().Be(owner.Id);
+        var missingDelete = await Assert.ThrowsAsync<Management.ApiException<Management.ProblemDetails>>(
+            () => client.DeleteEquipmentAsync(absent.Id));
+        missingDelete.StatusCode.Should().Be(404);
     }
 
     [Fact]

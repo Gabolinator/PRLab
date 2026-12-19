@@ -28,9 +28,19 @@ Equipment Management is the reference feature for the mediator pattern. `PRLab.A
 
 Further features can migrate incrementally while their existing controllers coexist with the Equipment mediator implementation.
 
+### Entity visibility management
+
+- Dispatch `ChangeEntityVisibilityCommand` through `ISender` from the dedicated Management visibility controller. Its handler delegates cross-entity dispatch and authorization to `IEntityVisibilityService`.
+- Initial visibility belongs to entity Create DTOs. Subsequent changes use the dedicated visibility endpoint independently of regular Update DTOs.
+- Resolve the current user and enforce owner or administrator authorization before mutation. Validate the visibility scope through existing domain policies. Domain aggregate methods enforce invariants and update audit data only on meaningful changes. Sharing grants remain an open domain concern.
+- Explicitly support Equipment, Movement, MovementCategory, Exercise and Workout through their typed repositories and existing `IVisibilityScoped` and `IOwnedData` contracts. To add a future entity, confirm its authorization and domain invariants, add explicit typed repository dispatch to the shared service, and cover persistence and access-control behaviour through tests.
+
 ## Management entity forms
 
 Equipment Create and Edit are the reference implementation for Management entity forms.
+
+- Confirm valid entity updates and entity deletions through the reusable confirmation dialog before dispatching a mutation. Keep cancellation and dismissal free of side effects, preserve edits on cancellation, and use destructive confirmation styling for deletion. Creation requires no confirmation.
+- Equipment deletion uses a dedicated MediatR command and audited soft deletion. The owner or administrator can delete equipment when dependent references permit it.
 
 - Use `PRLabEntityForm` in `Components/Common` for shared EditForm validation, submission, cancellation, reset, progress and error presentation.
 - Put entity-specific Razor fields in `Components/Forms/{Entity}` and mutable presentation models in `Models/Forms/{Entity}`. Share the entity form between Create and Edit pages.
@@ -39,6 +49,7 @@ Equipment Create and Edit are the reference implementation for Management entity
 - Use separate `LoadingState` instances with request identifiers for list retrieval, detail retrieval and submission. Handle only the originating form's completion; synchronize cached list data after successful mutations.
 - Reuse centralized Management routes, page metadata and labels. Preserve entered values on failed submissions and display field-specific API validation messages through EditContext.
 - Follow the actual API mutation contracts when choosing editable fields. Equipment aliases are editable in both forms. Edit visibility remains display-only. Description requests use the API default language, and equipment with no existing description can be updated without adding one.
+- Use `PRLabVisibilitySelector` for initial visibility and dedicated visibility interactions. Keep the selector independent of API execution and Fluxor. The Equipment grid uses a per-entity `LoadingState` with request correlation, preserves the confirmed value during updates and failures, and synchronizes cached list and details on success.
 - Add regression tests for model mapping, form interactions, state transitions and navigation. Use deterministic API test doubles.
 
 ### Frontend mapping
@@ -61,9 +72,9 @@ Equipment Create and Edit are the reference implementation for Management entity
 ### Equipment roadmap
 
 - [x] Equipment alias creation and replacement through the API and Management forms.
-- [ ] Shared entity visibility modification endpoint.
-- [ ] Equipment visibility editing.
-- [ ] Equipment deletion.
+- [x] Shared entity visibility modification endpoint.
+- [x] Equipment visibility editing.
+- [x] Equipment deletion.
 - [ ] Equipment file export.
 
 ## PRTool

@@ -15,5 +15,7 @@ public sealed record EquipmentState
     public EquipmentGetDTO? EquipmentDetails { get; init; }
     public LoadingState EquipmentDetailsLoadingState { get; init; } = LoadingState.Initial();
     public LoadingState EquipmentSubmissionState { get; init; } = LoadingState.Initial();
+    public ImmutableDictionary<Guid, LoadingState> DeletionOperations { get; init; } = ImmutableDictionary<Guid, LoadingState>.Empty;
+    public ImmutableDictionary<Guid, EquipmentVisibilityOperation> VisibilityOperations { get; init; } = ImmutableDictionary<Guid, EquipmentVisibilityOperation>.Empty;
     public ImmutableDictionary<string, ImmutableArray<string>> SubmissionValidationErrors { get; init; } = ImmutableDictionary<string, ImmutableArray<string>>.Empty;
 }

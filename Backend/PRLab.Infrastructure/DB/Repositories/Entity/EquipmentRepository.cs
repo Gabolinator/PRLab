@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using PRLab.Application.Interface.DB.Repositories.Entity;
 using PRLab.Domain;
 using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Utilities;
 using PRLab.Infrastructure.DB.Context;
@@ -117,6 +118,28 @@ public sealed class EquipmentRepository(
             .AnyAsync(
                 equipment => equipment.Id == id,
                 ct);
+    }
+
+    public async Task<bool> HasDependenciesAsync(EquipmentId id, CancellationToken ct)
+    {
+        ValidateId(id);
+        if (await db.Movements.AnyAsync(movement => movement.EquipmentRequirements.Any(requirement => requirement.EquipmentId == id), ct))
+        {
+            return true;
+        }
+
+        var exerciseSteps = await db.Set<ExerciseSteps>().AsNoTracking().ToListAsync(ct);
+        if (exerciseSteps.Any(step =>
+                step.EquipmentConfigurations.Any(configuration => configuration.EquipmentId == id) ||
+                step.AssistanceConfigurations.Any(configuration => configuration.EquipmentId == id)))
+        {
+            return true;
+        }
+
+        var steps = await db.WorkoutBlockSegmentSteps.AsNoTracking().Where(step => step.Prescription != null).ToListAsync(ct);
+        return steps.Any(step =>
+            step.Prescription!.EquipmentConfigurationOverrides.Any(item => item.Configuration.EquipmentId == id) ||
+            step.Prescription.AssistanceOverrides.Any(item => item.Configurations.Any(configuration => configuration.EquipmentId == id)));
     }
 
     public async Task<bool> NameExistsAsync(

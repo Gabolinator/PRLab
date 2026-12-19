@@ -29,3 +29,19 @@ public sealed record UpdateEquipmentAction(Guid RequestId, Guid EquipmentId, Equ
 public sealed record EquipmentSubmissionSuccessAction(Guid RequestId, EquipmentGetDTO Equipment);
 
 public sealed record EquipmentSubmissionFailureAction(Guid RequestId, ApiErrorResult Error);
+
+public sealed record ChangeEquipmentVisibilityAction(Guid EquipmentId, VisibilityScope Visibility)
+{
+    public Guid RequestId { get; } = Guid.NewGuid();
+}
+
+public sealed record ChangeEquipmentVisibilitySuccessAction(Guid RequestId, Guid EquipmentId, VisibilityScope Visibility);
+
+public sealed record ChangeEquipmentVisibilityFailureAction(Guid RequestId, Guid EquipmentId, ApiErrorResult Error);
+
+public sealed record DeleteEquipmentAction(Guid EquipmentId)
+{
+    public Guid RequestId { get; } = Guid.NewGuid();
+}
+public sealed record DeleteEquipmentSuccessAction(Guid RequestId, Guid EquipmentId);
+public sealed record DeleteEquipmentFailureAction(Guid RequestId, Guid EquipmentId, ApiErrorResult Error);

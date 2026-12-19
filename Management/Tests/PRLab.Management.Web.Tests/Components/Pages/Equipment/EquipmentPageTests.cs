@@ -21,12 +21,14 @@ namespace PRLab.Management.Web.Tests.Components.Pages.Equipment;
 public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
 {
     private readonly EquipmentClientProbe client = new();
+    private readonly VisibilityClientProbe visibilityClient = new();
 
     public EquipmentPageTests()
     {
         Services.AddMudServices();
         Services.AddManagementStore();
         Services.AddSingleton<IManagementEquipmentClient>(client);
+        Services.AddSingleton<IManagementVisibilityClient>(visibilityClient);
         Services.AddSingleton<IAppLogger>(new PRLabLogger("Equipment page tests"));
         JSInterop.Mode = JSRuntimeMode.Loose;
     }
@@ -47,7 +49,8 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         request.Completion.SetResult([equipment]);
 
         cut.WaitForAssertion(() => cut.Find("tbody").TextContent.Should().Contain("Barbell")
-            .And.Contain("Public").And.Contain("A description").And.Contain("Alias A, Alias B"));
+            .And.Contain("A description").And.Contain("Alias A, Alias B"));
+        cut.FindComponent<PRLabVisibilitySelector>().Instance.Value.Should().Be(VisibilityScope.Public);
         cut.FindComponent<PRLabDataGrid<EquipmentGetDTO>>().Instance.Items.Should().ContainSingle().Which.Should().BeSameAs(equipment);
         head.WaitForAssertion(() => head.Markup.Should().Contain($"<title>{ManagementPages.Equipment.BrowserTitle}</title>"));
         cut.Find("h1").TextContent.Should().Be(ManagementPages.Equipment.CollectionName);
@@ -79,7 +82,7 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
 
     [Theory]
     [InlineData(ManagementLabels.Actions.Export)]
-    [InlineData(ManagementLabels.Actions.Delete)]
+
     public async Task Action_WhenClicked_ShouldShowNotImplementedDialog(string actionName)
     {
         var dialogs = Render<MudDialogProvider>();
@@ -280,6 +283,39 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         Aliases = ["Alias A", "Alias B"]
     };
 
+    [Fact]
+    public async Task Visibility_WhenChanged_ShouldKeepConfirmedValueUntilSuccessAndPreserveItOnFailure()
+    {
+        var snackbars = Render<MudSnackbarProvider>();
+        var cut = await RenderPageAsync();
+        var equipment = CreateEquipment("Barbell");
+        (await client.NextAsync()).Completion.SetResult([equipment]);
+        cut.WaitForAssertion(() => cut.FindComponent<PRLabVisibilitySelector>().Instance.Value.Should().Be(VisibilityScope.Public));
+
+        await cut.InvokeAsync(() => cut.FindComponent<MudSelect<VisibilityScope?>>().Instance.ValueChanged.InvokeAsync(VisibilityScope.Private));
+        var request = await visibilityClient.NextAsync();
+        request.EntityType.Should().Be(EntityType.Equipment);
+        request.Id.Should().Be(equipment.Id);
+        request.Visibility.Should().Be(VisibilityScope.Private);
+        cut.WaitForAssertion(() =>
+        {
+            cut.FindComponent<PRLabVisibilitySelector>().Instance.Value.Should().Be(VisibilityScope.Public);
+            cut.FindComponent<MudSelect<VisibilityScope?>>().Instance.Disabled.Should().BeTrue();
+        });
+        request.Completion.SetResult();
+        cut.WaitForAssertion(() => cut.FindComponent<PRLabVisibilitySelector>().Instance.Value.Should().Be(VisibilityScope.Private));
+        snackbars.WaitForAssertion(() => snackbars.Markup.Should().Contain(ManagementLabels.Messages.EquipmentVisibilityUpdated));
+
+        await cut.InvokeAsync(() => cut.FindComponent<MudSelect<VisibilityScope?>>().Instance.ValueChanged.InvokeAsync(VisibilityScope.Shared));
+        (await visibilityClient.NextAsync()).Completion.SetException(new InvalidOperationException("Unexpected error"));
+        cut.WaitForAssertion(() =>
+        {
+            cut.FindComponent<PRLabVisibilitySelector>().Instance.Value.Should().Be(VisibilityScope.Private);
+            cut.FindComponent<MudSelect<VisibilityScope?>>().Instance.Disabled.Should().BeFalse();
+        });
+        snackbars.WaitForAssertion(() => snackbars.Markup.Should().Contain("Unable to change equipment visibility. Try again."));
+    }
+
     private async Task<IRenderedComponent<EquipmentPage>> RenderPageAsync()
     {
         await Services.GetRequiredService<IStore>().InitializeAsync();
@@ -287,10 +323,56 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         return Render<EquipmentPage>();
     }
 
+    [Fact]
+    public async Task Delete_WhenConfirmed_ShouldRemoveOnlyAfterSuccessAndAllowRetryAfterFailure()
+    {
+        var dialogs = Render<MudDialogProvider>();
+        var cut = await RenderPageAsync();
+        var equipment = CreateEquipment("Barbell");
+        (await client.NextAsync()).Completion.SetResult([equipment]);
+        cut.WaitForAssertion(() => cut.Find("tbody").TextContent.Should().Contain("Barbell"));
+        var clicking = cut.Find("button[aria-label='Delete']").ClickAsync();
+        dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain("Delete equipment"));
+        client.Deletions.Reader.TryRead(out _).Should().BeFalse();
+        await dialogs.FindAll("button").Single(button => button.TextContent.Trim() == "Cancel").ClickAsync();
+        await clicking;
+        client.Deletions.Reader.TryRead(out _).Should().BeFalse();
+
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            clicking = cut.Find("button[aria-label='Delete']").ClickAsync();
+            dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain("Barbell"));
+            await dialogs.FindAll("button").Single(button => button.TextContent.Trim() == "Delete").ClickAsync();
+            await clicking;
+            var request = await client.Deletions.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+            request.Id.Should().Be(equipment.Id);
+            cut.Find("tbody").TextContent.Should().Contain("Barbell");
+            await cut.Find("button[aria-label='Delete']").ClickAsync();
+            client.Deletions.Reader.TryRead(out _).Should().BeFalse();
+            if (attempt == 0)
+            {
+                request.Completion.SetException(new InvalidOperationException("Failure"));
+                cut.WaitForAssertion(() => Services.GetRequiredService<IState<EquipmentState>>().Value.DeletionOperations[equipment.Id].ErrorMessage.Should().NotBeNull());
+            }
+            else
+            {
+                request.Completion.SetResult();
+                cut.WaitForAssertion(() => Services.GetRequiredService<IState<EquipmentState>>().Value.Equipments.Should().BeEmpty());
+            }
+        }
+    }
+
     private sealed class EquipmentClientProbe : IManagementEquipmentClient
     {
         private readonly Channel<EquipmentRequest> requests = Channel.CreateUnbounded<EquipmentRequest>();
         private int requestCount;
+        public Channel<(Guid Id, TaskCompletionSource Completion)> Deletions { get; } = Channel.CreateUnbounded<(Guid, TaskCompletionSource)>();
+        public Task DeleteEquipmentAsync(Guid id, CancellationToken cancellationToken = default)
+        {
+            var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            Deletions.Writer.TryWrite((id, completion));
+            return completion.Task.WaitAsync(cancellationToken);
+        }
 
         public int RequestCount => Volatile.Read(ref requestCount);
 

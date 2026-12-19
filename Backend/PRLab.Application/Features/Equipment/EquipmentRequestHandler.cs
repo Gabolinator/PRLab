@@ -3,6 +3,8 @@ using PRLab.Application.Interface.DB.Repositories.Entity;
 using PRLab.Application.Interface.UserService;
 using PRLab.Application.Results;
 using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Interface;
+using PRLab.Domain.Model.Value.Enum.System;
 using EquipmentEntity = PRLab.Domain.Model.Entity.Equipment;
 
 namespace PRLab.Application.Features.Equipment;
@@ -13,8 +15,43 @@ public sealed class EquipmentRequestHandler(
     IRequestHandler<GetEquipmentQuery, EquipmentEntity?>,
     IRequestHandler<ListEquipmentQuery, IReadOnlyCollection<EquipmentEntity>>,
     IRequestHandler<CreateEquipmentCommand, Result<EquipmentEntity>>,
-    IRequestHandler<UpdateEquipmentCommand, Result<EquipmentEntity>>
+    IRequestHandler<UpdateEquipmentCommand, Result<EquipmentEntity>>,
+    IRequestHandler<DeleteEquipmentCommand, Result<bool>>
 {
+    public async Task<Result<bool>> Handle(DeleteEquipmentCommand request, CancellationToken cancellationToken)
+    {
+        if (request.EquipmentId.Value == Guid.Empty)
+        {
+            return Result<bool>.Failure(ApplicationError.Validation("id", "Equipment id cannot be empty."));
+        }
+
+        var user = userService.IsAuthenticated ? await userService.GetCurrentUserAsync(cancellationToken) : null;
+        if (user is null)
+        {
+            return Result<bool>.Failure(new ApplicationError(ApplicationErrorKind.Unauthorized));
+        }
+
+        var equipment = await repository.GetTrackedByIdAsync(request.EquipmentId, cancellationToken);
+        if (equipment is null)
+        {
+            return Result<bool>.Failure(new ApplicationError(ApplicationErrorKind.NotFound));
+        }
+
+        if (user.Role != UserRole.Admin && !equipment.Ownership.IsOwnedBy(user))
+        {
+            return Result<bool>.Failure(new ApplicationError(equipment.Visibility.IsVisibleToUser(user.Id)
+                ? ApplicationErrorKind.Forbidden : ApplicationErrorKind.NotFound));
+        }
+
+        if (await repository.HasDependenciesAsync(request.EquipmentId, cancellationToken))
+        {
+            return Result<bool>.Failure(new ApplicationError(ApplicationErrorKind.Conflict, "Equipment is referenced by other entities and cannot be deleted."));
+        }
+
+        ((IAudited)equipment).MarkDeleted(user);
+        await repository.UpdateAsync(equipment, cancellationToken);
+        return Result<bool>.SuccessResult(true);
+    }
     public Task<EquipmentEntity?> Handle(GetEquipmentQuery request, CancellationToken cancellationToken) =>
         repository.GetByIdAsync(request.EquipmentId, cancellationToken);
 

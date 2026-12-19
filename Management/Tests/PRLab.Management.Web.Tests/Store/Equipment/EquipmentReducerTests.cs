@@ -10,6 +10,33 @@ namespace PRLab.Management.Web.Tests.Store.Equipment;
 public sealed class EquipmentReducerTests
 {
     [Fact]
+    public void Visibility_WhenRequestsOverlap_ShouldPreserveConfirmedScopeAndIgnoreStaleCompletions()
+    {
+        var equipment = new EquipmentGetDTO { Id = Guid.NewGuid(), Visibility = VisibilityScope.Private };
+        var other = new EquipmentGetDTO { Id = Guid.NewGuid(), Visibility = VisibilityScope.Private };
+        var state = new EquipmentState { Equipments = [equipment, other], EquipmentDetails = equipment, DetailsEquipmentId = equipment.Id };
+        var list = new LoadEquipmentAction();
+        state = EquipmentReducers.ReduceLoadEquipment(state, list);
+        var request = new ChangeEquipmentVisibilityAction(equipment.Id, VisibilityScope.Public);
+        var secondRow = new ChangeEquipmentVisibilityAction(other.Id, VisibilityScope.Shared);
+        state = EquipmentReducers.ReduceChangeVisibility(state, request);
+        state = EquipmentReducers.ReduceChangeVisibility(state, secondRow);
+        EquipmentReducers.ReduceChangeVisibility(state, new(equipment.Id, VisibilityScope.Shared)).Should().BeSameAs(state);
+        EquipmentReducers.ReduceChangeVisibilitySuccess(state, new(Guid.NewGuid(), equipment.Id, VisibilityScope.Shared)).Should().BeSameAs(state);
+
+        var confirmed = EquipmentReducers.ReduceChangeVisibilitySuccess(state, new(request.RequestId, equipment.Id, VisibilityScope.Public));
+        confirmed.EquipmentDetails!.Visibility.Should().Be(VisibilityScope.Public);
+        confirmed.Equipments[0].Visibility.Should().Be(VisibilityScope.Public);
+        equipment.Visibility.Should().Be(VisibilityScope.Private);
+        confirmed.VisibilityOperations[other.Id].LoadingState.IsLoading.Should().BeTrue();
+        var refreshed = EquipmentReducers.ReduceLoadEquipmentSuccess(confirmed, new(list.RequestId, [equipment, other]));
+        refreshed.Equipments[0].Visibility.Should().Be(VisibilityScope.Public);
+        var failed = EquipmentReducers.ReduceChangeVisibilityFailure(refreshed, new(secondRow.RequestId, other.Id, new ApiErrorResult("Failed")));
+        failed.Equipments[1].Visibility.Should().Be(VisibilityScope.Private);
+        failed.VisibilityOperations[other.Id].LoadingState.ErrorMessage.Should().Be("Failed");
+        EquipmentReducers.ReduceChangeVisibilitySuccess(failed, new(secondRow.RequestId, other.Id, VisibilityScope.Shared)).Should().BeSameAs(failed);
+    }
+    [Fact]
     public void ReduceLoadEquipment_WhenCollectionIsUnloaded_ShouldStartRequest()
     {
         var initial = new EquipmentState();

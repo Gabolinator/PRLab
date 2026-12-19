@@ -7,13 +7,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PRLab.API.Controllers.Consumer;
 using PRLab.API.Modularity;
-using PRLab.Application.Interface.DB.Repositories;
-using PRLab.Application.Interface.DB.Repositories.Entity;
 using PRLab.Application.Interface.UserService;
 using PRLab.Application.Modularity;
 using PRLab.Infrastructure.DB.Context;
-using PRLab.Infrastructure.DB.Repositories;
-using PRLab.Infrastructure.DB.Repositories.Entity;
+using PRLab.Infrastructure.Modularity;
 using PRLab.Infrastructure.UserServices;
 
 namespace PRLab.Tests.APITests;
@@ -33,8 +30,7 @@ public sealed class ApiErrorsTests
         builder.Services.AddPRLabApplication();
         builder.Services.AddSwagger();
         builder.Services.AddDbContext<PRLabPgDBContext>(options => options.UseSqlite("Data Source=:memory:"));
-        builder.Services.AddScoped<IEquipmentRepository, EquipmentRepository>();
-        builder.Services.AddScoped<IUserRepository, UserRepository>();
+        builder.Services.AddEntitiesRepositories();
         builder.Services.AddScoped<ICurrentUserService, DevCurrentUserService>();
         await using var app = builder.Build();
         app.ConfigureRequestPipeline();

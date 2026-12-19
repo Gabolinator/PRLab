@@ -30,10 +30,17 @@ public partial class EquipmentEdit
 
     protected override void HandleDetailsState(EquipmentState state)
     {
-        if (FormModel is null && state.EquipmentDetailsLoadingState.RequestId == detailsRequestId &&
+        if (state.EquipmentDetailsLoadingState.RequestId == detailsRequestId &&
             state.EquipmentDetailsLoadingState.IsLoaded && state.EquipmentDetails is { } equipment && equipment.Id == Id)
         {
-            InitializeForm(EquipmentFormMapper.FromEquipment(equipment));
+            if (FormModel is null)
+            {
+                InitializeForm(EquipmentFormMapper.FromEquipment(equipment));
+            }
+            else
+            {
+                UpdateReadOnlyVisibility(equipment.Visibility);
+            }
         }
     }
 

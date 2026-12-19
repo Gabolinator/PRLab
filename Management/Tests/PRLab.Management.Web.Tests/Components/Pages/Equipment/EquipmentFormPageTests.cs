@@ -28,6 +28,8 @@ public sealed class EquipmentFormPageTests : BunitContext, IAsyncLifetime
         Services.AddMudServices();
         Services.AddManagementStore();
         Services.AddSingleton<IManagementEquipmentClient>(client);
+        Services.AddSingleton<VisibilityClientProbe>();
+        Services.AddSingleton<IManagementVisibilityClient>(services => services.GetRequiredService<VisibilityClientProbe>());
         Services.AddSingleton<IAppLogger>(new PRLabLogger("Equipment form tests"));
         JSInterop.Mode = JSRuntimeMode.Loose;
     }
@@ -154,7 +156,7 @@ public sealed class EquipmentFormPageTests : BunitContext, IAsyncLifetime
 
         await SetNameAsync(form, "Updated dumbbell");
         await Button(form, "Clear all").ClickAsync();
-        await cut.Find("form").SubmitAsync();
+        await ConfirmUpdateAsync(cut);
         var mutation = await client.NextMutationAsync();
         mutation.Id.Should().Be(secondId);
         mutation.Update!.Name.Should().Be("Updated dumbbell");
@@ -175,6 +177,28 @@ public sealed class EquipmentFormPageTests : BunitContext, IAsyncLifetime
     }
 
     [Fact]
+    public async Task Edit_WhenVisibilityChangesSeparately_ShouldPreserveWorkingValuesAndResetToConfirmedVisibility()
+    {
+        var id = Guid.NewGuid();
+        var cut = Render<EquipmentEdit>(parameters => parameters.Add(component => component.Id, id));
+        (await client.NextDetailsAsync()).Completion.SetResult(Equipment(id, "Barbell"));
+        cut.WaitForAssertion(() => cut.FindComponents<EquipmentForm>().Should().ContainSingle());
+        var form = cut.FindComponent<EquipmentForm>();
+        await SetNameAsync(form, "Changed barbell");
+        await cut.InvokeAsync(() => Services.GetRequiredService<IDispatcher>()
+            .Dispatch(new ChangeEquipmentVisibilityAction(id, VisibilityScope.Shared)));
+        var request = await Services.GetRequiredService<VisibilityClientProbe>().NextAsync();
+        request.Completion.SetResult();
+        cut.WaitForAssertion(() => form.Instance.Model.Visibility.Should().Be(VisibilityScope.Shared));
+        form.Instance.Model.Name.Should().Be("Changed barbell");
+        form.Instance.EditContext.IsModified().Should().BeTrue();
+        await cut.InvokeAsync(() => Button(cut, "Reset").ClickAsync());
+        form.Instance.Model.Name.Should().Be("Barbell");
+        form.Instance.Model.Visibility.Should().Be(VisibilityScope.Shared);
+        form.Instance.EditContext.IsModified().Should().BeFalse();
+    }
+
+    [Fact]
     public async Task Edit_WhenSubmissionFails_ShouldKeepValuesAndIgnoreUnrelatedRequestCompletions()
     {
         var id = Guid.NewGuid();
@@ -183,7 +207,7 @@ public sealed class EquipmentFormPageTests : BunitContext, IAsyncLifetime
         cut.WaitForAssertion(() => cut.FindComponents<EquipmentForm>().Should().ContainSingle());
         var form = cut.FindComponent<EquipmentForm>();
         await SetNameAsync(form, "Updated barbell");
-        await cut.Find("form").SubmitAsync();
+        await ConfirmUpdateAsync(cut);
         var request = await client.NextMutationAsync();
         var dispatcher = Services.GetRequiredService<IDispatcher>();
         await cut.InvokeAsync(() => dispatcher.Dispatch(new EquipmentSubmissionSuccessAction(Guid.NewGuid(), Equipment(id, "Outdated"))));
@@ -215,7 +239,7 @@ public sealed class EquipmentFormPageTests : BunitContext, IAsyncLifetime
         var form = cut.FindComponent<EquipmentForm>();
         await SetNameAsync(form, "Updated barbell");
         await AddAliasAsync(form, "BB");
-        await cut.Find("form").SubmitAsync();
+        await ConfirmUpdateAsync(cut);
         var request = await client.NextMutationAsync();
         request.Completion.SetException(new ApiException<ValidationProblemDetails>("Technical message", 422, "Raw response",
             new Dictionary<string, IEnumerable<string>>(), new ValidationProblemDetails
@@ -303,7 +327,7 @@ public sealed class EquipmentFormPageTests : BunitContext, IAsyncLifetime
         cut.WaitForAssertion(() => cut.FindComponents<EquipmentForm>().Should().ContainSingle());
         var form = cut.FindComponent<EquipmentForm>();
         await AddAliasAsync(form, "Cast iron weight");
-        await cut.Find("form").SubmitAsync();
+        await ConfirmUpdateAsync(cut);
         var mutation = await client.NextMutationAsync();
         mutation.Update!.Description.Should().BeNull();
         mutation.Update.Aliases.Should().Equal("KB", "Cast iron weight");
@@ -350,8 +374,43 @@ public sealed class EquipmentFormPageTests : BunitContext, IAsyncLifetime
         Aliases = aliases ?? ["Alias"]
     };
 
+    [Fact]
+    public async Task Edit_WhenConfirmationCancelledOrDismissed_ShouldPreserveValuesWithoutMutation()
+    {
+        var dialogs = Render<MudDialogProvider>();
+        var id = Guid.NewGuid();
+        var cut = Render<EquipmentEdit>(parameters => parameters.Add(component => component.Id, id));
+        (await client.NextDetailsAsync()).Completion.SetResult(Equipment(id, "Barbell"));
+        cut.WaitForAssertion(() => cut.FindComponents<EquipmentForm>().Should().ContainSingle());
+        var form = cut.FindComponent<EquipmentForm>();
+        await SetNameAsync(form, "Changed barbell");
+        var submitting = cut.Find("form").SubmitAsync();
+        dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain("Confirm update"));
+        client.MutationCount.Should().Be(0);
+        await Button(dialogs, "Cancel").ClickAsync();
+        await submitting;
+        form.Instance.Model.Name.Should().Be("Changed barbell");
+        client.MutationCount.Should().Be(0);
+        submitting = cut.Find("form").SubmitAsync();
+        dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain("Confirm update"));
+        await dialogs.Find("button.mud-button-close").ClickAsync();
+        await submitting;
+        form.Instance.Model.Name.Should().Be("Changed barbell");
+        client.MutationCount.Should().Be(0);
+    }
+
+    private async Task ConfirmUpdateAsync(IRenderedComponent<EquipmentEdit> cut)
+    {
+        var dialogs = Render<MudDialogProvider>();
+        var submitting = cut.Find("form").SubmitAsync();
+        dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain("Confirm update"));
+        await Button(dialogs, "Save changes").ClickAsync();
+        await submitting;
+    }
+
     private sealed class ClientProbe : IManagementEquipmentClient
     {
+        public Task DeleteEquipmentAsync(Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         private readonly Channel<DetailsRequest> details = Channel.CreateUnbounded<DetailsRequest>();
         private readonly Channel<MutationRequest> mutations = Channel.CreateUnbounded<MutationRequest>();
         private int mutationCount;

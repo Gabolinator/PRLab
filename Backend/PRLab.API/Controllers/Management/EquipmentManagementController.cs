@@ -13,6 +13,13 @@ namespace PRLab.API.Controllers.Management;
 [Route("api/management/equipment")]
 public sealed class EquipmentManagementController(ISender sender) : ControllerBase
 {
+    [HttpDelete("{id:guid}")]
+    [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.WriteExecutionPositionWithoutResponse))]
+    public async Task<ActionResult> DeleteEquipment(Guid id, CancellationToken ct = default)
+    {
+        var result = await sender.Send(new DeleteEquipmentCommand(IdentifierMapper.ToEquipmentId(id)), ct);
+        return result.Success ? NoContent() : this.ToHttpFailure(result);
+    }
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<EquipmentGetDTO>> GetEquipment(Guid id, CancellationToken ct = default)
     {

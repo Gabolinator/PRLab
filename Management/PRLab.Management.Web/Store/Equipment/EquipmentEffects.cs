@@ -14,6 +14,34 @@ public sealed class EquipmentEffects : IDisposable
     private Guid? lastStartedRequestId;
     private Guid? lastStartedDetailsRequestId;
     private Guid? lastStartedSubmissionRequestId;
+    private readonly HashSet<Guid> startedDeletionRequests = [];
+
+    [EffectMethod]
+    public async Task HandleDeleteEquipmentAsync(DeleteEquipmentAction action, IDispatcher dispatcher)
+    {
+        lock (startedDeletionRequests)
+        {
+            if (equipmentState.Value.DeletionOperations.GetValueOrDefault(action.EquipmentId)?.IsActiveRequest(action.RequestId) != true ||
+                !startedDeletionRequests.Add(action.RequestId))
+                return;
+        }
+
+        var ct = cancellationTokenSource.Token;
+        try
+        {
+            await equipmentClient.DeleteEquipmentAsync(action.EquipmentId, ct);
+            ct.ThrowIfCancellationRequested();
+            dispatcher.Dispatch(new DeleteEquipmentSuccessAction(action.RequestId, action.EquipmentId));
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (Exception exception)
+        {
+            logger.LogError(nameof(EquipmentEffects), exception.ToString());
+            if (!ct.IsCancellationRequested)
+                dispatcher.Dispatch(new DeleteEquipmentFailureAction(action.RequestId, action.EquipmentId,
+                    ApiErrorHandler.Handle(exception, EquipmentErrorContexts.Deletion)));
+        }
+    }
 
     public EquipmentEffects(
         IManagementEquipmentClient equipmentClient,

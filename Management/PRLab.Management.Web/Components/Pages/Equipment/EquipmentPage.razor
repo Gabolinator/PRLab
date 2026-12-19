@@ -26,10 +26,17 @@
                OnCreate="CreateEquipment"
                OnEdit="EditEquipment"
                OnExport="@(_ => ShowNotImplementedDialogAsync(ManagementLabels.Actions.Export))"
-               OnDelete="@(_ => ShowNotImplementedDialogAsync(ManagementLabels.Actions.Delete))">
+               OnDelete="DeleteEquipmentAsync">
     <Columns>
         <PropertyColumn Property="equipment => equipment.Name" Title="@ManagementLabels.Columns.Name" />
-        <PropertyColumn Property="equipment => equipment.Visibility" Title="@ManagementLabels.Columns.Visibility" />
+        <PropertyColumn Property="equipment => equipment.Visibility" Title="@ManagementLabels.Columns.Visibility">
+            <CellTemplate>
+                <PRLabVisibilitySelector Value="context.Item.Visibility" Label="" Dense="true"
+                                         Disabled="@(state.DeletionOperations.GetValueOrDefault(context.Item.Id)?.IsLoading == true)"
+                                         LoadingState="state.VisibilityOperations.GetValueOrDefault(context.Item.Id)?.LoadingState"
+                                         ValueChanged="@(visibility => ChangeVisibility(context.Item, visibility))" />
+            </CellTemplate>
+        </PropertyColumn>
         <PropertyColumn Property="equipment => equipment.Descriptor.Content" Title="@ManagementLabels.Columns.Description" />
         <TemplateColumn Title="@ManagementLabels.Columns.Aliases" Filterable="false" Sortable="false">
             <CellTemplate>@string.Join(", ", context.Item.Aliases)</CellTemplate>

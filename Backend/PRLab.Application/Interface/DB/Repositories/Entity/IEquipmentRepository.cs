@@ -22,6 +22,8 @@ public interface IEquipmentRepository
 
     Task<bool> ExistsAsync(EquipmentId id, CancellationToken ct);
 
+    Task<bool> HasDependenciesAsync(EquipmentId id, CancellationToken ct);
+
     Task<Equipment?> GetTrackedByIdAsync(
         EquipmentId id,
         CancellationToken ct);

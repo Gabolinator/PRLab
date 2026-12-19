@@ -186,6 +186,7 @@ public sealed class EquipmentEffectsTests
 
     private sealed class ClientProbe : IManagementEquipmentClient
     {
+        public Task DeleteEquipmentAsync(Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         private readonly TaskCompletionSource<Exception> failure = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private readonly bool observeCancellation;
 

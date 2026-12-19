@@ -17,6 +17,7 @@ public static class ServiceCollectionExtensions
         services.AddHttpClient<IManagementMusclesClient, ManagementMusclesClient>(client => client.BaseAddress = address);
         services.AddHttpClient<IManagementSeedHistoryClient, ManagementSeedHistoryClient>(client => client.BaseAddress = address);
         services.AddHttpClient<IManagementUsersClient, ManagementUsersClient>(client => client.BaseAddress = address);
+        services.AddHttpClient<IManagementVisibilityClient, ManagementVisibilityClient>(client => client.BaseAddress = address);
         services.AddHttpClient<IManagementWorkoutsClient, ManagementWorkoutsClient>(client => client.BaseAddress = address);
         return services;
     }
