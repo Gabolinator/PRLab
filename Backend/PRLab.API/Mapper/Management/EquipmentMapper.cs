@@ -3,6 +3,7 @@ using Riok.Mapperly.Abstractions;
 using PRLab.API.DTO.Management.Description;
 using PRLab.Domain.Model.Value.Access;
 using PRLab.API.DTO.Management.Equipment;
+using PRLab.Application.Features.Equipment;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Utilities;
 
@@ -58,26 +59,9 @@ public static partial class EquipmentMapper
             .ToList();
     }
 
-    public static Equipment ToEntity(
-        EquipmentPostDTO payload,
-        User currentUser)
-    {
-        ArgumentNullException.ThrowIfNull(payload);
-        ArgumentNullException.ThrowIfNull(currentUser);
-
-        var description = payload.Descriptor is null
-            ? Description.New(null)
-            : DescriptionMapper.ToEntity(payload.Descriptor);
-
-        var equipment = Equipment.NewUserCreated(
-            payload.Name,
-            description,
-            currentUser,
-            payload.VisibilityScope
-        );
-        equipment.UpdateAliases(payload.Aliases ?? []);
-        return equipment;
-    }
+    [MapProperty(nameof(EquipmentPostDTO.Descriptor) + "." + nameof(DescriptionPostDTO.Content), nameof(CreateEquipmentCommand.DescriptionContent))]
+    [MapProperty(nameof(EquipmentPostDTO.Descriptor) + "." + nameof(DescriptionPostDTO.Language), nameof(CreateEquipmentCommand.DescriptionLanguage))]
+    public static partial CreateEquipmentCommand ToCreateCommand(EquipmentPostDTO payload);
 
     [MapProperty(nameof(Equipment.Visibility) + "." + nameof(VisibilityInfo.Scope), nameof(EquipmentGetDTO.Visibility))]
     private static partial EquipmentGetDTO MapResponse(

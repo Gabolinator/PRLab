@@ -6,6 +6,7 @@ using PRLab.Common.Logging;
 using PRLab.Common.Utilities;
 using PRLab.Infrastructure.DB.Context;
 using PRLab.Infrastructure.Modularity;
+using PRLab.Application.Modularity;
 
 
 namespace PRLab.API.Modularity;
@@ -30,6 +31,7 @@ public static class BuilderExtensions
 
        services.AddUtilities(clock, logger)
            .AddInfrastructure(configuration, builder.Environment.IsDevelopment() ,logger)
+           .AddPRLabApplication()
            .AddSwagger()
            .AddPRLabControllers();
    }

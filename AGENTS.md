@@ -10,6 +10,8 @@ For optional collection replacements, omission or null preserves existing values
 
 Follow the [Management API error handling conventions](Documentation/Development.md#frontend-api-error-handling) for generated API exceptions, concrete Fluxor failure actions and operation-specific error messages.
 
+Follow the [Application request handling conventions](Documentation/Development.md#application-request-handling) when migrating backend features to MediatR. Keep requests feature-specific and independent of API DTOs and HTTP concerns.
+
 ## Release processes after testing
 
 - Always stop application servers, test runners, and other background processes started for development or testing as soon as testing is complete.

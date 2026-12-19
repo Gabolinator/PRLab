@@ -59,6 +59,8 @@ public class Result<T> : Result
 {
     public T? Value { get; }
 
+    public ApplicationError? Error { get; private init; }
+
     
     [MemberNotNullWhen(true, nameof(Value))]
     public bool HasValue => Value is not null;
@@ -86,6 +88,12 @@ public class Result<T> : Result
 
     public static Result<T> Failure(MessagesContainer message)
         => new(false, default, message);
+
+    public static Result<T> Failure(ApplicationError error)
+    {
+        ArgumentNullException.ThrowIfNull(error);
+        return new Result<T>(false, default, error.Message) { Error = error };
+    }
     
     public bool TryGetValue([NotNullWhen(true)] out T? value)
     {

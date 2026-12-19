@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using MediatR;
+using Microsoft.Extensions.DependencyInjection;
 using PRLab.API.Controllers.Management;
 using PRLab.API.DTO.Management.Equipment;
 using PRLab.API.DTO.Management.Exercise;
@@ -10,6 +12,7 @@ using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Infrastructure.DB.Repositories.Entity;
 using PRLab.Tests.InfrastructureTests;
+using PRLab.Tests.ApplicationTests.Equipment;
 
 namespace PRLab.Tests.APITests;
 
@@ -40,7 +43,8 @@ public sealed class CatalogAliasResponseTests
         database.Db.ChangeTracker.Clear();
 
 
-        var equipmentController = new EquipmentManagementController(new EquipmentRepository(database.Db), null!);
+        using var application = EquipmentTestServices.Create(new EquipmentRepository(database.Db));
+        var equipmentController = new EquipmentManagementController(application.GetRequiredService<ISender>());
         var movementController = new MovementController(new MovementRepository(database.Db), null!);
         var exerciseController = new ExerciseController(new ExerciseRepository(database.Db), null!,
             new MovementRepository(database.Db));

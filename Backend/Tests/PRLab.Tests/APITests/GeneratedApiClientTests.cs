@@ -12,6 +12,7 @@ using PRLab.ApiClient;
 using PRLab.Application.Interface.DB.Repositories;
 using PRLab.Application.Interface.DB.Repositories.Entity;
 using PRLab.Application.Interface.UserService;
+using PRLab.Application.Modularity;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Infrastructure.DB.Repositories;
@@ -46,6 +47,7 @@ public sealed class GeneratedApiClientTests
         });
         builder.WebHost.UseUrls("http://127.0.0.1:0");
         builder.Services.AddPRLabControllers();
+        builder.Services.AddPRLabApplication();
         builder.Services.AddSwagger();
         builder.Services.AddSingleton(database.Db);
         builder.Services.AddScoped<IEquipmentRepository, EquipmentRepository>();
@@ -69,6 +71,13 @@ public sealed class GeneratedApiClientTests
         Assert.Equal(publicEquipment.Id.Value, detail.Id);
         Assert.Equal("A straight bar", detail.Descriptor.Content);
         Assert.Equal(Management.VisibilityScope.Public, detail.Visibility);
+
+        var missingManagement = await Assert.ThrowsAsync<Management.ApiException<Management.ProblemDetails>>(
+            () => management.GetEquipmentAsync(Guid.NewGuid()));
+        missingManagement.StatusCode.Should().Be(404);
+        var missingUpdate = await Assert.ThrowsAsync<Management.ApiException<Management.ProblemDetails>>(
+            () => management.PutEquipmentAsync(Guid.NewGuid(), new Management.EquipmentPutDTO { Aliases = ["Missing"] }));
+        missingUpdate.StatusCode.Should().Be(404);
 
         var missing = await Assert.ThrowsAsync<Consumer.ApiException<Consumer.ProblemDetails>>(
             () => consumer.GetEquipmentAsync(privateEquipment.Id.Value));
@@ -110,6 +119,7 @@ public sealed class GeneratedApiClientTests
         });
         builder.WebHost.UseUrls("http://127.0.0.1:0");
         builder.Services.AddPRLabControllers();
+        builder.Services.AddPRLabApplication();
         builder.Services.AddSwagger();
         builder.Services.AddSingleton(database.Db);
         builder.Services.AddScoped<IEquipmentRepository, EquipmentRepository>();

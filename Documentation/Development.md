@@ -14,6 +14,20 @@ See the [API route guide](API.md) for the management URLs and consumer Equipment
 
 API builds also regenerate the shared clients. The [API client guide](ApiClient.md) covers the opt-out property, manual regeneration, and dependency injection.
 
+### Application request handling
+
+Equipment Management is the reference feature for the mediator pattern. `PRLab.Application` pins [MediatR 12.5.0](https://www.nuget.org/packages/MediatR/12.5.0), which supports .NET 9 and uses the [Apache 2.0 license](https://github.com/LuckyPennySoftware/MediatR/blob/v12.5.0/LICENSE). Version 13 introduced a [different licensing model and license key](https://github.com/LuckyPennySoftware/MediatR/releases/tag/v13.0.0). Review licensing and compatibility before upgrading.
+
+- Register request handlers through `AddPRLabApplication` in the composition root. Use `ISender` in dispatch-only API controllers.
+- Place explicit command and query records in `PRLab.Application/Features/{Entity}`. Group related typed handlers in a feature-specific class when their dependencies and responsibilities are cohesive. Split complex use cases when needed.
+- Use domain identifiers and domain input models where appropriate. Apply Mapperly at the API boundary to map request DTOs to commands and responses to DTOs.
+- Resolve the current user, check use-case preconditions, coordinate repositories and invoke domain behavior inside application handlers. Keep transport validation, HTTP status codes, API DTOs and response mapping in `PRLab.API`.
+- Use the existing `Result<T>` with an `ApplicationError` for expected typed failures, including field validation. Let unexpected exceptions reach centralized exception handling. Translate errors through the API-layer `APIResultValidation` helper and the existing ProblemDetails conventions.
+- Preserve existing access policies during migrations. Equipment creation requires a resolved current user; updates currently permit a missing user and use the domain's system audit identity. The handler resolves the audit user itself.
+- Add unit tests for handler orchestration and authorization, and integration tests for route and response compatibility. Keep pipeline behaviors focused on immediate needs.
+
+Further features can migrate incrementally while their existing controllers coexist with the Equipment mediator implementation.
+
 ## Management entity forms
 
 Equipment Create and Edit are the reference implementation for Management entity forms.

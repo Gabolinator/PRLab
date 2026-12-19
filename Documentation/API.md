@@ -50,7 +50,7 @@ Detailed DTOs and write contracts live under `DTO.Management`. Shared contracts 
 
 ## Authorization
 
-Management routes retain the checks implemented by each action. Development resolves a configured user through `DevCurrentUserService`. Authentication middleware and the admin-users authorization attribute are currently disabled. Some management actions already lack caller or ownership checks, including Equipment reads and updates, and the admin user update uses the existing system-admin identity. The current-user actions continue to derive their target from the current-user service.
+Management routes retain their existing access policies. Development resolves a configured user through `DevCurrentUserService`. Authentication middleware and the admin-users authorization attribute are currently disabled. Equipment reads and updates currently lack caller or ownership checks; Equipment creation requires a resolved current user in its application handler. Updates resolve the audit user in the handler and use the domain's system identity when absent. The admin user update uses the existing system-admin identity. The current-user actions continue to derive their target from the current-user service.
 
 Consumer Equipment filters by public visibility and relies on the repository to exclude deleted records. Private and shared equipment stay outside this catalog. The existing access model has no implemented sharing grants for these reads.
 

@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using FluentAssertions;
 using PRLab.API.DTO.Management.Equipment;
+using PRLab.API.DTO.Management.Description;
 using PRLab.API.DTO.Management.Movement;
 using PRLab.API.DTO.Management.Movement.Relation;
 using PRLab.API.DTO.Shared.Exercise.Relation;
@@ -52,9 +53,7 @@ public sealed class MapperRegressionTests
         string content)
     {
         var owner = User.Admin();
-        var equipment = EquipmentMapper.ToEntity(
-            new EquipmentPostDTO { Name = "Dumbbell", VisibilityScope = VisibilityScope.Shared },
-            owner);
+        var equipment = Equipment.NewUserCreated("Dumbbell", Description.None(), owner, VisibilityScope.Shared);
         equipment.ChangeDescription("A free weight.", LocalizationHelper.Language.EN, owner);
         equipment.ChangeDescription("Poids libre.", LocalizationHelper.Language.FR, owner);
         equipment.AddAlias("Dumb Bell");
@@ -80,8 +79,9 @@ public sealed class MapperRegressionTests
         var equipment = new EquipmentPutDTO { Name = "Dumbbell" };
         var invalidConfiguration = new EquipmentConfigurationDTO(EquipmentId.New(), Quantity: 0);
 
-        EquipmentUpdateMapper.ToUpdate(equipment, null).DescriptionUpdate.Should().BeNull();
-        Assert.Throws<ArgumentNullException>(() => EquipmentUpdateMapper.ToUpdate(null!, null));
+        var id = EquipmentId.New();
+        EquipmentUpdateMapper.ToUpdateCommand(id, equipment).Update.DescriptionUpdate.Should().BeNull();
+        Assert.Throws<ArgumentNullException>(() => EquipmentUpdateMapper.ToUpdateCommand(id, null!));
         Assert.Throws<ArgumentOutOfRangeException>(() => invalidConfiguration.ToDomain());
     }
 
@@ -91,7 +91,10 @@ public sealed class MapperRegressionTests
     public void EquipmentUpdate_WhenAliasesOmittedOrNull_ShouldMapToNoReplacement(string json)
     {
         var payload = JsonSerializer.Deserialize<EquipmentPutDTO>(json, JsonOptions)!;
-        var update = EquipmentUpdateMapper.ToUpdate(payload, null);
+        var id = EquipmentId.New();
+        var command = EquipmentUpdateMapper.ToUpdateCommand(id, payload);
+        command.EquipmentId.Should().Be(id);
+        var update = command.Update;
         update.Aliases.Should().BeNull();
         update.Name.Should().BeNull();
         update.DescriptionUpdate.Should().BeNull();
@@ -101,30 +104,58 @@ public sealed class MapperRegressionTests
     public void EquipmentUpdate_WhenAliasesProvided_ShouldMapEmptyAndNonEmptyCollections()
     {
         var clear = JsonSerializer.Deserialize<EquipmentPutDTO>("""{"aliases":[]}""", JsonOptions)!;
-        EquipmentUpdateMapper.ToUpdate(clear, null).Aliases.Should().BeEmpty();
+        EquipmentUpdateMapper.ToUpdateCommand(EquipmentId.New(), clear).Update.Aliases.Should().BeEmpty();
         var replace = JsonSerializer.Deserialize<EquipmentPutDTO>("""{"aliases":[" KB ","Cast iron kettlebell"]}""", JsonOptions)!;
-        EquipmentUpdateMapper.ToUpdate(replace, null).Aliases.Should().Equal(" KB ", "Cast iron kettlebell");
+        EquipmentUpdateMapper.ToUpdateCommand(EquipmentId.New(), replace).Update.Aliases.Should().Equal(" KB ", "Cast iron kettlebell");
+    }
+
+    [Fact]
+    public void EquipmentUpdate_WhenDescriptionProvided_ShouldMapDomainUpdateWithoutAuditIdentity()
+    {
+        var id = EquipmentId.New();
+        var command = EquipmentUpdateMapper.ToUpdateCommand(id, new EquipmentPutDTO
+        {
+            Name = "Updated kettlebell",
+            Description = new DescriptionPutDTO { Content = "New description", Language = LocalizationHelper.Language.FR }
+        });
+        command.EquipmentId.Should().Be(id);
+        command.Update.Name.Should().Be("Updated kettlebell");
+        command.Update.DescriptionUpdate!.Content.Should().Be("New description");
+        command.Update.DescriptionUpdate.Language.Should().Be(LocalizationHelper.Language.FR);
+        command.Update.UpdatedBy.Should().BeNull();
+        command.Update.Aliases.Should().BeNull();
+        command.Update.SupportedConfigurationTypes.Should().BeNull();
     }
 
     [Theory]
     [InlineData("{\"name\":\"Kettlebell\"}")]
     [InlineData("{\"name\":\"Kettlebell\",\"aliases\":null}")]
     [InlineData("{\"name\":\"Kettlebell\",\"aliases\":[]}")]
-    public void EquipmentCreation_WhenAliasesMissingOrEmpty_ShouldCreateWithoutAliases(string json)
+    public void EquipmentCreation_WhenAliasesMissingOrEmpty_ShouldMapOptionalInput(string json)
     {
-        var owner = User.Admin();
         var dto = JsonSerializer.Deserialize<EquipmentPostDTO>(json, JsonOptions)!;
-        var equipment = EquipmentMapper.ToEntity(dto, owner);
-        equipment.Aliases.Should().BeEmpty();
-        equipment.Audit.UpdatedAt.Should().BeNull();
+        var command = EquipmentMapper.ToCreateCommand(dto);
+        command.Name.Should().Be("Kettlebell");
+        command.Aliases.Should().BeEquivalentTo(dto.Aliases);
+        command.DescriptionContent.Should().BeNull();
+        command.DescriptionLanguage.Should().BeNull();
     }
 
     [Fact]
-    public void EquipmentCreation_WhenAliasesProvided_ShouldNormalizeAndReturnAliases()
+    public void EquipmentCreation_WhenFieldsProvided_ShouldMapCommandWithoutDomainMutation()
     {
-        var equipment = EquipmentMapper.ToEntity(new EquipmentPostDTO { Name = "Kettlebell", Aliases = [" KB ", "Kettle bell"] }, User.Admin());
-        EquipmentMapper.ToGetDTO(equipment).Aliases.Should().BeEquivalentTo(["KB", "Kettle bell"]);
-        equipment.Audit.UpdatedAt.Should().BeNull();
+        var command = EquipmentMapper.ToCreateCommand(new EquipmentPostDTO
+        {
+            Name = "Kettlebell",
+            Descriptor = new DescriptionPostDTO { Content = "A description", Language = LocalizationHelper.Language.FR },
+            VisibilityScope = VisibilityScope.Shared,
+            Aliases = [" KB ", "Kettle bell"]
+        });
+        command.Name.Should().Be("Kettlebell");
+        command.DescriptionContent.Should().Be("A description");
+        command.DescriptionLanguage.Should().Be(LocalizationHelper.Language.FR);
+        command.VisibilityScope.Should().Be(VisibilityScope.Shared);
+        command.Aliases.Should().Equal(" KB ", "Kettle bell");
     }
 
     [Fact]

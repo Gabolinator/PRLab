@@ -1,4 +1,5 @@
 using System.Text.Json;
+using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -16,6 +17,7 @@ using PRLab.Domain.Model.Interface;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Infrastructure.DB.Repositories.Entity;
 using PRLab.Tests.InfrastructureTests;
+using PRLab.Tests.ApplicationTests.Equipment;
 using Swashbuckle.AspNetCore.Swagger;
 
 namespace PRLab.Tests.APITests;
@@ -43,7 +45,8 @@ public sealed class EquipmentApiTests
 
         var repository = new EquipmentRepository(database.Db);
         var consumer = new EquipmentController(repository);
-        var management = new EquipmentManagementController(repository, null!);
+        using var application = EquipmentTestServices.Create(repository);
+        var management = new EquipmentManagementController(application.GetRequiredService<ISender>());
         var list = await consumer.ListEquipment();
         var summaries = Assert.IsAssignableFrom<IReadOnlyList<EquipmentSummaryDTO>>(
             Assert.IsType<OkObjectResult>(list.Result).Value);
@@ -110,7 +113,9 @@ public sealed class EquipmentApiTests
         AssertResponseType(descriptions, "GET", "api/equipment/{id}", StatusCodes.Status404NotFound, typeof(ProblemDetails));
         AssertResponseType(descriptions, "GET", "api/management/equipment/{id}", StatusCodes.Status200OK, typeof(EquipmentGetDTO));
         AssertResponseType(descriptions, "POST", "api/management/equipment", StatusCodes.Status201Created, typeof(EquipmentGetDTO));
+        AssertResponseType(descriptions, "PUT", "api/management/equipment/{id}", StatusCodes.Status200OK, typeof(EquipmentGetDTO));
         AssertStatusCodes(descriptions, "POST", "api/management/equipment", 201, 400, 401, 409, 500);
+        AssertStatusCodes(descriptions, "PUT", "api/management/equipment/{id}", 200, 400, 404, 409, 500);
         AssertStatusCodes(descriptions, "POST", "api/management/muscles", 201, 400, 409, 500);
         AssertStatusCodes(descriptions, "DELETE", "api/management/movements/{id}/execution-positions/{positionId}",
             204, 400, 401, 403, 404, 409, 500);
