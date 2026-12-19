@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using Fluxor;
 using PRLab.ApiClient.Management;
 using PRLab.Common.Logging;
+using PRLab.Management.Web.Common.Navigation;
 
 namespace PRLab.Management.Web.Store.Equipment;
 
@@ -51,7 +52,7 @@ public sealed class EquipmentEffects : IDisposable
             {
                 dispatcher.Dispatch(new LoadEquipmentFailureAction(
                     action.RequestId,
-                    "Unable to load equipment from the Management API. Check that the backend is running and try refreshing."));
+                    ManagementPages.Equipment.LoadingFailedMessage));
             }
         }
     }

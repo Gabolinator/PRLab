@@ -3,6 +3,7 @@ using Bunit;
 using FluentAssertions;
 using MudBlazor;
 using PRLab.Management.Web.Components.Common;
+using PRLab.Management.Web.Models.DataGrid;
 using PRLab.Management.Web.Store.Common;
 
 namespace PRLab.Management.Web.Tests.Components.Common;
@@ -20,6 +21,8 @@ public sealed partial class PRLabDataGridTests
         request.State.PageSize.Should().Be(10);
         request.State.SortDefinitions.Should().BeEmpty();
         request.State.FilterDefinitions.Should().BeEmpty();
+        request.Query.SearchText.Should().BeNull();
+        request.Query.SearchFields.Should().BeEmpty();
         request.Token.CanBeCanceled.Should().BeTrue();
         cut.Markup.Should().NotContain("No items found.");
 
@@ -206,7 +209,7 @@ public sealed partial class PRLabDataGridTests
         var request = await probe.NextAsync();
 
         cut.Render(parameters => parameters
-            .Add(component => component.LoadData, (Func<GridState<GridRow>, CancellationToken, Task<GridData<GridRow>>>?)null)
+            .Add(component => component.LoadData, (Func<GridQuery<GridRow>, CancellationToken, Task<GridData<GridRow>>>?)null)
             .Add(component => component.Items, new[] { new GridRow("Client item") }));
         request.Token.IsCancellationRequested.Should().BeTrue();
         request.Complete([new("Outdated server item")]);
@@ -248,10 +251,14 @@ public sealed partial class PRLabDataGridTests
     private sealed class ServerProbe(bool honorCancellation = true)
     {
         private readonly Channel<ServerRequest> requests = Channel.CreateUnbounded<ServerRequest>();
+        private int requestCount;
 
-        public Task<GridData<GridRow>> LoadAsync(GridState<GridRow> state, CancellationToken ct)
+        public int RequestCount => Volatile.Read(ref requestCount);
+
+        public Task<GridData<GridRow>> LoadAsync(GridQuery<GridRow> query, CancellationToken ct)
         {
-            var request = new ServerRequest(state, ct);
+            var request = new ServerRequest(query, ct);
+            Interlocked.Increment(ref requestCount);
             requests.Writer.TryWrite(request);
             return honorCancellation ? request.Completion.Task.WaitAsync(ct) : request.Completion.Task;
         }
@@ -259,8 +266,10 @@ public sealed partial class PRLabDataGridTests
         public Task<ServerRequest> NextAsync() => requests.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5));
     }
 
-    private sealed record ServerRequest(GridState<GridRow> State, CancellationToken Token)
+    private sealed record ServerRequest(GridQuery<GridRow> Query, CancellationToken Token)
     {
+        public GridState<GridRow> State => Query.State;
+
         public TaskCompletionSource<GridData<GridRow>> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public void Complete(GridRow[] items, int? totalItems = null) =>

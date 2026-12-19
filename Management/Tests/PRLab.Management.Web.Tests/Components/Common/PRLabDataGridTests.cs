@@ -262,5 +262,11 @@ public sealed partial class PRLabDataGridTests : BunitContext, IAsyncLifetime
             configure?.Invoke(parameters);
         });
 
-    public sealed record GridRow(string Name);
+    public sealed record GridRow(
+        string Name,
+        GridRowDetails? Details = null,
+        IReadOnlyList<string?>? Aliases = null,
+        Guid? Identifier = null);
+
+    public sealed record GridRowDetails(string? Description);
 }

@@ -1,4 +1,9 @@
 <MudNavMenu>
-    <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Home">Home</MudNavLink>
-    <MudNavLink Href="/equipment" Icon="@Icons.Material.Filled.FitnessCenter">Equipment</MudNavLink>
+    <MudNavLink Href="@ManagementPages.Home.Route" Match="NavLinkMatch.All" Icon="@ManagementPages.Home.Icon">
+        @ManagementPages.Home.Name
+    </MudNavLink>
+    @foreach (var pageDefinition in ManagementPages.EntityNavigationPages)
+    {
+        <MudNavLink Href="@pageDefinition.Route" Icon="@pageDefinition.Icon">@pageDefinition.CollectionName</MudNavLink>
+    }
 </MudNavMenu>

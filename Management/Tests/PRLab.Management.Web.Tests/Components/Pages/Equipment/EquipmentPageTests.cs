@@ -3,10 +3,13 @@ using Bunit;
 using FluentAssertions;
 using Fluxor;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Components.Web;
 using MudBlazor;
 using MudBlazor.Services;
 using PRLab.ApiClient.Management;
 using PRLab.Common.Logging;
+using PRLab.Management.Web.Common.Localization;
+using PRLab.Management.Web.Common.Navigation;
 using PRLab.Management.Web.Components.Common;
 using PRLab.Management.Web.Components.Pages.Equipment;
 using PRLab.Management.Web.Modularity;
@@ -34,6 +37,7 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
     [Fact]
     public async Task Render_WhenEquipmentLoads_ShouldDisplayGeneratedDtoColumnsAndRefreshOnly()
     {
+        var head = Render<HeadOutlet>();
         var cut = await RenderPageAsync();
         var request = await client.NextAsync();
         var equipment = CreateEquipment("Barbell");
@@ -44,8 +48,59 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         cut.WaitForAssertion(() => cut.Find("tbody").TextContent.Should().Contain("Barbell")
             .And.Contain("Public").And.Contain("A description").And.Contain("Alias A, Alias B"));
         cut.FindComponent<PRLabDataGrid<EquipmentGetDTO>>().Instance.Items.Should().ContainSingle().Which.Should().BeSameAs(equipment);
+        head.WaitForAssertion(() => head.Markup.Should().Contain($"<title>{ManagementPages.Equipment.BrowserTitle}</title>"));
+        cut.Find("h1").TextContent.Should().Be(ManagementPages.Equipment.CollectionName);
+        var grid = cut.FindComponent<PRLabDataGrid<EquipmentGetDTO>>().Instance;
+        grid.SearchPlaceholder.Should().Be(ManagementPages.Equipment.SearchPlaceholder);
+        grid.LoadingMessage.Should().Be(ManagementPages.Equipment.LoadingMessage);
+        grid.EmptyMessage.Should().Be(ManagementPages.Equipment.EmptyMessage);
+        grid.NoMatchingResultsMessage.Should().Be(ManagementPages.Equipment.NoMatchingResultsMessage);
+        cut.FindAll("th").Select(header => header.TextContent.Trim()).Should().ContainInOrder(
+            ManagementLabels.Columns.Name,
+            ManagementLabels.Columns.Visibility,
+            ManagementLabels.Columns.Description,
+            ManagementLabels.Columns.Aliases,
+            ManagementLabels.Columns.Id);
         cut.FindAll("button").Should().NotContain(button => button.TextContent.Trim() == "Create");
         cut.FindAll("button[aria-label='View'], button[aria-label='Edit'], button[aria-label='Delete']").Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("barb")]
+    [InlineData("steel bar")]
+    [InlineData("oly bar")]
+    public async Task Search_WhenMatchingEquipmentField_ShouldDisplayEquipmentWithoutAdditionalApiRequest(string search)
+    {
+        var cut = await RenderPageAsync();
+        var equipment = CreateEquipment("Barbell");
+        equipment.Descriptor.Content = "Long steel bar";
+        equipment.Aliases = ["Oly bar", "BB"];
+        (await client.NextAsync()).Completion.SetResult([equipment, CreateEquipment("Dumbbell")]);
+        cut.WaitForAssertion(() => cut.Find("tbody").TextContent.Should().Contain("Barbell").And.Contain("Dumbbell"));
+
+        var searchInput = cut.FindComponent<PRLabSearchInput>();
+        searchInput.Instance.Placeholder.Should().Be("Search equipment...");
+        await cut.InvokeAsync(() => searchInput.Instance.ValueChanged.InvokeAsync(search));
+
+        cut.WaitForAssertion(() => cut.Find("tbody").TextContent.Should().Contain("Barbell").And.NotContain("Dumbbell"));
+        client.RequestCount.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task Search_WhenMatchingOnlyEquipmentId_ShouldNotFindEquipment()
+    {
+        var cut = await RenderPageAsync();
+        var equipment = CreateEquipment("Barbell");
+        equipment.Id = Guid.Parse("cad20123-0000-0000-0000-000000000001");
+        (await client.NextAsync()).Completion.SetResult([equipment]);
+        cut.WaitForAssertion(() => cut.Find("tbody").TextContent.Should().Contain("Barbell"));
+        var grid = cut.FindComponent<PRLabDataGrid<EquipmentGetDTO>>().Instance;
+        grid.SearchFields.Select(field => field.Key).Should().Equal("name", "description", "aliases");
+
+        await cut.InvokeAsync(() => cut.FindComponent<PRLabSearchInput>().Instance.ValueChanged.InvokeAsync("cad20123"));
+
+        cut.WaitForAssertion(() => cut.Find("tbody").TextContent.Should().Contain(ManagementPages.Equipment.NoMatchingResultsMessage));
+        client.RequestCount.Should().Be(1);
     }
 
     [Fact]

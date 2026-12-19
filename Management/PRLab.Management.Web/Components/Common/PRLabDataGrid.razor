@@ -6,9 +6,16 @@
     RenderFragment pagerContent = @<MudDataGridPager T="T" />;
 }
 
-@if (HasToolbarActions)
+@if (HasSearchFields || HasToolbarActions)
 {
     <MudToolBar Dense="true" Class="pa-0 mb-4">
+        @if (HasSearchFields)
+        {
+            <PRLabSearchInput Value="@searchText"
+                              ValueChanged="SearchChangedAsync"
+                              Placeholder="@SearchPlaceholder"
+                              DebounceInterval="SearchDebounceInterval" />
+        }
         <MudSpacer />
         @if (OnRefresh.HasDelegate)
         {
@@ -17,7 +24,7 @@
                        StartIcon="@Icons.Material.Filled.Refresh"
                        Disabled="IsBusy"
                        OnClick="RefreshAsync">
-                Refresh
+                @ManagementLabels.Actions.Refresh
             </MudButton>
         }
         @if (OnCreate.HasDelegate)
@@ -28,7 +35,7 @@
                        Disabled="IsBusy"
                        OnClick="@(() => OnCreate.InvokeAsync())"
                        Class="ml-2">
-                Create
+                @ManagementLabels.Actions.Create
             </MudButton>
         }
     </MudToolBar>
@@ -51,6 +58,7 @@
                  @key="IsServerMode"
                  Items="GridItems"
                  ServerData="@(IsServerMode ? LoadServerDataAsync : null)"
+                 QuickFilter="QuickFilter"
                  Loading="IsBusy"
                  LoadingProgressColor="Color.Primary"
                  Filterable="Filterable"
@@ -62,38 +70,38 @@
             @Columns
             @if (HasRowActions)
             {
-                <TemplateColumn T="T" Title="Actions" Filterable="false" Sortable="false" Groupable="false">
+                <TemplateColumn T="T" Title="@ManagementLabels.Columns.Actions" Filterable="false" Sortable="false" Groupable="false">
                     <CellTemplate Context="cell">
                         <MudStack Row="true" Spacing="1">
                             @if (OnView.HasDelegate)
                             {
-                                <MudTooltip Text="View">
+                                <MudTooltip Text="@ManagementLabels.Actions.View">
                                     <MudIconButton Icon="@Icons.Material.Filled.Visibility"
                                                    Size="Size.Small"
                                                    Disabled="IsBusy"
-                                                   aria-label="View"
+                                                   aria-label="@ManagementLabels.Actions.View"
                                                    OnClick="@(() => OnView.InvokeAsync(cell.Item))" />
                                 </MudTooltip>
                             }
                             @if (OnEdit.HasDelegate)
                             {
-                                <MudTooltip Text="Edit">
+                                <MudTooltip Text="@ManagementLabels.Actions.Edit">
                                     <MudIconButton Icon="@Icons.Material.Filled.Edit"
                                                    Size="Size.Small"
                                                    Color="Color.Primary"
                                                    Disabled="IsBusy"
-                                                   aria-label="Edit"
+                                                   aria-label="@ManagementLabels.Actions.Edit"
                                                    OnClick="@(() => OnEdit.InvokeAsync(cell.Item))" />
                                 </MudTooltip>
                             }
                             @if (OnDelete.HasDelegate)
                             {
-                                <MudTooltip Text="Delete">
+                                <MudTooltip Text="@ManagementLabels.Actions.Delete">
                                     <MudIconButton Icon="@Icons.Material.Filled.Delete"
                                                    Size="Size.Small"
                                                    Color="Color.Error"
                                                    Disabled="IsBusy"
-                                                   aria-label="Delete"
+                                                   aria-label="@ManagementLabels.Actions.Delete"
                                                    OnClick="@(() => OnDelete.InvokeAsync(cell.Item))" />
                                 </MudTooltip>
                             }

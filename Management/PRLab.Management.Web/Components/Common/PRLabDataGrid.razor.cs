@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
+using PRLab.Management.Web.Common.Localization;
+using PRLab.Management.Web.Models.DataGrid;
 using PRLab.Management.Web.Store.Common;
 using static PRLab.Management.Web.Store.Common.LoadingState;
 
@@ -13,6 +15,8 @@ public partial class PRLabDataGrid<T>
     private LoadingState serverLoadingState = Initial();
     private bool hasServerFilters;
     private bool wasServerMode;
+    private string? searchText;
+    private string? normalizedSearchText;
 
     [Inject]
     private ILogger<PRLabDataGrid<T>> Logger { get; set; } = default!;
@@ -27,13 +31,13 @@ public partial class PRLabDataGrid<T>
     public LoadingState? LoadingState { get; set; }
 
     [Parameter]
-    public string EmptyMessage { get; set; } = "No items found.";
+    public string EmptyMessage { get; set; } = ManagementLabels.Messages.Empty;
 
     [Parameter]
-    public string NoMatchingResultsMessage { get; set; } = "No items match the filters.";
+    public string NoMatchingResultsMessage { get; set; } = ManagementLabels.Messages.NoMatchingResults;
 
     [Parameter]
-    public string LoadingMessage { get; set; } = "Loading data…";
+    public string LoadingMessage { get; set; } = ManagementLabels.Messages.Loading;
 
     [Parameter]
     public bool Filterable { get; set; } = true;
@@ -48,7 +52,16 @@ public partial class PRLabDataGrid<T>
     public SortMode SortMode { get; set; } = SortMode.Single;
 
     [Parameter]
-    public Func<GridState<T>, CancellationToken, Task<GridData<T>>>? LoadData { get; set; }
+    public IReadOnlyList<GridSearchField<T>> SearchFields { get; set; } = [];
+
+    [Parameter]
+    public string SearchPlaceholder { get; set; } = ManagementLabels.Messages.SearchPlaceholder;
+
+    [Parameter]
+    public int SearchDebounceInterval { get; set; } = 300;
+
+    [Parameter]
+    public Func<GridQuery<T>, CancellationToken, Task<GridData<T>>>? LoadData { get; set; }
 
     [Parameter]
     public EventCallback<T> OnEdit { get; set; }
@@ -71,16 +84,21 @@ public partial class PRLabDataGrid<T>
     private bool HasLoaded => IsServerMode ? serverLoadingState.IsLoaded : LoadingState?.IsLoaded ?? true;
     private bool ShouldRenderGrid => IsServerMode || HasLoaded;
     private IEnumerable<T>? GridItems => IsServerMode ? null : Items ?? [];
+    private bool HasSearchFields => SearchFields.Count > 0;
     private bool HasToolbarActions => OnRefresh.HasDelegate || OnCreate.HasDelegate;
     private bool HasRowActions => OnView.HasDelegate || OnEdit.HasDelegate || OnDelete.HasDelegate;
     private string? DisplayError => EffectiveLoadingState.ErrorMessage;
+
+    private Func<T, bool>? QuickFilter => !IsServerMode && HasSearchFields && normalizedSearchText is { } text
+        ? item => MatchesSearch(item, text)
+        : null;
 
     private string NoRecordsMessage
     {
         get
         {
-            var hasFiltersOrItems = IsServerMode ? hasServerFilters : Items?.Any() == true;
-            return hasFiltersOrItems ? NoMatchingResultsMessage : EmptyMessage;
+            var hasColumnFilters = IsServerMode ? hasServerFilters : grid?.FilterDefinitions.Count > 0;
+            return normalizedSearchText is not null || hasColumnFilters ? NoMatchingResultsMessage : EmptyMessage;
         }
     }
 
@@ -101,6 +119,13 @@ public partial class PRLabDataGrid<T>
             throw new InvalidOperationException("PRLabDataGrid manages its own LoadingState when LoadData is supplied.");
         }
 
+        ValidateSearchFields();
+        if (!HasSearchFields)
+        {
+            searchText = null;
+            normalizedSearchText = null;
+        }
+
         if (wasServerMode && !IsServerMode)
         {
             InvalidateServerRequest();
@@ -109,6 +134,60 @@ public partial class PRLabDataGrid<T>
         }
 
         wasServerMode = IsServerMode;
+    }
+
+    private void ValidateSearchFields()
+    {
+        if (SearchFields.Any(field => string.IsNullOrWhiteSpace(field.Key)))
+        {
+            throw new InvalidOperationException("Grid search field keys must not be empty.");
+        }
+
+        if (SearchFields.Select(field => field.Key).Distinct(StringComparer.OrdinalIgnoreCase).Count() != SearchFields.Count)
+        {
+            throw new InvalidOperationException("Grid search field keys must be unique.");
+        }
+
+        if (!IsServerMode && SearchFields.Any(field => field.ValuesSelector is null))
+        {
+            throw new InvalidOperationException("Client-side grid search fields require a ValuesSelector.");
+        }
+    }
+
+    private bool MatchesSearch(T item, string text)
+    {
+        if (item is null)
+        {
+            return false;
+        }
+
+        return SearchFields.Any(field => field.ValuesSelector!(item)?.Any(value =>
+            value?.Contains(text, StringComparison.OrdinalIgnoreCase) == true) == true);
+    }
+
+    private async Task SearchChangedAsync(string? value)
+    {
+        searchText = value;
+        var normalized = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+        if (normalizedSearchText == normalized)
+        {
+            return;
+        }
+
+        normalizedSearchText = normalized;
+        if (grid is null || !ShouldRenderGrid)
+        {
+            return;
+        }
+
+        if (grid.CurrentPage != 0)
+        {
+            grid.NavigateTo(Page.First);
+        }
+        else if (IsServerMode)
+        {
+            await grid.ReloadServerData();
+        }
     }
 
     private async Task RefreshAsync()
@@ -130,6 +209,7 @@ public partial class PRLabDataGrid<T>
         var requestId = Guid.NewGuid();
         var ct = requestCancellation.Token;
         var loadData = LoadData!;
+        var query = new GridQuery<T>(state, normalizedSearchText, SearchFields.Select(field => field.Key).ToArray());
         serverLoadingState = Loading(requestId, serverLoadingState.IsLoaded);
 
         try
@@ -137,7 +217,7 @@ public partial class PRLabDataGrid<T>
             previousRequest?.Cancel();
             await InvokeAsync(StateHasChanged);
             ct.ThrowIfCancellationRequested();
-            var result = await loadData(state, ct);
+            var result = await loadData(query, ct);
             if (serverLoadingState.IsActiveRequest(requestId) && !ct.IsCancellationRequested)
             {
                 serverData = result;
@@ -155,7 +235,7 @@ public partial class PRLabDataGrid<T>
                 Logger.LogError(exception, "Unable to load grid data.");
                 serverLoadingState = Failure(
                     requestId,
-                    "Unable to load data. Try again.",
+                    ManagementLabels.Messages.LoadingFailed,
                     serverLoadingState.IsLoaded);
             }
         }

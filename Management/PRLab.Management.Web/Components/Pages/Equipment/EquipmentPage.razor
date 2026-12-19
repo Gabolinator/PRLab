@@ -1,4 +1,4 @@
-@page "/equipment"
+@attribute [Route(ManagementRoutes.Equipment.List)]
 @using PRLab.ApiClient.Management
 @using PRLab.Management.Web.Components.Common
 @inherits Fluxor.Blazor.Web.Components.FluxorComponent
@@ -6,26 +6,29 @@
 @{
     var state = EquipmentState.Value;
     var loadingState = state.EquipmentLoadingState;
+    var pageDefinition = ManagementPages.Equipment;
 }
 
-<PageTitle>Equipment | PRLab Management</PageTitle>
+<PageTitle>@pageDefinition.BrowserTitle</PageTitle>
 
-<MudText Typo="Typo.h4" HtmlTag="h1">Equipment</MudText>
+<MudText Typo="Typo.h4" HtmlTag="h1">@pageDefinition.CollectionName</MudText>
 
 <PRLabDataGrid T="EquipmentGetDTO"
                Items="state.Equipments"
                LoadingState="loadingState"
-               EmptyMessage="No equipment found."
-               NoMatchingResultsMessage="No equipment matches the filters."
-               LoadingMessage="Loading equipment…"
+               SearchFields="SearchFields"
+               SearchPlaceholder="@pageDefinition.SearchPlaceholder"
+               EmptyMessage="@pageDefinition.EmptyMessage"
+               NoMatchingResultsMessage="@pageDefinition.NoMatchingResultsMessage"
+               LoadingMessage="@pageDefinition.LoadingMessage"
                OnRefresh="LoadEquipment">
     <Columns>
-        <PropertyColumn Property="equipment => equipment.Name" Title="Name" />
-        <PropertyColumn Property="equipment => equipment.Visibility" Title="Visibility" />
-        <PropertyColumn Property="equipment => equipment.Descriptor.Content" Title="Description" />
-        <TemplateColumn Title="Aliases" Filterable="false" Sortable="false">
+        <PropertyColumn Property="equipment => equipment.Name" Title="@ManagementLabels.Columns.Name" />
+        <PropertyColumn Property="equipment => equipment.Visibility" Title="@ManagementLabels.Columns.Visibility" />
+        <PropertyColumn Property="equipment => equipment.Descriptor.Content" Title="@ManagementLabels.Columns.Description" />
+        <TemplateColumn Title="@ManagementLabels.Columns.Aliases" Filterable="false" Sortable="false">
             <CellTemplate>@string.Join(", ", context.Item.Aliases)</CellTemplate>
         </TemplateColumn>
-        <PropertyColumn Property="equipment => equipment.Id" Title="ID" />
+        <PropertyColumn Property="equipment => equipment.Id" Title="@ManagementLabels.Columns.Id" />
     </Columns>
 </PRLabDataGrid>
