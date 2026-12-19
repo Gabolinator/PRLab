@@ -28,9 +28,7 @@ public sealed class MovementCategoryVisibilityEffects(
         if (!requestTracker.TryStart(
                 action.MovementCategoryId,
                 action.RequestId,
-                id => movementCategoryState.Value.VisibilityOperations
-                    .GetValueOrDefault(action.MovementCategoryId)?
-                    .LoadingState.IsActiveRequest(id) == true))
+                id => movementCategoryState.Value.IsVisibilityRequestActive(action.MovementCategoryId, id)))
         {
             return Task.CompletedTask;
         }

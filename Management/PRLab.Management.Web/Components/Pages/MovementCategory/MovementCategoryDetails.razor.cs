@@ -14,12 +14,12 @@ public partial class MovementCategoryDetails
     [Parameter]
     public Guid Id { get; set; }
 
-    private MovementCategoryGetDTO? Category => State.Value.MovementCategoryDetailsLoadingState.IsLoaded &&
-        State.Value.MovementCategoryDetailsLoadingState.RequestId == requestId && State.Value.MovementCategoryDetails?.Id == Id
-        ? State.Value.MovementCategoryDetails : null;
+    private MovementCategoryGetDTO? Category => State.Value.DetailsLoadingState.IsLoaded &&
+        State.Value.DetailsLoadingState.RequestId == requestId && State.Value.Details?.Id == Id
+        ? State.Value.Details : null;
 
-    private string? DetailsError => State.Value.MovementCategoryDetailsLoadingState.RequestId == requestId
-        ? State.Value.MovementCategoryDetailsLoadingState.ErrorMessage
+    private string? DetailsError => State.Value.DetailsLoadingState.RequestId == requestId
+        ? State.Value.DetailsLoadingState.ErrorMessage
         : State.Value.DeletionOperations.GetValueOrDefault(Id)?.IsLoaded == true
             ? ManagementPages.MovementCategory.Messages.NotFound : null;
 

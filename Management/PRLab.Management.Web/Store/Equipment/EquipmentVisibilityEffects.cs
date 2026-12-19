@@ -28,9 +28,7 @@ public sealed class EquipmentVisibilityEffects(
         if (!requestTracker.TryStart(
                 action.EquipmentId,
                 action.RequestId,
-                id => equipmentState.Value.VisibilityOperations
-                    .GetValueOrDefault(action.EquipmentId)?
-                    .LoadingState.IsActiveRequest(id) == true))
+                id => equipmentState.Value.IsVisibilityRequestActive(action.EquipmentId, id)))
         {
             return Task.CompletedTask;
         }

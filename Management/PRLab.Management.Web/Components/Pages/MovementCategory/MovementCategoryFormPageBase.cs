@@ -16,7 +16,7 @@ public abstract class MovementCategoryFormPageBase : EntityFormPageBase<Movement
     protected override EntityPageDefinition PageDefinition => ManagementPages.MovementCategory;
     protected override MovementCategoryFormModel CopyModel(MovementCategoryFormModel model) => model with { };
     protected override string GetModelName(MovementCategoryFormModel model) => model.Name;
-    protected override LoadingState GetSubmissionState(MovementCategoryState state) => state.MovementCategorySubmissionState;
+    protected override LoadingState GetSubmissionState(MovementCategoryState state) => state.SubmissionLoadingState;
     protected override ImmutableDictionary<string, ImmutableArray<string>> GetValidationErrors(MovementCategoryState state) => state.SubmissionValidationErrors;
 
     protected override string? GetValidationField(string field) => field switch

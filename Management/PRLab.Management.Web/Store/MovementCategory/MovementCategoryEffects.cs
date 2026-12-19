@@ -59,7 +59,7 @@ public sealed class MovementCategoryEffects : IDisposable
         if (!requestTracker.TryStart(
                 CrudOperation.Load,
                 action.RequestId,
-                movementCategoryState.Value.MovementCategoryLoadingState.IsActiveRequest))
+                movementCategoryState.Value.ListLoadingState.IsActiveRequest))
         {
             return Task.CompletedTask;
         }
@@ -81,7 +81,7 @@ public sealed class MovementCategoryEffects : IDisposable
         if (!requestTracker.TryStart(
                 CrudOperation.LoadDetails,
                 action.RequestId,
-                id => movementCategoryState.Value.MovementCategoryDetailsLoadingState.IsActiveRequest(id)))
+                id => movementCategoryState.Value.DetailsLoadingState.IsActiveRequest(id)))
         {
             return Task.CompletedTask;
         }
@@ -141,7 +141,7 @@ public sealed class MovementCategoryEffects : IDisposable
         if (!requestTracker.TryStart(
                 CrudOperation.Submission,
                 requestId,
-                id => movementCategoryState.Value.MovementCategorySubmissionState.IsActiveRequest(id)))
+                id => movementCategoryState.Value.SubmissionLoadingState.IsActiveRequest(id)))
         {
             return Task.CompletedTask;
         }

@@ -25,7 +25,7 @@ public partial class MusclePage
     {
         base.OnInitialized();
 
-        if (MuscleState.Value.MuscleLoadingState is { IsLoaded: false, IsLoading: false })
+        if (MuscleState.Value.ListLoadingState is { IsLoaded: false, IsLoading: false })
         {
             LoadMuscle();
         }
@@ -40,6 +40,6 @@ public partial class MusclePage
     private void EditMuscle(MuscleGetDTO muscle) => EditEntity(muscle.Id);
 
     private Task DeleteMuscleAsync(MuscleGetDTO muscle) =>
-        DeleteAsync(muscle.Id, muscle.Name, () => MuscleState.Value.Muscles.Any(item => item.Id == muscle.Id));
+        DeleteAsync(muscle.Id, muscle.Name, () => MuscleState.Value.Items.Any(item => item.Id == muscle.Id));
 
 }

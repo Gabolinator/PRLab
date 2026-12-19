@@ -14,12 +14,12 @@ public partial class MuscleDetails
     [Parameter]
     public Guid Id { get; set; }
 
-    private MuscleGetDTO? Muscle => State.Value.MuscleDetailsLoadingState.IsLoaded &&
-        State.Value.MuscleDetailsLoadingState.RequestId == requestId && State.Value.MuscleDetails?.Id == Id
-        ? State.Value.MuscleDetails : null;
+    private MuscleGetDTO? Muscle => State.Value.DetailsLoadingState.IsLoaded &&
+        State.Value.DetailsLoadingState.RequestId == requestId && State.Value.Details?.Id == Id
+        ? State.Value.Details : null;
 
-    private string? DetailsError => State.Value.MuscleDetailsLoadingState.RequestId == requestId
-        ? State.Value.MuscleDetailsLoadingState.ErrorMessage
+    private string? DetailsError => State.Value.DetailsLoadingState.RequestId == requestId
+        ? State.Value.DetailsLoadingState.ErrorMessage
         : State.Value.DeletionOperations.GetValueOrDefault(Id)?.IsLoaded == true
             ? ManagementPages.Muscle.Messages.NotFound : null;
 

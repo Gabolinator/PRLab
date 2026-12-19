@@ -19,8 +19,8 @@ public partial class MuscleEdit
 
     private string? DetailsError => MuscleState.Value.DeletionOperations.GetValueOrDefault(Id)?.IsLoaded == true
         ? ManagementPages.Muscle.Messages.NotFound
-        : MuscleState.Value.MuscleDetailsLoadingState.RequestId == detailsRequestId
-        ? MuscleState.Value.MuscleDetailsLoadingState.ErrorMessage
+        : MuscleState.Value.DetailsLoadingState.RequestId == detailsRequestId
+        ? MuscleState.Value.DetailsLoadingState.ErrorMessage
         : null;
 
     protected override void OnParametersSet()
@@ -39,8 +39,8 @@ public partial class MuscleEdit
             return;
         }
 
-        if (FormModel is null && state.MuscleDetailsLoadingState.RequestId == detailsRequestId &&
-            state.MuscleDetailsLoadingState.IsLoaded && state.MuscleDetails is { } muscle && muscle.Id == Id)
+        if (FormModel is null && state.DetailsLoadingState.RequestId == detailsRequestId &&
+            state.DetailsLoadingState.IsLoaded && state.Details is { } muscle && muscle.Id == Id)
         {
             InitializeForm(MuscleMapper.FromMuscle(muscle));
         }

@@ -19,8 +19,8 @@ public partial class MovementCategoryEdit
 
     private string? DetailsError => MovementCategoryState.Value.DeletionOperations.GetValueOrDefault(Id)?.IsLoaded == true
         ? ManagementPages.MovementCategory.Messages.NotFound
-        : MovementCategoryState.Value.MovementCategoryDetailsLoadingState.RequestId == detailsRequestId
-        ? MovementCategoryState.Value.MovementCategoryDetailsLoadingState.ErrorMessage
+        : MovementCategoryState.Value.DetailsLoadingState.RequestId == detailsRequestId
+        ? MovementCategoryState.Value.DetailsLoadingState.ErrorMessage
         : null;
 
     protected override void OnParametersSet()
@@ -39,8 +39,8 @@ public partial class MovementCategoryEdit
             return;
         }
 
-        if (state.MovementCategoryDetailsLoadingState.RequestId == detailsRequestId &&
-            state.MovementCategoryDetailsLoadingState.IsLoaded && state.MovementCategoryDetails is { } category && category.Id == Id)
+        if (state.DetailsLoadingState.RequestId == detailsRequestId &&
+            state.DetailsLoadingState.IsLoaded && state.Details is { } category && category.Id == Id)
         {
             if (FormModel is null)
             {

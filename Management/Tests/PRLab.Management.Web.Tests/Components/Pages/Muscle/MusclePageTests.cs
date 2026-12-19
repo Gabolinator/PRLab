@@ -204,15 +204,15 @@ public sealed class MusclePageTests : BunitContext, IAsyncLifetime
         await Button(dialogs, "Delete").ClickAsync();
         await deleting;
         list.WaitForAssertion(() => state.Value.DeletionOperations[client.Muscle.Id].ErrorMessage.Should().NotBeNull());
-        state.Value.Muscles.Should().ContainSingle();
+        state.Value.Items.Should().ContainSingle();
 
         client.FailDelete = false;
         deleting = list.Find("button[aria-label='Delete']").ClickAsync();
         dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain("Confirm deletion"));
         await Button(dialogs, "Delete").ClickAsync();
         await deleting;
-        list.WaitForAssertion(() => state.Value.Muscles.Should().BeEmpty());
-        state.Value.MuscleDetails.Should().BeNull();
+        list.WaitForAssertion(() => state.Value.Items.Should().BeEmpty());
+        state.Value.Details.Should().BeNull();
         client.DeleteCount.Should().Be(2);
     }
 

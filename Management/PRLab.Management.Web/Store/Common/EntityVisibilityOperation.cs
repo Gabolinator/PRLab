@@ -1,9 +1,8 @@
 using PRLab.ApiClient.Management;
-using PRLab.Management.Web.Store.Common;
 
-namespace PRLab.Management.Web.Store.Equipment;
+namespace PRLab.Management.Web.Store.Common;
 
-public sealed record EquipmentVisibilityOperation(
+public sealed record EntityVisibilityOperation(
     LoadingState LoadingState,
     VisibilityScope? ConfirmedVisibility = null,
     Guid? ListRequestId = null,

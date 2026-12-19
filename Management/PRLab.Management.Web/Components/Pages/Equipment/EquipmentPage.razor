@@ -5,7 +5,7 @@
 
 @{
     var state = EquipmentState.Value;
-    var loadingState = state.EquipmentLoadingState;
+    var loadingState = state.ListLoadingState;
     var pageDefinition = ManagementPages.Equipment;
 }
 
@@ -14,7 +14,7 @@
 <MudText Typo="Typo.h4" HtmlTag="h1">@pageDefinition.CollectionName</MudText>
 
 <PRLabDataGrid T="EquipmentGetDTO"
-               Items="state.Equipments"
+               Items="state.Items"
                LoadingState="loadingState"
                Selectable="true"
                SearchFields="SearchFields"

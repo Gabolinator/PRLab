@@ -14,12 +14,12 @@ public partial class EquipmentDetails
     [Parameter]
     public Guid Id { get; set; }
 
-    private EquipmentGetDTO? Equipment => State.Value.EquipmentDetailsLoadingState.IsLoaded &&
-        State.Value.EquipmentDetailsLoadingState.RequestId == requestId && State.Value.EquipmentDetails?.Id == Id
-        ? State.Value.EquipmentDetails : null;
+    private EquipmentGetDTO? Equipment => State.Value.DetailsLoadingState.IsLoaded &&
+        State.Value.DetailsLoadingState.RequestId == requestId && State.Value.Details?.Id == Id
+        ? State.Value.Details : null;
 
-    private string? DetailsError => State.Value.EquipmentDetailsLoadingState.RequestId == requestId
-        ? State.Value.EquipmentDetailsLoadingState.ErrorMessage
+    private string? DetailsError => State.Value.DetailsLoadingState.RequestId == requestId
+        ? State.Value.DetailsLoadingState.ErrorMessage
         : State.Value.DeletionOperations.GetValueOrDefault(Id)?.IsLoaded == true
             ? ManagementPages.Equipment.Messages.NotFound : null;
 

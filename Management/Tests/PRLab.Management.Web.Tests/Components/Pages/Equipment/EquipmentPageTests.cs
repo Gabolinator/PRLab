@@ -305,7 +305,7 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         (await client.NextAsync()).Completion.SetResult([]);
 
         cut.WaitForAssertion(() => cut.Markup.Should().Contain("No equipment found."));
-        Services.GetRequiredService<IState<EquipmentState>>().Value.EquipmentLoadingState.IsLoaded.Should().BeTrue();
+        Services.GetRequiredService<IState<EquipmentState>>().Value.ListLoadingState.IsLoaded.Should().BeTrue();
     }
 
     [Fact]
@@ -441,7 +441,7 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
             else
             {
                 request.Completion.SetResult();
-                cut.WaitForAssertion(() => Services.GetRequiredService<IState<EquipmentState>>().Value.Equipments.Should().BeEmpty());
+                cut.WaitForAssertion(() => Services.GetRequiredService<IState<EquipmentState>>().Value.Items.Should().BeEmpty());
             }
         }
     }

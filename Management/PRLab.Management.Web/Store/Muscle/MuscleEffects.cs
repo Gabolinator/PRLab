@@ -59,7 +59,7 @@ public sealed class MuscleEffects : IDisposable
         if (!requestTracker.TryStart(
                 CrudOperation.Load,
                 action.RequestId,
-                muscleState.Value.MuscleLoadingState.IsActiveRequest))
+                muscleState.Value.ListLoadingState.IsActiveRequest))
         {
             return Task.CompletedTask;
         }
@@ -81,7 +81,7 @@ public sealed class MuscleEffects : IDisposable
         if (!requestTracker.TryStart(
                 CrudOperation.LoadDetails,
                 action.RequestId,
-                id => muscleState.Value.MuscleDetailsLoadingState.IsActiveRequest(id)))
+                id => muscleState.Value.DetailsLoadingState.IsActiveRequest(id)))
         {
             return Task.CompletedTask;
         }
@@ -141,7 +141,7 @@ public sealed class MuscleEffects : IDisposable
         if (!requestTracker.TryStart(
                 CrudOperation.Submission,
                 requestId,
-                id => muscleState.Value.MuscleSubmissionState.IsActiveRequest(id)))
+                id => muscleState.Value.SubmissionLoadingState.IsActiveRequest(id)))
         {
             return Task.CompletedTask;
         }

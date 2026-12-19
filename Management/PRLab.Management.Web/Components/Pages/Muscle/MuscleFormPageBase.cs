@@ -14,13 +14,13 @@ public abstract class MuscleFormPageBase : EntityFormPageBase<MuscleFormModel, M
     protected override EntityPageDefinition PageDefinition => ManagementPages.Muscle;
     protected override MuscleFormModel CopyModel(MuscleFormModel model) => model.Copy();
     protected override string GetModelName(MuscleFormModel model) => model.Name;
-    protected override LoadingState GetSubmissionState(MuscleState state) => state.MuscleSubmissionState;
+    protected override LoadingState GetSubmissionState(MuscleState state) => state.SubmissionLoadingState;
     protected override ImmutableDictionary<string, ImmutableArray<string>> GetValidationErrors(MuscleState state) => state.SubmissionValidationErrors;
 
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        if (MuscleState.Value.MuscleLoadingState is { IsLoaded: false, IsLoading: false })
+        if (MuscleState.Value.ListLoadingState is { IsLoaded: false, IsLoading: false })
         {
             LoadAntagonistOptions();
         }

@@ -16,8 +16,8 @@ public partial class EquipmentEdit
 
     protected override EntityFormMode Mode => EntityFormMode.Edit;
 
-    private string? DetailsError => EquipmentState.Value.EquipmentDetailsLoadingState.RequestId == detailsRequestId
-        ? EquipmentState.Value.EquipmentDetailsLoadingState.ErrorMessage
+    private string? DetailsError => EquipmentState.Value.DetailsLoadingState.RequestId == detailsRequestId
+        ? EquipmentState.Value.DetailsLoadingState.ErrorMessage
         : null;
 
     protected override void OnParametersSet()
@@ -30,8 +30,8 @@ public partial class EquipmentEdit
 
     protected override void HandleDetailsState(EquipmentState state)
     {
-        if (state.EquipmentDetailsLoadingState.RequestId == detailsRequestId &&
-            state.EquipmentDetailsLoadingState.IsLoaded && state.EquipmentDetails is { } equipment && equipment.Id == Id)
+        if (state.DetailsLoadingState.RequestId == detailsRequestId &&
+            state.DetailsLoadingState.IsLoaded && state.Details is { } equipment && equipment.Id == Id)
         {
             if (FormModel is null)
             {

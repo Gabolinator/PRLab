@@ -70,7 +70,7 @@ public sealed class EquipmentEffects : IDisposable
         if (!requestTracker.TryStart(
                 CrudOperation.Load,
                 action.RequestId,
-                equipmentState.Value.EquipmentLoadingState.IsActiveRequest))
+                equipmentState.Value.ListLoadingState.IsActiveRequest))
         {
             return Task.CompletedTask;
         }
@@ -92,7 +92,7 @@ public sealed class EquipmentEffects : IDisposable
         if (!requestTracker.TryStart(
                 CrudOperation.LoadDetails,
                 action.RequestId,
-                id => equipmentState.Value.EquipmentDetailsLoadingState.IsActiveRequest(id)))
+                id => equipmentState.Value.DetailsLoadingState.IsActiveRequest(id)))
         {
             return Task.CompletedTask;
         }
@@ -153,7 +153,7 @@ public sealed class EquipmentEffects : IDisposable
         if (!requestTracker.TryStart(
                 CrudOperation.Submission,
                 requestId,
-                id => equipmentState.Value.EquipmentSubmissionState.IsActiveRequest(id)))
+                id => equipmentState.Value.SubmissionLoadingState.IsActiveRequest(id)))
         {
             return Task.CompletedTask;
         }

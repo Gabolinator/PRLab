@@ -14,7 +14,7 @@ public sealed class EquipmentReducerTests
     {
         var equipment = new EquipmentGetDTO { Id = Guid.NewGuid(), Visibility = VisibilityScope.Private };
         var other = new EquipmentGetDTO { Id = Guid.NewGuid(), Visibility = VisibilityScope.Private };
-        var state = new EquipmentState { Equipments = [equipment, other], EquipmentDetails = equipment, DetailsEquipmentId = equipment.Id };
+        var state = new EquipmentState { Items = [equipment, other], Details = equipment, DetailsId = equipment.Id };
         var list = new LoadEquipmentAction();
         state = EquipmentReducers.ReduceLoadEquipment(state, list);
         var request = new ChangeEquipmentVisibilityAction(equipment.Id, VisibilityScope.Public);
@@ -25,14 +25,14 @@ public sealed class EquipmentReducerTests
         EquipmentReducers.ReduceChangeVisibilitySuccess(state, new(Guid.NewGuid(), equipment.Id, VisibilityScope.Shared)).Should().BeSameAs(state);
 
         var confirmed = EquipmentReducers.ReduceChangeVisibilitySuccess(state, new(request.RequestId, equipment.Id, VisibilityScope.Public));
-        confirmed.EquipmentDetails!.Visibility.Should().Be(VisibilityScope.Public);
-        confirmed.Equipments[0].Visibility.Should().Be(VisibilityScope.Public);
+        confirmed.Details!.Visibility.Should().Be(VisibilityScope.Public);
+        confirmed.Items[0].Visibility.Should().Be(VisibilityScope.Public);
         equipment.Visibility.Should().Be(VisibilityScope.Private);
         confirmed.VisibilityOperations[other.Id].LoadingState.IsLoading.Should().BeTrue();
         var refreshed = EquipmentReducers.ReduceLoadEquipmentSuccess(confirmed, new(list.RequestId, [equipment, other]));
-        refreshed.Equipments[0].Visibility.Should().Be(VisibilityScope.Public);
+        refreshed.Items[0].Visibility.Should().Be(VisibilityScope.Public);
         var failed = EquipmentReducers.ReduceChangeVisibilityFailure(refreshed, new(secondRow.RequestId, other.Id, new ApiErrorResult("Failed")));
-        failed.Equipments[1].Visibility.Should().Be(VisibilityScope.Private);
+        failed.Items[1].Visibility.Should().Be(VisibilityScope.Private);
         failed.VisibilityOperations[other.Id].LoadingState.ErrorMessage.Should().Be("Failed");
         EquipmentReducers.ReduceChangeVisibilitySuccess(failed, new(secondRow.RequestId, other.Id, VisibilityScope.Shared)).Should().BeSameAs(failed);
     }
@@ -44,9 +44,9 @@ public sealed class EquipmentReducerTests
 
         var state = EquipmentReducers.ReduceLoadEquipment(initial, action);
 
-        state.EquipmentLoadingState.Should().Be(LoadingState.Loading(action.RequestId));
-        state.Equipments.Should().BeEmpty();
-        initial.EquipmentLoadingState.Should().Be(LoadingState.Initial());
+        state.ListLoadingState.Should().Be(LoadingState.Loading(action.RequestId));
+        state.Items.Should().BeEmpty();
+        initial.ListLoadingState.Should().Be(LoadingState.Initial());
     }
 
     [Fact]
@@ -67,8 +67,8 @@ public sealed class EquipmentReducerTests
 
         var state = EquipmentReducers.ReduceLoadEquipmentSuccess(loading, new LoadEquipmentSuccessAction(action.RequestId, []));
 
-        state.EquipmentLoadingState.Should().Be(LoadingState.Success(action.RequestId));
-        state.Equipments.Should().BeEmpty();
+        state.ListLoadingState.Should().Be(LoadingState.Success(action.RequestId));
+        state.Items.Should().BeEmpty();
         EquipmentReducers.ReduceLoadEquipment(state, action).Should().BeSameAs(state);
     }
 
@@ -89,11 +89,11 @@ public sealed class EquipmentReducerTests
             refreshing,
             new LoadEquipmentSuccessAction(refresh.RequestId, [replacement]));
 
-        refreshing.Equipments.Should().ContainSingle().Which.Should().BeSameAs(previous);
-        refreshing.EquipmentLoadingState.Should().Be(LoadingState.Loading(refresh.RequestId, true));
-        refreshed.Equipments.Should().ContainSingle().Which.Should().BeSameAs(replacement);
-        refreshed.EquipmentLoadingState.Should().Be(LoadingState.Success(refresh.RequestId));
-        loaded.Equipments.Should().ContainSingle().Which.Should().BeSameAs(previous);
+        refreshing.Items.Should().ContainSingle().Which.Should().BeSameAs(previous);
+        refreshing.ListLoadingState.Should().Be(LoadingState.Loading(refresh.RequestId, true));
+        refreshed.Items.Should().ContainSingle().Which.Should().BeSameAs(replacement);
+        refreshed.ListLoadingState.Should().Be(LoadingState.Success(refresh.RequestId));
+        loaded.Items.Should().ContainSingle().Which.Should().BeSameAs(previous);
     }
 
     [Theory]
@@ -106,8 +106,8 @@ public sealed class EquipmentReducerTests
         {
             initial = initial with
             {
-                Equipments = [new EquipmentGetDTO { Name = "Barbell" }],
-                EquipmentLoadingState = LoadingState.Success(Guid.NewGuid())
+                Items = [new EquipmentGetDTO { Name = "Barbell" }],
+                ListLoadingState = LoadingState.Success(Guid.NewGuid())
             };
         }
 
@@ -117,8 +117,8 @@ public sealed class EquipmentReducerTests
             loading,
             new LoadEquipmentFailureAction(action.RequestId, new ApiErrorResult("Failed.")));
 
-        failed.Equipments.Should().Equal(initial.Equipments);
-        failed.EquipmentLoadingState.Should().Be(LoadingState.Failure(action.RequestId, "Failed.", previouslyLoaded));
+        failed.Items.Should().Equal(initial.Items);
+        failed.ListLoadingState.Should().Be(LoadingState.Failure(action.RequestId, "Failed.", previouslyLoaded));
         EquipmentReducers.ReduceLoadEquipment(failed, action).Should().BeSameAs(failed);
     }
 
@@ -139,48 +139,48 @@ public sealed class EquipmentReducerTests
         var first = new LoadEquipmentDetailsAction(Guid.NewGuid());
         var second = new LoadEquipmentDetailsAction(Guid.NewGuid());
         var firstLoading = EquipmentReducers.ReduceLoadEquipmentDetails(new EquipmentState(), first);
-        firstLoading.EquipmentDetailsLoadingState.Should().Be(LoadingState.Loading(first.RequestId));
+        firstLoading.DetailsLoadingState.Should().Be(LoadingState.Loading(first.RequestId));
         var secondLoading = EquipmentReducers.ReduceLoadEquipmentDetails(firstLoading, second);
-        secondLoading.EquipmentDetails.Should().BeNull();
+        secondLoading.Details.Should().BeNull();
         EquipmentReducers.ReduceLoadEquipmentDetailsSuccess(secondLoading,
             new(first.RequestId, new EquipmentGetDTO { Id = first.EquipmentId })).Should().BeSameAs(secondLoading);
         EquipmentReducers.ReduceLoadEquipmentDetailsFailure(secondLoading, new(first.RequestId, new ApiErrorResult("Old error"))).Should().BeSameAs(secondLoading);
 
         var result = new EquipmentGetDTO { Id = second.EquipmentId, Name = "Dumbbell" };
         var success = EquipmentReducers.ReduceLoadEquipmentDetailsSuccess(secondLoading, new(second.RequestId, result));
-        success.EquipmentDetails.Should().BeSameAs(result);
-        success.EquipmentDetailsLoadingState.Should().Be(LoadingState.Success(second.RequestId));
+        success.Details.Should().BeSameAs(result);
+        success.DetailsLoadingState.Should().Be(LoadingState.Success(second.RequestId));
         var next = new LoadEquipmentDetailsAction(second.EquipmentId);
         var loading = EquipmentReducers.ReduceLoadEquipmentDetails(success, next);
         var failed = EquipmentReducers.ReduceLoadEquipmentDetailsFailure(loading, new(next.RequestId, new ApiErrorResult("Not found", 404)));
-        failed.EquipmentDetails.Should().BeNull();
-        failed.EquipmentDetailsLoadingState.Should().Be(LoadingState.Failure(next.RequestId, "Not found"));
+        failed.Details.Should().BeNull();
+        failed.DetailsLoadingState.Should().Be(LoadingState.Failure(next.RequestId, "Not found"));
     }
 
     [Fact]
     public void Submission_WhenCreatingAndUpdating_ShouldSynchronizeCachedListAndIgnoreOldRequests()
     {
         var existing = new EquipmentGetDTO { Id = Guid.NewGuid(), Name = "Barbell" };
-        var initial = new EquipmentState { Equipments = [existing], EquipmentLoadingState = LoadingState.Success(Guid.NewGuid()) };
+        var initial = new EquipmentState { Items = [existing], ListLoadingState = LoadingState.Success(Guid.NewGuid()) };
         var create = new CreateEquipmentAction(Guid.NewGuid(), new EquipmentPostDTO { Name = "Dumbbell" });
         var creating = EquipmentReducers.ReduceCreateEquipment(initial, create);
-        creating.EquipmentSubmissionState.Should().Be(LoadingState.Loading(create.RequestId));
-        creating.Equipments.Should().Equal(existing);
-        creating.EquipmentLoadingState.Should().Be(initial.EquipmentLoadingState);
+        creating.SubmissionLoadingState.Should().Be(LoadingState.Loading(create.RequestId));
+        creating.Items.Should().Equal(existing);
+        creating.ListLoadingState.Should().Be(initial.ListLoadingState);
         var created = new EquipmentGetDTO { Id = Guid.NewGuid(), Name = "Dumbbell" };
         var success = EquipmentReducers.ReduceEquipmentSubmissionSuccess(creating, new(create.RequestId, created));
-        success.Equipments.Should().Equal(existing, created);
-        success.EquipmentSubmissionState.Should().Be(LoadingState.Success(create.RequestId));
+        success.Items.Should().Equal(existing, created);
+        success.SubmissionLoadingState.Should().Be(LoadingState.Success(create.RequestId));
 
         var update = new UpdateEquipmentAction(Guid.NewGuid(), existing.Id, new EquipmentPutDTO { Name = "Updated" });
         var updating = EquipmentReducers.ReduceUpdateEquipment(success, update);
-        updating.Equipments.Should().Equal(existing, created);
-        updating.EquipmentSubmissionState.Should().Be(LoadingState.Loading(update.RequestId));
+        updating.Items.Should().Equal(existing, created);
+        updating.SubmissionLoadingState.Should().Be(LoadingState.Loading(update.RequestId));
         EquipmentReducers.ReduceEquipmentSubmissionSuccess(updating, new(create.RequestId, created)).Should().BeSameAs(updating);
         var updated = new EquipmentGetDTO { Id = existing.Id, Name = "Updated" };
         var saved = EquipmentReducers.ReduceEquipmentSubmissionSuccess(updating, new(update.RequestId, updated));
-        saved.Equipments.Should().Equal(updated, created);
-        saved.EquipmentSubmissionState.Should().Be(LoadingState.Success(update.RequestId));
+        saved.Items.Should().Equal(updated, created);
+        saved.SubmissionLoadingState.Should().Be(LoadingState.Success(update.RequestId));
     }
 
     [Theory]
@@ -189,7 +189,7 @@ public sealed class EquipmentReducerTests
     public void Submission_WhenFailureOccurs_ShouldPreserveListAndValidationAndClearPreviousErrorsOnRetry(bool update)
     {
         var existing = new EquipmentGetDTO { Id = Guid.NewGuid(), Name = "Barbell" };
-        var initial = new EquipmentState { Equipments = [existing], EquipmentLoadingState = LoadingState.Success(Guid.NewGuid()) };
+        var initial = new EquipmentState { Items = [existing], ListLoadingState = LoadingState.Success(Guid.NewGuid()) };
         var requestId = Guid.NewGuid();
         var loading = update
             ? EquipmentReducers.ReduceUpdateEquipment(initial, new(requestId, existing.Id, new EquipmentPutDTO()))
@@ -197,13 +197,13 @@ public sealed class EquipmentReducerTests
         var errors = ImmutableDictionary<string, ImmutableArray<string>>.Empty.Add("Name", ["Invalid name"]);
         EquipmentReducers.ReduceEquipmentSubmissionFailure(loading, new(Guid.NewGuid(), new ApiErrorResult("Old error", errors, 400))).Should().BeSameAs(loading);
         var failed = EquipmentReducers.ReduceEquipmentSubmissionFailure(loading, new(requestId, new ApiErrorResult("Validation failed", errors, 400)));
-        failed.EquipmentSubmissionState.Should().Be(LoadingState.Failure(requestId, "Validation failed"));
+        failed.SubmissionLoadingState.Should().Be(LoadingState.Failure(requestId, "Validation failed"));
         failed.SubmissionValidationErrors.Should().Equal(errors);
-        failed.Equipments.Should().Equal(existing);
+        failed.Items.Should().Equal(existing);
         var retry = EquipmentReducers.ReduceCreateEquipment(failed, new(Guid.NewGuid(), new EquipmentPostDTO()));
         retry.SubmissionValidationErrors.Should().BeEmpty();
-        retry.EquipmentSubmissionState.IsLoading.Should().BeTrue();
-        retry.EquipmentSubmissionState.ErrorMessage.Should().BeNull();
+        retry.SubmissionLoadingState.IsLoading.Should().BeTrue();
+        retry.SubmissionLoadingState.ErrorMessage.Should().BeNull();
     }
 
     [Fact]
@@ -218,21 +218,21 @@ public sealed class EquipmentReducerTests
         var error = new ApiErrorResult("Validation failed", ImmutableDictionary<string, ImmutableArray<string>>.Empty.Add("Name", ["Invalid"]), 422);
 
         var listFailed = EquipmentReducers.ReduceLoadEquipmentFailure(state, new(list.RequestId, error));
-        listFailed.EquipmentLoadingState.Should().Be(LoadingState.Failure(list.RequestId, error.Message));
-        listFailed.EquipmentDetailsLoadingState.Should().BeSameAs(state.EquipmentDetailsLoadingState);
-        listFailed.EquipmentSubmissionState.Should().BeSameAs(state.EquipmentSubmissionState);
+        listFailed.ListLoadingState.Should().Be(LoadingState.Failure(list.RequestId, error.Message));
+        listFailed.DetailsLoadingState.Should().BeSameAs(state.DetailsLoadingState);
+        listFailed.SubmissionLoadingState.Should().BeSameAs(state.SubmissionLoadingState);
         listFailed.SubmissionValidationErrors.Should().BeEmpty();
 
         var detailsFailed = EquipmentReducers.ReduceLoadEquipmentDetailsFailure(state, new(details.RequestId, error));
-        detailsFailed.EquipmentDetailsLoadingState.Should().Be(LoadingState.Failure(details.RequestId, error.Message));
-        detailsFailed.EquipmentLoadingState.Should().BeSameAs(state.EquipmentLoadingState);
-        detailsFailed.EquipmentSubmissionState.Should().BeSameAs(state.EquipmentSubmissionState);
+        detailsFailed.DetailsLoadingState.Should().Be(LoadingState.Failure(details.RequestId, error.Message));
+        detailsFailed.ListLoadingState.Should().BeSameAs(state.ListLoadingState);
+        detailsFailed.SubmissionLoadingState.Should().BeSameAs(state.SubmissionLoadingState);
         detailsFailed.SubmissionValidationErrors.Should().BeEmpty();
 
         var submissionFailed = EquipmentReducers.ReduceEquipmentSubmissionFailure(state, new(submission.RequestId, error));
-        submissionFailed.EquipmentSubmissionState.Should().Be(LoadingState.Failure(submission.RequestId, error.Message));
-        submissionFailed.EquipmentLoadingState.Should().BeSameAs(state.EquipmentLoadingState);
-        submissionFailed.EquipmentDetailsLoadingState.Should().BeSameAs(state.EquipmentDetailsLoadingState);
+        submissionFailed.SubmissionLoadingState.Should().Be(LoadingState.Failure(submission.RequestId, error.Message));
+        submissionFailed.ListLoadingState.Should().BeSameAs(state.ListLoadingState);
+        submissionFailed.DetailsLoadingState.Should().BeSameAs(state.DetailsLoadingState);
         submissionFailed.SubmissionValidationErrors.Should().BeSameAs(error.ValidationErrors);
     }
 }

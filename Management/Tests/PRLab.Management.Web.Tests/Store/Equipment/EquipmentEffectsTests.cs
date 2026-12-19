@@ -17,7 +17,7 @@ public sealed class EquipmentEffectsTests
     public async Task LoadEquipment_WhenApiReturnsServerError_ShouldDispatchListFailureWithSafeContext()
     {
         var request = new LoadEquipmentAction();
-        var state = new EquipmentState { EquipmentLoadingState = LoadingState.Loading(request.RequestId) };
+        var state = new EquipmentState { ListLoadingState = LoadingState.Loading(request.RequestId) };
         var client = new ClientProbe(new ApiException<ProblemDetails>("Technical error", 503, "Private body", Headers,
             new ProblemDetails { Detail = "Database details" }, null));
         var (dispatcher, actions) = CaptureDispatcher();
@@ -36,7 +36,7 @@ public sealed class EquipmentEffectsTests
     public async Task LoadDetails_WhenEquipmentNotFound_ShouldDispatchDetailsFailureWithEquipmentMessage()
     {
         var request = new LoadEquipmentDetailsAction(Guid.NewGuid());
-        var state = new EquipmentState { EquipmentDetailsLoadingState = LoadingState.Loading(request.RequestId) };
+        var state = new EquipmentState { DetailsLoadingState = LoadingState.Loading(request.RequestId) };
         var client = new ClientProbe(new ApiException("Technical error", 404, "Private body", Headers, null));
         var (dispatcher, actions) = CaptureDispatcher();
         using var effects = CreateEffects(client, state);
@@ -56,7 +56,7 @@ public sealed class EquipmentEffectsTests
     public async Task Submit_WhenValidationFails_ShouldDispatchCorrelatedSubmissionFailureWithFieldErrors(bool update)
     {
         var requestId = Guid.NewGuid();
-        var state = new EquipmentState { EquipmentSubmissionState = LoadingState.Loading(requestId) };
+        var state = new EquipmentState { SubmissionLoadingState = LoadingState.Loading(requestId) };
         var fieldErrors = new Dictionary<string, ICollection<string>> { ["Aliases[0]"] = new[] { "Invalid alias.", "Another validation error." } };
         var client = new ClientProbe(new ApiException<ValidationProblemDetails>("Technical error", 422, "Private body", Headers,
             new ValidationProblemDetails { Errors = fieldErrors }, null));
@@ -83,7 +83,7 @@ public sealed class EquipmentEffectsTests
     public async Task Submit_WhenNameConflicts_ShouldUseTheOperationConflictMessage()
     {
         var requestId = Guid.NewGuid();
-        var state = new EquipmentState { EquipmentSubmissionState = LoadingState.Loading(requestId) };
+        var state = new EquipmentState { SubmissionLoadingState = LoadingState.Loading(requestId) };
         var client = new ClientProbe(new ApiException("Technical error", 409, "Private body", Headers, null));
         var (dispatcher, actions) = CaptureDispatcher();
         using var effects = CreateEffects(client, state);
@@ -107,9 +107,9 @@ public sealed class EquipmentEffectsTests
         var submissionId = Guid.NewGuid();
         var state = new EquipmentState
         {
-            EquipmentLoadingState = LoadingState.Loading(list.RequestId),
-            EquipmentDetailsLoadingState = LoadingState.Loading(details.RequestId),
-            EquipmentSubmissionState = LoadingState.Loading(submissionId)
+            ListLoadingState = LoadingState.Loading(list.RequestId),
+            DetailsLoadingState = LoadingState.Loading(details.RequestId),
+            SubmissionLoadingState = LoadingState.Loading(submissionId)
         };
         var client = new ClientProbe();
         var (dispatcher, actions) = CaptureDispatcher();
@@ -143,7 +143,7 @@ public sealed class EquipmentEffectsTests
     public async Task Submit_WhenClientReportsFailureAfterCancellation_ShouldNotDispatchFailure()
     {
         var requestId = Guid.NewGuid();
-        var state = new EquipmentState { EquipmentSubmissionState = LoadingState.Loading(requestId) };
+        var state = new EquipmentState { SubmissionLoadingState = LoadingState.Loading(requestId) };
         var client = new ClientProbe(observeCancellation: false);
         var (dispatcher, actions) = CaptureDispatcher();
         var effects = CreateEffects(client, state);

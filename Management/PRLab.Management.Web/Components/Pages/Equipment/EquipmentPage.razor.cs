@@ -39,7 +39,7 @@ public partial class EquipmentPage
             }
         });
 
-        var loadingState = EquipmentState.Value.EquipmentLoadingState;
+        var loadingState = EquipmentState.Value.ListLoadingState;
         if (loadingState is { IsLoaded: false, IsLoading: false })
         {
             LoadEquipment();
@@ -64,7 +64,7 @@ public partial class EquipmentPage
     }
 
     private Task DeleteEquipmentAsync(EquipmentGetDTO equipment) =>
-        DeleteAsync(equipment.Id, equipment.Name, () => EquipmentState.Value.Equipments.Any(item => item.Id == equipment.Id));
+        DeleteAsync(equipment.Id, equipment.Name, () => EquipmentState.Value.Items.Any(item => item.Id == equipment.Id));
 
     private bool CompleteVisibilityRequest(Guid equipmentId, Guid requestId)
     {

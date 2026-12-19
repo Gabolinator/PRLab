@@ -10,7 +10,7 @@ public static class MuscleReducers
     [ReducerMethod]
     public static MuscleState ReduceLoadMuscle(MuscleState state, LoadMuscleAction action)
     {
-        var loadingState = state.MuscleLoadingState;
+        var loadingState = state.ListLoadingState;
         if (!loadingState.CanStart(action.RequestId))
         {
             return state;
@@ -18,29 +18,29 @@ public static class MuscleReducers
 
         return state with
         {
-            MuscleLoadingState = LoadingState.Loading(action.RequestId, loadingState.IsLoaded)
+            ListLoadingState = LoadingState.Loading(action.RequestId, loadingState.IsLoaded)
         };
     }
 
     [ReducerMethod]
     public static MuscleState ReduceLoadMuscleSuccess(MuscleState state, LoadMuscleSuccessAction action)
     {
-        if (!state.MuscleLoadingState.IsActiveRequest(action.RequestId))
+        if (!state.ListLoadingState.IsActiveRequest(action.RequestId))
         {
             return state;
         }
 
         return state with
         {
-            Muscles = [..action.Muscles.Where(muscle => CollectionExtensions.GetValueOrDefault(state.DeletionOperations, muscle.Id)?.IsLoaded != true)],
-            MuscleLoadingState = LoadingState.Success(action.RequestId)
+            Items = [..action.Muscles.Where(muscle => CollectionExtensions.GetValueOrDefault(state.DeletionOperations, muscle.Id)?.IsLoaded != true)],
+            ListLoadingState = LoadingState.Success(action.RequestId)
         };
     }
 
     [ReducerMethod]
     public static MuscleState ReduceLoadMuscleFailure(MuscleState state, LoadMuscleFailureAction action)
     {
-        var loadingState = state.MuscleLoadingState;
+        var loadingState = state.ListLoadingState;
         if (!loadingState.IsActiveRequest(action.RequestId))
         {
             return state;
@@ -48,7 +48,7 @@ public static class MuscleReducers
 
         return state with
         {
-            MuscleLoadingState = LoadingState.Failure(
+            ListLoadingState = LoadingState.Failure(
                 action.RequestId,
                 action.Error.Message,
                 loadingState.IsLoaded)
@@ -58,38 +58,38 @@ public static class MuscleReducers
     [ReducerMethod]
     public static MuscleState ReduceLoadMuscleDetails(MuscleState state, LoadMuscleDetailsAction action)
     {
-        if (state.MuscleDetailsLoadingState.RequestId == action.RequestId)
+        if (state.DetailsLoadingState.RequestId == action.RequestId)
         {
             return state;
         }
 
         return state with
         {
-            DetailsMuscleId = action.MuscleId,
-            MuscleDetails = null,
-            MuscleDetailsLoadingState = LoadingState.Loading(action.RequestId)
+            DetailsId = action.MuscleId,
+            Details = null,
+            DetailsLoadingState = LoadingState.Loading(action.RequestId)
         };
     }
 
     [ReducerMethod]
     public static MuscleState ReduceLoadMuscleDetailsSuccess(MuscleState state, LoadMuscleDetailsSuccessAction action)
     {
-        if (!state.MuscleDetailsLoadingState.IsActiveRequest(action.RequestId) || state.DetailsMuscleId != action.Muscle.Id)
+        if (!state.DetailsLoadingState.IsActiveRequest(action.RequestId) || state.DetailsId != action.Muscle.Id)
         {
             return state;
         }
 
         return state with
         {
-            MuscleDetails = action.Muscle,
-            MuscleDetailsLoadingState = LoadingState.Success(action.RequestId)
+            Details = action.Muscle,
+            DetailsLoadingState = LoadingState.Success(action.RequestId)
         };
     }
 
     [ReducerMethod]
     public static MuscleState ReduceLoadMuscleDetailsFailure(MuscleState state, LoadMuscleDetailsFailureAction action) =>
-        state.MuscleDetailsLoadingState.IsActiveRequest(action.RequestId)
-            ? state with { MuscleDetailsLoadingState = LoadingState.Failure(action.RequestId, action.Error.Message) }
+        state.DetailsLoadingState.IsActiveRequest(action.RequestId)
+            ? state with { DetailsLoadingState = LoadingState.Failure(action.RequestId, action.Error.Message) }
             : state;
 
     [ReducerMethod]
@@ -101,16 +101,16 @@ public static class MuscleReducers
     [ReducerMethod]
     public static MuscleState ReduceMuscleSubmissionSuccess(MuscleState state, MuscleSubmissionSuccessAction action)
     {
-        if (!state.MuscleSubmissionState.IsActiveRequest(action.RequestId))
+        if (!state.SubmissionLoadingState.IsActiveRequest(action.RequestId))
         {
             return state;
         }
 
         // Invalidate any list request started before the mutation. A cached list can be updated immediately.
-        var muscles = state.Muscles;
+        var muscles = state.Items;
         var updatedMuscle = action.Muscle;
         var listLoadingState = LoadingState.Initial();
-        if (state.MuscleLoadingState.IsLoaded)
+        if (state.ListLoadingState.IsLoaded)
         {
             var existing = muscles.FirstOrDefault(muscle => muscle.Id == action.Muscle.Id);
             if (CollectionExtensions.GetValueOrDefault(state.DeletionOperations, action.Muscle.Id)?.IsLoaded != true)
@@ -120,12 +120,12 @@ public static class MuscleReducers
 
         return state with
         {
-            Muscles = muscles,
-            MuscleDetails = state.MuscleDetails?.Id == updatedMuscle.Id
+            Items = muscles,
+            Details = state.Details?.Id == updatedMuscle.Id
                 ? updatedMuscle
-                : state.MuscleDetails,
-            MuscleLoadingState = listLoadingState,
-            MuscleSubmissionState = LoadingState.Success(action.RequestId)
+                : state.Details,
+            ListLoadingState = listLoadingState,
+            SubmissionLoadingState = LoadingState.Success(action.RequestId)
         };
     }
 
@@ -144,12 +144,12 @@ public static class MuscleReducers
         if (CollectionExtensions.GetValueOrDefault(state.DeletionOperations, action.MuscleId)?.IsActiveRequest(action.RequestId) != true)
             return state;
 
-        var matchesDetails = state.DetailsMuscleId == action.MuscleId;
+        var matchesDetails = state.DetailsId == action.MuscleId;
         return state with
         {
-            Muscles = state.Muscles.RemoveAll(muscle => muscle.Id == action.MuscleId),
-            MuscleDetails = matchesDetails ? null : state.MuscleDetails,
-            MuscleDetailsLoadingState = matchesDetails ? LoadingState.Failure(action.RequestId, "Muscle was not found.") : state.MuscleDetailsLoadingState,
+            Items = state.Items.RemoveAll(muscle => muscle.Id == action.MuscleId),
+            Details = matchesDetails ? null : state.Details,
+            DetailsLoadingState = matchesDetails ? LoadingState.Failure(action.RequestId, "Muscle was not found.") : state.DetailsLoadingState,
             DeletionOperations = state.DeletionOperations.SetItem(action.MuscleId, LoadingState.Success(action.RequestId))
         };
     }
@@ -162,24 +162,24 @@ public static class MuscleReducers
 
     [ReducerMethod]
     public static MuscleState ReduceMuscleSubmissionFailure(MuscleState state, MuscleSubmissionFailureAction action) =>
-        state.MuscleSubmissionState.IsActiveRequest(action.RequestId)
+        state.SubmissionLoadingState.IsActiveRequest(action.RequestId)
             ? state with
             {
-                MuscleSubmissionState = LoadingState.Failure(action.RequestId, action.Error.Message),
+                SubmissionLoadingState = LoadingState.Failure(action.RequestId, action.Error.Message),
                 SubmissionValidationErrors = action.Error.ValidationErrors
             }
             : state;
 
     private static MuscleState StartSubmission(MuscleState state, Guid requestId)
     {
-        if (state.MuscleSubmissionState.RequestId == requestId)
+        if (state.SubmissionLoadingState.RequestId == requestId)
         {
             return state;
         }
 
         return state with
         {
-            MuscleSubmissionState = LoadingState.Loading(requestId),
+            SubmissionLoadingState = LoadingState.Loading(requestId),
             SubmissionValidationErrors = ImmutableDictionary<string, ImmutableArray<string>>.Empty
         };
     }

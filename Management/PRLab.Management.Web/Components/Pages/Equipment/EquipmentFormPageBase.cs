@@ -16,7 +16,7 @@ public abstract class EquipmentFormPageBase : EntityFormPageBase<EquipmentFormMo
     protected override EntityPageDefinition PageDefinition => ManagementPages.Equipment;
     protected override EquipmentFormModel CopyModel(EquipmentFormModel model) => model.Copy();
     protected override string GetModelName(EquipmentFormModel model) => model.Name;
-    protected override LoadingState GetSubmissionState(EquipmentState state) => state.EquipmentSubmissionState;
+    protected override LoadingState GetSubmissionState(EquipmentState state) => state.SubmissionLoadingState;
     protected override ImmutableDictionary<string, ImmutableArray<string>> GetValidationErrors(EquipmentState state) => state.SubmissionValidationErrors;
 
     protected override string? GetValidationField(string field) => field switch

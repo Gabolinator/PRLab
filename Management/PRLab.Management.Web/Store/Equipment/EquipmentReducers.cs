@@ -11,7 +11,7 @@ public static class EquipmentReducers
     [ReducerMethod]
     public static EquipmentState ReduceLoadEquipment(EquipmentState state, LoadEquipmentAction action)
     {
-        var loadingState = state.EquipmentLoadingState;
+        var loadingState = state.ListLoadingState;
         if (!loadingState.CanStart(action.RequestId))
         {
             return state;
@@ -19,30 +19,30 @@ public static class EquipmentReducers
 
         return state with
         {
-            EquipmentLoadingState = LoadingState.Loading(action.RequestId, loadingState.IsLoaded)
+            ListLoadingState = LoadingState.Loading(action.RequestId, loadingState.IsLoaded)
         };
     }
 
     [ReducerMethod]
     public static EquipmentState ReduceLoadEquipmentSuccess(EquipmentState state, LoadEquipmentSuccessAction action)
     {
-        if (!state.EquipmentLoadingState.IsActiveRequest(action.RequestId))
+        if (!state.ListLoadingState.IsActiveRequest(action.RequestId))
         {
             return state;
         }
 
         return state with
         {
-            Equipments = [..action.Equipments.Where(equipment => state.DeletionOperations.GetValueOrDefault(equipment.Id)?.IsLoaded != true)
-                .Select(equipment => PreserveVisibility(state, equipment, action.RequestId, operation => operation.ListRequestId))],
-            EquipmentLoadingState = LoadingState.Success(action.RequestId)
+            Items = [..action.Equipments.Where(equipment => state.DeletionOperations.GetValueOrDefault(equipment.Id)?.IsLoaded != true)
+                .Select(equipment => state.PreserveVisibility(equipment, equipment.Id, action.RequestId, operation => operation.ListRequestId, EquipmentMapper.WithVisibility))],
+            ListLoadingState = LoadingState.Success(action.RequestId)
         };
     }
 
     [ReducerMethod]
     public static EquipmentState ReduceLoadEquipmentFailure(EquipmentState state, LoadEquipmentFailureAction action)
     {
-        var loadingState = state.EquipmentLoadingState;
+        var loadingState = state.ListLoadingState;
         if (!loadingState.IsActiveRequest(action.RequestId))
         {
             return state;
@@ -50,7 +50,7 @@ public static class EquipmentReducers
 
         return state with
         {
-            EquipmentLoadingState = LoadingState.Failure(
+            ListLoadingState = LoadingState.Failure(
                 action.RequestId,
                 action.Error.Message,
                 loadingState.IsLoaded)
@@ -60,38 +60,38 @@ public static class EquipmentReducers
     [ReducerMethod]
     public static EquipmentState ReduceLoadEquipmentDetails(EquipmentState state, LoadEquipmentDetailsAction action)
     {
-        if (state.EquipmentDetailsLoadingState.RequestId == action.RequestId)
+        if (state.DetailsLoadingState.RequestId == action.RequestId)
         {
             return state;
         }
 
         return state with
         {
-            DetailsEquipmentId = action.EquipmentId,
-            EquipmentDetails = null,
-            EquipmentDetailsLoadingState = LoadingState.Loading(action.RequestId)
+            DetailsId = action.EquipmentId,
+            Details = null,
+            DetailsLoadingState = LoadingState.Loading(action.RequestId)
         };
     }
 
     [ReducerMethod]
     public static EquipmentState ReduceLoadEquipmentDetailsSuccess(EquipmentState state, LoadEquipmentDetailsSuccessAction action)
     {
-        if (!state.EquipmentDetailsLoadingState.IsActiveRequest(action.RequestId) || state.DetailsEquipmentId != action.Equipment.Id)
+        if (!state.DetailsLoadingState.IsActiveRequest(action.RequestId) || state.DetailsId != action.Equipment.Id)
         {
             return state;
         }
 
         return state with
         {
-            EquipmentDetails = PreserveVisibility(state, action.Equipment, action.RequestId, operation => operation.DetailsRequestId),
-            EquipmentDetailsLoadingState = LoadingState.Success(action.RequestId)
+            Details = state.PreserveVisibility(action.Equipment, action.Equipment.Id, action.RequestId, operation => operation.DetailsRequestId, EquipmentMapper.WithVisibility),
+            DetailsLoadingState = LoadingState.Success(action.RequestId)
         };
     }
 
     [ReducerMethod]
     public static EquipmentState ReduceLoadEquipmentDetailsFailure(EquipmentState state, LoadEquipmentDetailsFailureAction action) =>
-        state.EquipmentDetailsLoadingState.IsActiveRequest(action.RequestId)
-            ? state with { EquipmentDetailsLoadingState = LoadingState.Failure(action.RequestId, action.Error.Message) }
+        state.DetailsLoadingState.IsActiveRequest(action.RequestId)
+            ? state with { DetailsLoadingState = LoadingState.Failure(action.RequestId, action.Error.Message) }
             : state;
 
     [ReducerMethod]
@@ -103,16 +103,16 @@ public static class EquipmentReducers
     [ReducerMethod]
     public static EquipmentState ReduceEquipmentSubmissionSuccess(EquipmentState state, EquipmentSubmissionSuccessAction action)
     {
-        if (!state.EquipmentSubmissionState.IsActiveRequest(action.RequestId))
+        if (!state.SubmissionLoadingState.IsActiveRequest(action.RequestId))
         {
             return state;
         }
 
         // Invalidate any list request started before the mutation. A cached list can be updated immediately.
-        var equipments = state.Equipments;
-        var updatedEquipment = PreserveVisibility(state, action.Equipment, action.RequestId, operation => operation.SubmissionRequestId);
+        var equipments = state.Items;
+        var updatedEquipment = state.PreserveVisibility(action.Equipment, action.Equipment.Id, action.RequestId, operation => operation.SubmissionRequestId, EquipmentMapper.WithVisibility);
         var listLoadingState = LoadingState.Initial();
-        if (state.EquipmentLoadingState.IsLoaded)
+        if (state.ListLoadingState.IsLoaded)
         {
             var existing = equipments.FirstOrDefault(equipment => equipment.Id == action.Equipment.Id);
             if (state.DeletionOperations.GetValueOrDefault(action.Equipment.Id)?.IsLoaded != true)
@@ -122,9 +122,9 @@ public static class EquipmentReducers
 
         return state with
         {
-            Equipments = equipments,
-            EquipmentLoadingState = listLoadingState,
-            EquipmentSubmissionState = LoadingState.Success(action.RequestId)
+            Items = equipments,
+            ListLoadingState = listLoadingState,
+            SubmissionLoadingState = LoadingState.Success(action.RequestId)
         };
     }
 
@@ -143,12 +143,12 @@ public static class EquipmentReducers
         if (state.DeletionOperations.GetValueOrDefault(action.EquipmentId)?.IsActiveRequest(action.RequestId) != true)
             return state;
 
-        var matchesDetails = state.DetailsEquipmentId == action.EquipmentId;
+        var matchesDetails = state.DetailsId == action.EquipmentId;
         return state with
         {
-            Equipments = state.Equipments.RemoveAll(equipment => equipment.Id == action.EquipmentId),
-            EquipmentDetails = matchesDetails ? null : state.EquipmentDetails,
-            EquipmentDetailsLoadingState = matchesDetails ? LoadingState.Failure(action.RequestId, "Equipment was not found.") : state.EquipmentDetailsLoadingState,
+            Items = state.Items.RemoveAll(equipment => equipment.Id == action.EquipmentId),
+            Details = matchesDetails ? null : state.Details,
+            DetailsLoadingState = matchesDetails ? LoadingState.Failure(action.RequestId, "Equipment was not found.") : state.DetailsLoadingState,
             DeletionOperations = state.DeletionOperations.SetItem(action.EquipmentId, LoadingState.Success(action.RequestId))
         };
     }
@@ -161,24 +161,24 @@ public static class EquipmentReducers
 
     [ReducerMethod]
     public static EquipmentState ReduceEquipmentSubmissionFailure(EquipmentState state, EquipmentSubmissionFailureAction action) =>
-        state.EquipmentSubmissionState.IsActiveRequest(action.RequestId)
+        state.SubmissionLoadingState.IsActiveRequest(action.RequestId)
             ? state with
             {
-                EquipmentSubmissionState = LoadingState.Failure(action.RequestId, action.Error.Message),
+                SubmissionLoadingState = LoadingState.Failure(action.RequestId, action.Error.Message),
                 SubmissionValidationErrors = action.Error.ValidationErrors
             }
             : state;
 
     private static EquipmentState StartSubmission(EquipmentState state, Guid requestId)
     {
-        if (state.EquipmentSubmissionState.RequestId == requestId)
+        if (state.SubmissionLoadingState.RequestId == requestId)
         {
             return state;
         }
 
         return state with
         {
-            EquipmentSubmissionState = LoadingState.Loading(requestId),
+            SubmissionLoadingState = LoadingState.Loading(requestId),
             SubmissionValidationErrors = ImmutableDictionary<string, ImmutableArray<string>>.Empty
         };
     }
@@ -186,64 +186,37 @@ public static class EquipmentReducers
     [ReducerMethod]
     public static EquipmentState ReduceChangeVisibility(EquipmentState state, ChangeEquipmentVisibilityAction action)
     {
-        var operation = state.VisibilityOperations.GetValueOrDefault(action.EquipmentId) ?? new(LoadingState.Initial());
-        if (!operation.LoadingState.CanStart(action.RequestId) ||
-            state.DeletionOperations.GetValueOrDefault(action.EquipmentId) is { IsLoading: true } or { IsLoaded: true })
-        {
-            return state;
-        }
-
-        return state with
-        {
-            VisibilityOperations = state.VisibilityOperations.SetItem(action.EquipmentId,
-                operation with { LoadingState = LoadingState.Loading(action.RequestId, operation.LoadingState.IsLoaded) })
-        };
+        var operation = state.StartVisibilityOperation(action.EquipmentId, action.RequestId);
+        return operation is null
+            ? state
+            : state with { VisibilityOperations = state.VisibilityOperations.SetItem(action.EquipmentId, operation) };
     }
 
     [ReducerMethod]
     public static EquipmentState ReduceChangeVisibilitySuccess(EquipmentState state, ChangeEquipmentVisibilitySuccessAction action)
     {
-        if (state.VisibilityOperations.GetValueOrDefault(action.EquipmentId)?.LoadingState.IsActiveRequest(action.RequestId) != true)
+        var operation = state.ConfirmVisibilityOperation(action.EquipmentId, action.RequestId, action.Visibility);
+        if (operation is null)
         {
             return state;
         }
 
-        var existing = state.Equipments.FirstOrDefault(equipment => equipment.Id == action.EquipmentId);
+        var (items, details) = state.CopyConfirmedVisibility(action.EquipmentId, action.Visibility,
+            equipment => equipment.Id, EquipmentMapper.WithVisibility);
         return state with
         {
-            Equipments = existing is null ? state.Equipments : state.Equipments.Replace(existing, EquipmentMapper.WithVisibility(existing, action.Visibility)),
-            EquipmentDetails = state.EquipmentDetails?.Id == action.EquipmentId
-                ? EquipmentMapper.WithVisibility(state.EquipmentDetails, action.Visibility)
-                : state.EquipmentDetails,
-            VisibilityOperations = state.VisibilityOperations.SetItem(action.EquipmentId,
-                new EquipmentVisibilityOperation(LoadingState.Success(action.RequestId), action.Visibility,
-                    state.EquipmentLoadingState.IsLoading ? state.EquipmentLoadingState.RequestId : null,
-                    state.EquipmentDetailsLoadingState.IsLoading ? state.EquipmentDetailsLoadingState.RequestId : null,
-                    state.EquipmentSubmissionState.IsLoading ? state.EquipmentSubmissionState.RequestId : null))
+            Items = items,
+            Details = details,
+            VisibilityOperations = state.VisibilityOperations.SetItem(action.EquipmentId, operation)
         };
     }
 
     [ReducerMethod]
     public static EquipmentState ReduceChangeVisibilityFailure(EquipmentState state, ChangeEquipmentVisibilityFailureAction action)
     {
-        var operation = state.VisibilityOperations.GetValueOrDefault(action.EquipmentId);
-        if (operation?.LoadingState.IsActiveRequest(action.RequestId) != true)
-        {
-            return state;
-        }
-
-        return state with
-        {
-            VisibilityOperations = state.VisibilityOperations.SetItem(action.EquipmentId,
-                operation with { LoadingState = LoadingState.Failure(action.RequestId, action.Error.Message, operation.LoadingState.IsLoaded) })
-        };
-    }
-
-    private static EquipmentGetDTO PreserveVisibility(EquipmentState state, EquipmentGetDTO equipment, Guid requestId, Func<EquipmentVisibilityOperation, Guid?> getRequestId)
-    {
-        var operation = state.VisibilityOperations.GetValueOrDefault(equipment.Id);
-        return operation?.ConfirmedVisibility is { } visibility && getRequestId(operation) == requestId
-            ? EquipmentMapper.WithVisibility(equipment, visibility)
-            : equipment;
+        var operation = state.FailVisibilityOperation(action.EquipmentId, action.RequestId, action.Error.Message);
+        return operation is null
+            ? state
+            : state with { VisibilityOperations = state.VisibilityOperations.SetItem(action.EquipmentId, operation) };
     }
 }

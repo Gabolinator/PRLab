@@ -39,7 +39,7 @@ public partial class MovementCategoryPage
             }
         });
 
-        var loadingState = MovementCategoryState.Value.MovementCategoryLoadingState;
+        var loadingState = MovementCategoryState.Value.ListLoadingState;
         if (loadingState is { IsLoaded: false, IsLoading: false })
         {
             LoadMovementCategory();
@@ -64,7 +64,7 @@ public partial class MovementCategoryPage
     }
 
     private Task DeleteMovementCategoryAsync(MovementCategoryGetDTO category) =>
-        DeleteAsync(category.Id, category.Name, () => MovementCategoryState.Value.MovementCategories.Any(item => item.Id == category.Id));
+        DeleteAsync(category.Id, category.Name, () => MovementCategoryState.Value.Items.Any(item => item.Id == category.Id));
 
     private bool CompleteVisibilityRequest(Guid categoryId, Guid requestId)
     {

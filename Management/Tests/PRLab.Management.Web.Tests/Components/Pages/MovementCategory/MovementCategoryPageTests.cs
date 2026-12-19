@@ -105,8 +105,8 @@ public sealed class MovementCategoryPageTests : BunitContext, IAsyncLifetime
         var state = Services.GetRequiredService<IState<MovementCategoryState>>();
         cut.WaitForAssertion(() =>
         {
-            state.Value.MovementCategories.Single().Visibility.Should().Be(VisibilityScope.Public);
-            state.Value.MovementCategoryDetails!.Visibility.Should().Be(VisibilityScope.Public);
+            state.Value.Items.Single().Visibility.Should().Be(VisibilityScope.Public);
+            state.Value.Details!.Visibility.Should().Be(VisibilityScope.Public);
         });
         var deleting = cut.Find("button[aria-label='Delete']").ClickAsync();
         dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain(client.Category.Name));
@@ -121,15 +121,15 @@ public sealed class MovementCategoryPageTests : BunitContext, IAsyncLifetime
         await Button(dialogs, "Delete").ClickAsync();
         await deleting;
         cut.WaitForAssertion(() => state.Value.DeletionOperations[client.Category.Id].ErrorMessage.Should().NotBeNull());
-        state.Value.MovementCategories.Should().ContainSingle();
+        state.Value.Items.Should().ContainSingle();
 
         client.FailDelete = false;
         deleting = cut.Find("button[aria-label='Delete']").ClickAsync();
         dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain("Confirm deletion"));
         await Button(dialogs, "Delete").ClickAsync();
         await deleting;
-        cut.WaitForAssertion(() => state.Value.MovementCategories.Should().BeEmpty());
-        state.Value.MovementCategoryDetails.Should().BeNull();
+        cut.WaitForAssertion(() => state.Value.Items.Should().BeEmpty());
+        state.Value.Details.Should().BeNull();
         client.DeleteCount.Should().Be(2);
     }
 
