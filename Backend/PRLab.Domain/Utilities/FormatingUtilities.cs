@@ -22,12 +22,7 @@ public static class FormatingUtilities
             throw new ArgumentException("Name is required.", nameof(name));
         }
 
-        var normalizedName = StringNormalization.NormalizeNonNullString(name);
-
-        return Regex.Replace(
-            normalizedName,
-            @"[\s\-_]+",
-            string.Empty);
+        return StringNormalization.NormalizeNameKey(name);
     }
 
     public static string NormalizeLanguageCode(string languageCode)

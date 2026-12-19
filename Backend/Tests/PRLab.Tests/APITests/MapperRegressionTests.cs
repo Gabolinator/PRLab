@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using FluentAssertions;
 using PRLab.API.DTO.Management.Equipment;
 using PRLab.API.DTO.Management.Movement;
 using PRLab.API.DTO.Management.Movement.Relation;
@@ -79,8 +80,51 @@ public sealed class MapperRegressionTests
         var equipment = new EquipmentPutDTO { Name = "Dumbbell" };
         var invalidConfiguration = new EquipmentConfigurationDTO(EquipmentId.New(), Quantity: 0);
 
-        Assert.Throws<ArgumentNullException>(() => EquipmentUpdateMapper.ToUpdate(equipment, null));
+        EquipmentUpdateMapper.ToUpdate(equipment, null).DescriptionUpdate.Should().BeNull();
+        Assert.Throws<ArgumentNullException>(() => EquipmentUpdateMapper.ToUpdate(null!, null));
         Assert.Throws<ArgumentOutOfRangeException>(() => invalidConfiguration.ToDomain());
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("{\"aliases\":null}")]
+    public void EquipmentUpdate_WhenAliasesOmittedOrNull_ShouldMapToNoReplacement(string json)
+    {
+        var payload = JsonSerializer.Deserialize<EquipmentPutDTO>(json, JsonOptions)!;
+        var update = EquipmentUpdateMapper.ToUpdate(payload, null);
+        update.Aliases.Should().BeNull();
+        update.Name.Should().BeNull();
+        update.DescriptionUpdate.Should().BeNull();
+    }
+
+    [Fact]
+    public void EquipmentUpdate_WhenAliasesProvided_ShouldMapEmptyAndNonEmptyCollections()
+    {
+        var clear = JsonSerializer.Deserialize<EquipmentPutDTO>("""{"aliases":[]}""", JsonOptions)!;
+        EquipmentUpdateMapper.ToUpdate(clear, null).Aliases.Should().BeEmpty();
+        var replace = JsonSerializer.Deserialize<EquipmentPutDTO>("""{"aliases":[" KB ","Cast iron kettlebell"]}""", JsonOptions)!;
+        EquipmentUpdateMapper.ToUpdate(replace, null).Aliases.Should().Equal(" KB ", "Cast iron kettlebell");
+    }
+
+    [Theory]
+    [InlineData("{\"name\":\"Kettlebell\"}")]
+    [InlineData("{\"name\":\"Kettlebell\",\"aliases\":null}")]
+    [InlineData("{\"name\":\"Kettlebell\",\"aliases\":[]}")]
+    public void EquipmentCreation_WhenAliasesMissingOrEmpty_ShouldCreateWithoutAliases(string json)
+    {
+        var owner = User.Admin();
+        var dto = JsonSerializer.Deserialize<EquipmentPostDTO>(json, JsonOptions)!;
+        var equipment = EquipmentMapper.ToEntity(dto, owner);
+        equipment.Aliases.Should().BeEmpty();
+        equipment.Audit.UpdatedAt.Should().BeNull();
+    }
+
+    [Fact]
+    public void EquipmentCreation_WhenAliasesProvided_ShouldNormalizeAndReturnAliases()
+    {
+        var equipment = EquipmentMapper.ToEntity(new EquipmentPostDTO { Name = "Kettlebell", Aliases = [" KB ", "Kettle bell"] }, User.Admin());
+        EquipmentMapper.ToGetDTO(equipment).Aliases.Should().BeEquivalentTo(["KB", "Kettle bell"]);
+        equipment.Audit.UpdatedAt.Should().BeNull();
     }
 
     [Fact]

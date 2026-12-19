@@ -78,8 +78,6 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
     }
 
     [Theory]
-    [InlineData(ManagementLabels.Actions.Create)]
-    [InlineData(ManagementLabels.Actions.Edit)]
     [InlineData(ManagementLabels.Actions.Export)]
     [InlineData(ManagementLabels.Actions.Delete)]
     public async Task Action_WhenClicked_ShouldShowNotImplementedDialog(string actionName)
@@ -122,6 +120,23 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
             cut.FindAll("button").Single(button => button.TextContent.Trim() == "Export (1)")
                 .HasAttribute("disabled").Should().BeFalse();
         }
+    }
+
+    [Fact]
+    public async Task CreateAndEdit_WhenClicked_ShouldNavigateToRegisteredRoutes()
+    {
+        var cut = await RenderPageAsync();
+        var equipment = CreateEquipment("Barbell");
+        (await client.NextAsync()).Completion.SetResult([equipment]);
+        cut.WaitForAssertion(() => cut.Find("tbody").TextContent.Should().Contain("Barbell"));
+        var navigation = Services.GetRequiredService<NavigationManager>();
+
+        await cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Create).ClickAsync();
+        new Uri(navigation.Uri).AbsolutePath.Should().Be(ManagementRoutes.Equipment.Create);
+
+        await cut.Find("button[aria-label='Edit']").ClickAsync();
+        new Uri(navigation.Uri).AbsolutePath.Should().Be(ManagementRoutes.Equipment.GetEdit(equipment.Id));
+        client.RequestCount.Should().Be(1);
     }
 
     [Fact]
@@ -241,13 +256,16 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
     [Fact]
     public async Task Render_WhenEquipmentIsCached_ShouldReuseStoreOnReturnToPage()
     {
-        var cut = await RenderPageAsync();
+        await Services.GetRequiredService<IStore>().InitializeAsync();
+        Render<MudPopoverProvider>();
+        var host = Render<DynamicComponent>(parameters => parameters.Add(component => component.Type, typeof(EquipmentPage)));
+        var cut = host.FindComponent<EquipmentPage>();
         (await client.NextAsync()).Completion.SetResult([CreateEquipment("Barbell")]);
         cut.WaitForAssertion(() => cut.Find("tbody").TextContent.Should().Contain("Barbell"));
-        await DisposeComponentsAsync();
-        Render<MudPopoverProvider>();
+        host.Render(parameters => parameters.Add(component => component.Type, typeof(MudText)));
+        host.Render(parameters => parameters.Add(component => component.Type, typeof(EquipmentPage)));
 
-        var returned = Render<EquipmentPage>();
+        var returned = host.FindComponent<EquipmentPage>();
 
         returned.Find("tbody").TextContent.Should().Contain("Barbell");
         client.RequestCount.Should().Be(1);

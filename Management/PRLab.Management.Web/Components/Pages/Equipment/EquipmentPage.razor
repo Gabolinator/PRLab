@@ -23,8 +23,8 @@
                NoMatchingResultsMessage="@pageDefinition.NoMatchingResultsMessage"
                LoadingMessage="@pageDefinition.LoadingMessage"
                OnRefresh="LoadEquipment"
-               OnCreate="@(() => ShowNotImplementedDialogAsync(ManagementLabels.Actions.Create))"
-               OnEdit="@(_ => ShowNotImplementedDialogAsync(ManagementLabels.Actions.Edit))"
+               OnCreate="CreateEquipment"
+               OnEdit="EditEquipment"
                OnExport="@(_ => ShowNotImplementedDialogAsync(ManagementLabels.Actions.Export))"
                OnDelete="@(_ => ShowNotImplementedDialogAsync(ManagementLabels.Actions.Delete))">
     <Columns>

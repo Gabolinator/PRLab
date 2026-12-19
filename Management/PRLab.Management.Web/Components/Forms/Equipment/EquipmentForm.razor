@@ -1,0 +1,42 @@
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Components.Common
+@using PRLab.Management.Web.Models.Forms
+@using Microsoft.AspNetCore.Components.Forms
+
+<PRLabEntityForm EditContext="EditContext"
+                 LoadingState="LoadingState"
+                 SubmitLabel="@(Mode == EntityFormMode.Create ? ManagementLabels.Actions.Create : ManagementLabels.Actions.SaveChanges)"
+                 OnSubmit="OnSubmit" OnCancel="OnCancel" OnReset="OnReset">
+    <MudTextField T="string" Label="@ManagementLabels.Columns.Name" @bind-Value="Model.Name" For="@(() => Model.Name)"
+                  Immediate="true" Disabled="LoadingState.IsLoading" Required="true" Variant="Variant.Outlined" />
+    <MudTextField T="string" Label="@ManagementLabels.Columns.Description" @bind-Value="Model.Description" For="@(() => Model.Description)"
+                  Immediate="true" Disabled="LoadingState.IsLoading" Required="Model.RequiresDescription" Lines="5" Variant="Variant.Outlined" />
+    <MudSelect T="VisibilityScope?" Label="@ManagementLabels.Columns.Visibility" @bind-Value="Model.Visibility" For="@(() => Model.Visibility)"
+               Disabled="@(LoadingState.IsLoading || Mode == EntityFormMode.Edit)" Clearable="@(Mode == EntityFormMode.Create)" Variant="Variant.Outlined">
+        @foreach (var visibility in Enum.GetValues<VisibilityScope>())
+        {
+            <MudSelectItem T="VisibilityScope?" Value="@((VisibilityScope?)visibility)">@visibility</MudSelectItem>
+        }
+    </MudSelect>
+    <MudStack Spacing="1">
+        <MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.Aliases</MudText>
+        <MudStack Row="true" AlignItems="AlignItems.Center">
+            <MudTextField T="string" Label="@ManagementLabels.Columns.Alias" Value="@aliasText" ValueChanged="AliasTextChanged"
+                          Immediate="true" Variant="Variant.Outlined" Disabled="LoadingState.IsLoading"
+                          Error="@(aliasError is not null)" ErrorText="@aliasError" />
+            <MudButton ButtonType="ButtonType.Button" Variant="Variant.Outlined" Color="Color.Primary"
+                       OnClick="AddAlias" Disabled="@(LoadingState.IsLoading || string.IsNullOrWhiteSpace(aliasText))">@ManagementLabels.Actions.Add</MudButton>
+        </MudStack>
+        @if (Model.Aliases.Count > 0)
+        {
+            <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center">
+                @foreach (var alias in Model.Aliases)
+                {
+                    <MudChip T="string" Text="@alias" OnClose="@(_ => RemoveAlias(alias))" Disabled="LoadingState.IsLoading" />
+                }
+                <MudButton ButtonType="ButtonType.Button" OnClick="ClearAliases" Disabled="LoadingState.IsLoading">@ManagementLabels.Actions.ClearAll</MudButton>
+            </MudStack>
+        }
+        <ValidationMessage For="@(() => Model.Aliases)" />
+    </MudStack>
+</PRLabEntityForm>

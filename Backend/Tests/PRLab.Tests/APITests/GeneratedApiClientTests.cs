@@ -1,9 +1,11 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using FluentAssertions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using PRLab.API.Controllers.Consumer;
 using PRLab.API.Modularity;
 using PRLab.ApiClient;
@@ -15,6 +17,8 @@ using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Infrastructure.DB.Repositories;
 using PRLab.Infrastructure.DB.Repositories.Entity;
 using PRLab.Infrastructure.UserServices;
+using PRLab.Infrastructure.UserServices.Authentication;
+using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Tests.InfrastructureTests;
 using Swashbuckle.AspNetCore.Swagger;
 using Consumer = PRLab.ApiClient.Consumer;
@@ -79,12 +83,107 @@ public sealed class GeneratedApiClientTests
             () => management.PostEquipmentAsync(new Management.EquipmentPostDTO { Name = publicEquipment.Name }));
         Assert.Equal(409, conflict.Result.Status);
         Assert.Contains("already exists", conflict.Result.Detail);
+        var unauthorized = await Assert.ThrowsAsync<Management.ApiException<Management.ProblemDetails>>(
+            () => management.PostEquipmentAsync(new Management.EquipmentPostDTO { Name = "Unowned", Aliases = ["UO"] }));
+        unauthorized.StatusCode.Should().Be(401);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
             () => consumer.ListEquipmentAsync(new CancellationToken(canceled: true)));
 
         var swagger = app.Services.GetRequiredService<ISwaggerProvider>();
         AssertGeneratedOperations(swagger, "management", typeof(Management.IManagementEquipmentClient), managementServices);
         AssertGeneratedOperations(swagger, "consumer", typeof(Consumer.IConsumerEquipmentClient), consumerServices);
+    }
+
+    [Fact]
+    public async Task EquipmentAliases_RoundTripUsingGeneratedClientAndPersistReplacement()
+    {
+        await using var database = await RepositoryTestDatabase.CreateAsync();
+        var owner = User.New("Equipment owner", UserRole.User);
+        database.Db.Add(owner);
+        await database.Db.SaveChangesAsync();
+        database.Db.ChangeTracker.Clear();
+
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+        {
+            ApplicationName = typeof(EquipmentController).Assembly.GetName().Name,
+            EnvironmentName = "Production"
+        });
+        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        builder.Services.AddPRLabControllers();
+        builder.Services.AddSwagger();
+        builder.Services.AddSingleton(database.Db);
+        builder.Services.AddScoped<IEquipmentRepository, EquipmentRepository>();
+        builder.Services.AddScoped<IUserRepository, UserRepository>();
+        builder.Services.AddScoped<ICurrentUserService, DevCurrentUserService>();
+        builder.Services.AddSingleton(Options.Create(new DevAuthenticationOptions { UserId = owner.Id.Value }));
+        await using var app = builder.Build();
+        app.ConfigureRequestPipeline();
+        app.MapEndpoints();
+        await app.StartAsync();
+
+        using var http = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
+        var client = new Management.ManagementEquipmentClient(http);
+        var created = await client.PostEquipmentAsync(new Management.EquipmentPostDTO
+        {
+            Name = "Kettlebell",
+            Descriptor = new Management.DescriptionPostDTO { Content = "Cast iron weight" },
+            Aliases = [" KB ", "Kettle bell"]
+        });
+        created.Aliases.Should().BeEquivalentTo(["KB", "Kettle bell"]);
+        database.Db.ChangeTracker.Clear();
+        (await client.GetEquipmentAsync(created.Id)).Aliases.Should().BeEquivalentTo(created.Aliases);
+
+        var omitted = await client.PutEquipmentAsync(created.Id, new Management.EquipmentPutDTO { Name = "Kettlebell" });
+        omitted.Aliases.Should().BeEquivalentTo(created.Aliases);
+        using var explicitNull = await http.PutAsync($"api/management/equipment/{created.Id}",
+            new StringContent("""{"aliases":null}""", Encoding.UTF8, "application/json"));
+        explicitNull.IsSuccessStatusCode.Should().BeTrue();
+        (await client.GetEquipmentAsync(created.Id)).Aliases.Should().BeEquivalentTo(created.Aliases);
+
+        database.Db.ChangeTracker.Clear();
+        var repository = new EquipmentRepository(database.Db);
+        var id = EquipmentId.FromGuid(created.Id);
+        var before = (await repository.GetByIdAsync(id, default))!;
+        var unchanged = await client.PutEquipmentAsync(created.Id, new Management.EquipmentPutDTO
+        {
+            Name = "Kettlebell", Description = new Management.DescriptionPutDTO { Content = "Cast iron weight" }, Aliases = ["k-b", "Kettle bell"]
+        });
+        unchanged.Aliases.Should().BeEquivalentTo(created.Aliases);
+        database.Db.ChangeTracker.Clear();
+        (await repository.GetByIdAsync(id, default))!.Audit.Should().Be(before.Audit);
+
+        var replaced = await client.PutEquipmentAsync(created.Id, new Management.EquipmentPutDTO { Aliases = ["KB", "Cast iron kettlebell"] });
+        replaced.Aliases.Should().BeEquivalentTo(["KB", "Cast iron kettlebell"]);
+        replaced.Name.Should().Be("Kettlebell");
+        replaced.Descriptor.Content.Should().Be("Cast iron weight");
+        database.Db.ChangeTracker.Clear();
+        var persisted = (await repository.GetByIdAsync(id, default))!;
+        persisted.Aliases.Select(alias => alias.Alias.Value).Should().BeEquivalentTo(replaced.Aliases);
+        persisted.Ownership.IsOwnedBy(owner).Should().BeTrue();
+        persisted.Visibility.Scope.Should().Be(VisibilityScope.Private);
+        persisted.Audit.UpdatedBy.Should().Be(owner.Id);
+        persisted.Audit.UpdatedAt.Should().NotBeNull();
+
+        var duplicate = await Assert.ThrowsAsync<Management.ApiException<Management.ValidationProblemDetails>>(
+            () => client.PutEquipmentAsync(created.Id, new Management.EquipmentPutDTO { Name = "Changed", Aliases = ["KB", "k-b"] }));
+        duplicate.Result.Errors.Keys.Should().Contain("aliases");
+        database.Db.ChangeTracker.Clear();
+        var afterFailure = await client.GetEquipmentAsync(created.Id);
+        afterFailure.Name.Should().Be("Kettlebell");
+        afterFailure.Aliases.Should().BeEquivalentTo(replaced.Aliases);
+        var invalidCreate = await Assert.ThrowsAsync<Management.ApiException<Management.ValidationProblemDetails>>(
+            () => client.PostEquipmentAsync(new Management.EquipmentPostDTO { Name = "Invalid alias", Aliases = ["---"] }));
+        invalidCreate.Result.Errors.Keys.Should().Contain("aliases");
+
+        var cleared = await client.PutEquipmentAsync(created.Id, new Management.EquipmentPutDTO { Aliases = [] });
+        cleared.Aliases.Should().BeEmpty();
+        database.Db.ChangeTracker.Clear();
+        (await client.GetEquipmentAsync(created.Id)).Aliases.Should().BeEmpty();
+        (await repository.GetByIdAsync(id, default))!.Aliases.Should().BeEmpty();
+        var empty = await client.PostEquipmentAsync(new Management.EquipmentPostDTO { Name = "Empty aliases", Aliases = [] });
+        empty.Aliases.Should().BeEmpty();
+        var absent = await client.PostEquipmentAsync(new Management.EquipmentPostDTO { Name = "No aliases" });
+        absent.Aliases.Should().BeEmpty();
     }
 
     [Fact]
@@ -141,6 +240,25 @@ public sealed class GeneratedApiClientTests
         Assert.True(clearedStep.WasExecutionDetailsProvided);
         Assert.Null(clearedStep.ExecutionDetails);
         Assert.Empty(clearedStep.EquipmentConfigurations!);
+    }
+
+    [Fact]
+    public async Task GeneratedEquipmentClient_ShouldOmitNullAndSerializeEmptyAliasArrays()
+    {
+        using var handler = new RequestCaptureHandler();
+        using var http = new HttpClient(handler) { BaseAddress = new Uri("https://example.test/") };
+        var client = new Management.ManagementEquipmentClient(http);
+        var id = Guid.NewGuid();
+        await Assert.ThrowsAsync<Management.ApiException<Management.ValidationProblemDetails>>(
+            () => client.PutEquipmentAsync(id, new Management.EquipmentPutDTO()));
+        using (var omitted = JsonDocument.Parse(handler.Body))
+        {
+            omitted.RootElement.TryGetProperty("aliases", out _).Should().BeFalse();
+        }
+        await Assert.ThrowsAsync<Management.ApiException<Management.ValidationProblemDetails>>(
+            () => client.PutEquipmentAsync(id, new Management.EquipmentPutDTO { Aliases = [] }));
+        using var empty = JsonDocument.Parse(handler.Body);
+        empty.RootElement.GetProperty("aliases").GetArrayLength().Should().Be(0);
     }
 
     [Fact]

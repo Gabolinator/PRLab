@@ -1,0 +1,15 @@
+@attribute [Route(ManagementRoutes.Equipment.Create)]
+@inherits EquipmentFormPageBase
+@using PRLab.Management.Web.Components.Forms.Equipment
+
+<PageTitle>@ManagementPages.Equipment.CreateBrowserTitle</PageTitle>
+
+<MudText Typo="Typo.h4" HtmlTag="h1" Class="mb-4">@ManagementPages.Equipment.CreateTitle</MudText>
+
+@if (FormModel is not null && FormEditContext is not null)
+{
+    <MudPaper Class="pa-4" Outlined="true" Elevation="0">
+        <EquipmentForm Model="FormModel" EditContext="FormEditContext" Mode="Mode" LoadingState="SubmissionLoadingState"
+                       OnSubmit="SubmitAsync" OnCancel="CancelAsync" OnReset="ResetForm" />
+    </MudPaper>
+}

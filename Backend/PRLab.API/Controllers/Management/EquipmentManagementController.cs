@@ -9,6 +9,7 @@ using PRLab.Application.Interface.DB.Repositories;
 using PRLab.Application.Interface.DB.Repositories.Entity;
 using PRLab.Application.Interface.UserService;
 using PRLab.Domain.Model.Value.Identifier;
+using PRLab.Domain.Model.Entity;
 
 namespace PRLab.API.Controllers.Management;
 
@@ -86,9 +87,16 @@ public sealed class EquipmentManagementController : ControllerBase
         }
 
 
-        var equipment = EquipmentMapper.ToEntity(
-            payload,
-            activeUser);
+        Equipment equipment;
+        try
+        {
+            equipment = EquipmentMapper.ToEntity(payload, activeUser);
+        }
+        catch (ArgumentException exception) when (exception.ParamName == "aliases")
+        {
+            ModelState.AddModelError("aliases", exception.Message);
+            return ValidationProblem(ModelState);
+        }
 
         var createdEquipment = await repo.CreateAsync(
             equipment,
@@ -130,22 +138,22 @@ public sealed class EquipmentManagementController : ControllerBase
             return NotFound();
         }
 
-        var nameExists = await repo.NameExistsAsync(
-            payload.Name,
-            equipmentId,
-            ct);
-
-        if (nameExists)
+        if (payload.Name is not null && await repo.NameExistsAsync(payload.Name, equipmentId, ct))
         {
             return Conflict("Another equipment with this name already exists.");
         }
 
         var activeUser = await userService.GetCurrentUserAsync(ct);
 
-        equipment.Update(
-            EquipmentUpdateMapper.ToUpdate(
-                payload,
-                activeUser));
+        try
+        {
+            equipment.Update(EquipmentUpdateMapper.ToUpdate(payload, activeUser));
+        }
+        catch (ArgumentException exception) when (exception.ParamName == "aliases")
+        {
+            ModelState.AddModelError("aliases", exception.Message);
+            return ValidationProblem(ModelState);
+        }
 
         var updatedEquipment = await repo.UpdateAsync(
             equipment,

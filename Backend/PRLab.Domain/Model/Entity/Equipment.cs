@@ -50,6 +50,8 @@ public sealed record Equipment : IAudited, IDescribed, IOwnedData, IVisibilitySc
         return relation is not null && aliases.Remove(relation);
     }
 
+    public bool UpdateAliases(IReadOnlyCollection<string> aliases) => ApplyAliases(ValidateAliases(aliases));
+
     public Description Description { get; private set; } = null!;
 
     public AuditInfo Audit { get; private set; } = null!;
@@ -232,6 +234,7 @@ public sealed record Equipment : IAudited, IDescribed, IOwnedData, IVisibilitySc
         var configurationTypes = update.SupportedConfigurationTypes is { } updatedConfigurationTypes
             ? NormalizeConfigurationTypes(updatedConfigurationTypes)
             : null;
+        var updatedAliases = update.Aliases is not null ? ValidateAliases(update.Aliases) : null;
         var hasChanged = false;
 
         if (!string.IsNullOrWhiteSpace(update.Name))
@@ -239,20 +242,27 @@ public sealed record Equipment : IAudited, IDescribed, IOwnedData, IVisibilitySc
             hasChanged = TrySetName(update.Name) || hasChanged;
         }
 
-        if (update.DescriptionUpdate is not null)
+        if (update.DescriptionUpdate is { } descriptionUpdate)
         {
-            Description = Description.ChangeContent(
-                update.DescriptionUpdate.Content,
-                update.DescriptionUpdate.Language
-            );
-
-            hasChanged = true;
+            var languageCode = LocalizationHelper.ToLanguageCodeOrDefault(descriptionUpdate.Language);
+            var content = FormatingUtilities.NormalizeDescriptionContent(descriptionUpdate.Content);
+            var translation = Description.Translations.FirstOrDefault(translation => translation.LanguageCode == languageCode);
+            if (translation is null || translation.Content != content)
+            {
+                Description = Description.ChangeContent(descriptionUpdate.Content, descriptionUpdate.Language);
+                hasChanged = true;
+            }
         }
 
         if (configurationTypes is not null && !supportedConfigurationTypes.SequenceEqual(configurationTypes))
         {
             supportedConfigurationTypes = configurationTypes;
             hasChanged = true;
+        }
+
+        if (updatedAliases is not null)
+        {
+            hasChanged = ApplyAliases(updatedAliases) || hasChanged;
         }
 
         if (hasChanged)
@@ -323,6 +333,47 @@ public sealed record Equipment : IAudited, IDescribed, IOwnedData, IVisibilitySc
             .Distinct()
             .Order()
             .ToList();
+    }
+
+    private static Dictionary<string, Alias> ValidateAliases(IReadOnlyCollection<string> aliases)
+    {
+        ArgumentNullException.ThrowIfNull(aliases);
+        var validated = new Dictionary<string, Alias>(StringComparer.Ordinal);
+        foreach (var value in aliases)
+        {
+            Alias alias;
+            try
+            {
+                alias = Alias.New(value);
+            }
+            catch (ArgumentException exception)
+            {
+                throw new ArgumentException($"An alias must have a non-empty normalized value of at most {Alias.MaxValueLength} characters.", nameof(aliases), exception);
+            }
+
+            if (!validated.TryAdd(alias.ValueKey, alias))
+            {
+                throw new ArgumentException($"Alias '{alias.Value}' occurs more than once.", nameof(aliases));
+            }
+        }
+
+        return validated;
+    }
+
+    private bool ApplyAliases(IReadOnlyDictionary<string, Alias> requested)
+    {
+        var changed = aliases.RemoveAll(relation => !requested.ContainsKey(relation.AliasValueKey)) > 0;
+        var existingKeys = aliases.Select(relation => relation.AliasValueKey).ToHashSet(StringComparer.Ordinal);
+        foreach (var alias in requested.Values)
+        {
+            if (existingKeys.Add(alias.ValueKey))
+            {
+                AddAlias(alias);
+                changed = true;
+            }
+        }
+
+        return changed;
     }
 
     private void SetName(string name)

@@ -134,6 +134,8 @@ public sealed class EquipmentApiTests
         Assert.Contains(operations, operation => operation.OperationId == "ManagementEquipment_GetEquipment");
 
         var schemas = openApi.Components!.Schemas!;
+        Assert.Contains("Omission, null, or an empty array", schemas["EquipmentPostDTO"].Properties!["aliases"].Description);
+        Assert.Contains("empty array clears", schemas["EquipmentPutDTO"].Properties!["aliases"].Description);
         Assert.Equal("uuid", schemas["EquipmentSummaryDTO"].Properties!["id"].Format);
         Assert.Equal("uuid", schemas["RepExecutionOverride"].Properties!["exerciseStepId"].Format);
         Assert.Equal("duration", schemas["PaceTarget"].Properties!["duration"].Format);

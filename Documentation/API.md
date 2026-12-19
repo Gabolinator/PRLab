@@ -21,6 +21,22 @@ The prefixes below replace the old URLs. HTTP methods, subpaths, route parameter
 
 For example, `GET /exercises/by-movement/{movementId}` becomes `GET /api/management/exercises/by-movement/{movementId}`. The movement execution-position, muscle antagonist, and workout block subpaths move under their respective management prefixes. Equipment management continues to provide list, detail, create, and update operations.
 
+### Equipment aliases
+
+`POST /api/management/equipment` accepts an optional `aliases` array of strings. Missing, null, and empty arrays create an equipment with no aliases. For example, `{"name":"Kettlebell","aliases":["KB","Kettle bell"]}` creates both aliases.
+
+On `PUT /api/management/equipment/{id}`, `aliases` follows the optional collection convention. Name and description can also be omitted for an alias-only update.
+
+| PUT aliases value | Effect |
+| --- | --- |
+| Omitted or `null` | Preserve existing aliases |
+| `[]` | Clear the alias collection |
+| `["KB","Cast iron kettlebell"]` | Replace the collection |
+
+Aliases are trimmed, limited to 256 characters, and compared by the domain's normalized name key (case-insensitive, ignoring spacing, hyphens and underscores). Duplicate keys and empty normalized values return field-specific validation errors. Existing links with matching normalized keys retain their display value. Unchanged alias sets leave audit information intact when the other fields are also unchanged.
+
+Equipment GET responses expose the current aliases. The existing shared alias table and owner links support additions and removals, including clearing the collection. Removing an alias detaches its Equipment relation, preserving any shared references.
+
 ## Consumer Equipment
 
 | Method and path | Successful response |
@@ -44,7 +60,7 @@ Consumer Equipment filters by public visibility and relies on the repository to 
 - JSON enums use their declared names, such as `"Public"` or `"Repetitions"`. Send names in request bodies.
 - Dates use ISO 8601 calendar dates, such as `2026-12-17`. Timestamps are returned in UTC, such as `2026-12-17T09:00:00Z`. Offset timestamps are normalized to UTC.
 - `TimeSpan` values use ISO 8601 durations, such as `PT5M` or `PT30S`. Numeric fields with units in their names, such as `durationSeconds`, retain those units.
-- Response collections use arrays, including empty arrays. For optional exercise updates, omitted or null collections leave the existing values in place, while an empty collection clears them. Presence-sensitive fields retain their existing behavior. For example, omitting `executionDetails` preserves it and explicitly sending null clears it.
+- Response collections use arrays, including empty arrays. For optional collection replacement updates, including Equipment aliases and exercise collections, omitted or null collections preserve existing values, empty arrays clear them, and non-empty arrays replace them. Presence-sensitive fields retain their existing behavior. For example, omitting `executionDetails` preserves it and explicitly sending null clears it.
 
 UUID objects, numeric JSON enum values, and clock-formatted `TimeSpan` strings from older clients need to be migrated to the formats above.
 

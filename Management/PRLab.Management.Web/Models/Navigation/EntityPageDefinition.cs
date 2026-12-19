@@ -17,6 +17,10 @@ public sealed record EntityPageDefinition
     public string LoadingFailedMessage { get; init; }
     public string CreateTitle { get; init; }
     public string EditTitle { get; init; }
+    public string CreateBrowserTitle => $"{CreateTitle} | {ManagementLabels.ApplicationName}";
+    public string EditBrowserTitle => $"{EditTitle} | {ManagementLabels.ApplicationName}";
+    public string CreatedMessage => $"Successfully created {Name}.";
+    public string UpdatedMessage => $"Successfully updated {Name}.";
 
     public EntityPageDefinition(
         string name,

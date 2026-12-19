@@ -11,12 +11,15 @@ public sealed record EquipmentUpdate()
     public DescriptionUpdate? DescriptionUpdate { get; init; }
 
     public IReadOnlyCollection<EquipmentConfigurationType>? SupportedConfigurationTypes { get; init; }
+
+    public IReadOnlyCollection<string>? Aliases { get; init; }
     
     public User? UpdatedBy { get; init; }
 
     public static EquipmentUpdate FromEquipment(Equipment equipment, LocalizationHelper.Language? language ,User? updatedBy)
         => new()
         {
+            // Seed updates merge aliases separately to preserve existing relations.
             Name = equipment.Name,
             SupportedConfigurationTypes = equipment.SupportedConfigurationTypes,
             DescriptionUpdate = DescriptionUpdate.FromDescription(equipment.Description, language ,updatedBy),

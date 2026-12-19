@@ -70,8 +70,12 @@ public sealed partial class PRLabDataGridTests
         (await probe.NextAsync()).Complete([updated], 25);
         await previous;
 
-        HeaderSelection(cut).Value.Should().BeTrue();
-        cut.Find("tbody input[type='checkbox']").HasAttribute("checked").Should().BeTrue();
+        cut.WaitForAssertion(() =>
+        {
+            RowNamesForSelection(cut).Should().Equal("Item");
+            HeaderSelection(cut).Value.Should().BeTrue();
+            cut.Find("tbody input[type='checkbox']").HasAttribute("checked").Should().BeTrue();
+        });
         await ExportButton(cut).ClickAsync();
         exports.Should().ContainSingle().Which.Should().ContainSingle().Which.Should().BeSameAs(updated);
         probe.RequestCount.Should().Be(3);

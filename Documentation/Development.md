@@ -14,6 +14,44 @@ See the [API route guide](API.md) for the management URLs and consumer Equipment
 
 API builds also regenerate the shared clients. The [API client guide](ApiClient.md) covers the opt-out property, manual regeneration, and dependency injection.
 
+## Management entity forms
+
+Equipment Create and Edit are the reference implementation for Management entity forms.
+
+- Use `PRLabEntityForm` in `Components/Common` for shared EditForm validation, submission, cancellation, reset, progress and error presentation.
+- Put entity-specific Razor fields in `Components/Forms/{Entity}` and mutable presentation models in `Models/Forms/{Entity}`. Share the entity form between Create and Edit pages.
+- Preserve an independent original model snapshot and create a separate working copy with its own EditContext. Never bind form inputs to Fluxor-owned DTOs. Reset recreates the working copy and EditContext.
+- Keep API calls, DTO mapping, navigation and persistence outside reusable form components. Dispatch actions from the pages and perform API requests in Fluxor effects using the generated client.
+- Use separate `LoadingState` instances with request identifiers for list retrieval, detail retrieval and submission. Handle only the originating form's completion; synchronize cached list data after successful mutations.
+- Reuse centralized Management routes, page metadata and labels. Preserve entered values on failed submissions and display field-specific API validation messages through EditContext.
+- Follow the actual API mutation contracts when choosing editable fields. Equipment aliases are editable in both forms. Edit visibility remains display-only. Description requests use the API default language, and equipment with no existing description can be updated without adding one.
+- Add regression tests for model mapping, form interactions, state transitions and navigation. Use deterministic API test doubles.
+
+### Frontend mapping
+
+- Prefer Mapperly for mappings between generated API DTOs, form models, presentation models and mutation requests. Place dedicated mapping classes in `Mappers`.
+- Generate straightforward property assignments and use explicit custom methods for normalization, nested transformations, and special transport semantics.
+- Keep mapping out of Razor components and Fluxor effects where practical. Preserve independent copies of mutable collections when creating editable models, explicitly account for unsupported fields, and add regression tests for meaningful mapping behaviour. `EquipmentFormMapper` is the reference implementation.
+- For optional collection replacement, preserve omitted or null values, send an empty array to explicitly clear values, and send a non-empty array to replace them. Form mappings should send independent collection snapshots and keep empty arrays intact.
+
+### Frontend API error handling
+
+- Interpret generated Management API client exceptions through `ApiErrorHandler`. Use `ApiErrorContext` for operation-specific wording and `ManagementLabels.Messages` for shared defaults.
+- Carry the immutable `ApiErrorResult` in each concrete API-related Fluxor failure action together with its request identifier. Keep list, details and submission actions distinct, and define concrete success actions for their specific state transitions.
+- For HTTP 400 and 422, preserve the original structured validation keys and messages from validation payloads. Use a non-blank typed validation detail when supplied, followed by the operation-specific validation message and the centralized default. Ignore payloads declaring a non-validation status.
+- For other statuses, use the configured operation-specific status message or centralized HTTP status default. Unknown statuses, server failures and unexpected exceptions use the operation failure message or general fallback. Keep exception messages, raw bodies and server diagnostics in technical logs. A duplicate-name conflict message is appropriate only when the API operation defines that conflict.
+- Effects execute API requests, manage cancellation, log technical exceptions and dispatch concrete actions. They delegate HTTP interpretation and validation extraction to the handler. Expected cancellation produces no user-facing failure action.
+- Reducers correlate request identifiers and update the corresponding `LoadingState` and relevant immutable validation collections. Pages continue presenting general errors through `LoadingState` and field errors through `EditContext` and `ValidationMessageStore`.
+- Add regression tests for new status handling, operation contexts, failure actions, state transitions and caller-visible validation behaviour. Equipment is the reference implementation.
+
+### Equipment roadmap
+
+- [x] Equipment alias creation and replacement through the API and Management forms.
+- [ ] Shared entity visibility modification endpoint.
+- [ ] Equipment visibility editing.
+- [ ] Equipment deletion.
+- [ ] Equipment file export.
+
 ## PRTool
 
 Run PRTool without arguments to display usage. Import without the persist option to preview an import. Preview still reads the database for catalogs. Imports with `--persist` also check for duplicates before saving. Relative workout input paths and explicit export output paths are relative to the shell's working directory.

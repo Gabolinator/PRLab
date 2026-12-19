@@ -4,6 +4,12 @@
 
 Follow the `prlab-coding-guidelines` skill for all PRLab development, including its automated testing requirements and definition of done. Apply these requirements across every PRLab solution.
 
+Follow the [Management entity form conventions](Documentation/Development.md#management-entity-forms) for new Create and Edit workflows. Prefer Mapperly for frontend DTO and presentation model mappings, as described in the [frontend mapping conventions](Documentation/Development.md#frontend-mapping).
+
+For optional collection replacements, omission or null preserves existing values, an empty collection clears them, and a non-empty collection replaces them. Keep this distinction across domain updates, API DTOs, generated clients and form mappings.
+
+Follow the [Management API error handling conventions](Documentation/Development.md#frontend-api-error-handling) for generated API exceptions, concrete Fluxor failure actions and operation-specific error messages.
+
 ## Release processes after testing
 
 - Always stop application servers, test runners, and other background processes started for development or testing as soon as testing is complete.

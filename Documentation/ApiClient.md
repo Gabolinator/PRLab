@@ -42,4 +42,4 @@ For manual construction, pass an existing `HttpClient` with an absolute `BaseAdd
 
 Documented errors throw the surface's `ApiException<T>`. Inspect `StatusCode` and `Result` for `ProblemDetails` or `ValidationProblemDetails`, including validation messages in `Errors`. An unexpected response status throws the surface's non-generic `ApiException` with the HTTP status and response information.
 
-Nullable update fields default to omission. Use `MovementPutDTO.ClearTechnique()` or `ExerciseStepPutDTO.ClearExecutionDetails()` to send an explicit JSON null. Assign an empty collection when an update should clear collection contents.
+Nullable update fields default to omission. Use `MovementPutDTO.ClearTechnique()` or `ExerciseStepPutDTO.ClearExecutionDetails()` to send an explicit JSON null. For `EquipmentPutDTO.Aliases`, null omits the collection and preserves existing aliases. Assign an empty collection to clear all aliases, or a non-empty collection to replace them.

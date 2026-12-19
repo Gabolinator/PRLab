@@ -1,0 +1,25 @@
+@using Microsoft.AspNetCore.Components.Forms
+
+<EditForm EditContext="EditContext" OnValidSubmit="SubmitAsync" @key="EditContext">
+    <DataAnnotationsValidator />
+    <MudStack Spacing="3">
+        @if (!string.IsNullOrWhiteSpace(DisplayError))
+        {
+            <MudAlert Severity="Severity.Error">@DisplayError</MudAlert>
+        }
+        <ValidationSummary />
+        @ChildContent
+        @if (IsBusy)
+        {
+            <MudProgressLinear Indeterminate="true" Color="Color.Primary" aria-label="@ManagementLabels.Messages.Saving" />
+        }
+        <MudStack Row="true" Justify="Justify.FlexEnd" Spacing="2">
+            @if (OnReset.HasDelegate)
+            {
+                <MudButton ButtonType="ButtonType.Button" Disabled="IsBusy" OnClick="ResetAsync">@ManagementLabels.Actions.Reset</MudButton>
+            }
+            <MudButton ButtonType="ButtonType.Button" Disabled="IsBusy" OnClick="CancelAsync">@ManagementLabels.Actions.Cancel</MudButton>
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="IsBusy">@SubmitLabel</MudButton>
+        </MudStack>
+    </MudStack>
+</EditForm>

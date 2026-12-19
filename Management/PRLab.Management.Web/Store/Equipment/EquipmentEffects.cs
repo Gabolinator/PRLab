@@ -1,8 +1,7 @@
-using System.Collections.Immutable;
 using Fluxor;
 using PRLab.ApiClient.Management;
 using PRLab.Common.Logging;
-using PRLab.Management.Web.Common.Navigation;
+using PRLab.Management.Web.Common.ErrorHandling;
 
 namespace PRLab.Management.Web.Store.Equipment;
 
@@ -13,6 +12,8 @@ public sealed class EquipmentEffects : IDisposable
     private readonly IAppLogger logger;
     private readonly CancellationTokenSource cancellationTokenSource = new();
     private Guid? lastStartedRequestId;
+    private Guid? lastStartedDetailsRequestId;
+    private Guid? lastStartedSubmissionRequestId;
 
     public EquipmentEffects(
         IManagementEquipmentClient equipmentClient,
@@ -50,9 +51,8 @@ public sealed class EquipmentEffects : IDisposable
             logger.LogError(nameof(EquipmentEffects), exception.ToString());
             if (!ct.IsCancellationRequested)
             {
-                dispatcher.Dispatch(new LoadEquipmentFailureAction(
-                    action.RequestId,
-                    ManagementPages.Equipment.LoadingFailedMessage));
+                var error = ApiErrorHandler.Handle(exception, EquipmentErrorContexts.List);
+                dispatcher.Dispatch(new LoadEquipmentFailureAction(action.RequestId, error));
             }
         }
     }
@@ -61,5 +61,77 @@ public sealed class EquipmentEffects : IDisposable
     {
         cancellationTokenSource.Cancel();
         cancellationTokenSource.Dispose();
+    }
+
+    [EffectMethod]
+    public async Task HandleLoadEquipmentDetailsAsync(LoadEquipmentDetailsAction action, IDispatcher dispatcher)
+    {
+        if (!equipmentState.Value.EquipmentDetailsLoadingState.IsActiveRequest(action.RequestId) || lastStartedDetailsRequestId == action.RequestId)
+        {
+            return;
+        }
+
+        lastStartedDetailsRequestId = action.RequestId;
+        var ct = cancellationTokenSource.Token;
+        try
+        {
+            var equipment = await equipmentClient.GetEquipmentAsync(action.EquipmentId, ct);
+            ct.ThrowIfCancellationRequested();
+            if (equipment.Id != action.EquipmentId)
+            {
+                throw new InvalidOperationException("Equipment details response did not match the requested identifier.");
+            }
+
+            dispatcher.Dispatch(new LoadEquipmentDetailsSuccessAction(action.RequestId, equipment));
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(nameof(EquipmentEffects), exception.ToString());
+            if (!ct.IsCancellationRequested)
+            {
+                var error = ApiErrorHandler.Handle(exception, EquipmentErrorContexts.Details);
+                dispatcher.Dispatch(new LoadEquipmentDetailsFailureAction(action.RequestId, error));
+            }
+        }
+    }
+
+    [EffectMethod]
+    public Task HandleCreateEquipmentAsync(CreateEquipmentAction action, IDispatcher dispatcher) =>
+        SubmitAsync(action.RequestId, ct => equipmentClient.PostEquipmentAsync(action.Equipment, ct), dispatcher);
+
+    [EffectMethod]
+    public Task HandleUpdateEquipmentAsync(UpdateEquipmentAction action, IDispatcher dispatcher) =>
+        SubmitAsync(action.RequestId, ct => equipmentClient.PutEquipmentAsync(action.EquipmentId, action.Equipment, ct), dispatcher);
+
+    private async Task SubmitAsync(Guid requestId, Func<CancellationToken, Task<EquipmentGetDTO>> submit, IDispatcher dispatcher)
+    {
+        if (!equipmentState.Value.EquipmentSubmissionState.IsActiveRequest(requestId) || lastStartedSubmissionRequestId == requestId)
+        {
+            return;
+        }
+
+        lastStartedSubmissionRequestId = requestId;
+        var ct = cancellationTokenSource.Token;
+        try
+        {
+            var equipment = await submit(ct);
+            ct.ThrowIfCancellationRequested();
+            dispatcher.Dispatch(new EquipmentSubmissionSuccessAction(requestId, equipment));
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(nameof(EquipmentEffects), exception.ToString());
+            if (!ct.IsCancellationRequested)
+            {
+                var error = ApiErrorHandler.Handle(exception, EquipmentErrorContexts.Submission);
+                dispatcher.Dispatch(new EquipmentSubmissionFailureAction(requestId, error));
+            }
+        }
     }
 }

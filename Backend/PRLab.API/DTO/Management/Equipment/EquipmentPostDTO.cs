@@ -16,4 +16,7 @@ public record EquipmentPostDTO
     public DescriptionPostDTO? Descriptor { get; set; } = null;
     
     public VisibilityScope? VisibilityScope { get; init; }
+
+    [System.ComponentModel.Description("Optional equipment aliases. Omission, null, or an empty array creates equipment without aliases.")]
+    public IReadOnlyList<string>? Aliases { get; init; }
 }

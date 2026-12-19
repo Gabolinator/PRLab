@@ -69,12 +69,14 @@ public static partial class EquipmentMapper
             ? Description.New(null)
             : DescriptionMapper.ToEntity(payload.Descriptor);
 
-        return Equipment.NewUserCreated(
+        var equipment = Equipment.NewUserCreated(
             payload.Name,
             description,
             currentUser,
             payload.VisibilityScope
         );
+        equipment.UpdateAliases(payload.Aliases ?? []);
+        return equipment;
     }
 
     [MapProperty(nameof(Equipment.Visibility) + "." + nameof(VisibilityInfo.Scope), nameof(EquipmentGetDTO.Visibility))]

@@ -2,6 +2,7 @@
 using PRLab.Domain;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.System;
+using PRLab.Domain.Model.Value.Update;
 using PRLab.Domain.Utilities;
 
 namespace PRLab.Tests.DomainTests;
@@ -118,5 +119,71 @@ public sealed class EquipmentTests
         equipment.ChangeDescription("New content.", null);
 
         equipment.Description.GetContent().Should().Be("New content.");
+    }
+
+    [Fact]
+    public void Update_WhenAliasesAreReplaced_ShouldPreserveMatchingLinksAndAuditActualChanges()
+    {
+        var owner = User.New("Owner");
+        var equipment = Equipment.NewUserCreated("Kettlebell", "A cast iron weight", owner);
+        equipment.UpdateAliases([" KB ", "Old alias"]).Should().BeTrue();
+        var existing = equipment.Aliases.Single(alias => alias.Alias.Value == "KB");
+        var creationAudit = equipment.Audit;
+
+        equipment.Update(new EquipmentUpdate()).Should().BeFalse();
+        equipment.Update(new EquipmentUpdate { Aliases = ["old-alias", "kb"] }).Should().BeFalse();
+        equipment.Audit.Should().Be(creationAudit);
+
+        equipment.Update(new EquipmentUpdate { Aliases = ["KB", " Cast iron weight "], UpdatedBy = owner }).Should().BeTrue();
+        equipment.Aliases.Select(alias => alias.Alias.Value).Should().BeEquivalentTo(["KB", "Cast iron weight"]);
+        equipment.Aliases.Single(alias => alias.Alias.Value == "KB").Should().BeSameAs(existing);
+        equipment.Audit.UpdatedBy.Should().Be(owner.Id);
+        equipment.Audit.UpdatedAt.Should().NotBeNull();
+        var updatedAudit = equipment.Audit;
+        equipment.Update(new EquipmentUpdate
+        {
+            Name = equipment.Name,
+            DescriptionUpdate = DescriptionUpdate.New("A cast iron weight"),
+            Aliases = ["Cast iron weight", "KB"]
+        }).Should().BeFalse();
+        equipment.Audit.Should().Be(updatedAudit);
+
+        equipment.Update(new EquipmentUpdate { Aliases = [], UpdatedBy = owner }).Should().BeTrue();
+        equipment.Aliases.Should().BeEmpty();
+        equipment.Update(new EquipmentUpdate { Aliases = [] }).Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" --- ")]
+    [InlineData("k-b")]
+    [InlineData(null)]
+    public void Update_WhenAliasCollectionInvalid_ShouldLeaveEntireAggregateUnchanged(string? invalidAlias)
+    {
+        var equipment = Equipment.NewBuiltIn("Kettlebell", "Original description");
+        equipment.AddAlias("Old alias");
+        var audit = equipment.Audit;
+        var action = () => equipment.Update(new EquipmentUpdate
+        {
+            Name = "Changed name",
+            DescriptionUpdate = DescriptionUpdate.New("Changed description"),
+            Aliases = ["KB", invalidAlias!]
+        });
+
+        action.Should().Throw<ArgumentException>().WithParameterName("aliases");
+        equipment.Name.Should().Be("Kettlebell");
+        equipment.Description.GetContent().Should().Be("Original description");
+        equipment.Aliases.Select(alias => alias.Alias.Value).Should().Equal("Old alias");
+        equipment.Audit.Should().Be(audit);
+    }
+
+    [Fact]
+    public void UpdateAliases_WhenAliasExceedsMaximumLength_ShouldLeaveExistingAliasesUnchanged()
+    {
+        var equipment = Equipment.NewBuiltIn("Kettlebell", Description.None());
+        equipment.AddAlias("KB");
+        var action = () => equipment.UpdateAliases(["New", new string('x', Alias.MaxValueLength + 1)]);
+        action.Should().Throw<ArgumentException>().WithParameterName("aliases");
+        equipment.Aliases.Select(alias => alias.Alias.Value).Should().Equal("KB");
     }
 }

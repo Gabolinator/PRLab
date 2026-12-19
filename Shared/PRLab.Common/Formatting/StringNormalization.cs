@@ -19,4 +19,9 @@ public static class StringNormalization
                 " ")
             .ToLowerInvariant();
     }
+
+    public static string NormalizeNameKey(string content) => Regex.Replace(
+        NormalizeNonNullString(content),
+        @"[\s\-_]+",
+        string.Empty);
 }

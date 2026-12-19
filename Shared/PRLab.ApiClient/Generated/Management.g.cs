@@ -8599,6 +8599,12 @@ namespace PRLab.ApiClient.Management
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<VisibilityScope>))]
         public VisibilityScope? VisibilityScope { get; set; } = default!;
 
+        /// <summary>
+        /// Optional equipment aliases. Omission, null, or an empty array creates equipment without aliases.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("aliases")]
+        public System.Collections.Generic.ICollection<string>? Aliases { get; set; } = default!;
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -8606,13 +8612,17 @@ namespace PRLab.ApiClient.Management
     {
 
         [System.Text.Json.Serialization.JsonPropertyName("name")]
-        [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(256, MinimumLength = 2)]
-        public string Name { get; set; } = default!;
+        public string? Name { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("description")]
-        [System.ComponentModel.DataAnnotations.Required]
-        public DescriptionPutDTO Description { get; set; } = new DescriptionPutDTO();
+        public DescriptionPutDTO? Description { get; set; } = default!;
+
+        /// <summary>
+        /// Omitted or null preserves aliases; an empty array clears all aliases; a non-empty array replaces them.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("aliases")]
+        public System.Collections.Generic.ICollection<string>? Aliases { get; set; } = default!;
 
     }
 
