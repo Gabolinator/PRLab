@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <PropertyGroup>
+        <TargetFramework>net9.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <UserSecretsId>PRLab.Management.Web-d5feec3b-f9fe-4f88-8fcd-bf78cc85a343</UserSecretsId>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\Shared\PRLab.ApiClient\PRLab.ApiClient.csproj" />
+        <ProjectReference Include="..\..\Shared\PRLab.Common\PRLab.Common.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Fluxor.Blazor.Web" Version="6.11.0" />
+        <PackageReference Include="MudBlazor" Version="8.15.0" />
+    </ItemGroup>
+
+</Project>

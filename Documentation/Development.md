@@ -1,6 +1,6 @@
 # PRLab development
 
-Run the following commands from the repository root. Both solutions can be opened and built independently. For local PostgreSQL access, set the connection string with the existing configuration or override it with the `ConnectionStrings__PRLabDb` environment variable.
+Run the following commands from the repository root. The Backend, Management, and Tools solutions can be opened and built independently. For local PostgreSQL access, set the connection string with the existing configuration or override it with the `ConnectionStrings__PRLabDb` environment variable.
 
 ## Backend API
 

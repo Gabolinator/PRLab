@@ -1,0 +1,115 @@
+@typeparam T
+@attribute [CascadingTypeParameter(nameof(T))]
+@implements IDisposable
+
+@{
+    RenderFragment pagerContent = @<MudDataGridPager T="T" />;
+}
+
+@if (HasToolbarActions)
+{
+    <MudToolBar Dense="true" Class="pa-0 mb-4">
+        <MudSpacer />
+        @if (OnRefresh.HasDelegate)
+        {
+            <MudButton Variant="Variant.Outlined"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Refresh"
+                       Disabled="IsBusy"
+                       OnClick="RefreshAsync">
+                Refresh
+            </MudButton>
+        }
+        @if (OnCreate.HasDelegate)
+        {
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       Disabled="IsBusy"
+                       OnClick="@(() => OnCreate.InvokeAsync())"
+                       Class="ml-2">
+                Create
+            </MudButton>
+        }
+    </MudToolBar>
+}
+
+@if (IsBusy && !ShouldRenderGrid)
+{
+    <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+    <MudText Class="mt-2">@LoadingMessage</MudText>
+}
+@if (!string.IsNullOrWhiteSpace(DisplayError))
+{
+    <MudAlert Severity="Severity.Error">@DisplayError</MudAlert>
+}
+
+@if (ShouldRenderGrid)
+{
+    <MudDataGrid T="T"
+                 @ref="grid"
+                 @key="IsServerMode"
+                 Items="GridItems"
+                 ServerData="@(IsServerMode ? LoadServerDataAsync : null)"
+                 Loading="IsBusy"
+                 LoadingProgressColor="Color.Primary"
+                 Filterable="Filterable"
+                 SortMode="SortMode"
+                 Dense="Dense"
+                 Hover="true"
+                 PagerContent="@(ShowPager ? pagerContent : null)">
+        <Columns>
+            @Columns
+            @if (HasRowActions)
+            {
+                <TemplateColumn T="T" Title="Actions" Filterable="false" Sortable="false" Groupable="false">
+                    <CellTemplate Context="cell">
+                        <MudStack Row="true" Spacing="1">
+                            @if (OnView.HasDelegate)
+                            {
+                                <MudTooltip Text="View">
+                                    <MudIconButton Icon="@Icons.Material.Filled.Visibility"
+                                                   Size="Size.Small"
+                                                   Disabled="IsBusy"
+                                                   aria-label="View"
+                                                   OnClick="@(() => OnView.InvokeAsync(cell.Item))" />
+                                </MudTooltip>
+                            }
+                            @if (OnEdit.HasDelegate)
+                            {
+                                <MudTooltip Text="Edit">
+                                    <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                                   Size="Size.Small"
+                                                   Color="Color.Primary"
+                                                   Disabled="IsBusy"
+                                                   aria-label="Edit"
+                                                   OnClick="@(() => OnEdit.InvokeAsync(cell.Item))" />
+                                </MudTooltip>
+                            }
+                            @if (OnDelete.HasDelegate)
+                            {
+                                <MudTooltip Text="Delete">
+                                    <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                                   Size="Size.Small"
+                                                   Color="Color.Error"
+                                                   Disabled="IsBusy"
+                                                   aria-label="Delete"
+                                                   OnClick="@(() => OnDelete.InvokeAsync(cell.Item))" />
+                                </MudTooltip>
+                            }
+                        </MudStack>
+                    </CellTemplate>
+                </TemplateColumn>
+            }
+        </Columns>
+        <LoadingContent>
+            @LoadingMessage
+        </LoadingContent>
+        <NoRecordsContent>
+            @if (!IsBusy && HasLoaded)
+            {
+                @NoRecordsMessage
+            }
+        </NoRecordsContent>
+    </MudDataGrid>
+}

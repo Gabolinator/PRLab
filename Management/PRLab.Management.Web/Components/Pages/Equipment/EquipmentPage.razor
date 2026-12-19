@@ -1,0 +1,31 @@
+@page "/equipment"
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Components.Common
+@inherits Fluxor.Blazor.Web.Components.FluxorComponent
+
+@{
+    var state = EquipmentState.Value;
+    var loadingState = state.EquipmentLoadingState;
+}
+
+<PageTitle>Equipment | PRLab Management</PageTitle>
+
+<MudText Typo="Typo.h4" HtmlTag="h1">Equipment</MudText>
+
+<PRLabDataGrid T="EquipmentGetDTO"
+               Items="state.Equipments"
+               LoadingState="loadingState"
+               EmptyMessage="No equipment found."
+               NoMatchingResultsMessage="No equipment matches the filters."
+               LoadingMessage="Loading equipment…"
+               OnRefresh="LoadEquipment">
+    <Columns>
+        <PropertyColumn Property="equipment => equipment.Name" Title="Name" />
+        <PropertyColumn Property="equipment => equipment.Visibility" Title="Visibility" />
+        <PropertyColumn Property="equipment => equipment.Descriptor.Content" Title="Description" />
+        <TemplateColumn Title="Aliases" Filterable="false" Sortable="false">
+            <CellTemplate>@string.Join(", ", context.Item.Aliases)</CellTemplate>
+        </TemplateColumn>
+        <PropertyColumn Property="equipment => equipment.Id" Title="ID" />
+    </Columns>
+</PRLabDataGrid>
