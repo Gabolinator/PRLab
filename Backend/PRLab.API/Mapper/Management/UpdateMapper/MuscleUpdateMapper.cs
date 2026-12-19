@@ -22,6 +22,7 @@ public static partial class MuscleUpdateMapper
 
     [MapperIgnoreSource(nameof(MusclePutDTO.Description))]
     [MapperIgnoreSource(nameof(MusclePutDTO.Functions))]
+    [MapperIgnoreSource(nameof(MusclePutDTO.AntagonistIds))]
     [MapValue(nameof(MuscleUpdate.LatinNameWasProvided), true)]
     private static partial MuscleUpdate MapUpdate(
         MusclePutDTO payload,

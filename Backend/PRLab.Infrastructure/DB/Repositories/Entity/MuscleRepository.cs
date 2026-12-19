@@ -321,30 +321,7 @@ public sealed class MuscleRepository(
                 "One or more antagonist muscles were not found.");
         }
 
-        var existingAntagonistIds = muscle.Antagonists
-            .Select(antagonist => antagonist.AntagonistMuscleId)
-            .ToHashSet();
-
-        var requestedAntagonistIds = distinctAntagonistIds
-            .ToHashSet();
-
-        var antagonistIdsToRemove = existingAntagonistIds
-            .Except(requestedAntagonistIds)
-            .ToList();
-
-        var antagonistIdsToAdd = requestedAntagonistIds
-            .Except(existingAntagonistIds)
-            .ToList();
-
-        foreach (var antagonistId in antagonistIdsToRemove)
-        {
-            muscle.RemoveAntagonist(antagonistId);
-        }
-
-        foreach (var antagonistId in antagonistIdsToAdd)
-        {
-            muscle.AddAntagonist(antagonistId);
-        }
+        muscle.ReplaceAntagonists(distinctAntagonistIds);
 
         await db.SaveChangesAsync(ct);
 

@@ -181,6 +181,29 @@ public sealed class MuscleTests
     }
 
     [Fact]
+    public void ReplaceAntagonists_WhenChangedOrCleared_ShouldOnlyModifyRequestedRelationships()
+    {
+        var muscle = Muscle.New("Biceps", null, BodySection.UpperBody, Description.None());
+        var first = MuscleId.New();
+        var second = MuscleId.New();
+        var third = MuscleId.New();
+        muscle.ReplaceAntagonists([first, second]).Should().BeTrue();
+        var existingLink = muscle.Antagonists.Single(item => item.AntagonistMuscleId == second);
+        var audit = muscle.Audit;
+        muscle.ReplaceAntagonists([second, first]).Should().BeFalse();
+        muscle.Audit.Should().Be(audit);
+        var invalid = () => muscle.ReplaceAntagonists([third, muscle.Id]);
+        invalid.Should().Throw<ArgumentException>();
+        muscle.Antagonists.Select(item => item.AntagonistMuscleId).Should().BeEquivalentTo([first, second]);
+
+        muscle.ReplaceAntagonists([second, third]).Should().BeTrue();
+        muscle.Antagonists.Single(item => item.AntagonistMuscleId == second).Should().BeSameAs(existingLink);
+        muscle.Antagonists.Select(item => item.AntagonistMuscleId).Should().BeEquivalentTo([second, third]);
+        muscle.ReplaceAntagonists([]).Should().BeTrue();
+        muscle.Antagonists.Should().BeEmpty();
+    }
+
+    [Fact]
     public void AddAntagonist_ShouldNotAddDuplicate_WhenAntagonistAlreadyExists()
     {
         var name = "Biceps";

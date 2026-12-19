@@ -1,5 +1,6 @@
 @attribute [Route(ManagementRoutes.MovementCategory.Details)]
-@inherits Fluxor.Blazor.Web.Components.FluxorComponent
+@inherits MovementCategoryActionPageBase
+@using PRLab.Management.Web.Components.Common
 
 <PageTitle>@ManagementPages.MovementCategory.CollectionName | @ManagementLabels.ApplicationName</PageTitle>
 <MudText Typo="Typo.h4" HtmlTag="h1" Class="mb-4">@ManagementPages.MovementCategory.CollectionName</MudText>
@@ -13,10 +14,11 @@
             <MudText><strong>@ManagementLabels.Columns.Visibility</strong> @category.Visibility</MudText>
             <MudText><strong>@ManagementLabels.Columns.Description</strong> @category.Description?.Content</MudText>
             <MudText><strong>@ManagementLabels.Columns.Id</strong> @category.Id</MudText>
-            <MudStack Row="true" Justify="Justify.FlexEnd">
-                <MudButton Href="@ManagementRoutes.MovementCategory.List">@ManagementLabels.Actions.Back</MudButton>
-                <MudButton Href="@ManagementRoutes.MovementCategory.GetEdit(category.Id)" Color="Color.Primary" Variant="Variant.Filled">@ManagementLabels.Actions.Edit</MudButton>
-            </MudStack>
+            <PRLabDetailActions BackHref="@ManagementRoutes.MovementCategory.List"
+                                 OnEdit="@(() => EditEntity(category.Id))"
+                                 IsBusy="@IsDeletionBusy(category.Id)"
+                                 DeleteDisabled="@(!CanDelete(category.Id))"
+                                 OnDelete="@(() => DeleteCurrentAsync(category))" />
         </MudStack>
     </MudPaper>
 }

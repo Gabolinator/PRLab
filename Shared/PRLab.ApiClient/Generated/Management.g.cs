@@ -10700,6 +10700,9 @@ namespace PRLab.ApiClient.Management
         [System.Text.Json.Serialization.JsonPropertyName("functions")]
         public System.Collections.Generic.ICollection<MuscleFunctionInputDTO>? Functions { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("antagonistIds")]
+        public System.Collections.Generic.ICollection<System.Guid>? AntagonistIds { get; set; } = default!;
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]

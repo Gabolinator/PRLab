@@ -61,6 +61,8 @@ The Management movement category collection supports list, detail, name lookup, 
 
 The Muscle Management routes use MediatR for list, detail, function search, create, update, antagonist operations and deletion. The existing function-search Any/All and role filters remain available. Creation persists the supplied function-role assignments. On ordinary update, omitting `functions` or supplying null preserves the assignments, an empty array clears them, and a non-empty array replaces them. Duplicate functions or invalid roles return 400. Muscle names have a maximum of 150 characters to match persistence.
 
+Muscle creation and ordinary update also accept `antagonistIds`. On update, omission or null preserves existing antagonist relationships, an empty array clears all relationships, and a non-empty array replaces the selection in the same save as the other muscle properties. Empty identifiers, missing muscles and self-references return field-level validation errors.
+
 `DELETE /api/management/muscles/{id}` performs audited soft deletion and returns 204. Muscles are built-in public entities, so deletion requires an administrator. References from movements or antagonist relationships return 409.
 
 ## Consumer Equipment

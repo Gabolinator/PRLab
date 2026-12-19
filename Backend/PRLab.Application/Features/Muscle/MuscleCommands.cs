@@ -18,7 +18,8 @@ public sealed record CreateMuscleCommand(
     IReadOnlyCollection<MuscleId> AntagonistIds) : IRequest<Result<MuscleEntity>>;
 
 public sealed record UpdateMuscleCommand(MuscleId Id, MuscleUpdate Update,
-    IReadOnlyCollection<MuscleFunctionDefinition>? Functions = null) : IRequest<Result<MuscleEntity>>;
+    IReadOnlyCollection<MuscleFunctionDefinition>? Functions = null,
+    IReadOnlyCollection<MuscleId>? AntagonistIds = null) : IRequest<Result<MuscleEntity>>;
 
 public sealed record DeleteMuscleCommand(MuscleId Id) : IRequest<Result<bool>>;
 

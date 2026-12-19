@@ -25,6 +25,7 @@ public static class ManagementPages
         Messages = new EntityMessages("equipment")
         {
             NotFound = "Equipment was not found.",
+            Deleted = ManagementLabels.Messages.EquipmentDeleted,
             SubmissionConflict = "An equipment with this name already exists.",
             DeleteConflict = ManagementLabels.Messages.EquipmentDeleteConflict
         },

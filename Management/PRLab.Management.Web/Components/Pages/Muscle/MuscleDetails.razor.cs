@@ -14,12 +14,6 @@ public partial class MuscleDetails
     [Parameter]
     public Guid Id { get; set; }
 
-    [Inject]
-    private IState<MuscleState> State { get; set; } = default!;
-
-    [Inject]
-    private IDispatcher Dispatcher { get; set; } = default!;
-
     private MuscleGetDTO? Muscle => State.Value.MuscleDetailsLoadingState.IsLoaded &&
         State.Value.MuscleDetailsLoadingState.RequestId == requestId && State.Value.MuscleDetails?.Id == Id
         ? State.Value.MuscleDetails : null;
@@ -37,6 +31,16 @@ public partial class MuscleDetails
             LoadDetails();
         }
     }
+
+    private Task DeleteCurrentAsync(MuscleGetDTO muscle) =>
+        DeleteAsync(muscle.Id, muscle.Name, () => Id == muscle.Id && Muscle?.Id == muscle.Id,
+            () =>
+            {
+                if (Id == muscle.Id)
+                {
+                    Navigation.NavigateTo(ManagementRoutes.Muscle.List);
+                }
+            });
 
     private void LoadDetails()
     {

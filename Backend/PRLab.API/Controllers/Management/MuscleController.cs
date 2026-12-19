@@ -120,7 +120,8 @@ public sealed class MuscleController(ISender sender) : ControllerBase
     {
         var command = new UpdateMuscleCommand(IdentifierMapper.ToMuscleId(id),
             MuscleUpdateMapper.ToUpdate(payload, null),
-            payload.Functions is null ? null : MuscleMapper.ToFunctionDefinitions(payload.Functions));
+            payload.Functions is null ? null : MuscleMapper.ToFunctionDefinitions(payload.Functions),
+            payload.AntagonistIds?.Select(IdentifierMapper.ToMuscleId).ToArray());
         return ToResponse(await sender.Send(command, ct));
     }
 

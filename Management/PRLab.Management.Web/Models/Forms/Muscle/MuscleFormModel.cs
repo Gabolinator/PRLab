@@ -5,6 +5,8 @@ namespace PRLab.Management.Web.Models.Forms.Muscle;
 
 public sealed record MuscleFormModel : IValidatableObject
 {
+    public Guid? Id { get; init; }
+
     [Required, StringLength(150, MinimumLength = 2)]
     public string Name { get; set; } = string.Empty;
 
@@ -20,7 +22,9 @@ public sealed record MuscleFormModel : IValidatableObject
 
     public List<MuscleFunctionFormModel> Functions { get; set; } = [];
 
-    public MuscleFormModel Copy() => this with { Functions = [..Functions] };
+    public List<MuscleAntagonistFormModel> Antagonists { get; set; } = [];
+
+    public MuscleFormModel Copy() => this with { Functions = [..Functions], Antagonists = [..Antagonists] };
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
@@ -39,6 +43,12 @@ public sealed record MuscleFormModel : IValidatableObject
             Functions.Select(assignment => assignment.Function).Distinct().Count() != Functions.Count)
         {
             yield return new ValidationResult("Each muscle function must have one valid role and occur only once.", [nameof(Functions)]);
+        }
+
+        if (Antagonists.Any(antagonist => antagonist.Id == Guid.Empty || antagonist.Id == Id) ||
+            Antagonists.Select(antagonist => antagonist.Id).Distinct().Count() != Antagonists.Count)
+        {
+            yield return new ValidationResult("Choose distinct muscles other than the muscle being edited.", [nameof(Antagonists)]);
         }
     }
 }

@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using PRLab.API.Controllers.Management;
@@ -10,6 +11,7 @@ using PRLab.Application.Features.Muscle;
 using PRLab.Application.Results;
 using PRLab.Application.Modularity;
 using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Join;
 using PRLab.Domain.Model.Value.Enum.Anatomy;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
@@ -58,7 +60,8 @@ public sealed class MuscleApiTests
         await using var database = await RepositoryTestDatabase.CreateAsync();
         var admin = User.New("Muscle administrator", UserRole.Admin);
         var antagonist = Muscle.New("Triceps", "Triceps brachii", BodySection.UpperBody, Description.None(), admin);
-        database.Db.AddRange(admin, antagonist);
+        var secondAntagonist = Muscle.New("Deltoid", null, BodySection.UpperBody, Description.None(), admin);
+        database.Db.AddRange(admin, antagonist, secondAntagonist);
         await database.Db.SaveChangesAsync();
         database.Db.ChangeTracker.Clear();
 
@@ -89,10 +92,11 @@ public sealed class MuscleApiTests
             BodySection = Client.BodySection.UpperBody,
             Descriptor = new() { Content = "Elbow flexor" },
             Functions = [new() { Function = Client.MuscleFunction.ElbowFlexion, Role = Client.MuscleFunctionRole.Primary }],
-            AntagonistIds = []
+            AntagonistIds = [antagonist.Id.Value, secondAntagonist.Id.Value]
         });
 
         created.Functions.Should().ContainSingle().Which.Role.Should().Be(Client.MuscleFunctionRole.Primary);
+        created.Antagonists.Select(item => item.Id).Should().BeEquivalentTo([antagonist.Id.Value, secondAntagonist.Id.Value]);
         (await client.GetMuscleAsync(created.Id)).LatinName.Should().Be("Biceps brachii");
         (await client.GetMusclesByFunctionsAsync([Client.MuscleFunction.ElbowFlexion], [Client.MuscleFunctionRole.Primary], Client.MuscleFunctionMatchMode.All))
             .Should().ContainSingle().Which.Id.Should().Be(created.Id);
@@ -108,6 +112,7 @@ public sealed class MuscleApiTests
             ]
         });
         updated.Functions.Should().HaveCount(2);
+        updated.Antagonists.Should().HaveCount(2);
         updated.Description.Content.Should().Be("Elbow flexor");
         updated.Functions.Single(item => item.Function == Client.MuscleFunction.ElbowFlexion)
             .Role.Should().Be(Client.MuscleFunctionRole.Secondary);
@@ -127,6 +132,31 @@ public sealed class MuscleApiTests
         (await client.GetMuscleAsync(created.Id)).Name.Should().Be("Updated biceps");
 
         (await client.UpdateMuscleAsync(created.Id, new Client.MusclePutDTO { Name = "Biceps" })).Functions.Should().HaveCount(2);
+
+        var replacedAntagonists = await client.UpdateMuscleAsync(created.Id, new Client.MusclePutDTO
+        {
+            Name = "Biceps",
+            AntagonistIds = [secondAntagonist.Id.Value]
+        });
+        replacedAntagonists.Antagonists.Should().ContainSingle().Which.Id.Should().Be(secondAntagonist.Id.Value);
+
+        var invalidAntagonist = await Assert.ThrowsAsync<Client.ApiException<Client.ValidationProblemDetails>>(() =>
+            client.UpdateMuscleAsync(created.Id, new Client.MusclePutDTO { Name = "Invalid antagonist", AntagonistIds = [created.Id] }));
+        invalidAntagonist.Result.Errors.Should().ContainKey("antagonistIds");
+        var invalidMissing = await Assert.ThrowsAsync<Client.ApiException<Client.ValidationProblemDetails>>(() =>
+            client.UpdateMuscleAsync(created.Id, new Client.MusclePutDTO { AntagonistIds = [Guid.NewGuid()] }));
+        invalidMissing.Result.Errors.Should().ContainKey("antagonistIds");
+        database.Db.ChangeTracker.Clear();
+        (await client.GetMuscleAsync(created.Id)).Name.Should().Be("Biceps");
+        (await client.UpdateMuscleAsync(created.Id, new Client.MusclePutDTO { AntagonistIds = null }))
+            .Antagonists.Should().ContainSingle().Which.Id.Should().Be(secondAntagonist.Id.Value);
+
+        (await client.UpdateMuscleAsync(created.Id, new Client.MusclePutDTO { AntagonistIds = [] })).Antagonists.Should().BeEmpty();
+        database.Db.ChangeTracker.Clear();
+        (await client.GetMuscleAsync(created.Id)).Antagonists.Should().BeEmpty();
+        (await database.Db.Set<MuscleAntagonist>().AnyAsync(link => link.MuscleId == MuscleId.FromGuid(created.Id)))
+            .Should().BeFalse();
+
         (await client.AddAntagonistAsync(created.Id, antagonist.Id.Value)).Antagonists.Should().ContainSingle().Which.Id.Should().Be(antagonist.Id.Value);
         (await Assert.ThrowsAsync<Client.ApiException<Client.ProblemDetails>>(() => client.DeleteMuscleAsync(antagonist.Id.Value)))
             .StatusCode.Should().Be(409);

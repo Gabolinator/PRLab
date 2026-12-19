@@ -1,6 +1,7 @@
 @using PRLab.ApiClient.Management
 @using PRLab.Management.Web.Components.Common
 @using PRLab.Management.Web.Models.Forms
+@using PRLab.Management.Web.Models.Forms.Muscle
 @using Microsoft.AspNetCore.Components.Forms
 
 <PRLabEntityForm EditContext="EditContext" LoadingState="LoadingState"
@@ -51,4 +52,35 @@
         </MudButton>
     </MudStack>
     <ValidationMessage For="@(() => Model.Functions)" />
+
+    <MudStack Spacing="1">
+        <MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.Antagonists</MudText>
+        <MudAutocomplete @key="antagonistPickerVersion" T="MuscleAntagonistFormModel"
+                         Label="@ManagementLabels.Columns.Antagonists"
+                         SearchFunc="SearchAntagonistsAsync" ToStringFunc="AntagonistName"
+                         ValueChanged="AddAntagonist" Clearable="true" ResetValueOnEmptyText="true"
+                         Disabled="@(LoadingState.IsLoading || AntagonistLoadingState.IsLoading)"
+                         Variant="Variant.Outlined" />
+        @if (AntagonistLoadingState.IsLoading)
+        {
+            <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+        }
+        else if (AntagonistLoadingState.ErrorMessage is { } error)
+        {
+            <MudAlert Severity="Severity.Error">@error</MudAlert>
+            <MudButton OnClick="@(() => OnRefreshAntagonists.InvokeAsync())" Disabled="LoadingState.IsLoading">@ManagementLabels.Actions.Refresh</MudButton>
+        }
+        @if (Model.Antagonists.Count > 0)
+        {
+            <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center">
+                @foreach (var antagonist in Model.Antagonists)
+                {
+                    <MudChip @key="antagonist.Id" T="string" Text="@antagonist.Name"
+                             OnClose="@(_ => RemoveAntagonist(antagonist.Id))" Disabled="LoadingState.IsLoading" />
+                }
+                <MudButton ButtonType="ButtonType.Button" OnClick="ClearAntagonists" Disabled="LoadingState.IsLoading">@ManagementLabels.Actions.ClearAll</MudButton>
+            </MudStack>
+        }
+        <ValidationMessage For="@(() => Model.Antagonists)" />
+    </MudStack>
 </PRLabEntityForm>

@@ -14,12 +14,6 @@ public partial class MovementCategoryDetails
     [Parameter]
     public Guid Id { get; set; }
 
-    [Inject]
-    private IState<MovementCategoryState> State { get; set; } = default!;
-
-    [Inject]
-    private IDispatcher Dispatcher { get; set; } = default!;
-
     private MovementCategoryGetDTO? Category => State.Value.MovementCategoryDetailsLoadingState.IsLoaded &&
         State.Value.MovementCategoryDetailsLoadingState.RequestId == requestId && State.Value.MovementCategoryDetails?.Id == Id
         ? State.Value.MovementCategoryDetails : null;
@@ -37,6 +31,16 @@ public partial class MovementCategoryDetails
             LoadDetails();
         }
     }
+
+    private Task DeleteCurrentAsync(MovementCategoryGetDTO category) =>
+        DeleteAsync(category.Id, category.Name, () => Id == category.Id && Category?.Id == category.Id,
+            () =>
+            {
+                if (Id == category.Id)
+                {
+                    Navigation.NavigateTo(ManagementRoutes.MovementCategory.List);
+                }
+            });
 
     private void LoadDetails()
     {

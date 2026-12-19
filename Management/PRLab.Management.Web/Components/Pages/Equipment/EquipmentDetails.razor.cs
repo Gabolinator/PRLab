@@ -14,12 +14,6 @@ public partial class EquipmentDetails
     [Parameter]
     public Guid Id { get; set; }
 
-    [Inject]
-    private IState<EquipmentState> State { get; set; } = default!;
-
-    [Inject]
-    private IDispatcher Dispatcher { get; set; } = default!;
-
     private EquipmentGetDTO? Equipment => State.Value.EquipmentDetailsLoadingState.IsLoaded &&
         State.Value.EquipmentDetailsLoadingState.RequestId == requestId && State.Value.EquipmentDetails?.Id == Id
         ? State.Value.EquipmentDetails : null;
@@ -37,6 +31,16 @@ public partial class EquipmentDetails
             LoadDetails();
         }
     }
+
+    private Task DeleteCurrentAsync(EquipmentGetDTO equipment) =>
+        DeleteAsync(equipment.Id, equipment.Name, () => Id == equipment.Id && Equipment?.Id == equipment.Id,
+            () =>
+            {
+                if (Id == equipment.Id)
+                {
+                    Navigation.NavigateTo(ManagementRoutes.Equipment.List);
+                }
+            });
 
     private void LoadDetails()
     {

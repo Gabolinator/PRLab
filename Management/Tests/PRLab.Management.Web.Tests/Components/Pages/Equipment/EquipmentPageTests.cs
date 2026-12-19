@@ -162,8 +162,51 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
             .And.Contain("A description").And.Contain("Public").And.Contain("Alias A, Alias B")
             .And.Contain(equipment.Id.ToString()));
         cut.FindAll("input, textarea, form").Should().BeEmpty();
-        cut.FindAll("a").Select(link => link.GetAttribute("href")).Should().Contain(
-            [ManagementRoutes.Equipment.List, ManagementRoutes.Equipment.GetEdit(equipment.Id)]);
+        cut.FindAll("a").Select(link => link.GetAttribute("href")).Should().Contain(ManagementRoutes.Equipment.List);
+        await cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Edit).ClickAsync();
+        Services.GetRequiredService<NavigationManager>().Uri.Should().EndWith(ManagementRoutes.Equipment.GetEdit(equipment.Id));
+    }
+
+    [Fact]
+    public async Task Details_WhenDeletionCancelledOrFails_ShouldStayUntilSuccessfulDeletion()
+    {
+        await Services.GetRequiredService<IStore>().InitializeAsync();
+        var dialogs = Render<MudDialogProvider>();
+        var equipment = CreateEquipment("Barbell");
+        var navigation = Services.GetRequiredService<NavigationManager>();
+        navigation.NavigateTo(ManagementRoutes.Equipment.GetDetails(equipment.Id));
+        var cut = Render<EquipmentDetails>(parameters => parameters.Add(page => page.Id, equipment.Id));
+        (await client.Details.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5))).Completion.SetResult(equipment);
+        cut.WaitForAssertion(() => cut.Markup.Should().Contain(equipment.Name));
+
+        var deleting = cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Delete).ClickAsync();
+        dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain(equipment.Name));
+        await dialogs.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Cancel).ClickAsync();
+        await deleting;
+        client.Deletions.Reader.TryRead(out _).Should().BeFalse();
+        navigation.Uri.Should().EndWith(ManagementRoutes.Equipment.GetDetails(equipment.Id));
+
+        deleting = cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Delete).ClickAsync();
+        dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain(ManagementLabels.Messages.ConfirmDeleteTitle));
+        await dialogs.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Delete).ClickAsync();
+        await deleting;
+        var failed = await client.Deletions.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+        failed.Id.Should().Be(equipment.Id);
+        cut.WaitForAssertion(() => cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Delete)
+            .HasAttribute("disabled").Should().BeTrue());
+        failed.Completion.SetException(new InvalidOperationException("Test failure"));
+        cut.WaitForAssertion(() => cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Delete)
+            .HasAttribute("disabled").Should().BeFalse());
+        navigation.Uri.Should().EndWith(ManagementRoutes.Equipment.GetDetails(equipment.Id));
+        cut.Markup.Should().Contain(equipment.Name);
+
+        deleting = cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Delete).ClickAsync();
+        dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain(ManagementLabels.Messages.ConfirmDeleteTitle));
+        await dialogs.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Delete).ClickAsync();
+        await deleting;
+        var confirmed = await client.Deletions.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+        confirmed.Completion.SetResult();
+        cut.WaitForAssertion(() => navigation.Uri.Should().EndWith(ManagementRoutes.Equipment.List));
     }
 
     [Fact]

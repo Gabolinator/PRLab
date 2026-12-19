@@ -136,6 +136,35 @@ public sealed class MovementCategoryPageTests : BunitContext, IAsyncLifetime
     private static AngleSharp.Dom.IElement Button(IRenderedComponent<MudDialogProvider> component, string text) =>
         component.FindAll("button").Single(button => button.TextContent.Trim() == text);
 
+    [Fact]
+    public async Task Details_ShouldNavigateToEditAndOnlyReturnToListAfterConfirmedDeletion()
+    {
+        var dialogs = Render<MudDialogProvider>();
+        var navigation = Services.GetRequiredService<NavigationManager>();
+        var detailsRoute = ManagementRoutes.MovementCategory.GetDetails(client.Category.Id);
+        navigation.NavigateTo(detailsRoute);
+        var details = Render<MovementCategoryDetails>(parameters => parameters.Add(page => page.Id, client.Category.Id));
+        details.WaitForAssertion(() => details.Markup.Should().Contain(client.Category.Name));
+
+        await details.FindAll("button").Single(button => button.TextContent.Trim() == "Edit").ClickAsync();
+        navigation.Uri.Should().EndWith(ManagementRoutes.MovementCategory.GetEdit(client.Category.Id));
+        navigation.NavigateTo(detailsRoute);
+
+        var deleting = details.FindAll("button").Single(button => button.TextContent.Trim() == "Delete").ClickAsync();
+        dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain(client.Category.Name));
+        await Button(dialogs, "Cancel").ClickAsync();
+        await deleting;
+        client.DeleteCount.Should().Be(0);
+        navigation.Uri.Should().EndWith(detailsRoute);
+
+        deleting = details.FindAll("button").Single(button => button.TextContent.Trim() == "Delete").ClickAsync();
+        dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain("Confirm deletion"));
+        await Button(dialogs, "Delete").ClickAsync();
+        await deleting;
+        details.WaitForAssertion(() => navigation.Uri.Should().EndWith(ManagementRoutes.MovementCategory.List));
+        client.DeleteCount.Should().Be(1);
+    }
+
     private sealed class CategoryClient : IManagementMovementCategoriesClient
     {
         public MovementCategoryGetDTO Category { get; } = new()

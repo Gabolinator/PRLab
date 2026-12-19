@@ -110,6 +110,24 @@ public sealed class MuscleRequestHandler(IMuscleRepository repository, ICurrentU
             return Result<MuscleEntity>.Failure(new ApplicationError(ApplicationErrorKind.Conflict, "Another muscle with this name already exists."));
         }
 
+        if (request.AntagonistIds is { } antagonistIds)
+        {
+            if (antagonistIds.Any(id => id.Value == Guid.Empty))
+            {
+                return Result<MuscleEntity>.Failure(ApplicationError.Validation("antagonistIds", "Antagonist ids cannot contain empty values."));
+            }
+
+            if (antagonistIds.Contains(request.Id))
+            {
+                return Result<MuscleEntity>.Failure(ApplicationError.Validation("antagonistIds", "A muscle cannot be its own antagonist."));
+            }
+
+            if (!await repository.AllExistAsync(antagonistIds, cancellationToken))
+            {
+                return Result<MuscleEntity>.Failure(ApplicationError.Validation("antagonistIds", "One or more antagonist muscles were not found."));
+            }
+        }
+
         var user = await userService.GetCurrentUserAsync(cancellationToken);
         if (request.Functions is not null)
         {
@@ -133,7 +151,15 @@ public sealed class MuscleRequestHandler(IMuscleRepository repository, ICurrentU
             UpdatedBy = user
         });
 
-        return Result<MuscleEntity>.SuccessResult(await repository.UpdateAsync(muscle, cancellationToken));
+        var antagonistsChanged = request.AntagonistIds is not null && muscle.ReplaceAntagonists(request.AntagonistIds, user);
+        var updated = await repository.UpdateAsync(muscle, cancellationToken);
+        if (antagonistsChanged)
+        {
+            // Newly added links may require loading the antagonist's display information.
+            updated = (await repository.GetByIdAsync(request.Id, cancellationToken))!;
+        }
+
+        return Result<MuscleEntity>.SuccessResult(updated);
     }
 
     public async Task<Result<bool>> Handle(DeleteMuscleCommand request, CancellationToken cancellationToken)

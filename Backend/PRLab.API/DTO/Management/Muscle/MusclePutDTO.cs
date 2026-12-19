@@ -21,4 +21,6 @@ public record MusclePutDTO
     public DescriptionPutDTO? Description { get; set; } = null;
 
     public IReadOnlyList<MuscleFunctionInputDTO>? Functions { get; init; }
+
+    public IReadOnlyList<Guid>? AntagonistIds { get; init; }
 }
