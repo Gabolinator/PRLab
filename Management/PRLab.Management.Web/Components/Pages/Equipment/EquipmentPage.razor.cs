@@ -1,6 +1,8 @@
 using Fluxor;
 using Microsoft.AspNetCore.Components;
+using MudBlazor;
 using PRLab.ApiClient.Management;
+using PRLab.Management.Web.Common.Localization;
 using PRLab.Management.Web.Models.DataGrid;
 using PRLab.Management.Web.Store.Equipment;
 
@@ -21,6 +23,9 @@ public partial class EquipmentPage
     [Inject]
     private IDispatcher Dispatcher { get; set; } = default!;
 
+    [Inject]
+    private IDialogService DialogService { get; set; } = default!;
+
     protected override void OnInitialized()
     {
         base.OnInitialized();
@@ -33,4 +38,9 @@ public partial class EquipmentPage
     }
 
     private void LoadEquipment() => Dispatcher.Dispatch(new LoadEquipmentAction());
+
+    private Task ShowNotImplementedDialogAsync(string methodName) => DialogService.ShowMessageBox(
+        ManagementLabels.Messages.NotImplementedTitle,
+        string.Format(ManagementLabels.Messages.NotImplementedMessage, methodName),
+        yesText: ManagementLabels.Actions.Close);
 }

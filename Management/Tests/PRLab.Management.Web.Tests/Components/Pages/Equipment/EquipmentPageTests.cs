@@ -2,6 +2,7 @@ using System.Threading.Channels;
 using Bunit;
 using FluentAssertions;
 using Fluxor;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Components.Web;
 using MudBlazor;
@@ -35,7 +36,7 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
     Task IAsyncLifetime.DisposeAsync() => DisposeAsync().AsTask();
 
     [Fact]
-    public async Task Render_WhenEquipmentLoads_ShouldDisplayGeneratedDtoColumnsAndRefreshOnly()
+    public async Task Render_WhenEquipmentLoads_ShouldDisplayGeneratedDtoColumnsAndConfiguredActions()
     {
         var head = Render<HeadOutlet>();
         var cut = await RenderPageAsync();
@@ -58,15 +59,84 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         grid.Selectable.Should().BeTrue();
         cut.Find("thead input[type='checkbox']").Should().NotBeNull();
         cut.Find("tbody input[type='checkbox']").Should().NotBeNull();
-        cut.FindAll("button").Should().NotContain(button => button.TextContent.Trim() == ManagementLabels.Actions.Export);
+        cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Export)
+            .HasAttribute("disabled").Should().BeTrue();
         cut.FindAll("th").Select(header => header.TextContent.Trim()).Should().ContainInOrder(
             ManagementLabels.Columns.Name,
             ManagementLabels.Columns.Visibility,
             ManagementLabels.Columns.Description,
             ManagementLabels.Columns.Aliases,
-            ManagementLabels.Columns.Id);
-        cut.FindAll("button").Should().NotContain(button => button.TextContent.Trim() == "Create");
-        cut.FindAll("button[aria-label='View'], button[aria-label='Edit'], button[aria-label='Delete']").Should().BeEmpty();
+            ManagementLabels.Columns.Id,
+            ManagementLabels.Columns.Actions);
+        cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Create)
+            .HasAttribute("disabled").Should().BeFalse();
+        cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Refresh)
+            .HasAttribute("disabled").Should().BeFalse();
+        cut.Find("button[aria-label='Edit']").HasAttribute("disabled").Should().BeFalse();
+        cut.Find("button[aria-label='Delete']").HasAttribute("disabled").Should().BeFalse();
+        cut.FindAll("button[aria-label='View']").Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData(ManagementLabels.Actions.Create)]
+    [InlineData(ManagementLabels.Actions.Edit)]
+    [InlineData(ManagementLabels.Actions.Export)]
+    [InlineData(ManagementLabels.Actions.Delete)]
+    public async Task Action_WhenClicked_ShouldShowNotImplementedDialog(string actionName)
+    {
+        var dialogs = Render<MudDialogProvider>();
+        var cut = await RenderPageAsync();
+        (await client.NextAsync()).Completion.SetResult([CreateEquipment("Barbell")]);
+        cut.WaitForAssertion(() => cut.Find("tbody").TextContent.Should().Contain("Barbell"));
+
+        if (actionName == ManagementLabels.Actions.Export)
+        {
+            cut.FindAll("button").Single(button => button.TextContent.Trim() == "Export")
+                .HasAttribute("disabled").Should().BeTrue();
+            await cut.Find("tbody input[type='checkbox']").ChangeAsync(new ChangeEventArgs { Value = true });
+            cut.FindAll("button").Single(button => button.TextContent.Trim() == "Export (1)")
+                .HasAttribute("disabled").Should().BeFalse();
+        }
+
+        var action = cut.FindAll("button").Single(button =>
+            button.GetAttribute("aria-label") == actionName ||
+            button.TextContent.Trim() == actionName ||
+            button.TextContent.Trim() == $"{actionName} (1)");
+        var invoking = action.ClickAsync();
+
+        dialogs.WaitForAssertion(() =>
+        {
+            dialogs.Find(".mud-dialog-title").TextContent.Trim().Should().Be("Not implemented");
+            dialogs.Find(".mud-dialog-content").TextContent.Trim().Should().Be($"The {actionName} functionality is not implemented yet.");
+            dialogs.FindAll(".mud-dialog button").Should().ContainSingle()
+                .Which.TextContent.Trim().Should().Be(ManagementLabels.Actions.Close);
+        });
+
+        await dialogs.Find(".mud-dialog button").ClickAsync();
+        await invoking.WaitAsync(TimeSpan.FromSeconds(5));
+
+        dialogs.WaitForAssertion(() => dialogs.FindAll(".mud-dialog").Should().BeEmpty());
+        client.RequestCount.Should().Be(1);
+        if (actionName == ManagementLabels.Actions.Export)
+        {
+            cut.FindAll("button").Single(button => button.TextContent.Trim() == "Export (1)")
+                .HasAttribute("disabled").Should().BeFalse();
+        }
+    }
+
+    [Fact]
+    public async Task Refresh_WhenRequestSucceeds_ShouldDisplayUpdatedEquipment()
+    {
+        var cut = await RenderPageAsync();
+        (await client.NextAsync()).Completion.SetResult([CreateEquipment("Barbell")]);
+        cut.WaitForAssertion(() => cut.Find("tbody").TextContent.Should().Contain("Barbell"));
+
+        var refreshing = cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Refresh).ClickAsync();
+        (await client.NextAsync()).Completion.SetResult([CreateEquipment("Dumbbell")]);
+        await refreshing;
+
+        cut.WaitForAssertion(() => cut.Find("tbody").TextContent.Should().Contain("Dumbbell").And.NotContain("Barbell"));
+        client.RequestCount.Should().Be(2);
     }
 
     [Theory]

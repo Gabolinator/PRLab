@@ -22,7 +22,11 @@
                EmptyMessage="@pageDefinition.EmptyMessage"
                NoMatchingResultsMessage="@pageDefinition.NoMatchingResultsMessage"
                LoadingMessage="@pageDefinition.LoadingMessage"
-               OnRefresh="LoadEquipment">
+               OnRefresh="LoadEquipment"
+               OnCreate="@(() => ShowNotImplementedDialogAsync(ManagementLabels.Actions.Create))"
+               OnEdit="@(_ => ShowNotImplementedDialogAsync(ManagementLabels.Actions.Edit))"
+               OnExport="@(_ => ShowNotImplementedDialogAsync(ManagementLabels.Actions.Export))"
+               OnDelete="@(_ => ShowNotImplementedDialogAsync(ManagementLabels.Actions.Delete))">
     <Columns>
         <PropertyColumn Property="equipment => equipment.Name" Title="@ManagementLabels.Columns.Name" />
         <PropertyColumn Property="equipment => equipment.Visibility" Title="@ManagementLabels.Columns.Visibility" />

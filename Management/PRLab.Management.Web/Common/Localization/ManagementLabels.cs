@@ -29,6 +29,7 @@ public static class ManagementLabels
         public const string SelectRow = "Select row";
         public const string Save = "Save";
         public const string Cancel = "Cancel";
+        public const string Close = "Close";
         public const string Back = "Back";
         public const string ToggleNavigation = "Toggle navigation";
     }
@@ -40,5 +41,7 @@ public static class ManagementLabels
         public const string Empty = "No items found.";
         public const string NoMatchingResults = "No items match the filters.";
         public const string LoadingFailed = "Unable to load data. Try again.";
+        public const string NotImplementedTitle = "Not implemented";
+        public const string NotImplementedMessage = "The {0} functionality is not implemented yet.";
     }
 }
