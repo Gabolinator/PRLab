@@ -23,6 +23,10 @@ public static class ManagementLabels
         public const string Delete = "Delete";
         public const string View = "View";
         public const string Refresh = "Refresh";
+        public const string Export = "Export";
+        public const string SelectAllMatchingRows = "Select all matching rows";
+        public const string SelectCurrentPage = "Select current page";
+        public const string SelectRow = "Select row";
         public const string Save = "Save";
         public const string Cancel = "Cancel";
         public const string Back = "Back";

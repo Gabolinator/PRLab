@@ -55,6 +55,10 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         grid.LoadingMessage.Should().Be(ManagementPages.Equipment.LoadingMessage);
         grid.EmptyMessage.Should().Be(ManagementPages.Equipment.EmptyMessage);
         grid.NoMatchingResultsMessage.Should().Be(ManagementPages.Equipment.NoMatchingResultsMessage);
+        grid.Selectable.Should().BeTrue();
+        cut.Find("thead input[type='checkbox']").Should().NotBeNull();
+        cut.Find("tbody input[type='checkbox']").Should().NotBeNull();
+        cut.FindAll("button").Should().NotContain(button => button.TextContent.Trim() == ManagementLabels.Actions.Export);
         cut.FindAll("th").Select(header => header.TextContent.Trim()).Should().ContainInOrder(
             ManagementLabels.Columns.Name,
             ManagementLabels.Columns.Visibility,

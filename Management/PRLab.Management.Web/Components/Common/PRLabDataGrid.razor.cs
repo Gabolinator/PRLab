@@ -17,6 +17,11 @@ public partial class PRLabDataGrid<T>
     private bool wasServerMode;
     private string? searchText;
     private string? normalizedSearchText;
+    private HashSet<T> selectedItems = [];
+    private HashSet<T> gridSelectedItems = [];
+    private T[] previousClientItems = [];
+    private (Guid Id, string? Column, string? Operator, object? Value)[] filterCriteria = [];
+    private bool isExporting;
 
     [Inject]
     private ILogger<PRLabDataGrid<T>> Logger { get; set; } = default!;
@@ -78,6 +83,18 @@ public partial class PRLabDataGrid<T>
     [Parameter]
     public EventCallback OnCreate { get; set; }
 
+    [Parameter]
+    public bool Selectable { get; set; }
+
+    [Parameter]
+    public IEqualityComparer<T> SelectionComparer { get; set; } = EqualityComparer<T>.Default;
+
+    [Parameter]
+    public EventCallback<IReadOnlyCollection<T>> OnSelectionChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<IReadOnlyCollection<T>> OnExport { get; set; }
+
     private bool IsServerMode => LoadData is not null;
     private LoadingState EffectiveLoadingState => IsServerMode ? serverLoadingState : LoadingState ?? Initial();
     private bool IsBusy => EffectiveLoadingState.IsLoading;
@@ -85,8 +102,14 @@ public partial class PRLabDataGrid<T>
     private bool ShouldRenderGrid => IsServerMode || HasLoaded;
     private IEnumerable<T>? GridItems => IsServerMode ? null : Items ?? [];
     private bool HasSearchFields => SearchFields.Count > 0;
-    private bool HasToolbarActions => OnRefresh.HasDelegate || OnCreate.HasDelegate;
+    private bool HasToolbarActions => OnRefresh.HasDelegate || HasExport || OnCreate.HasDelegate;
     private bool HasRowActions => OnView.HasDelegate || OnEdit.HasDelegate || OnDelete.HasDelegate;
+    private bool HasSelection => selectedItems.Count > 0;
+    private bool HasExport => Selectable && OnExport.HasDelegate;
+    private bool CanExport => HasExport && HasSelection && !IsBusy && !isExporting;
+    private string ExportLabel => HasSelection
+        ? $"{ManagementLabels.Actions.Export} ({selectedItems.Count})"
+        : ManagementLabels.Actions.Export;
     private string? DisplayError => EffectiveLoadingState.ErrorMessage;
 
     private Func<T, bool>? QuickFilter => !IsServerMode && HasSearchFields && normalizedSearchText is { } text
@@ -107,7 +130,7 @@ public partial class PRLabDataGrid<T>
         InvalidateServerRequest();
     }
 
-    protected override void OnParametersSet()
+    protected override async Task OnParametersSetAsync()
     {
         if (Items is not null && IsServerMode)
         {
@@ -126,6 +149,7 @@ public partial class PRLabDataGrid<T>
             normalizedSearchText = null;
         }
 
+        var modeChanged = wasServerMode != IsServerMode;
         if (wasServerMode && !IsServerMode)
         {
             InvalidateServerRequest();
@@ -133,7 +157,22 @@ public partial class PRLabDataGrid<T>
             hasServerFilters = false;
         }
 
+        if (modeChanged)
+        {
+            filterCriteria = [];
+        }
+
         wasServerMode = IsServerMode;
+        var clientItems = Selectable && !IsServerMode ? Items?.ToArray() ?? [] : [];
+        var sourceChanged = previousClientItems.Length != clientItems.Length ||
+            previousClientItems.Zip(clientItems).Any(items => !SameItem(items.First, items.Second));
+        previousClientItems = clientItems;
+
+        if (!Selectable || modeChanged || sourceChanged || (!IsServerMode && IsBusy) ||
+            !ReferenceEquals(selectedItems.Comparer, SelectionComparer))
+        {
+            await ClearSelectionAsync();
+        }
     }
 
     private void ValidateSearchFields()
@@ -175,7 +214,8 @@ public partial class PRLabDataGrid<T>
         }
 
         normalizedSearchText = normalized;
-        if (grid is null || !ShouldRenderGrid)
+        await ClearSelectionAsync();
+        if (normalizedSearchText != normalized || grid is null || !ShouldRenderGrid)
         {
             return;
         }
@@ -192,6 +232,7 @@ public partial class PRLabDataGrid<T>
 
     private async Task RefreshAsync()
     {
+        await ClearSelectionAsync();
         await OnRefresh.InvokeAsync();
 
         if (IsServerMode && grid is not null)
@@ -215,6 +256,7 @@ public partial class PRLabDataGrid<T>
         try
         {
             previousRequest?.Cancel();
+            await ObserveFilterChangesAsync(state.FilterDefinitions);
             await InvokeAsync(StateHasChanged);
             ct.ThrowIfCancellationRequested();
             var result = await loadData(query, ct);
@@ -223,6 +265,7 @@ public partial class PRLabDataGrid<T>
                 serverData = result;
                 hasServerFilters = state.FilterDefinitions.Count > 0;
                 serverLoadingState = Success(requestId);
+                await UpdateSelectedServerItemsAsync(result.Items);
             }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -257,5 +300,127 @@ public partial class PRLabDataGrid<T>
         var requestCancellation = serverRequestCancellation;
         serverRequestCancellation = null;
         requestCancellation?.Cancel();
+    }
+
+    private static bool SameItem(T first, T second) => typeof(T).IsValueType
+        ? EqualityComparer<T>.Default.Equals(first, second)
+        : ReferenceEquals(first, second);
+
+    private IReadOnlyCollection<T> GetApplicableSelectionItems() =>
+        (IsServerMode ? serverData.Items : grid?.FilteredItems ?? Items ?? []).ToArray();
+
+    private IReadOnlyCollection<T> SelectionSnapshot() => Array.AsReadOnly(selectedItems.ToArray());
+
+    private async Task SelectionChangedAsync(HashSet<T> items)
+    {
+        if (Selectable)
+        {
+            await UpdateSelectionAsync(items);
+        }
+    }
+
+    private async Task ToggleApplicableSelectionAsync(bool selectAll)
+    {
+        if (!Selectable || IsBusy)
+        {
+            return;
+        }
+
+        var items = GetApplicableSelectionItems();
+        var updated = new HashSet<T>(selectedItems, SelectionComparer);
+        if (selectAll)
+        {
+            updated.UnionWith(items);
+        }
+        else
+        {
+            updated.ExceptWith(items);
+        }
+
+        await UpdateSelectionAsync(updated);
+    }
+
+    private Task<bool> ClearSelectionAsync() => UpdateSelectionAsync([]);
+
+    private async Task<bool> UpdateSelectionAsync(IEnumerable<T> items)
+    {
+        var updated = new HashSet<T>(items, SelectionComparer);
+        var changed = selectedItems.Count != updated.Count || updated.Any(item =>
+            !selectedItems.TryGetValue(item, out var previous) || !SameItem(previous, item));
+
+        if (!changed && ReferenceEquals(selectedItems.Comparer, SelectionComparer))
+        {
+            return false;
+        }
+
+        selectedItems = updated;
+        gridSelectedItems = new HashSet<T>(updated, SelectionComparer);
+        if (changed && OnSelectionChanged.HasDelegate)
+        {
+            await OnSelectionChanged.InvokeAsync(SelectionSnapshot());
+        }
+
+        return changed;
+    }
+
+    private async Task ObserveClientFiltersAsync()
+    {
+        if (!IsServerMode && grid is not null && await ObserveFilterChangesAsync(grid.FilterDefinitions))
+        {
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task<bool> ObserveFilterChangesAsync(IEnumerable<IFilterDefinition<T>> filters)
+    {
+        var criteria = filters
+            .Where(filter => filter.Value is not null || filter.Operator is FilterOperator.String.Empty or FilterOperator.String.NotEmpty)
+            .Select(filter => (filter.Id, filter.Column?.PropertyName, filter.Operator, filter.Value))
+            .ToArray();
+
+        if (filterCriteria.SequenceEqual(criteria))
+        {
+            return false;
+        }
+
+        filterCriteria = criteria;
+        return await ClearSelectionAsync();
+    }
+
+    private async Task UpdateSelectedServerItemsAsync(IEnumerable<T> items)
+    {
+        if (!HasSelection)
+        {
+            return;
+        }
+
+        var updated = new HashSet<T>(selectedItems, SelectionComparer);
+        foreach (var item in items)
+        {
+            if (updated.Remove(item))
+            {
+                updated.Add(item);
+            }
+        }
+
+        await UpdateSelectionAsync(updated);
+    }
+
+    private async Task ExportAsync()
+    {
+        if (!CanExport)
+        {
+            return;
+        }
+
+        isExporting = true;
+        try
+        {
+            await OnExport.InvokeAsync(SelectionSnapshot());
+        }
+        finally
+        {
+            isExporting = false;
+        }
     }
 }

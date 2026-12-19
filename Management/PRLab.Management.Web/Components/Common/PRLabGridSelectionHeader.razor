@@ -1,0 +1,8 @@
+@typeparam T
+
+<MudCheckBox T="bool?"
+             Value="SelectionState"
+             ValueChanged="SelectionChangedAsync"
+             Color="Color.Primary"
+             Disabled="@(Disabled || Items.Count == 0)"
+             aria-label="@AriaLabel" />

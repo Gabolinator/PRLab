@@ -27,6 +27,17 @@
                 @ManagementLabels.Actions.Refresh
             </MudButton>
         }
+        @if (HasExport)
+        {
+            <MudButton Variant="Variant.Outlined"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Download"
+                       Disabled="@(!CanExport)"
+                       OnClick="ExportAsync"
+                       Class="ml-2">
+                @ExportLabel
+            </MudButton>
+        }
         @if (OnCreate.HasDelegate)
         {
             <MudButton Variant="Variant.Filled"
@@ -59,6 +70,11 @@
                  Items="GridItems"
                  ServerData="@(IsServerMode ? LoadServerDataAsync : null)"
                  QuickFilter="QuickFilter"
+                 MultiSelection="Selectable"
+                 SelectedItems="gridSelectedItems"
+                 SelectedItemsChanged="SelectionChangedAsync"
+                 SelectOnRowClick="false"
+                 Comparer="SelectionComparer"
                  Loading="IsBusy"
                  LoadingProgressColor="Color.Primary"
                  Filterable="Filterable"
@@ -67,6 +83,27 @@
                  Hover="true"
                  PagerContent="@(ShowPager ? pagerContent : null)">
         <Columns>
+            @if (Selectable)
+            {
+                @* MudBlazor 8.15's SelectColumn does not expose a custom header. Keep its native row-selection action and supply a page-aware header. *@
+                <TemplateColumn T="T" Tag="@("select-column")" Sortable="false" Filterable="false" Groupable="false" Resizable="false" ShowColumnOptions="false" Hideable="false">
+                    <HeaderTemplate>
+                        <PRLabGridSelectionHeader T="T"
+                                                  Items="GetApplicableSelectionItems()"
+                                                  SelectedItems="selectedItems"
+                                                  Disabled="IsBusy"
+                                                  AriaLabel="@(IsServerMode ? ManagementLabels.Actions.SelectCurrentPage : ManagementLabels.Actions.SelectAllMatchingRows)"
+                                                  OnToggle="ToggleApplicableSelectionAsync"
+                                                  OnRendered="ObserveClientFiltersAsync" />
+                    </HeaderTemplate>
+                    <CellTemplate Context="cell">
+                        <MudCheckBox T="bool" Value="@(selectedItems.Contains(cell.Item))"
+                                     ValueChanged="cell.Actions.SetSelectedItemAsync"
+                                     Disabled="IsBusy" Size="Size.Small" Color="Color.Primary"
+                                     aria-label="@ManagementLabels.Actions.SelectRow" />
+                    </CellTemplate>
+                </TemplateColumn>
+            }
             @Columns
             @if (HasRowActions)
             {
