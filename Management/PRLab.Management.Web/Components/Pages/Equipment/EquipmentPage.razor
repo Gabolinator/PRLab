@@ -24,6 +24,7 @@
                LoadingMessage="@pageDefinition.LoadingMessage"
                OnRefresh="LoadEquipment"
                OnCreate="CreateEquipment"
+               OnView="ViewEquipment"
                OnEdit="EditEquipment"
                OnExport="@(_ => ShowNotImplementedDialogAsync(ManagementLabels.Actions.Export))"
                OnDelete="DeleteEquipmentAsync">

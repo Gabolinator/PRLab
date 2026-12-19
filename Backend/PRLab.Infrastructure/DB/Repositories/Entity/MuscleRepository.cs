@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using PRLab.Application.Interface.DB.Repositories.Entity;
 using PRLab.Domain;
 using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Join;
 using PRLab.Domain.Model.Value.Enum.Anatomy;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Utilities;
@@ -220,6 +221,13 @@ public sealed class MuscleRepository(
             .AnyAsync(
                 muscle => muscle.Id == id,
                 ct);
+    }
+
+    public async Task<bool> HasDependenciesAsync(MuscleId id, CancellationToken ct)
+    {
+        ValidateId(id);
+        return await db.Set<MovementMuscle>().AnyAsync(relation => relation.MuscleId == id, ct) ||
+            await db.Set<MuscleAntagonist>().AnyAsync(relation => relation.MuscleId == id || relation.AntagonistMuscleId == id, ct);
     }
 
     public async Task<bool> AllExistAsync(

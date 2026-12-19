@@ -1,0 +1,40 @@
+@attribute [Route(ManagementRoutes.Muscle.List)]
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Components.Common
+@inherits Fluxor.Blazor.Web.Components.FluxorComponent
+
+@{
+    var state = MuscleState.Value;
+    var pageDefinition = ManagementPages.Muscle;
+}
+
+<PageTitle>@pageDefinition.BrowserTitle</PageTitle>
+<MudText Typo="Typo.h4" HtmlTag="h1">@pageDefinition.CollectionName</MudText>
+
+<PRLabDataGrid T="MuscleGetDTO"
+               Items="state.Muscles"
+               LoadingState="state.MuscleLoadingState"
+               SearchFields="SearchFields"
+               SearchPlaceholder="@pageDefinition.SearchPlaceholder"
+               EmptyMessage="@pageDefinition.EmptyMessage"
+               NoMatchingResultsMessage="@pageDefinition.NoMatchingResultsMessage"
+               LoadingMessage="@pageDefinition.LoadingMessage"
+               OnRefresh="LoadMuscle"
+               OnCreate="CreateMuscle"
+               OnView="ViewMuscle"
+               OnEdit="EditMuscle"
+               OnDelete="DeleteMuscleAsync">
+    <Columns>
+        <PropertyColumn Property="muscle => muscle.Name" Title="@ManagementLabels.Columns.Name" />
+        <PropertyColumn Property="muscle => muscle.LatinName" Title="@ManagementLabels.Columns.LatinName" />
+        <PropertyColumn Property="muscle => muscle.BodySection" Title="@ManagementLabels.Columns.BodySection" />
+        <PropertyColumn Property="muscle => muscle.Description.Content" Title="@ManagementLabels.Columns.Description" />
+        <TemplateColumn Title="@ManagementLabels.Columns.Functions" Filterable="false" Sortable="false">
+            <CellTemplate>@string.Join(", ", context.Item.Functions.Select(assignment => $"{assignment.Function} ({assignment.Role})"))</CellTemplate>
+        </TemplateColumn>
+        <TemplateColumn Title="@ManagementLabels.Columns.Aliases" Filterable="false" Sortable="false">
+            <CellTemplate>@string.Join(", ", context.Item.Aliases ?? [])</CellTemplate>
+        </TemplateColumn>
+        <PropertyColumn Property="muscle => muscle.Id" Title="@ManagementLabels.Columns.Id" />
+    </Columns>
+</PRLabDataGrid>

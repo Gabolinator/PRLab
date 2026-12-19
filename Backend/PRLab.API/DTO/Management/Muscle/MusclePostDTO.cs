@@ -9,7 +9,7 @@ namespace PRLab.API.DTO.Management.Muscle;
 public sealed record MusclePostDTO
 {
     [Required]
-    [StringLength(256, MinimumLength = 2)]
+    [StringLength(150, MinimumLength = 2)]
     public string Name { get; init; } = string.Empty;
 
     [StringLength(256)]

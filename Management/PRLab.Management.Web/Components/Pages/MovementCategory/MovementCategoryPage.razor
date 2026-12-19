@@ -1,0 +1,42 @@
+@attribute [Route(ManagementRoutes.MovementCategory.List)]
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Components.Common
+@inherits Fluxor.Blazor.Web.Components.FluxorComponent
+
+@{
+    var state = MovementCategoryState.Value;
+    var pageDefinition = ManagementPages.MovementCategory;
+}
+
+<PageTitle>@pageDefinition.BrowserTitle</PageTitle>
+
+<MudText Typo="Typo.h4" HtmlTag="h1">@pageDefinition.CollectionName</MudText>
+
+<PRLabDataGrid T="MovementCategoryGetDTO"
+               Items="state.MovementCategories"
+               LoadingState="state.MovementCategoryLoadingState"
+               SearchFields="SearchFields"
+               SearchPlaceholder="@pageDefinition.SearchPlaceholder"
+               EmptyMessage="@pageDefinition.EmptyMessage"
+               NoMatchingResultsMessage="@pageDefinition.NoMatchingResultsMessage"
+               LoadingMessage="@pageDefinition.LoadingMessage"
+               OnRefresh="LoadMovementCategory"
+               OnCreate="CreateMovementCategory"
+               OnView="ViewMovementCategory"
+               OnEdit="EditMovementCategory"
+               OnDelete="DeleteMovementCategoryAsync">
+    <Columns>
+        <PropertyColumn Property="category => category.Name" Title="@ManagementLabels.Columns.Name" />
+        <PropertyColumn Property="category => category.BaseCategory" Title="@ManagementLabels.Columns.BaseCategory" />
+        <PropertyColumn Property="category => category.Visibility" Title="@ManagementLabels.Columns.Visibility">
+            <CellTemplate>
+                <PRLabVisibilitySelector Value="context.Item.Visibility" Label="" Dense="true"
+                                         Disabled="@(state.DeletionOperations.GetValueOrDefault(context.Item.Id)?.IsLoading == true)"
+                                         LoadingState="state.VisibilityOperations.GetValueOrDefault(context.Item.Id)?.LoadingState"
+                                         ValueChanged="@(visibility => ChangeVisibility(context.Item, visibility))" />
+            </CellTemplate>
+        </PropertyColumn>
+        <PropertyColumn Property="category => category.Description.Content" Title="@ManagementLabels.Columns.Description" />
+        <PropertyColumn Property="category => category.Id" Title="@ManagementLabels.Columns.Id" />
+    </Columns>
+</PRLabDataGrid>

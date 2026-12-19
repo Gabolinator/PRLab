@@ -1,4 +1,5 @@
-﻿using PRLab.API.Mapper.Shared;
+using MediatR;
+using PRLab.API.Mapper.Shared;
 using PRLab.API.Modularity;
 using Microsoft.AspNetCore.Mvc;
 using PRLab.API.DTO.Management.Muscle;
@@ -6,31 +7,17 @@ using PRLab.API.DTO.Management.Muscle.Query;
 using PRLab.API.DTO.Management.Muscle.Relation;
 using PRLab.API.Mapper.Management;
 using PRLab.API.Mapper.Management.UpdateMapper;
-using PRLab.Application.Interface.DB;
-using PRLab.Application.Interface.DB.Repositories;
-using PRLab.Application.Interface.DB.Repositories.Entity;
-using PRLab.Application.Interface.UserService;
+using PRLab.Application.Features.Muscle;
+using PRLab.Application.Results;
 using PRLab.Domain.Model.Entity;
-using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Utilities;
 
 namespace PRLab.API.Controllers.Management;
 
 [ApiController]
 [Route("api/management/muscles")]
-public sealed class MuscleController : ControllerBase
+public sealed class MuscleController(ISender sender) : ControllerBase
 {
-    private readonly IMuscleRepository repo;
-    private readonly ICurrentUserService userService;
-
-    public MuscleController(
-        IMuscleRepository repo,
-        ICurrentUserService userService)
-    {
-        this.repo = repo;
-        this.userService = userService;
-    }
-
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<MuscleGetDTO>> GetMuscle(
         Guid id,
@@ -42,7 +29,7 @@ public sealed class MuscleController : ControllerBase
             return BadRequest("Muscle id cannot be empty.");
         }
 
-        var muscle = await repo.GetByIdAsync(IdentifierMapper.ToMuscleId(id), ct);
+        var muscle = await sender.Send(new GetMuscleQuery(IdentifierMapper.ToMuscleId(id)), ct);
 
         if (muscle is null)
         {
@@ -58,7 +45,7 @@ public sealed class MuscleController : ControllerBase
         [FromQuery] LocalizationHelper.Language? language = null,
         CancellationToken ct = default)
     {
-        var muscles = await repo.ListAsync(ct);
+        var muscles = await sender.Send(new ListMusclesQuery(), ct);
 
         return Ok(MuscleMapper.ToGetDTOs(muscles, language));
     }
@@ -103,25 +90,8 @@ public sealed class MuscleController : ControllerBase
             .Distinct()
             .ToList();
 
-        IReadOnlyList<Muscle> muscles = query.MatchMode switch
-        {
-            MuscleFunctionMatchMode.Any =>
-                await repo.ListByAnyFunctionsAsync(
-                    distinctFunctions,
-                    distinctRoles,
-                    ct),
-
-            MuscleFunctionMatchMode.All =>
-                await repo.ListByAllFunctionsAsync(
-                    distinctFunctions,
-                    distinctRoles,
-                    ct),
-
-            _ => throw new ArgumentOutOfRangeException(
-                nameof(query.MatchMode),
-                query.MatchMode,
-                "Unsupported function match mode.")
-        };
+        var muscles = await sender.Send(new ListMusclesByFunctionsQuery(distinctFunctions, distinctRoles,
+            query.MatchMode == MuscleFunctionMatchMode.All), ct);
 
         return Ok(
             MuscleMapper.ToGetDTOs(
@@ -134,65 +104,32 @@ public sealed class MuscleController : ControllerBase
         MusclePostDTO payload,
         CancellationToken ct = default)
     {
-        var nameExists = await repo.NameExistsAsync(
-            payload.Name,
-            null,
-            ct);
-
-        if (nameExists)
+        var result = await sender.Send(MuscleMapper.ToCreateCommand(payload), ct);
+        if (!result.TryGetValue(out var muscle))
         {
-            return Conflict("A muscle with this name already exists.");
+            return this.ToHttpFailure(result);
         }
 
-        var activeUser = await userService.GetCurrentUserAsync(ct);
-        var muscle = MuscleMapper.ToEntity(payload, activeUser);
-
-        var createdMuscle = await repo.CreateAsync(muscle, ct);
-
-        return CreatedAtAction(
-            nameof(GetMuscle),
-            new { id = createdMuscle.Id.Value },
-            MuscleMapper.ToGetDTO(createdMuscle));
+        return CreatedAtAction(nameof(GetMuscle), new { id = muscle.Id.Value }, MuscleMapper.ToGetDTO(muscle));
     }
 
     [HttpPut("{id:guid}")]
+    [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.Update))]
     public async Task<ActionResult<MuscleGetDTO>> UpdateMuscle(
-        Guid id,
-        MusclePutDTO payload,
-        CancellationToken ct = default)
+        Guid id, MusclePutDTO payload, CancellationToken ct = default)
     {
-        if (id == Guid.Empty)
-        {
-            return BadRequest("Muscle id cannot be empty.");
-        }
+        var command = new UpdateMuscleCommand(IdentifierMapper.ToMuscleId(id),
+            MuscleUpdateMapper.ToUpdate(payload, null),
+            payload.Functions is null ? null : MuscleMapper.ToFunctionDefinitions(payload.Functions));
+        return ToResponse(await sender.Send(command, ct));
+    }
 
-        var muscleId = IdentifierMapper.ToMuscleId(id);
-
-        var muscle = await repo.GetTrackedByIdAsync(muscleId, ct);
-
-        if (muscle is null)
-        {
-            return NotFound();
-        }
-
-        var nameExists = await repo.NameExistsAsync(
-            payload.Name,
-            muscleId,
-            ct);
-
-        if (nameExists)
-        {
-            return Conflict("Another muscle with this name already exists.");
-        }
-
-        var activeUser = await userService.GetCurrentUserAsync(ct);
-        var update = MuscleUpdateMapper.ToUpdate(payload, activeUser);
-
-        muscle.Update(update);
-
-        await repo.UpdateAsync(muscle, ct);
-
-        return Ok(MuscleMapper.ToGetDTO(muscle));
+    [HttpDelete("{id:guid}")]
+    [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.WriteExecutionPositionWithoutResponse))]
+    public async Task<ActionResult> DeleteMuscle(Guid id, CancellationToken ct = default)
+    {
+        var result = await sender.Send(new DeleteMuscleCommand(IdentifierMapper.ToMuscleId(id)), ct);
+        return result.Success ? NoContent() : this.ToHttpFailure(result);
     }
 
     [HttpPost("{id:guid}/antagonists/{antagonistId:guid}")]
@@ -217,28 +154,8 @@ public sealed class MuscleController : ControllerBase
             return BadRequest("A muscle cannot be its own antagonist.");
         }
 
-        var muscleId = IdentifierMapper.ToMuscleId(id);
-        var antagonistMuscleId = IdentifierMapper.ToMuscleId(antagonistId);
-
-        var muscle = await repo.GetByIdAsync(muscleId, ct);
-
-        if (muscle is null)
-        {
-            return NotFound("Muscle was not found.");
-        }
-
-        var antagonistExists = await repo.ExistsAsync(antagonistMuscleId, ct);
-
-        if (!antagonistExists)
-        {
-            return NotFound("Antagonist muscle was not found.");
-        }
-
-        muscle.AddAntagonist(antagonistMuscleId);
-
-        await repo.UpdateAsync(muscle, ct);
-
-        return Ok(MuscleMapper.ToGetDTO(muscle));
+        var command = new AddMuscleAntagonistCommand(IdentifierMapper.ToMuscleId(id), IdentifierMapper.ToMuscleId(antagonistId));
+        return ToResponse(await sender.Send(command, ct));
     }
 
     [HttpDelete("{id:guid}/antagonists/{antagonistId:guid}")]
@@ -258,18 +175,8 @@ public sealed class MuscleController : ControllerBase
             return BadRequest("Antagonist muscle id cannot be empty.");
         }
 
-        var muscle = await repo.GetByIdAsync(IdentifierMapper.ToMuscleId(id), ct);
-
-        if (muscle is null)
-        {
-            return NotFound();
-        }
-
-        muscle.RemoveAntagonist(IdentifierMapper.ToMuscleId(antagonistId));
-
-        await repo.UpdateAsync(muscle, ct);
-
-        return Ok(MuscleMapper.ToGetDTO(muscle));
+        var command = new RemoveMuscleAntagonistCommand(IdentifierMapper.ToMuscleId(id), IdentifierMapper.ToMuscleId(antagonistId));
+        return ToResponse(await sender.Send(command, ct));
     }
 
     [HttpPut("{id:guid}/antagonists")]
@@ -294,32 +201,10 @@ public sealed class MuscleController : ControllerBase
             return BadRequest("A muscle cannot be its own antagonist.");
         }
 
-        var muscleId = IdentifierMapper.ToMuscleId(id);
-
-        var muscleExists = await repo.ExistsAsync(muscleId, ct);
-
-        if (!muscleExists)
-        {
-            return NotFound("Muscle was not found.");
-        }
-
-        var distinctAntagonistIds = payload.AntagonistIds
-            .Select(IdentifierMapper.ToMuscleId)
-            .Distinct()
-            .ToList();
-
-        var allAntagonistsExist = await repo.AllExistAsync(distinctAntagonistIds, ct);
-
-        if (!allAntagonistsExist)
-        {
-            return NotFound("One or more antagonist muscles were not found.");
-        }
-
-        var updatedMuscle = await repo.UpdateAntagonistsAsync(
-            muscleId,
-            distinctAntagonistIds,
-            ct);
-
-        return Ok(MuscleMapper.ToGetDTO(updatedMuscle));
+        var antagonistIds = payload.AntagonistIds.Select(IdentifierMapper.ToMuscleId).Distinct().ToArray();
+        return ToResponse(await sender.Send(new UpdateMuscleAntagonistsCommand(IdentifierMapper.ToMuscleId(id), antagonistIds), ct));
     }
+
+    private ActionResult<MuscleGetDTO> ToResponse(Result<Muscle> result) =>
+        result.TryGetValue(out var muscle) ? Ok(MuscleMapper.ToGetDTO(muscle)) : this.ToHttpFailure(result);
 }

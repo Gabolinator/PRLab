@@ -28,6 +28,8 @@ public interface IMuscleRepository
 
     Task<bool> ExistsAsync(MuscleId id, CancellationToken ct);
 
+    Task<bool> HasDependenciesAsync(MuscleId id, CancellationToken ct);
+
     Task<bool> AllExistAsync(
         IReadOnlyCollection<MuscleId> ids,
         CancellationToken ct);

@@ -96,12 +96,14 @@ public sealed class EquipmentApiTests
                     .Select(method => $"{method} /{endpoint.RoutePattern.RawText}"))
                 .ToArray();
         Assert.Equal(routes.Length, routes.Distinct(StringComparer.OrdinalIgnoreCase).Count());
-        Assert.Equal(60, routes.Count(route => route.Contains(" /api/management/", StringComparison.Ordinal)));
+        Assert.Equal(62, routes.Count(route => route.Contains(" /api/management/", StringComparison.Ordinal)));
+        Assert.Contains("DELETE /api/management/muscles/{id:guid}", routes);
         Assert.Contains("PUT /api/management/visibility/{entityType}/{id}", routes);
         Assert.Contains("GET /api/management/users/me", routes);
         Assert.Contains("GET /api/management/users/{id:guid}", routes);
         Assert.Contains("POST /api/management/equipment", routes);
         Assert.Contains("PUT /api/management/equipment/{id:guid}", routes);
+        Assert.Contains("DELETE /api/management/movement-categories/{id:guid}", routes);
         Assert.Equal(
             ["GET /api/equipment", "GET /api/equipment/{id:guid}"],
             routes.Where(route => route.Contains(" /api/equipment", StringComparison.Ordinal)).Order());
@@ -118,7 +120,9 @@ public sealed class EquipmentApiTests
         AssertStatusCodes(descriptions, "POST", "api/management/equipment", 201, 400, 401, 409, 500);
         AssertStatusCodes(descriptions, "PUT", "api/management/equipment/{id}", 200, 400, 404, 409, 500);
         AssertStatusCodes(descriptions, "PUT", "api/management/visibility/{entityType}/{id}", 204, 400, 401, 403, 404, 500);
+        AssertStatusCodes(descriptions, "DELETE", "api/management/movement-categories/{id}", 204, 400, 401, 403, 404, 409, 500);
         AssertStatusCodes(descriptions, "POST", "api/management/muscles", 201, 400, 409, 500);
+        AssertStatusCodes(descriptions, "DELETE", "api/management/muscles/{id}", 204, 400, 401, 403, 404, 409, 500);
         AssertStatusCodes(descriptions, "DELETE", "api/management/movements/{id}/execution-positions/{positionId}",
             204, 400, 401, 403, 404, 409, 500);
         AssertStatusCodes(descriptions, "DELETE", "api/management/workouts/{id}/blocks/{assignmentId}",
@@ -182,3 +186,4 @@ public sealed class EquipmentApiTests
         Assert.Equal(statuses, action.SupportedResponseTypes.Select(response => response.StatusCode).Order());
     }
 }
+

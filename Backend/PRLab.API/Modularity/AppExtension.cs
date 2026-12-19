@@ -83,7 +83,8 @@ public static class AppExtension
         logger.Log("Database provider: " + db.Database.ProviderName);
         logger.Log("Connection string hash (for sanity): " + db.Database.GetDbConnection().ConnectionString.GetHashCode());
 
-        await app.SeedInitialData(scope, logger);
+        // no need to seed now
+        // await app.SeedInitialData(scope, logger);
 
         await app.RunAsync();
     }

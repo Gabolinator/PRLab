@@ -1,0 +1,54 @@
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Components.Common
+@using PRLab.Management.Web.Models.Forms
+@using Microsoft.AspNetCore.Components.Forms
+
+<PRLabEntityForm EditContext="EditContext" LoadingState="LoadingState"
+                 SubmitLabel="@(Mode == EntityFormMode.Create ? ManagementLabels.Actions.Create : ManagementLabels.Actions.SaveChanges)"
+                 OnSubmit="OnSubmit" OnCancel="OnCancel" OnReset="OnReset">
+    <MudTextField T="string" Label="@ManagementLabels.Columns.Name" @bind-Value="Model.Name" For="@(() => Model.Name)"
+                  Immediate="true" Disabled="LoadingState.IsLoading" Required="true" Variant="Variant.Outlined" />
+    <MudTextField T="string" Label="@ManagementLabels.Columns.LatinName" @bind-Value="Model.LatinName" For="@(() => Model.LatinName)"
+                  Immediate="true" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined" />
+    <MudSelect T="BodySection?" Label="@ManagementLabels.Columns.BodySection" @bind-Value="Model.BodySection"
+               For="@(() => Model.BodySection)" Required="true" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined">
+        @foreach (var bodySection in Enum.GetValues<BodySection>())
+        {
+            <MudSelectItem T="BodySection?" Value="@((BodySection?)bodySection)">@bodySection</MudSelectItem>
+        }
+    </MudSelect>
+    <MudTextField T="string" Label="@ManagementLabels.Columns.Description" @bind-Value="Model.Description" For="@(() => Model.Description)"
+                  Immediate="true" Disabled="LoadingState.IsLoading" Required="Model.RequiresDescription" Lines="5" Variant="Variant.Outlined" />
+
+    <MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.Functions</MudText>
+    @foreach (var assignment in Model.Functions)
+    {
+        <MudStack @key="assignment.Function" Row="true" AlignItems="AlignItems.Center" Spacing="2">
+            <MudText Class="flex-grow-1">@assignment.Function</MudText>
+            <MudSelect T="MuscleFunctionRole" Label="@ManagementLabels.Columns.Role" Value="assignment.Role"
+                       ValueChanged="@(role => ChangeRole(assignment.Function, role))"
+                       Disabled="LoadingState.IsLoading" Dense="true" Variant="Variant.Outlined">
+                @foreach (var role in Enum.GetValues<MuscleFunctionRole>())
+                {
+                    <MudSelectItem T="MuscleFunctionRole" Value="role">@role</MudSelectItem>
+                }
+            </MudSelect>
+            <MudIconButton Icon="@Icons.Material.Filled.Close" aria-label="@($"{ManagementLabels.Actions.Delete} {assignment.Function}")"
+                           Disabled="LoadingState.IsLoading" OnClick="@(() => RemoveFunction(assignment.Function))" />
+        </MudStack>
+    }
+    <MudStack Row="true" AlignItems="AlignItems.Center">
+        <MudSelect T="MuscleFunction?" Label="@ManagementLabels.Columns.Function" @bind-Value="selectedFunction"
+                   Disabled="@(LoadingState.IsLoading || !AvailableFunctions.Any())" Variant="Variant.Outlined">
+            @foreach (var function in AvailableFunctions)
+            {
+                <MudSelectItem T="MuscleFunction?" Value="@((MuscleFunction?)function)">@function</MudSelectItem>
+            }
+        </MudSelect>
+        <MudButton ButtonType="ButtonType.Button" Color="Color.Primary" Variant="Variant.Outlined"
+                   OnClick="AddFunction" Disabled="@(LoadingState.IsLoading || selectedFunction is null)">
+            @ManagementLabels.Actions.Add
+        </MudButton>
+    </MudStack>
+    <ValidationMessage For="@(() => Model.Functions)" />
+</PRLabEntityForm>

@@ -1,0 +1,52 @@
+@attribute [Route(ManagementRoutes.Muscle.Details)]
+@inherits Fluxor.Blazor.Web.Components.FluxorComponent
+
+<PageTitle>@ManagementPages.Muscle.BrowserTitle</PageTitle>
+<MudText Typo="Typo.h4" HtmlTag="h1" Class="mb-4">@ManagementPages.Muscle.CollectionName</MudText>
+
+@if (Muscle is { } muscle)
+{
+    <MudPaper Class="pa-4" Outlined="true" Elevation="0">
+        <MudStack Spacing="3">
+            <MudText Typo="Typo.h5">@muscle.Name</MudText>
+            <MudText><strong>@ManagementLabels.Columns.LatinName</strong> @muscle.LatinName</MudText>
+            <MudText><strong>@ManagementLabels.Columns.BodySection</strong> @muscle.BodySection</MudText>
+            <MudText><strong>@ManagementLabels.Columns.Description</strong> @muscle.Description?.Content</MudText>
+            <MudText><strong>@ManagementLabels.Columns.Aliases</strong> @string.Join(", ", muscle.Aliases ?? [])</MudText>
+            <MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.Functions</MudText>
+            @if (muscle.Functions.Count == 0)
+            {
+                <MudText>@ManagementLabels.Columns.None</MudText>
+            }
+            else
+            {
+                <MudSimpleTable Dense="true">
+                    <thead><tr><th>@ManagementLabels.Columns.Function</th><th>@ManagementLabels.Columns.Role</th></tr></thead>
+                    <tbody>
+                        @foreach (var assignment in muscle.Functions)
+                        {
+                            <tr><td>@assignment.Function</td><td>@assignment.Role</td></tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+            }
+            <MudText><strong>@ManagementLabels.Columns.Antagonists</strong> @(muscle.Antagonists.Count == 0 ? ManagementLabels.Columns.None : string.Join(", ", muscle.Antagonists.Select(antagonist => antagonist.Name)))</MudText>
+            <MudText><strong>@ManagementLabels.Columns.Id</strong> @muscle.Id</MudText>
+            <MudStack Row="true" Justify="Justify.FlexEnd">
+                <MudButton Href="@ManagementRoutes.Muscle.List">@ManagementLabels.Actions.Back</MudButton>
+                <MudButton Href="@ManagementRoutes.Muscle.GetEdit(muscle.Id)" Color="Color.Primary" Variant="Variant.Filled">@ManagementLabels.Actions.Edit</MudButton>
+            </MudStack>
+        </MudStack>
+    </MudPaper>
+}
+else if (DetailsError is not null)
+{
+    <MudAlert Severity="Severity.Error">@DetailsError</MudAlert>
+    <MudButton OnClick="LoadDetails">@ManagementLabels.Actions.Refresh</MudButton>
+    <MudButton Href="@ManagementRoutes.Muscle.List">@ManagementLabels.Actions.Back</MudButton>
+}
+else
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+    <MudText Class="mt-2">@ManagementPages.Muscle.LoadingMessage</MudText>
+}

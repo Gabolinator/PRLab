@@ -4,6 +4,7 @@ using PRLab.API.DTO.Management.Description;
 using PRLab.Domain.Model.Value.Access;
 using PRLab.API.DTO.Shared.MovementCategory;
 using PRLab.API.DTO.Management.MovementCategory;
+using PRLab.Application.Features.MovementCategory;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Utilities;
 
@@ -51,24 +52,9 @@ public static partial class MovementCategoryMapper
             .ToList();
     }
 
-    public static MovementCategory ToEntity(
-        MovementCategoryPostDTO payload,
-        User createdBy)
-    {
-        ArgumentNullException.ThrowIfNull(payload);
-        ArgumentNullException.ThrowIfNull(createdBy);
-
-        var description = payload.Description is null
-            ? Description.New(null)
-            : DescriptionMapper.ToEntity(payload.Description);
-
-        return MovementCategory.NewUserCreated(
-            payload.Name,
-            payload.BaseCategory,
-            description,
-            createdBy,
-            payload.Visibility);
-    }
+    [MapProperty(nameof(MovementCategoryPostDTO.Description) + "." + nameof(DescriptionPostDTO.Content), nameof(CreateMovementCategoryCommand.DescriptionContent))]
+    [MapProperty(nameof(MovementCategoryPostDTO.Description) + "." + nameof(DescriptionPostDTO.Language), nameof(CreateMovementCategoryCommand.DescriptionLanguage))]
+    public static partial CreateMovementCategoryCommand ToCreateCommand(MovementCategoryPostDTO payload);
     
     public static partial MovementCategorySummaryDTO? ToSummaryDTO(MovementCategory category);
 

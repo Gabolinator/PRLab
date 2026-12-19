@@ -30,8 +30,8 @@ public sealed class NavigationComponentTests : BunitContext, IAsyncLifetime
         var menu = Render<NavMenu>();
 
         var links = menu.FindAll("a");
-        links.Select(link => link.GetAttribute("href")).Should().Equal(ManagementRoutes.Home, ManagementRoutes.Equipment.List);
-        links.Select(link => link.TextContent.Trim()).Should().Equal(ManagementPages.Home.Name, ManagementPages.Equipment.CollectionName);
+        links.Select(link => link.GetAttribute("href")).Should().Equal(ManagementRoutes.Home, ManagementRoutes.Equipment.List, ManagementRoutes.MovementCategory.List, ManagementRoutes.Muscle.List);
+        links.Select(link => link.TextContent.Trim()).Should().Equal(ManagementPages.Home.Name, ManagementPages.Equipment.CollectionName, ManagementPages.MovementCategory.CollectionName, ManagementPages.Muscle.CollectionName);
         links[0].ClassList.Should().Contain("active");
         links[1].ClassList.Should().NotContain("active");
 
@@ -52,7 +52,9 @@ public sealed class NavigationComponentTests : BunitContext, IAsyncLifetime
 
         head.WaitForAssertion(() => head.Markup.Should().Contain($"<title>{ManagementPages.Home.BrowserTitle}</title>"));
         home.Find("h1").TextContent.Should().Be(ManagementLabels.ApplicationName);
-        home.Find("a").GetAttribute("href").Should().Be(ManagementPages.Equipment.Route);
-        home.Find("a").TextContent.Trim().Should().Be($"{ManagementLabels.Actions.View} {ManagementPages.Equipment.Name}");
+        home.FindAll("a").Select(link => link.GetAttribute("href")).Should().Equal(ManagementPages.EntityNavigationPages.Select(page => page.Route));
+        home.FindAll("a").Select(link => link.TextContent.Trim()).Should().Equal(ManagementPages.EntityNavigationPages.Select(page => $"{ManagementLabels.Actions.View} {page.Name}"));
     }
 }
+
+

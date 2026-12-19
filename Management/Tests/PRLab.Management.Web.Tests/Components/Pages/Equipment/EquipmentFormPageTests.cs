@@ -27,6 +27,8 @@ public sealed class EquipmentFormPageTests : BunitContext, IAsyncLifetime
     {
         Services.AddMudServices();
         Services.AddManagementStore();
+        Services.AddSingleton<IManagementMusclesClient>(new ManagementMusclesClient(new HttpClient()));
+        Services.AddSingleton<IManagementMovementCategoriesClient>(new ManagementMovementCategoriesClient(new HttpClient()));
         Services.AddSingleton<IManagementEquipmentClient>(client);
         Services.AddSingleton<VisibilityClientProbe>();
         Services.AddSingleton<IManagementVisibilityClient>(services => services.GetRequiredService<VisibilityClientProbe>());
@@ -454,3 +456,5 @@ public sealed class EquipmentFormPageTests : BunitContext, IAsyncLifetime
         public TaskCompletionSource<EquipmentGetDTO> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     }
 }
+
+

@@ -2,47 +2,14 @@ using Fluxor;
 using PRLab.ApiClient.Management;
 using PRLab.Common.Logging;
 using PRLab.Management.Web.Common.ErrorHandling;
+using PRLab.Management.Web.Common.Navigation;
+using PRLab.Management.Web.Store.Common;
 
 namespace PRLab.Management.Web.Store.Equipment;
 
+
 public sealed class EquipmentEffects : IDisposable
 {
-    private readonly IManagementEquipmentClient equipmentClient;
-    private readonly IState<EquipmentState> equipmentState;
-    private readonly IAppLogger logger;
-    private readonly CancellationTokenSource cancellationTokenSource = new();
-    private Guid? lastStartedRequestId;
-    private Guid? lastStartedDetailsRequestId;
-    private Guid? lastStartedSubmissionRequestId;
-    private readonly HashSet<Guid> startedDeletionRequests = [];
-
-    [EffectMethod]
-    public async Task HandleDeleteEquipmentAsync(DeleteEquipmentAction action, IDispatcher dispatcher)
-    {
-        lock (startedDeletionRequests)
-        {
-            if (equipmentState.Value.DeletionOperations.GetValueOrDefault(action.EquipmentId)?.IsActiveRequest(action.RequestId) != true ||
-                !startedDeletionRequests.Add(action.RequestId))
-                return;
-        }
-
-        var ct = cancellationTokenSource.Token;
-        try
-        {
-            await equipmentClient.DeleteEquipmentAsync(action.EquipmentId, ct);
-            ct.ThrowIfCancellationRequested();
-            dispatcher.Dispatch(new DeleteEquipmentSuccessAction(action.RequestId, action.EquipmentId));
-        }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
-        catch (Exception exception)
-        {
-            logger.LogError(nameof(EquipmentEffects), exception.ToString());
-            if (!ct.IsCancellationRequested)
-                dispatcher.Dispatch(new DeleteEquipmentFailureAction(action.RequestId, action.EquipmentId,
-                    ApiErrorHandler.Handle(exception, EquipmentErrorContexts.Deletion)));
-        }
-    }
-
     public EquipmentEffects(
         IManagementEquipmentClient equipmentClient,
         IState<EquipmentState> equipmentState,
@@ -51,115 +18,160 @@ public sealed class EquipmentEffects : IDisposable
         this.equipmentClient = equipmentClient;
         this.equipmentState = equipmentState;
         this.logger = logger;
+        requestExecutor = new EffectRequestExecutor(
+            this.logger,
+            nameof(EquipmentEffects));
+    }
+    
+    private readonly IManagementEquipmentClient equipmentClient;
+    private readonly IState<EquipmentState> equipmentState;
+    private readonly IAppLogger logger;
+    private readonly EffectRequestTracker<CrudOperation> requestTracker = new();
+    private readonly EffectRequestExecutor requestExecutor;
+    private static readonly CrudErrorContexts errorContexts =
+        new(ManagementPages.Equipment);
+
+    [EffectMethod]
+    public Task HandleDeleteEquipmentAsync(
+        DeleteEquipmentAction action,
+        IDispatcher dispatcher)
+    {
+        if (!requestTracker.TryStart(
+                action.RequestId,
+                id => equipmentState.Value.DeletionOperations
+                    .GetValueOrDefault(action.EquipmentId)?
+                    .IsActiveRequest(id) == true))
+        {
+            return Task.CompletedTask;
+        }
+
+        return requestExecutor.ExecuteAsync(
+            requestTracker.Token,
+            execute: ct => equipmentClient.DeleteEquipmentAsync(
+                action.EquipmentId, ct),
+            onSuccess: () =>
+                dispatcher.Dispatch(new DeleteEquipmentSuccessAction(
+                    action.RequestId,
+                    action.EquipmentId)),
+            onFailure: exception =>
+                dispatcher.Dispatch(new DeleteEquipmentFailureAction(
+                    action.RequestId,
+                    action.EquipmentId,
+                    ApiErrorHandler.Handle(
+                        exception,
+                        errorContexts.Deletion))));
     }
 
     [EffectMethod]
-    public async Task HandleLoadEquipmentAsync(LoadEquipmentAction action, IDispatcher dispatcher)
+    public Task HandleLoadEquipmentAsync(
+        LoadEquipmentAction action,
+        IDispatcher dispatcher)
     {
-        var loadingState = equipmentState.Value.EquipmentLoadingState;
-        if (!loadingState.IsActiveRequest(action.RequestId) || lastStartedRequestId == action.RequestId)
+        if (!requestTracker.TryStart(
+                CrudOperation.Load,
+                action.RequestId,
+                equipmentState.Value.EquipmentLoadingState.IsActiveRequest))
         {
-            return;
+            return Task.CompletedTask;
         }
 
-        lastStartedRequestId = action.RequestId;
-        var ct = cancellationTokenSource.Token;
-
-        try
-        {
-            var equipments = await equipmentClient.GetAllEquipmentsAsync(ct);
-            ct.ThrowIfCancellationRequested();
-            dispatcher.Dispatch(new LoadEquipmentSuccessAction(action.RequestId, [..equipments]));
-        }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested)
-        {
-        }
-        catch (Exception exception)
-        {
-            logger.LogError(nameof(EquipmentEffects), exception.ToString());
-            if (!ct.IsCancellationRequested)
-            {
-                var error = ApiErrorHandler.Handle(exception, EquipmentErrorContexts.List);
-                dispatcher.Dispatch(new LoadEquipmentFailureAction(action.RequestId, error));
-            }
-        }
-    }
-
-    public void Dispose()
-    {
-        cancellationTokenSource.Cancel();
-        cancellationTokenSource.Dispose();
+        return requestExecutor.ExecuteAsync(
+            requestTracker.Token,
+            execute: ct => equipmentClient.GetAllEquipmentsAsync(ct),
+            onSuccess: equipments =>
+                dispatcher.Dispatch(new LoadEquipmentSuccessAction(action.RequestId, [..equipments])),
+            onFailure: exception =>
+                dispatcher.Dispatch(new LoadEquipmentFailureAction(action.RequestId, ApiErrorHandler.Handle(exception, errorContexts.List))));
     }
 
     [EffectMethod]
-    public async Task HandleLoadEquipmentDetailsAsync(LoadEquipmentDetailsAction action, IDispatcher dispatcher)
+    public Task HandleLoadEquipmentDetailsAsync(
+        LoadEquipmentDetailsAction action,
+        IDispatcher dispatcher)
     {
-        if (!equipmentState.Value.EquipmentDetailsLoadingState.IsActiveRequest(action.RequestId) || lastStartedDetailsRequestId == action.RequestId)
+        if (!requestTracker.TryStart(
+                CrudOperation.LoadDetails,
+                action.RequestId,
+                id => equipmentState.Value.EquipmentDetailsLoadingState.IsActiveRequest(id)))
         {
-            return;
+            return Task.CompletedTask;
         }
 
-        lastStartedDetailsRequestId = action.RequestId;
-        var ct = cancellationTokenSource.Token;
-        try
-        {
-            var equipment = await equipmentClient.GetEquipmentAsync(action.EquipmentId, ct);
-            ct.ThrowIfCancellationRequested();
-            if (equipment.Id != action.EquipmentId)
+        return requestExecutor.ExecuteAsync(
+            requestTracker.Token,
+            execute: async ct =>
             {
-                throw new InvalidOperationException("Equipment details response did not match the requested identifier.");
-            }
+                var equipment = await equipmentClient.GetEquipmentAsync(
+                    action.EquipmentId, ct);
 
-            dispatcher.Dispatch(new LoadEquipmentDetailsSuccessAction(action.RequestId, equipment));
-        }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested)
-        {
-        }
-        catch (Exception exception)
-        {
-            logger.LogError(nameof(EquipmentEffects), exception.ToString());
-            if (!ct.IsCancellationRequested)
-            {
-                var error = ApiErrorHandler.Handle(exception, EquipmentErrorContexts.Details);
-                dispatcher.Dispatch(new LoadEquipmentDetailsFailureAction(action.RequestId, error));
-            }
-        }
+                if (equipment.Id != action.EquipmentId)
+                {
+                    throw new InvalidOperationException(
+                        "Equipment details response did not match the requested identifier.");
+                }
+
+                return equipment;
+            },
+            onSuccess: equipment =>
+                dispatcher.Dispatch(
+                    new LoadEquipmentDetailsSuccessAction(
+                        action.RequestId,
+                        equipment)),
+            onFailure: exception =>
+                dispatcher.Dispatch(
+                    new LoadEquipmentDetailsFailureAction(
+                        action.RequestId,
+                        ApiErrorHandler.Handle(
+                            exception,
+                            errorContexts.Details))));
     }
 
     [EffectMethod]
-    public Task HandleCreateEquipmentAsync(CreateEquipmentAction action, IDispatcher dispatcher) =>
-        SubmitAsync(action.RequestId, ct => equipmentClient.PostEquipmentAsync(action.Equipment, ct), dispatcher);
+    public Task HandleCreateEquipmentAsync(
+        CreateEquipmentAction action,
+        IDispatcher dispatcher) =>
+        SubmitAsync(
+            action.RequestId,
+            ct => equipmentClient.PostEquipmentAsync(action.Equipment, ct),
+            dispatcher);
 
     [EffectMethod]
-    public Task HandleUpdateEquipmentAsync(UpdateEquipmentAction action, IDispatcher dispatcher) =>
-        SubmitAsync(action.RequestId, ct => equipmentClient.PutEquipmentAsync(action.EquipmentId, action.Equipment, ct), dispatcher);
+    public Task HandleUpdateEquipmentAsync(
+        UpdateEquipmentAction action,
+        IDispatcher dispatcher) =>
+        SubmitAsync(
+            action.RequestId,
+            ct => equipmentClient.PutEquipmentAsync(
+                action.EquipmentId, action.Equipment, ct),
+            dispatcher);
 
-    private async Task SubmitAsync(Guid requestId, Func<CancellationToken, Task<EquipmentGetDTO>> submit, IDispatcher dispatcher)
+    private Task SubmitAsync(
+        Guid requestId,
+        Func<CancellationToken, Task<EquipmentGetDTO>> submit,
+        IDispatcher dispatcher)
     {
-        if (!equipmentState.Value.EquipmentSubmissionState.IsActiveRequest(requestId) || lastStartedSubmissionRequestId == requestId)
+        if (!requestTracker.TryStart(
+                CrudOperation.Submission,
+                requestId,
+                id => equipmentState.Value.EquipmentSubmissionState.IsActiveRequest(id)))
         {
-            return;
+            return Task.CompletedTask;
         }
 
-        lastStartedSubmissionRequestId = requestId;
-        var ct = cancellationTokenSource.Token;
-        try
-        {
-            var equipment = await submit(ct);
-            ct.ThrowIfCancellationRequested();
-            dispatcher.Dispatch(new EquipmentSubmissionSuccessAction(requestId, equipment));
-        }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested)
-        {
-        }
-        catch (Exception exception)
-        {
-            logger.LogError(nameof(EquipmentEffects), exception.ToString());
-            if (!ct.IsCancellationRequested)
-            {
-                var error = ApiErrorHandler.Handle(exception, EquipmentErrorContexts.Submission);
-                dispatcher.Dispatch(new EquipmentSubmissionFailureAction(requestId, error));
-            }
-        }
+        return requestExecutor.ExecuteAsync(
+            requestTracker.Token,
+            execute: submit,
+            onSuccess: equipment =>
+                dispatcher.Dispatch(new EquipmentSubmissionSuccessAction(
+                    requestId,
+                    equipment)),
+            onFailure: exception =>
+                dispatcher.Dispatch(new EquipmentSubmissionFailureAction(
+                    requestId,
+                    ApiErrorHandler.Handle(
+                        exception,
+                        errorContexts.Submission))));
     }
+    
+    public void Dispose() => requestTracker.Dispose();
 }

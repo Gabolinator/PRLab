@@ -1,0 +1,33 @@
+@attribute [Route(ManagementRoutes.Equipment.Details)]
+@inherits Fluxor.Blazor.Web.Components.FluxorComponent
+
+<PageTitle>@ManagementPages.Equipment.BrowserTitle</PageTitle>
+<MudText Typo="Typo.h4" HtmlTag="h1" Class="mb-4">@ManagementPages.Equipment.CollectionName</MudText>
+
+@if (Equipment is { } equipment)
+{
+    <MudPaper Class="pa-4" Outlined="true" Elevation="0">
+        <MudStack Spacing="3">
+            <MudText Typo="Typo.h5">@equipment.Name</MudText>
+            <MudText><strong>@ManagementLabels.Columns.Visibility</strong> @equipment.Visibility</MudText>
+            <MudText><strong>@ManagementLabels.Columns.Description</strong> @equipment.Descriptor?.Content</MudText>
+            <MudText><strong>@ManagementLabels.Columns.Aliases</strong> @string.Join(", ", equipment.Aliases ?? [])</MudText>
+            <MudText><strong>@ManagementLabels.Columns.Id</strong> @equipment.Id</MudText>
+            <MudStack Row="true" Justify="Justify.FlexEnd">
+                <MudButton Href="@ManagementRoutes.Equipment.List">@ManagementLabels.Actions.Back</MudButton>
+                <MudButton Href="@ManagementRoutes.Equipment.GetEdit(equipment.Id)" Color="Color.Primary" Variant="Variant.Filled">@ManagementLabels.Actions.Edit</MudButton>
+            </MudStack>
+        </MudStack>
+    </MudPaper>
+}
+else if (DetailsError is not null)
+{
+    <MudAlert Severity="Severity.Error">@DetailsError</MudAlert>
+    <MudButton OnClick="LoadDetails">@ManagementLabels.Actions.Refresh</MudButton>
+    <MudButton Href="@ManagementRoutes.Equipment.List">@ManagementLabels.Actions.Back</MudButton>
+}
+else
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+    <MudText Class="mt-2">@ManagementPages.Equipment.LoadingMessage</MudText>
+}

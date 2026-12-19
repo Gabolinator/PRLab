@@ -27,6 +27,8 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
     {
         Services.AddMudServices();
         Services.AddManagementStore();
+        Services.AddSingleton<IManagementMusclesClient>(new ManagementMusclesClient(new HttpClient()));
+        Services.AddSingleton<IManagementMovementCategoriesClient>(new ManagementMovementCategoriesClient(new HttpClient()));
         Services.AddSingleton<IManagementEquipmentClient>(client);
         Services.AddSingleton<IManagementVisibilityClient>(visibilityClient);
         Services.AddSingleton<IAppLogger>(new PRLabLogger("Equipment page tests"));
@@ -77,7 +79,7 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
             .HasAttribute("disabled").Should().BeFalse();
         cut.Find("button[aria-label='Edit']").HasAttribute("disabled").Should().BeFalse();
         cut.Find("button[aria-label='Delete']").HasAttribute("disabled").Should().BeFalse();
-        cut.FindAll("button[aria-label='View']").Should().BeEmpty();
+        cut.Find("button[aria-label='View']").HasAttribute("disabled").Should().BeFalse();
     }
 
     [Theory]
@@ -126,7 +128,7 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
     }
 
     [Fact]
-    public async Task CreateAndEdit_WhenClicked_ShouldNavigateToRegisteredRoutes()
+    public async Task CreateViewAndEdit_WhenClicked_ShouldNavigateToRegisteredRoutes()
     {
         var cut = await RenderPageAsync();
         var equipment = CreateEquipment("Barbell");
@@ -137,9 +139,48 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         await cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Create).ClickAsync();
         new Uri(navigation.Uri).AbsolutePath.Should().Be(ManagementRoutes.Equipment.Create);
 
+        await cut.Find("button[aria-label='View']").ClickAsync();
+        new Uri(navigation.Uri).AbsolutePath.Should().Be(ManagementRoutes.Equipment.GetDetails(equipment.Id));
+
         await cut.Find("button[aria-label='Edit']").ClickAsync();
         new Uri(navigation.Uri).AbsolutePath.Should().Be(ManagementRoutes.Equipment.GetEdit(equipment.Id));
         client.RequestCount.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task View_WhenDetailsAreLoaded_ShouldDisplayReadOnlyEquipmentAndNavigation()
+    {
+        await Services.GetRequiredService<IStore>().InitializeAsync();
+        var equipment = CreateEquipment("Barbell");
+        var cut = Render<EquipmentDetails>(parameters => parameters.Add(page => page.Id, equipment.Id));
+        var request = await client.Details.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+        request.Id.Should().Be(equipment.Id);
+        cut.Markup.Should().Contain(ManagementPages.Equipment.LoadingMessage);
+        request.Completion.SetResult(equipment);
+
+        cut.WaitForAssertion(() => cut.Markup.Should().Contain(equipment.Name)
+            .And.Contain("A description").And.Contain("Public").And.Contain("Alias A, Alias B")
+            .And.Contain(equipment.Id.ToString()));
+        cut.FindAll("input, textarea, form").Should().BeEmpty();
+        cut.FindAll("a").Select(link => link.GetAttribute("href")).Should().Contain(
+            [ManagementRoutes.Equipment.List, ManagementRoutes.Equipment.GetEdit(equipment.Id)]);
+    }
+
+    [Fact]
+    public async Task View_WhenDetailsRequestFails_ShouldAllowRetry()
+    {
+        await Services.GetRequiredService<IStore>().InitializeAsync();
+        var equipment = CreateEquipment("Barbell");
+        var cut = Render<EquipmentDetails>(parameters => parameters.Add(page => page.Id, equipment.Id));
+        var request = await client.Details.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+        request.Completion.SetException(new InvalidOperationException("Database details"));
+        cut.WaitForAssertion(() => cut.Find(".mud-alert").TextContent.Should().Contain(ManagementPages.Equipment.LoadingFailedMessage));
+        var retry = cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Refresh).ClickAsync();
+        var retried = await client.Details.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+        retried.Id.Should().Be(equipment.Id);
+        retried.Completion.SetResult(equipment);
+        await retry;
+        cut.WaitForAssertion(() => cut.Markup.Should().Contain(equipment.Name));
     }
 
     [Fact]
@@ -367,6 +408,8 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         private readonly Channel<EquipmentRequest> requests = Channel.CreateUnbounded<EquipmentRequest>();
         private int requestCount;
         public Channel<(Guid Id, TaskCompletionSource Completion)> Deletions { get; } = Channel.CreateUnbounded<(Guid, TaskCompletionSource)>();
+        public Channel<(Guid Id, TaskCompletionSource<EquipmentGetDTO> Completion)> Details { get; } =
+            Channel.CreateUnbounded<(Guid, TaskCompletionSource<EquipmentGetDTO>)>();
         public Task DeleteEquipmentAsync(Guid id, CancellationToken cancellationToken = default)
         {
             var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -384,7 +427,12 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
             return request.Completion.Task.WaitAsync(cancellationToken);
         }
 
-        public Task<EquipmentGetDTO> GetEquipmentAsync(Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<EquipmentGetDTO> GetEquipmentAsync(Guid id, CancellationToken cancellationToken = default)
+        {
+            var completion = new TaskCompletionSource<EquipmentGetDTO>(TaskCreationOptions.RunContinuationsAsynchronously);
+            Details.Writer.TryWrite((id, completion));
+            return completion.Task.WaitAsync(cancellationToken);
+        }
 
         public Task<EquipmentGetDTO> PutEquipmentAsync(Guid id, EquipmentPutDTO? body = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
@@ -398,3 +446,5 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         public TaskCompletionSource<ICollection<EquipmentGetDTO>> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     }
 }
+
+

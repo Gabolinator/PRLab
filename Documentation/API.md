@@ -51,6 +51,18 @@ The server resolves the authenticated or development user and applies the existi
 
 The Management OpenAPI operation is `ManagementVisibility_SetVisibility`, exposed through the generated `IManagementVisibilityClient.SetVisibilityAsync`.
 
+### Movement category management
+
+The Management movement category collection supports list, detail, name lookup, create, update and delete through MediatR. The existing `language` and `baseCategory` query parameters continue to work. Creation accepts the base category and required initial visibility. Ordinary updates accept the name, base movement category and description. Subsequent visibility modifications use the shared visibility endpoint.
+
+`DELETE /api/management/movement-categories/{id}` returns 204 after an audited soft deletion. The current owner or an administrator can delete a category. A category referenced by a movement returns 409; inaccessible or absent records return 404, public records the caller cannot manage return 403, and a missing current user returns 401.
+
+### Muscle management
+
+The Muscle Management routes use MediatR for list, detail, function search, create, update, antagonist operations and deletion. The existing function-search Any/All and role filters remain available. Creation persists the supplied function-role assignments. On ordinary update, omitting `functions` or supplying null preserves the assignments, an empty array clears them, and a non-empty array replaces them. Duplicate functions or invalid roles return 400. Muscle names have a maximum of 150 characters to match persistence.
+
+`DELETE /api/management/muscles/{id}` performs audited soft deletion and returns 204. Muscles are built-in public entities, so deletion requires an administrator. References from movements or antagonist relationships return 409.
+
 ## Consumer Equipment
 
 | Method and path | Successful response |

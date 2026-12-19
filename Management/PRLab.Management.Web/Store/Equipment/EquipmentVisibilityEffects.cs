@@ -2,6 +2,8 @@ using Fluxor;
 using PRLab.ApiClient.Management;
 using PRLab.Common.Logging;
 using PRLab.Management.Web.Common.ErrorHandling;
+using PRLab.Management.Web.Common.Navigation;
+using PRLab.Management.Web.Store.Common;
 
 namespace PRLab.Management.Web.Store.Equipment;
 
@@ -10,48 +12,52 @@ public sealed class EquipmentVisibilityEffects(
     IState<EquipmentState> equipmentState,
     IAppLogger logger) : IDisposable
 {
-    private readonly CancellationTokenSource cancellationTokenSource = new();
-    private readonly Dictionary<Guid, Guid> lastStartedRequests = [];
+    private readonly EffectRequestTracker<Guid> requestTracker = new();
+
+    private readonly EffectRequestExecutor requestExecutor =
+        new(logger, nameof(EquipmentVisibilityEffects));
+
+    private static readonly CrudErrorContexts errorContexts =
+        new(ManagementPages.Equipment);
 
     [EffectMethod]
-    public async Task HandleChangeVisibilityAsync(ChangeEquipmentVisibilityAction action, IDispatcher dispatcher)
+    public Task HandleChangeVisibilityAsync(
+        ChangeEquipmentVisibilityAction action,
+        IDispatcher dispatcher)
     {
-        lock (lastStartedRequests)
+        if (!requestTracker.TryStart(
+                action.EquipmentId,
+                action.RequestId,
+                id => equipmentState.Value.VisibilityOperations
+                    .GetValueOrDefault(action.EquipmentId)?
+                    .LoadingState.IsActiveRequest(id) == true))
         {
-            if (equipmentState.Value.VisibilityOperations.GetValueOrDefault(action.EquipmentId)?.LoadingState.IsActiveRequest(action.RequestId) != true ||
-                lastStartedRequests.GetValueOrDefault(action.EquipmentId) == action.RequestId)
-            {
-                return;
-            }
-
-            lastStartedRequests[action.EquipmentId] = action.RequestId;
+            return Task.CompletedTask;
         }
 
-        var ct = cancellationTokenSource.Token;
-        try
-        {
-            await visibilityClient.SetVisibilityAsync(EntityType.Equipment, action.EquipmentId,
-                new VisibilityPutDTO { VisibilityScope = action.Visibility }, ct);
-            ct.ThrowIfCancellationRequested();
-            dispatcher.Dispatch(new ChangeEquipmentVisibilitySuccessAction(action.RequestId, action.EquipmentId, action.Visibility));
-        }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested)
-        {
-        }
-        catch (Exception exception)
-        {
-            logger.LogError(nameof(EquipmentVisibilityEffects), exception.ToString());
-            if (!ct.IsCancellationRequested)
-            {
-                var error = ApiErrorHandler.Handle(exception, EquipmentErrorContexts.Visibility);
-                dispatcher.Dispatch(new ChangeEquipmentVisibilityFailureAction(action.RequestId, action.EquipmentId, error));
-            }
-        }
+        return requestExecutor.ExecuteAsync(
+            requestTracker.Token,
+            execute: ct => visibilityClient.SetVisibilityAsync(
+                EntityType.Equipment,
+                action.EquipmentId,
+                new VisibilityPutDTO
+                {
+                    VisibilityScope = action.Visibility
+                },
+                ct),
+            onSuccess: () =>
+                dispatcher.Dispatch(new ChangeEquipmentVisibilitySuccessAction(
+                    action.RequestId,
+                    action.EquipmentId,
+                    action.Visibility)),
+            onFailure: exception =>
+                dispatcher.Dispatch(new ChangeEquipmentVisibilityFailureAction(
+                    action.RequestId,
+                    action.EquipmentId,
+                    ApiErrorHandler.Handle(
+                        exception,
+                        errorContexts.Visibility))));
     }
 
-    public void Dispose()
-    {
-        cancellationTokenSource.Cancel();
-        cancellationTokenSource.Dispose();
-    }
+    public void Dispose() => requestTracker.Dispose();
 }

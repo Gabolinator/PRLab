@@ -6,6 +6,9 @@ using PRLab.API.DTO.Management.Equipment;
 using PRLab.API.DTO.Management.Exercise;
 using PRLab.API.DTO.Management.Movement;
 using PRLab.API.DTO.Management.Muscle;
+using PRLab.Application.Interface.DB.Repositories.Entity;
+using PRLab.Application.Interface.UserService;
+using PRLab.Application.Modularity;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Anatomy;
 using PRLab.Domain.Model.Value.Enum.Movement;
@@ -48,7 +51,12 @@ public sealed class CatalogAliasResponseTests
         var movementController = new MovementController(new MovementRepository(database.Db), null!);
         var exerciseController = new ExerciseController(new ExerciseRepository(database.Db), null!,
             new MovementRepository(database.Db));
-        var muscleController = new MuscleController(new MuscleRepository(database.Db), null!);
+        using var muscleApplication = new ServiceCollection()
+            .AddSingleton<IMuscleRepository>(new MuscleRepository(database.Db))
+            .AddSingleton<ICurrentUserService>(new CurrentUserProbe(null))
+            .AddPRLabApplication()
+            .BuildServiceProvider();
+        var muscleController = new MuscleController(muscleApplication.GetRequiredService<ISender>());
 
         var equipmentDetail = GetResponse<EquipmentGetDTO>(await equipmentController.GetEquipment(equipment.Id.Value));
         var equipmentList = GetResponse<IReadOnlyCollection<EquipmentGetDTO>>(await equipmentController.GetAllEquipments());

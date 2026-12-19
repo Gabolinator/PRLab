@@ -18,4 +18,10 @@
         <PackageReference Include="Riok.Mapperly" Version="4.3.1" ExcludeAssets="runtime" PrivateAssets="all" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Components\Pages\MovementCategory\" />
+      <Folder Include="Components\Pages\Muscle\" />
+      <Folder Include="Store\Muscle\" />
+    </ItemGroup>
+
 </Project>

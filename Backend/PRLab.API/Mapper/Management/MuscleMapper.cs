@@ -4,9 +4,11 @@ using PRLab.API.DTO.Management.Description;
 using PRLab.API.DTO.Shared.Muscle;
 using PRLab.API.DTO.Management.Muscle;
 using PRLab.API.DTO.Management.Muscle.Relation;
+using PRLab.Application.Features.Muscle;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Join;
 using PRLab.Domain.Model.Value.Identifier;
+using PRLab.Domain.Model.Value.Update;
 using PRLab.Domain.Utilities;
 
 namespace PRLab.API.Mapper.Management;
@@ -112,37 +114,23 @@ public static partial class MuscleMapper
             .ToList();
     }
 
-    public static Muscle ToEntity(MusclePostDTO payload, User? currentUser)
+    public static CreateMuscleCommand ToCreateCommand(MusclePostDTO payload)
     {
         ArgumentNullException.ThrowIfNull(payload);
-
-        var description = payload.Descriptor is null
-            ? Description.New(null)
-            : DescriptionMapper.ToEntity(payload.Descriptor);
-
-        var muscle = Muscle.New(
+        return new CreateMuscleCommand(
             payload.Name,
             payload.LatinName,
             payload.BodySection,
-            description,
-            currentUser
-        );
-
-        if (payload.AntagonistIds is null)
-        {
-            return muscle;
-        }
-
-        foreach (var antagonistId in payload.AntagonistIds.Distinct())
-        {
-            muscle.AddAntagonist(
-                IdentifierMapper.ToMuscleId(antagonistId),
-                currentUser
-            );
-        }
-
-        return muscle;
+            payload.Descriptor?.Content,
+            payload.Descriptor?.Language,
+            ToFunctionDefinitions(payload.Functions ?? []),
+            (payload.AntagonistIds ?? []).Select(IdentifierMapper.ToMuscleId).ToArray());
     }
+
+    public static IReadOnlyCollection<MuscleFunctionDefinition> ToFunctionDefinitions(IReadOnlyList<MuscleFunctionInputDTO> functions) =>
+        functions.Select(MapFunctionDefinition).ToArray();
+
+    private static partial MuscleFunctionDefinition MapFunctionDefinition(MuscleFunctionInputDTO function);
 
     private static partial MuscleGetDTO MapResponse(
         Muscle muscle,

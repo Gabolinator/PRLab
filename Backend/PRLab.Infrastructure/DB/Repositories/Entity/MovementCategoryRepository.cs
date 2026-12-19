@@ -134,6 +134,12 @@ public sealed class MovementCategoryRepository(
             ct);
     }
 
+    public Task<bool> HasDependenciesAsync(MovementCategoryId id, CancellationToken ct)
+    {
+        ValidateId(id);
+        return db.Movements.AnyAsync(movement => movement.MovementCategoryId == id, ct);
+    }
+
     public async Task<bool> NameExistsAsync(
         string name,
         MovementCategoryId? excludedMovementCategoryId,

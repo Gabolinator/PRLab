@@ -4,6 +4,8 @@
 
 Follow the `prlab-coding-guidelines` skill for all PRLab development, including its automated testing requirements and definition of done. Apply these requirements across every PRLab solution.
 
+Stay within the explicitly requested feature scope. Ask the user for approval before implementing additional optional features, even when they appear useful or consistent with an existing feature.
+
 Follow the [Management entity form conventions](Documentation/Development.md#management-entity-forms) for new Create and Edit workflows. Prefer Mapperly for frontend DTO and presentation model mappings, as described in the [frontend mapping conventions](Documentation/Development.md#frontend-mapping).
 
 For optional collection replacements, omission or null preserves existing values, an empty collection clears them, and a non-empty collection replaces them. Keep this distinction across domain updates, API DTOs, generated clients and form mappings.

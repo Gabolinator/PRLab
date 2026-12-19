@@ -14,17 +14,17 @@ public static partial class MuscleUpdateMapper
     {
         ArgumentNullException.ThrowIfNull(payload);
 
-        // Preserve the existing validation when a description is omitted.
         return MapUpdate(
             payload,
-            DescriptionUpdateMapper.ToUpdate(payload.Description!),
+            payload.Description is null ? null : DescriptionUpdateMapper.ToUpdate(payload.Description),
             currentUser);
     }
 
     [MapperIgnoreSource(nameof(MusclePutDTO.Description))]
+    [MapperIgnoreSource(nameof(MusclePutDTO.Functions))]
     [MapValue(nameof(MuscleUpdate.LatinNameWasProvided), true)]
     private static partial MuscleUpdate MapUpdate(
         MusclePutDTO payload,
-        DescriptionUpdate descriptionUpdate,
+        DescriptionUpdate? descriptionUpdate,
         User? updatedBy);
 }

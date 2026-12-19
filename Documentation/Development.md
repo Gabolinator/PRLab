@@ -39,6 +39,10 @@ Further features can migrate incrementally while their existing controllers coex
 
 Equipment Create and Edit are the reference implementation for Management entity forms.
 
+Movement Category uses the same generic form lifecycle for validation, confirmation, submission correlation, cancellation and reset. Its entity-specific form handles the base category, name, description and initial visibility. The list and details pages use the generated Management client through Fluxor effects, with separate deletion and visibility operation state.
+
+Muscle uses that lifecycle for name, Latin name, body section, description and function-role assignments. Function edits are submitted with the ordinary update as an optional collection replacement. Aliases and antagonists are displayed on the details page, and the existing separate antagonist API operations remain available. Muscle deletion requires administrator authorization and checks movement and antagonist dependencies.
+
 - Confirm valid entity updates and entity deletions through the reusable confirmation dialog before dispatching a mutation. Keep cancellation and dismissal free of side effects, preserve edits on cancellation, and use destructive confirmation styling for deletion. Creation requires no confirmation.
 - Equipment deletion uses a dedicated MediatR command and audited soft deletion. The owner or administrator can delete equipment when dependent references permit it.
 

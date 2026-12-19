@@ -1,0 +1,16 @@
+@attribute [Route(ManagementRoutes.MovementCategory.Create)]
+@inherits MovementCategoryFormPageBase
+@using PRLab.Management.Web.Components.Forms.MovementCategory
+
+<PageTitle>@ManagementPages.MovementCategory.CreateBrowserTitle</PageTitle>
+
+<MudText Typo="Typo.h4" HtmlTag="h1" Class="mb-4">@ManagementPages.MovementCategory.CreateTitle</MudText>
+
+@if (FormModel is not null && FormEditContext is not null)
+{
+    <MudPaper Class="pa-4" Outlined="true" Elevation="0">
+        <MovementCategoryForm Model="FormModel" EditContext="FormEditContext" Mode="Mode" LoadingState="SubmissionLoadingState"
+                       OnSubmit="SubmitAsync" OnCancel="CancelAsync" OnReset="ResetForm" />
+    </MudPaper>
+}
+

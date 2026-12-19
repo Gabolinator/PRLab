@@ -1,0 +1,22 @@
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Components.Common
+@using PRLab.Management.Web.Models.Forms
+@using Microsoft.AspNetCore.Components.Forms
+
+<PRLabEntityForm EditContext="EditContext" LoadingState="LoadingState"
+                 SubmitLabel="@(Mode == EntityFormMode.Create ? ManagementLabels.Actions.Create : ManagementLabels.Actions.SaveChanges)"
+                 OnSubmit="OnSubmit" OnCancel="OnCancel" OnReset="OnReset">
+    <MudTextField T="string" Label="@ManagementLabels.Columns.Name" @bind-Value="Model.Name" For="@(() => Model.Name)"
+                  Immediate="true" Disabled="LoadingState.IsLoading" Required="true" Variant="Variant.Outlined" />
+    <MudSelect T="BaseMovementCategory?" Label="@ManagementLabels.Columns.BaseCategory" @bind-Value="Model.BaseCategory"
+               For="@(() => Model.BaseCategory)" Required="true" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined">
+        @foreach (var category in Enum.GetValues<BaseMovementCategory>())
+        {
+            <MudSelectItem T="BaseMovementCategory?" Value="@((BaseMovementCategory?)category)">@category</MudSelectItem>
+        }
+    </MudSelect>
+    <MudTextField T="string" Label="@ManagementLabels.Columns.Description" @bind-Value="Model.Description" For="@(() => Model.Description)"
+                  Immediate="true" Disabled="LoadingState.IsLoading" Required="Model.RequiresDescription" Lines="5" Variant="Variant.Outlined" />
+    <PRLabVisibilitySelector @bind-Value="Model.Visibility" For="@(() => Model.Visibility)"
+                             Disabled="@(LoadingState.IsLoading || Mode == EntityFormMode.Edit)" />
+</PRLabEntityForm>

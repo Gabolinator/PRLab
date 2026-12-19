@@ -138,6 +138,8 @@ public partial class EquipmentPage
 
     private void CreateEquipment() => Navigation.NavigateTo(ManagementRoutes.Equipment.Create);
 
+    private void ViewEquipment(EquipmentGetDTO equipment) => Navigation.NavigateTo(ManagementRoutes.Equipment.GetDetails(equipment.Id));
+
     private void EditEquipment(EquipmentGetDTO equipment) => Navigation.NavigateTo(ManagementRoutes.Equipment.GetEdit(equipment.Id));
 
     private Task ShowNotImplementedDialogAsync(string methodName) => DialogService.ShowMessageBox(
