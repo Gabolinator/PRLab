@@ -1,3 +1,4 @@
+using FluentAssertions;
 using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
 using PRLab.Application.WorkoutImport.Value.Enum;
@@ -186,10 +187,27 @@ public sealed class WorkoutImportDraftDiagnosticTests
         var materializer = new WorkoutImportMaterializer(new PRLabLogger());
         var catalogs = WorkoutImportTestCatalogs.CreateEmpty();
 
-        var result = await materializer.MaterializeAsync(new WorkoutImportDraft(), User.Admin(), catalogs, WorkoutImportTestCatalogs.CreateProvenance());
+        var row = new WorkoutImportRowDraft { SourceText = "For time with cap", SourceReference = "Sheet!D9" };
+        var segment = new WorkoutSegmentImportDraft
+        {
+            Name = "For time with cap",
+            WorkMode = WorkMode.ForTimeWithCap,
+            TimeCapSeconds = 60
+        };
+        var draft = new WorkoutImportDraft
+        {
+            Rows = [row],
+            Blocks = [WorkoutBlockImportDraft.CreateFromRow(row, "Metcon", [segment])]
+        };
 
-        Assert.Equal(WorkoutImportMaterializationStatus.Failed, result.Status);
-        Assert.Equal(WorkoutImportMaterializationIssueCode.NotImplemented, Assert.Single(result.Issues).Code);
+        var result = await materializer.MaterializeAsync(draft, User.Admin(), catalogs, WorkoutImportTestCatalogs.CreateProvenance());
+
+        result.Status.Should().Be(WorkoutImportMaterializationStatus.Failed);
+        result.MaterializedWorkout.Should().BeNull();
+        var issue = result.Issues.Should().ContainSingle().Which;
+        issue.Code.Should().Be(WorkoutImportMaterializationIssueCode.NotImplemented);
+        issue.Severity.Should().Be(WorkoutImportMaterializationSeverity.Error);
+        issue.Message.Should().Be("ForTimeWithCap segment materialization is not implemented.");
     }
 
     private static WorkoutStepImportDraft CreateExerciseStep(

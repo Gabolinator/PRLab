@@ -322,7 +322,7 @@ public sealed class CatalogAliasTests
             profiles,
             logger);
         var context = await contextFactory.CreateAsync("crossfit-coach");
-        string[] externallyLoaded = ["Squat", "Bench Press", "Standing Bent Over Hamstring Stretch"];
+        string[] externallyLoaded = ["Squat", "Back Squat", "Bench Press", "Standing Bent Over Hamstring Stretch"];
         foreach (var exerciseName in externallyLoaded)
         {
             var exercise = Assert.Single(context.Exercises, reference => reference.Name == exerciseName);
@@ -369,6 +369,7 @@ public sealed class CatalogAliasTests
         Assert.Equal(exercises["Back Stretch"].Id, Assert.Single(draft.Rows[0].ExerciseInterpretations).Exercise.Id);
         Assert.Equal(exercises["Couch Stretch"].Id, Assert.Single(draft.Rows[1].ExerciseInterpretations).Exercise.Id);
         Assert.Equal(exercises["Kneeling Bent Arm Front Rack Opener"].Id, Assert.Single(draft.Rows[2].ExerciseInterpretations).Exercise.Id);
+        Assert.Equal(exercises["Back Squat"].Id, Assert.Single(draft.Rows[3].ExerciseInterpretations).Exercise.Id);
         Assert.Equal("Glute Ham Developer", Assert.Single(draft.Rows[0].ExerciseInterpretations)
             .SemanticItems.OfType<WorkoutEquipmentSemantic>().Single().Name);
         Assert.Equal("Plyometric Box", Assert.Single(draft.Rows[2].ExerciseInterpretations)
@@ -418,7 +419,7 @@ public sealed class CatalogAliasTests
         string[] exerciseNames =
         [
             "Back Stretch", "Couch Stretch", "Kneeling Bent Arm Front Rack Opener",
-            "Squat", "Bench Press", "Standing Bent Over Hamstring Stretch"
+            "Squat", "Back Squat", "Bench Press", "Standing Bent Over Hamstring Stretch"
         ];
         var exerciseFactory = new JsonExerciseSeedFactory(users, config, new ExerciseSeedRelationResolver());
         var exercises =

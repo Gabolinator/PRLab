@@ -203,27 +203,17 @@ public sealed partial record Exercise
             throw new ArgumentException("Sequence must be greater than zero.");
         }
 
-        var Step = steps
-            .FirstOrDefault(Step => Step.Id == exerciseStepsId);
-
-        if (Step is null)
+        var orderedSteps = steps.OrderBy(step => step.Sequence).ToList();
+        var step = orderedSteps.FirstOrDefault(step => step.Id == exerciseStepsId);
+        if (step is null)
         {
             return;
         }
 
-        steps.Remove(Step);
-
-        var targetIndex = Math.Min(
-            newSequence - 1,
-            steps.Count
-        );
-
-        steps.Insert(
-            targetIndex,
-            Step
-        );
-
-        ResequenceSteps();
+        orderedSteps.Remove(step);
+        var targetIndex = Math.Min(newSequence - 1, orderedSteps.Count);
+        orderedSteps.Insert(targetIndex, step);
+        ResequenceSteps(orderedSteps);
 
         MarkUpdated(changedBy);
     }
@@ -453,12 +443,10 @@ public sealed partial record Exercise
         }
     }
 
-    private void ResequenceSteps()
-    {
-        var orderedSteps = steps
-            .OrderBy(Step => Step.Sequence)
-            .ToList();
+    private void ResequenceSteps() => ResequenceSteps(steps.OrderBy(step => step.Sequence).ToList());
 
+    private static void ResequenceSteps(IReadOnlyList<ExerciseSteps> orderedSteps)
+    {
         for (var index = 0; index < orderedSteps.Count; index++)
         {
             orderedSteps[index].ChangeSequence(index + 1);

@@ -525,10 +525,36 @@ public sealed class ExerciseTests
         );
 
         exercise.Steps.ElementAt(0).MovementId.Should().Be(thirdMovementId);
+        exercise.Steps.Select(step => step.MovementId).Should().Equal(thirdMovementId, firstMovementId, secondMovementId);
         exercise.Steps.ElementAt(0).Sequence.Should().Be(1);
 
         exercise.Steps.ElementAt(1).Sequence.Should().Be(2);
         exercise.Steps.ElementAt(2).Sequence.Should().Be(3);
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(10)]
+    public void MoveStep_ShouldUseLogicalSequence_WhenStepsWereInsertedOutOfPhysicalOrder(int newSequence)
+    {
+        var exercise = Exercise.NewBuiltIn("Exercise", Description.None());
+        var secondMovementId = MovementId.New();
+        var thirdMovementId = MovementId.New();
+        var firstMovementId = MovementId.New();
+        exercise.AddStep(secondMovementId, 10m, WorkTargetType.Repetitions);
+        exercise.AddStep(thirdMovementId, 15m, WorkTargetType.Repetitions);
+        exercise.AddStep(firstMovementId, 5m, WorkTargetType.Repetitions, atSequence: 1);
+        var firstStepId = exercise.Steps.First().Id;
+
+        exercise.MoveStep(firstStepId, newSequence);
+
+        var expected = newSequence == 2
+            ? new[] { secondMovementId, firstMovementId, thirdMovementId }
+            : new[] { secondMovementId, thirdMovementId, firstMovementId };
+        exercise.Steps.Select(step => step.MovementId).Should().Equal(expected);
+        exercise.Steps.Select(step => step.Sequence).Should().Equal(1, 2, 3);
+        exercise.Steps.Single(step => step.MovementId == firstMovementId).Id.Should().Be(firstStepId);
     }
 
     [Fact]

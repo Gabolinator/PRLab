@@ -176,6 +176,11 @@ public sealed class MuscleRepository(
 
         ValidateId(muscle.Id);
 
+        if (muscle.Audit.IsDeleted)
+        {
+            throw new ArgumentException("A deleted muscle cannot be created.", nameof(muscle));
+        }
+
         await db.Muscles.AddAsync(muscle, ct);
         await db.SaveChangesAsync(ct);
 

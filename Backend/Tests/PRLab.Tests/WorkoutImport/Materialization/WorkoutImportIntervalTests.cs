@@ -314,7 +314,7 @@ public sealed class WorkoutImportIntervalTests
         var issue = Assert.Throws<WorkoutImportMaterializationException>(
             () => factory.CreateSegmentFromDraft(WorkoutBlockId.New(), 1, segment));
         Assert.Equal(WorkoutImportMaterializationIssueCode.NotImplemented, issue.Code);
-        Assert.Equal($"Interval scope '{scope}' for segment 'Fixture' is not supported by the importer.", issue.Message);
+        Assert.Equal($"{scope} interval materialization for segment 'Fixture' is not implemented.", issue.Message);
     }
 
     [Theory]

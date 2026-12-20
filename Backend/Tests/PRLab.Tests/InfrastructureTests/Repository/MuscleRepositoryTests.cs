@@ -1,4 +1,5 @@
 ﻿using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
 using PRLab.Domain;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Anatomy;
@@ -55,6 +56,24 @@ public sealed class MuscleRepositoryTests
         );
 
         await act.Should().ThrowAsync<ArgumentNullException>();
+    }
+
+    [Fact]
+    public async Task CreateAsync_WhenMuscleIsDeleted_ShouldRejectWithoutPersisting()
+    {
+        await using var database = await RepositoryTestDatabase.CreateAsync();
+        var repo = new MuscleRepository(database.Db);
+        var muscle = Muscle.New(
+            "Biceps",
+            "Biceps brachii",
+            BodySection.UpperBody,
+            Description.New("Deleted before creation."));
+        muscle.Delete();
+
+        var act = () => repo.CreateAsync(muscle, CancellationToken.None);
+
+        await act.Should().ThrowAsync<ArgumentException>().WithParameterName("muscle");
+        (await database.Db.Muscles.IgnoreQueryFilters().AnyAsync(item => item.Id == muscle.Id)).Should().BeFalse();
     }
 
     [Fact]
@@ -126,8 +145,6 @@ public sealed class MuscleRepositoryTests
             Description.New("Deleted muscle.")
         );
         
-        deletedMuscle.Delete();
-
         await repo.CreateAsync(
             visibleMuscle,
             CancellationToken.None
@@ -137,6 +154,16 @@ public sealed class MuscleRepositoryTests
             deletedMuscle,
             CancellationToken.None
         );
+
+        database.Db.ChangeTracker.Clear();
+        var trackedMuscle = await repo.GetTrackedByIdAsync(deletedMuscle.Id, CancellationToken.None);
+        trackedMuscle.Should().NotBeNull();
+        trackedMuscle!.Delete();
+        await repo.UpdateAsync(trackedMuscle, CancellationToken.None);
+        database.Db.ChangeTracker.Clear();
+
+        (await database.Db.Muscles.IgnoreQueryFilters().SingleAsync(muscle => muscle.Id == deletedMuscle.Id))
+            .Audit.IsDeleted.Should().BeTrue();
 
         var muscles = await repo.ListAsync(CancellationToken.None);
 
@@ -158,12 +185,18 @@ public sealed class MuscleRepositoryTests
             Description.New("Elbow flexor.")
         );
 
-        muscle.Delete();
+        await repo.CreateAsync(muscle, CancellationToken.None);
+        (await repo.ExistsAsync(muscle.Id, CancellationToken.None)).Should().BeTrue();
 
-        await repo.CreateAsync(
-            muscle,
-            CancellationToken.None
-        );
+        database.Db.ChangeTracker.Clear();
+        var trackedMuscle = await repo.GetTrackedByIdAsync(muscle.Id, CancellationToken.None);
+        trackedMuscle.Should().NotBeNull();
+        trackedMuscle!.Delete();
+        await repo.UpdateAsync(trackedMuscle, CancellationToken.None);
+        database.Db.ChangeTracker.Clear();
+
+        (await database.Db.Muscles.IgnoreQueryFilters().SingleAsync(item => item.Id == muscle.Id))
+            .Audit.IsDeleted.Should().BeTrue();
 
         var exists = await repo.ExistsAsync(
             muscle.Id,
@@ -450,12 +483,26 @@ public sealed class MuscleRepositoryTests
             CancellationToken.None
         );
 
+        var antagonist = Muscle.New(
+            "Triceps",
+            "Triceps brachii",
+            BodySection.UpperBody,
+            Description.New("Existing antagonist."));
+        await repo.CreateAsync(antagonist, CancellationToken.None);
+        await repo.UpdateAntagonistsAsync(muscle.Id, [antagonist.Id], CancellationToken.None);
+
         var act = async () => await repo.UpdateAntagonistsAsync(
             muscle.Id,
             [MuscleId.New()],
             CancellationToken.None
         );
 
-        await act.Should().ThrowAsync<InvalidOperationException>();
+        await act.Should().ThrowAsync<KeyNotFoundException>()
+            .WithMessage("One or more antagonist muscles were not found.");
+
+        database.Db.ChangeTracker.Clear();
+        var persisted = await repo.GetByIdAsync(muscle.Id, CancellationToken.None);
+        persisted.Should().NotBeNull();
+        persisted!.Antagonists.Select(link => link.AntagonistMuscleId).Should().Equal(antagonist.Id);
     }
 }

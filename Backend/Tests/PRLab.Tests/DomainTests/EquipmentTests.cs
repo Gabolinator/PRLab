@@ -140,11 +140,26 @@ public sealed class EquipmentTests
 
         var previousUpdatedAt = equipment.Audit.UpdatedAt;
 
-        equipment.Rename("  barbell  ");
+        equipment.Rename("  Barbell  ");
 
         equipment.Name.Should().Be(FormatingUtilities.NormalizeName("Barbell"));
         equipment.NameKey.Should().Be(FormatingUtilities.NormalizeNameKey("Barbell"));
         equipment.Audit.UpdatedAt.Should().Be(previousUpdatedAt);
+    }
+
+    [Fact]
+    public void Rename_WhenOnlyCasingChanges_ShouldUpdateNameAndAudit_PreservingNameKey()
+    {
+        var equipment = Equipment.NewBuiltIn("Barbell", Description.None());
+        var originalNameKey = equipment.NameKey;
+        var originalAudit = equipment.Audit;
+
+        equipment.Rename("  barbell  ");
+
+        equipment.Name.Should().Be("barbell");
+        equipment.NameKey.Should().Be(originalNameKey);
+        equipment.Audit.UpdatedAt.Should().NotBe(originalAudit.UpdatedAt);
+        equipment.Audit.CreatedAt.Should().Be(originalAudit.CreatedAt);
     }
 
     [Fact]
