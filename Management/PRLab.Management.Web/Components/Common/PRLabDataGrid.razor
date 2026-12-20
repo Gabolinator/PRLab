@@ -17,6 +17,12 @@
                               DebounceInterval="SearchDebounceInterval" />
         }
         <MudSpacer />
+        @if (columnOptions.Length > 0)
+        {
+            <PRLabGridColumnSelector Options="columnOptions"
+                                     OnSelectionChanged="ChangeVisibleColumnsAsync"
+                                     OnRestoreDefaults="RestoreColumnDefaultsAsync" />
+        }
         @if (OnRefresh.HasDelegate)
         {
             <MudButton Variant="Variant.Outlined"
@@ -64,7 +70,8 @@
 
 @if (ShouldRenderGrid)
 {
-    <MudDataGrid T="T"
+    <PRLabObservedDataGrid T="T"
+                 OnRendered="ObserveColumnsAsync"
                  @ref="grid"
                  @key="IsServerMode"
                  Items="GridItems"
@@ -74,6 +81,9 @@
                  SelectedItems="gridSelectedItems"
                  SelectedItemsChanged="SelectionChangedAsync"
                  SelectOnRowClick="false"
+                 RowClick="RowClickHandler"
+                 RowStyleFunc="RowStyle"
+                 Hideable="true"
                  Comparer="SelectionComparer"
                  Loading="IsBusy"
                  LoadingProgressColor="Color.Primary"
@@ -97,52 +107,56 @@
                                                   OnRendered="ObserveClientFiltersAsync" />
                     </HeaderTemplate>
                     <CellTemplate Context="cell">
-                        <MudCheckBox T="bool" Value="@(selectedItems.Contains(cell.Item))"
-                                     ValueChanged="cell.Actions.SetSelectedItemAsync"
-                                     Disabled="IsBusy" Size="Size.Small" Color="Color.Primary"
-                                     aria-label="@ManagementLabels.Actions.SelectRow" />
+                        <PRLabGridInteractiveCell>
+                            <MudCheckBox T="bool" Value="@(selectedItems.Contains(cell.Item))"
+                                         ValueChanged="cell.Actions.SetSelectedItemAsync"
+                                         Disabled="IsBusy" Size="Size.Small" Color="Color.Primary"
+                                         aria-label="@ManagementLabels.Actions.SelectRow" />
+                        </PRLabGridInteractiveCell>
                     </CellTemplate>
                 </TemplateColumn>
             }
             @Columns
             @if (HasRowActions)
             {
-                <TemplateColumn T="T" Title="@ManagementLabels.Columns.Actions" Filterable="false" Sortable="false" Groupable="false">
+                <TemplateColumn T="T" Title="@ManagementLabels.Columns.Actions" Tag="@("actions-column")" Filterable="false" Sortable="false" Groupable="false" Hideable="false" ShowColumnOptions="false">
                     <CellTemplate Context="cell">
-                        <MudStack Row="true" Spacing="1">
-                            @if (OnView.HasDelegate)
-                            {
-                                <MudTooltip Text="@ManagementLabels.Actions.View">
-                                    <MudIconButton Icon="@Icons.Material.Filled.Visibility"
-                                                   Size="Size.Small"
-                                                   Disabled="IsBusy"
-                                                   aria-label="@ManagementLabels.Actions.View"
-                                                   OnClick="@(() => OnView.InvokeAsync(cell.Item))" />
-                                </MudTooltip>
-                            }
-                            @if (OnEdit.HasDelegate)
-                            {
-                                <MudTooltip Text="@ManagementLabels.Actions.Edit">
-                                    <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                                                   Size="Size.Small"
-                                                   Color="Color.Primary"
-                                                   Disabled="IsBusy"
-                                                   aria-label="@ManagementLabels.Actions.Edit"
-                                                   OnClick="@(() => OnEdit.InvokeAsync(cell.Item))" />
-                                </MudTooltip>
-                            }
-                            @if (OnDelete.HasDelegate)
-                            {
-                                <MudTooltip Text="@ManagementLabels.Actions.Delete">
-                                    <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                                                   Size="Size.Small"
-                                                   Color="Color.Error"
-                                                   Disabled="IsBusy"
-                                                   aria-label="@ManagementLabels.Actions.Delete"
-                                                   OnClick="@(() => OnDelete.InvokeAsync(cell.Item))" />
-                                </MudTooltip>
-                            }
-                        </MudStack>
+                        <PRLabGridInteractiveCell>
+                            <MudStack Row="true" Spacing="1">
+                                @if (OnView.HasDelegate)
+                                {
+                                    <MudTooltip Text="@ManagementLabels.Actions.View">
+                                        <MudIconButton Icon="@Icons.Material.Filled.Visibility"
+                                                       Size="Size.Small"
+                                                       Disabled="IsBusy"
+                                                       aria-label="@ManagementLabels.Actions.View"
+                                                       OnClick="@(() => OnView.InvokeAsync(cell.Item))" />
+                                    </MudTooltip>
+                                }
+                                @if (OnEdit.HasDelegate)
+                                {
+                                    <MudTooltip Text="@ManagementLabels.Actions.Edit">
+                                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                                       Size="Size.Small"
+                                                       Color="Color.Primary"
+                                                       Disabled="IsBusy"
+                                                       aria-label="@ManagementLabels.Actions.Edit"
+                                                       OnClick="@(() => OnEdit.InvokeAsync(cell.Item))" />
+                                    </MudTooltip>
+                                }
+                                @if (OnDelete.HasDelegate)
+                                {
+                                    <MudTooltip Text="@ManagementLabels.Actions.Delete">
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                                       Size="Size.Small"
+                                                       Color="Color.Error"
+                                                       Disabled="IsBusy"
+                                                       aria-label="@ManagementLabels.Actions.Delete"
+                                                       OnClick="@(() => OnDelete.InvokeAsync(cell.Item))" />
+                                    </MudTooltip>
+                                }
+                            </MudStack>
+                        </PRLabGridInteractiveCell>
                     </CellTemplate>
                 </TemplateColumn>
             }
@@ -156,5 +170,5 @@
                 @NoRecordsMessage
             }
         </NoRecordsContent>
-    </MudDataGrid>
+    </PRLabObservedDataGrid>
 }

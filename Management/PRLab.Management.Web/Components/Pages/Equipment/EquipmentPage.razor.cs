@@ -13,7 +13,7 @@ namespace PRLab.Management.Web.Components.Pages.Equipment;
 public partial class EquipmentPage
 {
     private readonly Dictionary<Guid, Guid> pendingVisibilityRequests = [];
-    private static readonly IReadOnlyList<GridSearchField<EquipmentGetDTO>> SearchFields =
+    private static readonly IReadOnlyList<GridSearchField<EquipmentGetDTO>> AllSearchFields =
     [
         new("name", equipment => [equipment.Name]),
         new("description", equipment => [equipment.Descriptor?.Content]),

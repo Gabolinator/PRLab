@@ -56,6 +56,13 @@ public sealed class MovementPageTests : BunitContext, IAsyncLifetime
         var dialogs = Render<MudDialogProvider>();
         var page = Render<MovementPage>();
         page.WaitForAssertion(() => page.Find("tbody").TextContent.Should().Contain(client.Movement.Name));
+        var navigation = Services.GetRequiredService<NavigationManager>();
+        await page.Find("tbody tr").ClickAsync();
+        navigation.Uri.Should().EndWith(ManagementRoutes.Movement.GetDetails(client.Movement.Id));
+        navigation.NavigateTo(ManagementRoutes.Movement.List);
+        await page.Find("button[aria-label='View']").ClickAsync();
+        navigation.Uri.Should().EndWith(ManagementRoutes.Movement.GetDetails(client.Movement.Id));
+        navigation.NavigateTo(ManagementRoutes.Movement.List);
         Button(page, "Export").HasAttribute("disabled").Should().BeTrue();
         await page.Find("thead input[type='checkbox']").ChangeAsync(new ChangeEventArgs { Value = true });
         var exporting = Button(page, "Export (1)").ClickAsync();
@@ -165,9 +172,9 @@ public sealed class MovementPageTests : BunitContext, IAsyncLifetime
         var categoryLink = Link(categories.Category.Name);
         var muscleLink = Link(muscles.Muscle.Name);
         var equipmentLink = Link(equipment.Equipment.Name);
-        categoryLink.Should().Be(ManagementRoutes.WithMovementOrigin(ManagementRoutes.MovementCategory.GetDetails(categories.Category.Id), client.Movement.Id));
-        muscleLink.Should().Be(ManagementRoutes.WithMovementOrigin(ManagementRoutes.Muscle.GetDetails(muscles.Muscle.Id), client.Movement.Id));
-        equipmentLink.Should().Be(ManagementRoutes.WithMovementOrigin(ManagementRoutes.Equipment.GetDetails(equipment.Equipment.Id), client.Movement.Id));
+        categoryLink.Should().Be(ManagementRoutes.Movement.WithOrigin(ManagementRoutes.MovementCategory.GetDetails(categories.Category.Id), client.Movement.Id));
+        muscleLink.Should().Be(ManagementRoutes.Movement.WithOrigin(ManagementRoutes.Muscle.GetDetails(muscles.Muscle.Id), client.Movement.Id));
+        equipmentLink.Should().Be(ManagementRoutes.Movement.WithOrigin(ManagementRoutes.Equipment.GetDetails(equipment.Equipment.Id), client.Movement.Id));
 
         navigation.NavigateTo(categoryLink);
         var category = Render<MovementCategoryDetails>(parameters => parameters.Add(item => item.Id, categories.Category.Id));

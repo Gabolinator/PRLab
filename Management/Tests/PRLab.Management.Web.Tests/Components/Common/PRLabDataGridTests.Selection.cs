@@ -21,7 +21,7 @@ public sealed partial class PRLabDataGridTests
         cut.FindComponents<PRLabGridSelectionHeader<GridRow>>().Should().BeEmpty();
         cut.FindAll("input[type='checkbox']").Should().BeEmpty();
         cut.FindAll("button").Should().NotContain(button => button.TextContent.Trim() == ManagementLabels.Actions.Export);
-        cut.FindAll(".mud-toolbar").Should().BeEmpty();
+        cut.Find(".mud-toolbar").TextContent.Trim().Should().Be("Columns");
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public sealed partial class PRLabDataGridTests
         cut.FindAll("th").Last().TextContent.Trim().Should().Be(ManagementLabels.Columns.Actions);
         cut.Find("tbody tr td:first-child input[type='checkbox']").Should().NotBeNull();
         cut.FindAll("button").Should().NotContain(button => button.TextContent.Trim() == ManagementLabels.Actions.Export);
-        cut.FindAll(".mud-toolbar").Should().BeEmpty();
+        cut.Find(".mud-toolbar").TextContent.Trim().Should().Be("Columns");
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public sealed partial class PRLabDataGridTests
 
         cut.Find(".mud-toolbar").QuerySelectorAll("button")
             .Select(button => button.TextContent.Trim()).Where(label => label.Length > 0)
-            .Should().Equal(ManagementLabels.Actions.Refresh, ManagementLabels.Actions.Export, ManagementLabels.Actions.Create);
+            .Should().Equal(ManagementLabels.Actions.Columns, ManagementLabels.Actions.Refresh, ManagementLabels.Actions.Export, ManagementLabels.Actions.Create);
         cut.Find(".mud-toolbar input").Should().NotBeNull();
         await cut.Find("button[aria-label='Edit']").ClickAsync();
         await cut.Find("button[aria-label='Delete']").ClickAsync();

@@ -53,7 +53,7 @@ public sealed class MusclePageTests : BunitContext, IAsyncLifetime
 
         cut.Find(".mud-toolbar").QuerySelectorAll("button")
             .Select(button => button.TextContent.Trim()).Where(label => label.Length > 0)
-            .Should().Equal(ManagementLabels.Actions.Refresh, ManagementLabels.Actions.Export, ManagementLabels.Actions.Create);
+            .Should().Equal(ManagementLabels.Actions.Columns, ManagementLabels.Actions.Refresh, ManagementLabels.Actions.Export, ManagementLabels.Actions.Create);
         Button(cut, ManagementLabels.Actions.Export).HasAttribute("disabled").Should().BeTrue();
 
         await cut.FindAll("tbody input[type='checkbox']")[0].ChangeAsync(new ChangeEventArgs { Value = true });
@@ -221,6 +221,9 @@ public sealed class MusclePageTests : BunitContext, IAsyncLifetime
         details.WaitForAssertion(() => details.Markup.Should().Contain("Biceps brachii").And.Contain("ElbowFlexion").And.Contain("Primary"));
         var list = Render<MusclePage>();
         list.WaitForAssertion(() => list.Find("tbody").TextContent.Should().Contain(client.Muscle.Name));
+        await list.Find("tbody tr").ClickAsync();
+        Services.GetRequiredService<NavigationManager>().Uri.Should().EndWith(ManagementRoutes.Muscle.GetDetails(client.Muscle.Id));
+        Services.GetRequiredService<NavigationManager>().NavigateTo(ManagementRoutes.Muscle.List);
         await list.Find("button[aria-label='View']").ClickAsync();
         Services.GetRequiredService<NavigationManager>().Uri.Should().EndWith(ManagementRoutes.Muscle.GetDetails(client.Muscle.Id));
         var deleting = list.Find("button[aria-label='Delete']").ClickAsync();

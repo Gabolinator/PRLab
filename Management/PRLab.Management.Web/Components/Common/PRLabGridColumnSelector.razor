@@ -1,0 +1,26 @@
+@using PRLab.Management.Web.Models.DataGrid
+
+<div class="position-relative">
+    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.ViewColumn"
+               OnClick="Toggle" aria-expanded="@isOpen">
+        @ManagementLabels.Actions.Columns
+    </MudButton>
+    <MudPopover Open="isOpen" AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft"
+                Paper="true" Class="pa-3 mt-1">
+        <MudStack Spacing="2" Style="max-width: 360px;">
+            <MudChipSet T="string" SelectionMode="SelectionMode.MultiSelection"
+                        SelectedValues="SelectedKeys" SelectedValuesChanged="SelectionChangedAsync"
+                        CheckMark="true" SelectedColor="Color.Primary">
+                @foreach (var column in Options)
+                {
+                    <MudChip T="string" @key="column.Key" Value="@column.Key" Text="@column.Title" Variant="Variant.Outlined" />
+                }
+            </MudChipSet>
+            <MudStack Row="true" Justify="Justify.FlexEnd">
+                <MudButton OnClick="RestoreAsync">@ManagementLabels.Actions.RestoreDefaults</MudButton>
+                <MudButton OnClick="Close">@ManagementLabels.Actions.Close</MudButton>
+            </MudStack>
+        </MudStack>
+    </MudPopover>
+    <MudOverlay Visible="isOpen" AutoClose="true" OnClosed="Close" DarkBackground="false" />
+</div>

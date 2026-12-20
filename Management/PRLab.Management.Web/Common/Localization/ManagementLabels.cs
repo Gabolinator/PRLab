@@ -57,6 +57,8 @@ public static class ManagementLabels
         public const string View = "View";
         public const string Refresh = "Refresh";
         public const string Export = "Export";
+        public const string Columns = "Columns";
+        public const string RestoreDefaults = "Restore defaults";
         public const string SelectAllMatchingRows = "Select all matching rows";
         public const string SelectCurrentPage = "Select current page";
         public const string SelectRow = "Select row";

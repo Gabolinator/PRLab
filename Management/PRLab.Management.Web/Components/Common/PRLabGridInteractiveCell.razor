@@ -1,0 +1,8 @@
+<div @onclick:stopPropagation="true">
+    @ChildContent
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public RenderFragment ChildContent { get; set; } = default!;
+}

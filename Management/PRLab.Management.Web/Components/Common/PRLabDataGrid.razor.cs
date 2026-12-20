@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
+using MudBlazor.Extensions;
 using PRLab.Common.Formatting;
 using PRLab.Management.Web.Common.Localization;
 using PRLab.Management.Web.Models.DataGrid;
@@ -23,6 +24,10 @@ public partial class PRLabDataGrid<T>
     private T[] previousClientItems = [];
     private (Guid Id, string? Column, string? Operator, object? Value)[] filterCriteria = [];
     private bool isExporting;
+    private MudDataGrid<T>? observedGrid;
+    private readonly Dictionary<Column<T>, bool> defaultHiddenStates = [];
+    private GridColumnOption[] columnOptions = [];
+    private GridSearchField<T>[] activeSearchFields = [];
 
     [Inject]
     private ILogger<PRLabDataGrid<T>> Logger { get; set; } = default!;
@@ -79,6 +84,9 @@ public partial class PRLabDataGrid<T>
     public EventCallback<T> OnView { get; set; }
 
     [Parameter]
+    public EventCallback<T> OnRowClick { get; set; }
+
+    [Parameter]
     public EventCallback OnRefresh { get; set; }
 
     [Parameter]
@@ -103,7 +111,7 @@ public partial class PRLabDataGrid<T>
     private bool ShouldRenderGrid => IsServerMode || HasLoaded;
     private IEnumerable<T>? GridItems => IsServerMode ? null : Items ?? [];
     private bool HasSearchFields => SearchFields.Count > 0;
-    private bool HasToolbarActions => OnRefresh.HasDelegate || HasExport || OnCreate.HasDelegate;
+    private bool HasToolbarActions => OnRefresh.HasDelegate || HasExport || OnCreate.HasDelegate || columnOptions.Length > 0;
     private bool HasRowActions => OnView.HasDelegate || OnEdit.HasDelegate || OnDelete.HasDelegate;
     private bool HasSelection => selectedItems.Count > 0;
     private bool HasExport => Selectable && OnExport.HasDelegate;
@@ -116,6 +124,12 @@ public partial class PRLabDataGrid<T>
     private Func<T, bool>? QuickFilter => !IsServerMode && HasSearchFields && normalizedSearchText is { } text
         ? item => MatchesSearch(item, text)
         : null;
+
+    private EventCallback<DataGridRowClickEventArgs<T>> RowClickHandler => OnRowClick.HasDelegate
+        ? EventCallback.Factory.Create<DataGridRowClickEventArgs<T>>(this, RowClickedAsync)
+        : default;
+
+    private string RowStyle(T item, int index) => OnRowClick.HasDelegate && !IsBusy ? "cursor: pointer;" : string.Empty;
 
     private string NoRecordsMessage
     {
@@ -144,6 +158,11 @@ public partial class PRLabDataGrid<T>
         }
 
         ValidateSearchFields();
+        if (!ShouldRenderGrid)
+        {
+            columnOptions = [];
+        }
+
         if (!HasSearchFields)
         {
             searchText = null;
@@ -176,6 +195,8 @@ public partial class PRLabDataGrid<T>
         }
     }
 
+    protected override Task OnAfterRenderAsync(bool firstRender) => ObserveColumnsAsync();
+
     private void ValidateSearchFields()
     {
         if (SearchFields.Any(field => string.IsNullOrWhiteSpace(field.Key)))
@@ -201,7 +222,7 @@ public partial class PRLabDataGrid<T>
             return false;
         }
 
-        return SearchFields.Any(field => field.ValuesSelector!(item)?.Any(value =>
+        return activeSearchFields.Any(field => field.ValuesSelector!(item)?.Any(value =>
             value?.Contains(text, StringComparison.OrdinalIgnoreCase) == true) == true);
     }
 
@@ -215,6 +236,11 @@ public partial class PRLabDataGrid<T>
         }
 
         normalizedSearchText = normalized;
+        await ApplySearchChangeAsync(normalized);
+    }
+
+    private async Task ApplySearchChangeAsync(string? normalized)
+    {
         await ClearSelectionAsync();
         if (normalizedSearchText != normalized || grid is null || !ShouldRenderGrid)
         {
@@ -230,6 +256,96 @@ public partial class PRLabDataGrid<T>
             await grid.ReloadServerData();
         }
     }
+
+    private async Task RowClickedAsync(DataGridRowClickEventArgs<T> args)
+    {
+        if (!IsBusy && OnRowClick.HasDelegate)
+        {
+            await OnRowClick.InvokeAsync(args.Item);
+        }
+    }
+
+    private static string ColumnKey(Column<T> column) =>
+        column.Tag is string tag && !string.IsNullOrWhiteSpace(tag) ? tag : column.PropertyName;
+
+    private static bool IsColumnHidden(Column<T> column) => column.GetState<bool>(nameof(Column<T>.Hidden));
+
+    private IEnumerable<Column<T>> HideableColumns() =>
+        grid?.RenderedColumns.Where(column => column.Hideable ?? grid.Hideable) ?? [];
+
+    private GridSearchField<T>[] GetActiveSearchFields()
+    {
+        var visibleKeys = grid?.RenderedColumns.Where(column => !IsColumnHidden(column))
+            .Select(column => column.Tag).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase) ?? [];
+        return SearchFields.Where(field => visibleKeys.Contains(field.Key)).ToArray();
+    }
+
+    private async Task ObserveColumnsAsync()
+    {
+        if (grid is null || !ShouldRenderGrid || grid.RenderedColumns.Count == 0)
+        {
+            return;
+        }
+
+        var newGrid = !ReferenceEquals(observedGrid, grid);
+        if (newGrid)
+        {
+            observedGrid = grid;
+            defaultHiddenStates.Clear();
+        }
+
+        var columns = HideableColumns().ToArray();
+        foreach (var column in columns)
+        {
+            defaultHiddenStates.TryAdd(column, column.Hidden);
+        }
+
+        var options = columns.Select(column => new GridColumnOption(
+            ColumnKey(column), column.Title ?? column.PropertyName, !IsColumnHidden(column))).ToArray();
+        var fields = GetActiveSearchFields();
+        var optionsChanged = !columnOptions.SequenceEqual(options);
+        var fieldsChanged = !activeSearchFields.SequenceEqual(fields);
+        if (!optionsChanged && !fieldsChanged)
+        {
+            return;
+        }
+
+        columnOptions = options;
+        activeSearchFields = fields;
+        if (!newGrid && fieldsChanged && normalizedSearchText is { } text)
+        {
+            await ApplySearchChangeAsync(text);
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task ChangeVisibleColumnsAsync(IReadOnlyCollection<string> keys)
+    {
+        var visible = keys.ToHashSet(StringComparer.Ordinal);
+        foreach (var column in HideableColumns().ToArray())
+        {
+            await SetColumnHiddenAsync(column, !visible.Contains(ColumnKey(column)));
+        }
+
+        await ObserveColumnsAsync();
+    }
+
+    private async Task RestoreColumnDefaultsAsync()
+    {
+        foreach (var column in HideableColumns().ToArray())
+        {
+            if (defaultHiddenStates.TryGetValue(column, out var hidden))
+            {
+                await SetColumnHiddenAsync(column, hidden);
+            }
+        }
+
+        await ObserveColumnsAsync();
+    }
+
+    private static Task SetColumnHiddenAsync(Column<T> column, bool hidden) =>
+        IsColumnHidden(column) == hidden ? Task.CompletedTask : hidden ? column.HideAsync() : column.ShowAsync();
 
     private async Task RefreshAsync()
     {
@@ -251,7 +367,8 @@ public partial class PRLabDataGrid<T>
         var requestId = Guid.NewGuid();
         var ct = requestCancellation.Token;
         var loadData = LoadData!;
-        var query = new GridQuery<T>(state, normalizedSearchText, SearchFields.Select(field => field.Key).ToArray());
+        activeSearchFields = GetActiveSearchFields();
+        var query = new GridQuery<T>(state, normalizedSearchText, activeSearchFields.Select(field => field.Key).ToArray());
         serverLoadingState = Loading(requestId, serverLoadingState.IsLoaded);
 
         try
@@ -260,7 +377,9 @@ public partial class PRLabDataGrid<T>
             await ObserveFilterChangesAsync(state.FilterDefinitions);
             await InvokeAsync(StateHasChanged);
             ct.ThrowIfCancellationRequested();
-            var result = await loadData(query, ct);
+            var result = query.SearchText is not null && query.SearchFields.Count == 0
+                ? new GridData<T> { Items = [], TotalItems = 0 }
+                : await loadData(query, ct);
             if (serverLoadingState.IsActiveRequest(requestId) && !ct.IsCancellationRequested)
             {
                 serverData = result;

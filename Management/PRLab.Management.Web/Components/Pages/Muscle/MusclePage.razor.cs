@@ -12,9 +12,10 @@ namespace PRLab.Management.Web.Components.Pages.Muscle;
 
 public partial class MusclePage
 {
-    private static readonly IReadOnlyList<GridSearchField<MuscleGetDTO>> SearchFields =
+    private static readonly IReadOnlyList<GridSearchField<MuscleGetDTO>> AllSearchFields =
     [
-        new("name", muscle => [muscle.Name, muscle.LatinName]),
+        new("name", muscle => [muscle.Name]),
+        new("latinName", muscle => [muscle.LatinName]),
         new("description", muscle => [muscle.Description?.Content]),
         new("bodySection", muscle => [muscle.BodySection.ToString()]),
         new("functions", muscle => muscle.Functions.Select(assignment => $"{assignment.Function} {assignment.Role}")),

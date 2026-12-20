@@ -54,10 +54,17 @@ public sealed class MovementCategoryPageTests : BunitContext, IAsyncLifetime
         var dialogs = Render<MudDialogProvider>();
         var cut = Render<MovementCategoryPage>();
         cut.WaitForAssertion(() => cut.FindAll("tbody input[type='checkbox']").Should().HaveCount(2));
+        await cut.Find("tbody tr").ClickAsync();
+        var navigation = Services.GetRequiredService<NavigationManager>();
+        var detailsRoute = navigation.Uri;
+        detailsRoute.Should().Contain(ManagementRoutes.MovementCategory.List + "/");
+        navigation.NavigateTo(ManagementRoutes.MovementCategory.List);
+        await cut.Find("button[aria-label='View']").ClickAsync();
+        navigation.Uri.Should().Be(detailsRoute);
 
         cut.Find(".mud-toolbar").QuerySelectorAll("button")
             .Select(button => button.TextContent.Trim()).Where(label => label.Length > 0)
-            .Should().Equal(ManagementLabels.Actions.Refresh, ManagementLabels.Actions.Export, ManagementLabels.Actions.Create);
+            .Should().Equal(ManagementLabels.Actions.Columns, ManagementLabels.Actions.Refresh, ManagementLabels.Actions.Export, ManagementLabels.Actions.Create);
         cut.FindAll("button").Single(button => button.TextContent.Trim() == "Export")
             .HasAttribute("disabled").Should().BeTrue();
 

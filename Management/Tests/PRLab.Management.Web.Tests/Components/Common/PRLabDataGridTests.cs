@@ -11,11 +11,13 @@ namespace PRLab.Management.Web.Tests.Components.Common;
 
 public sealed partial class PRLabDataGridTests : BunitContext, IAsyncLifetime
 {
+    private readonly IRenderedComponent<MudPopoverProvider> popovers;
+
     public PRLabDataGridTests()
     {
         Services.AddMudServices();
         JSInterop.Mode = JSRuntimeMode.Loose;
-        Render<MudPopoverProvider>();
+        popovers = Render<MudPopoverProvider>();
     }
 
     Task IAsyncLifetime.InitializeAsync() => Task.CompletedTask;
@@ -208,13 +210,13 @@ public sealed partial class PRLabDataGridTests : BunitContext, IAsyncLifetime
     }
 
     [Fact]
-    public void Render_WhenNoCallbacksAreAssigned_ShouldHideActionsColumnAndToolbar()
+    public void Render_WhenNoCallbacksAreAssigned_ShouldHideActionsColumnAndShowOnlyColumnSelector()
     {
         var cut = RenderGrid([new("Barbell")], parameters => parameters.Add(component => component.ShowPager, false));
 
         cut.FindAll("th").Should().NotContain(header => header.TextContent.Contains("Actions"));
         cut.FindAll("button[aria-label='View'], button[aria-label='Edit'], button[aria-label='Delete']").Should().BeEmpty();
-        cut.FindAll(".mud-toolbar").Should().BeEmpty();
+        cut.Find(".mud-toolbar").TextContent.Trim().Should().Be("Columns");
     }
 
     [Fact]
@@ -234,12 +236,36 @@ public sealed partial class PRLabDataGridTests : BunitContext, IAsyncLifetime
         builder.OpenComponent<PropertyColumn<GridRow, string>>(0);
         builder.AddAttribute(1, "Property", (Expression<Func<GridRow, string>>)(item => item.Name));
         builder.AddAttribute(2, "Title", "Name");
+        builder.AddAttribute(3, "Tag", "name");
+        builder.AddAttribute(4, "Hideable", false);
         builder.CloseComponent();
 
-        builder.OpenComponent<TemplateColumn<GridRow>>(3);
-        builder.AddAttribute(4, "Title", "Custom");
-        builder.AddAttribute(5, "CellTemplate", (RenderFragment<CellContext<GridRow>>)(cell => content =>
+        builder.OpenComponent<TemplateColumn<GridRow>>(5);
+        builder.AddAttribute(6, "Title", "Custom");
+        builder.AddAttribute(7, "Tag", "custom");
+        builder.AddAttribute(8, "CellTemplate", (RenderFragment<CellContext<GridRow>>)(cell => content =>
             content.AddContent(0, $"Item: {cell.Item.Name}")));
+        builder.CloseComponent();
+
+        builder.OpenComponent<TemplateColumn<GridRow>>(9);
+        builder.AddAttribute(10, "Title", "Description");
+        builder.AddAttribute(11, "Tag", "description");
+        builder.CloseComponent();
+
+        builder.OpenComponent<TemplateColumn<GridRow>>(12);
+        builder.AddAttribute(13, "Title", "Aliases");
+        builder.AddAttribute(14, "Tag", "aliases");
+        builder.CloseComponent();
+
+        builder.OpenComponent<TemplateColumn<GridRow>>(15);
+        builder.AddAttribute(16, "Title", "Id");
+        builder.AddAttribute(17, "Tag", "id");
+        builder.CloseComponent();
+
+        builder.OpenComponent<TemplateColumn<GridRow>>(18);
+        builder.AddAttribute(19, "Title", "Optional");
+        builder.AddAttribute(20, "Tag", "optional");
+        builder.AddAttribute(21, "Hidden", true);
         builder.CloseComponent();
     };
 

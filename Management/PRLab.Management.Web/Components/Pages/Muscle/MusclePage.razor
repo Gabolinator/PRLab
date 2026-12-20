@@ -16,7 +16,7 @@
                Items="state.Items"
                LoadingState="state.ListLoadingState"
                Selectable="true"
-               SearchFields="SearchFields"
+               SearchFields="AllSearchFields"
                SearchPlaceholder="@pageDefinition.SearchPlaceholder"
                EmptyMessage="@pageDefinition.EmptyMessage"
                NoMatchingResultsMessage="@pageDefinition.NoMatchingResultsMessage"
@@ -24,20 +24,21 @@
                OnRefresh="LoadMuscle"
                OnCreate="CreateMuscle"
                OnView="ViewMuscle"
+               OnRowClick="ViewMuscle"
                OnEdit="EditMuscle"
                OnExport="@(_ => DialogService.ShowNotImplementedDialogAsync(ManagementLabels.Actions.Export))"
                OnDelete="DeleteMuscleAsync">
     <Columns>
-        <PropertyColumn Property="muscle => muscle.Name" Title="@ManagementLabels.Columns.Name" />
-        <PropertyColumn Property="muscle => muscle.LatinName" Title="@ManagementLabels.Columns.LatinName" />
-        <PropertyColumn Property="muscle => muscle.BodySection" Title="@ManagementLabels.Columns.BodySection" />
-        <PropertyColumn Property="muscle => muscle.Description.Content" Title="@ManagementLabels.Columns.Description" />
-        <TemplateColumn Title="@ManagementLabels.Columns.Functions" Filterable="false" Sortable="false">
+        <PropertyColumn Property="muscle => muscle.Name" Title="@ManagementLabels.Columns.Name" Tag="@("name")" Hideable="false" />
+        <PropertyColumn Property="muscle => muscle.LatinName" Title="@ManagementLabels.Columns.LatinName" Tag="@("latinName")" />
+        <PropertyColumn Property="muscle => muscle.BodySection" Title="@ManagementLabels.Columns.BodySection" Tag="@("bodySection")" />
+        <PropertyColumn Property="muscle => muscle.Description.Content" Title="@ManagementLabels.Columns.Description" Tag="@("description")" />
+        <TemplateColumn Title="@ManagementLabels.Columns.Functions" Tag="@("functions")" Filterable="false" Sortable="false">
             <CellTemplate>@string.Join(", ", context.Item.Functions.Select(assignment => $"{assignment.Function} ({assignment.Role})"))</CellTemplate>
         </TemplateColumn>
-        <TemplateColumn Title="@ManagementLabels.Columns.Aliases" Filterable="false" Sortable="false">
+        <TemplateColumn Title="@ManagementLabels.Columns.Aliases" Tag="@("aliases")" Filterable="false" Sortable="false">
             <CellTemplate>@string.Join(", ", context.Item.Aliases ?? [])</CellTemplate>
         </TemplateColumn>
-        <PropertyColumn Property="muscle => muscle.Id" Title="@ManagementLabels.Columns.Id" />
+        <PropertyColumn Property="muscle => muscle.Id" Title="@ManagementLabels.Columns.Id" Tag="@("id")" Hidden="true" />
     </Columns>
 </PRLabDataGrid>

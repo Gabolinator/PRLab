@@ -17,7 +17,7 @@
                Items="state.Items"
                LoadingState="state.ListLoadingState"
                Selectable="true"
-               SearchFields="SearchFields"
+               SearchFields="AllSearchFields"
                SearchPlaceholder="@pageDefinition.SearchPlaceholder"
                EmptyMessage="@pageDefinition.EmptyMessage"
                NoMatchingResultsMessage="@pageDefinition.NoMatchingResultsMessage"
@@ -25,21 +25,24 @@
                OnRefresh="LoadMovementCategory"
                OnCreate="CreateMovementCategory"
                OnView="ViewMovementCategory"
+               OnRowClick="ViewMovementCategory"
                OnEdit="EditMovementCategory"
                OnExport="@(_ => DialogService.ShowNotImplementedDialogAsync(ManagementLabels.Actions.Export))"
                OnDelete="DeleteMovementCategoryAsync">
     <Columns>
-        <PropertyColumn Property="category => category.Name" Title="@ManagementLabels.Columns.Name" />
-        <PropertyColumn Property="category => category.BaseCategory" Title="@ManagementLabels.Columns.BaseCategory" />
-        <PropertyColumn Property="category => category.Visibility" Title="@ManagementLabels.Columns.Visibility">
+        <PropertyColumn Property="category => category.Name" Title="@ManagementLabels.Columns.Name" Tag="@("name")" Hideable="false" />
+        <PropertyColumn Property="category => category.BaseCategory" Title="@ManagementLabels.Columns.BaseCategory" Tag="@("baseCategory")" />
+        <PropertyColumn Property="category => category.Visibility" Title="@ManagementLabels.Columns.Visibility" Tag="@("visibility")">
             <CellTemplate>
-                <PRLabVisibilitySelector Value="context.Item.Visibility" Label="" Dense="true"
-                                         Disabled="@(state.DeletionOperations.GetValueOrDefault(context.Item.Id)?.IsLoading == true)"
-                                         LoadingState="state.VisibilityOperations.GetValueOrDefault(context.Item.Id)?.LoadingState"
-                                         ValueChanged="@(visibility => ChangeVisibility(context.Item, visibility))" />
+                <PRLabGridInteractiveCell>
+                    <PRLabVisibilitySelector Value="context.Item.Visibility" Label="" Dense="true"
+                                             Disabled="@(state.DeletionOperations.GetValueOrDefault(context.Item.Id)?.IsLoading == true)"
+                                             LoadingState="state.VisibilityOperations.GetValueOrDefault(context.Item.Id)?.LoadingState"
+                                             ValueChanged="@(visibility => ChangeVisibility(context.Item, visibility))" />
+                </PRLabGridInteractiveCell>
             </CellTemplate>
         </PropertyColumn>
-        <PropertyColumn Property="category => category.Description.Content" Title="@ManagementLabels.Columns.Description" />
-        <PropertyColumn Property="category => category.Id" Title="@ManagementLabels.Columns.Id" />
+        <PropertyColumn Property="category => category.Description.Content" Title="@ManagementLabels.Columns.Description" Tag="@("description")" />
+        <PropertyColumn Property="category => category.Id" Title="@ManagementLabels.Columns.Id" Tag="@("id")" Hidden="true" />
     </Columns>
 </PRLabDataGrid>

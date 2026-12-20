@@ -13,7 +13,7 @@ namespace PRLab.Management.Web.Components.Pages.MovementCategory;
 public partial class MovementCategoryPage
 {
     private readonly Dictionary<Guid, Guid> pendingVisibilityRequests = [];
-    private static readonly IReadOnlyList<GridSearchField<MovementCategoryGetDTO>> SearchFields =
+    private static readonly IReadOnlyList<GridSearchField<MovementCategoryGetDTO>> AllSearchFields =
     [
         new("name", category => [category.Name]),
         new("description", category => [category.Description?.Content]),

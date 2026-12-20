@@ -72,8 +72,8 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
             ManagementLabels.Columns.Visibility,
             ManagementLabels.Columns.Description,
             ManagementLabels.Columns.Aliases,
-            ManagementLabels.Columns.Id,
             ManagementLabels.Columns.Actions);
+        cut.FindAll("th").Select(header => header.TextContent.Trim()).Should().NotContain(ManagementLabels.Columns.Id);
         cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Create)
             .HasAttribute("disabled").Should().BeFalse();
         cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Refresh)
@@ -140,6 +140,13 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         await cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Create).ClickAsync();
         new Uri(navigation.Uri).AbsolutePath.Should().Be(ManagementRoutes.Equipment.Create);
 
+        navigation.NavigateTo(ManagementRoutes.Equipment.List);
+        await cut.FindComponent<MudSelect<VisibilityScope?>>().Find(".mud-input-control").MouseDownAsync();
+        new Uri(navigation.Uri).AbsolutePath.Should().Be(ManagementRoutes.Equipment.List);
+
+        await cut.Find("tbody tr").ClickAsync();
+        new Uri(navigation.Uri).AbsolutePath.Should().Be(ManagementRoutes.Equipment.GetDetails(equipment.Id));
+        navigation.NavigateTo(ManagementRoutes.Equipment.List);
         await cut.Find("button[aria-label='View']").ClickAsync();
         new Uri(navigation.Uri).AbsolutePath.Should().Be(ManagementRoutes.Equipment.GetDetails(equipment.Id));
 

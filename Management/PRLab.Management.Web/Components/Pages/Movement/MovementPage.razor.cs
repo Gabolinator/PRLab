@@ -13,15 +13,13 @@ namespace PRLab.Management.Web.Components.Pages.Movement;
 public partial class MovementPage
 {
     private readonly Dictionary<Guid, Guid> pendingVisibilityRequests = [];
-    private static readonly IReadOnlyList<GridSearchField<MovementGetDTO>> SearchFields =
+    private static readonly IReadOnlyList<GridSearchField<MovementGetDTO>> AllSearchFields =
     [
         new("name", movement => [movement.Name]),
         new("description", movement => [movement.Description?.Content]),
         new("aliases", movement => movement.Aliases ?? []),
         new("category", movement => [movement.Category?.Name]),
-        new("patterns", movement => (movement.Patterns ?? []).Select(pattern => pattern.ToString())),
-        new("muscles", movement => (movement.PrimaryMuscles ?? []).Concat(movement.SecondaryMuscles ?? []).Concat(movement.StabilizerMuscles ?? []).Select(muscle => muscle.Name)),
-        new("equipment", movement => (movement.EquipmentRequirements ?? []).SelectMany(requirement => requirement.Options ?? []).Select(equipment => equipment.Name)),
+        new("primaryPattern", movement => [movement.PrimaryPattern?.ToString()]),
     ];
 
     protected override void OnInitialized()
