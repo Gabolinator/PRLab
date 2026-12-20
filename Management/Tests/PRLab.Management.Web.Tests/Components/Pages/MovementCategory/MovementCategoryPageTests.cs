@@ -7,6 +7,7 @@ using MudBlazor;
 using MudBlazor.Services;
 using PRLab.ApiClient.Management;
 using PRLab.Common.Logging;
+using PRLab.Management.Web.Common.Localization;
 using PRLab.Management.Web.Common.Navigation;
 using PRLab.Management.Web.Components.Forms.MovementCategory;
 using PRLab.Management.Web.Components.Pages.MovementCategory;
@@ -40,6 +41,45 @@ public sealed class MovementCategoryPageTests : BunitContext, IAsyncLifetime
     }
 
     Task IAsyncLifetime.DisposeAsync() => DisposeAsync().AsTask();
+
+    [Fact]
+    public async Task List_WhenRowsAreSelected_ShouldEnableExportAndShowNotImplementedDialog()
+    {
+        client.ExtraCategories.Add(new MovementCategoryGetDTO
+        {
+            Id = Guid.NewGuid(), Name = "Another category", BaseCategory = BaseMovementCategory.Resistance,
+            Visibility = VisibilityScope.Private, Description = new() { Content = "Another description" }
+        });
+        var dialogs = Render<MudDialogProvider>();
+        var cut = Render<MovementCategoryPage>();
+        cut.WaitForAssertion(() => cut.FindAll("tbody input[type='checkbox']").Should().HaveCount(2));
+
+        cut.Find(".mud-toolbar").QuerySelectorAll("button")
+            .Select(button => button.TextContent.Trim()).Where(label => label.Length > 0)
+            .Should().Equal(ManagementLabels.Actions.Refresh, ManagementLabels.Actions.Export, ManagementLabels.Actions.Create);
+        cut.FindAll("button").Single(button => button.TextContent.Trim() == "Export")
+            .HasAttribute("disabled").Should().BeTrue();
+
+        await cut.FindAll("tbody input[type='checkbox']")[0].ChangeAsync(new ChangeEventArgs { Value = true });
+        cut.FindAll("button").Single(button => button.TextContent.Trim() == "Export (1)")
+            .HasAttribute("disabled").Should().BeFalse();
+
+        await cut.Find("thead input[type='checkbox']").ChangeAsync(new ChangeEventArgs { Value = true });
+        var exporting = cut.FindAll("button").Single(button => button.TextContent.Trim() == "Export (2)").ClickAsync();
+        dialogs.WaitForAssertion(() =>
+        {
+            dialogs.Find(".mud-dialog-title").TextContent.Trim().Should().Be("Not implemented");
+            dialogs.Find(".mud-dialog-content").TextContent.Trim().Should().Be("The Export functionality is not implemented yet.");
+        });
+        await Button(dialogs, ManagementLabels.Actions.Close).ClickAsync();
+        await exporting.WaitAsync(TimeSpan.FromSeconds(5));
+
+        cut.FindAll("button").Single(button => button.TextContent.Trim() == "Export (2)")
+            .HasAttribute("disabled").Should().BeFalse();
+        await cut.Find("thead input[type='checkbox']").ChangeAsync(new ChangeEventArgs { Value = false });
+        cut.FindAll("button").Single(button => button.TextContent.Trim() == "Export")
+            .HasAttribute("disabled").Should().BeTrue();
+    }
 
     [Fact]
     public async Task Create_WhenValid_ShouldSubmitCategoryAndReturnToList()
@@ -176,9 +216,10 @@ public sealed class MovementCategoryPageTests : BunitContext, IAsyncLifetime
         public MovementCategoryPutDTO? Updated { get; private set; }
         public bool FailDelete { get; set; }
         public int DeleteCount { get; private set; }
+        public List<MovementCategoryGetDTO> ExtraCategories { get; } = [];
 
         public Task<ICollection<MovementCategoryGetDTO>> GetAllMovementCategoriesAsync(Language? language = null, BaseMovementCategory? baseCategory = null, CancellationToken cancellationToken = default) =>
-            Task.FromResult<ICollection<MovementCategoryGetDTO>>([Category]);
+            Task.FromResult<ICollection<MovementCategoryGetDTO>>([Category, ..ExtraCategories]);
 
         public Task<MovementCategoryGetDTO> GetMovementCategoryAsync(Guid id, Language? language = null, CancellationToken cancellationToken = default) => Task.FromResult(Category);
 

@@ -1,5 +1,6 @@
 @attribute [Route(ManagementRoutes.Muscle.List)]
 @using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Common.Dialogs
 @using PRLab.Management.Web.Components.Common
 @inherits MuscleActionPageBase
 
@@ -14,6 +15,7 @@
 <PRLabDataGrid T="MuscleGetDTO"
                Items="state.Items"
                LoadingState="state.ListLoadingState"
+               Selectable="true"
                SearchFields="SearchFields"
                SearchPlaceholder="@pageDefinition.SearchPlaceholder"
                EmptyMessage="@pageDefinition.EmptyMessage"
@@ -23,6 +25,7 @@
                OnCreate="CreateMuscle"
                OnView="ViewMuscle"
                OnEdit="EditMuscle"
+               OnExport="@(_ => DialogService.ShowNotImplementedDialogAsync(ManagementLabels.Actions.Export))"
                OnDelete="DeleteMuscleAsync">
     <Columns>
         <PropertyColumn Property="muscle => muscle.Name" Title="@ManagementLabels.Columns.Name" />

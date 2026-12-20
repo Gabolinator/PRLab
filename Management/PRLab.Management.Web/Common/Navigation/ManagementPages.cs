@@ -25,9 +25,9 @@ public static class ManagementPages
         Messages = new EntityMessages("equipment")
         {
             NotFound = "Equipment was not found.",
-            Deleted = ManagementLabels.Messages.EquipmentDeleted,
+            Deleted = "Equipment deleted.",
             SubmissionConflict = "An equipment with this name already exists.",
-            DeleteConflict = ManagementLabels.Messages.EquipmentDeleteConflict
+            DeleteConflict = "Equipment is referenced by other entities and cannot be deleted."
         },
         NoMatchingResultsMessage = "No equipment matches the filters.",
         LoadingFailedMessage = "Unable to load equipment from the Management API. Check that the backend is running and try refreshing."

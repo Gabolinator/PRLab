@@ -1,5 +1,6 @@
 @attribute [Route(ManagementRoutes.MovementCategory.List)]
 @using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Common.Dialogs
 @using PRLab.Management.Web.Components.Common
 @inherits MovementCategoryActionPageBase
 
@@ -15,6 +16,7 @@
 <PRLabDataGrid T="MovementCategoryGetDTO"
                Items="state.Items"
                LoadingState="state.ListLoadingState"
+               Selectable="true"
                SearchFields="SearchFields"
                SearchPlaceholder="@pageDefinition.SearchPlaceholder"
                EmptyMessage="@pageDefinition.EmptyMessage"
@@ -24,6 +26,7 @@
                OnCreate="CreateMovementCategory"
                OnView="ViewMovementCategory"
                OnEdit="EditMovementCategory"
+               OnExport="@(_ => DialogService.ShowNotImplementedDialogAsync(ManagementLabels.Actions.Export))"
                OnDelete="DeleteMovementCategoryAsync">
     <Columns>
         <PropertyColumn Property="category => category.Name" Title="@ManagementLabels.Columns.Name" />

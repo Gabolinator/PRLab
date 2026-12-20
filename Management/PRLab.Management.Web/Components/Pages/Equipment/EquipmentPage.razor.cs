@@ -82,9 +82,4 @@ public partial class EquipmentPage
     private void ViewEquipment(EquipmentGetDTO equipment) => Navigation.NavigateTo(ManagementRoutes.Equipment.GetDetails(equipment.Id));
 
     private void EditEquipment(EquipmentGetDTO equipment) => EditEntity(equipment.Id);
-
-    private Task ShowNotImplementedDialogAsync(string methodName) => DialogService.ShowMessageBox(
-        ManagementLabels.Messages.NotImplementedTitle,
-        string.Format(ManagementLabels.Messages.NotImplementedMessage, methodName),
-        yesText: ManagementLabels.Actions.Close);
 }

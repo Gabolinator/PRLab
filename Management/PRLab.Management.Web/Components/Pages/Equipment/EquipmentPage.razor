@@ -1,5 +1,6 @@
 @attribute [Route(ManagementRoutes.Equipment.List)]
 @using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Common.Dialogs
 @using PRLab.Management.Web.Components.Common
 @inherits EquipmentActionPageBase
 
@@ -26,7 +27,7 @@
                OnCreate="CreateEquipment"
                OnView="ViewEquipment"
                OnEdit="EditEquipment"
-               OnExport="@(_ => ShowNotImplementedDialogAsync(ManagementLabels.Actions.Export))"
+               OnExport="@(_ => DialogService.ShowNotImplementedDialogAsync(ManagementLabels.Actions.Export))"
                OnDelete="DeleteEquipmentAsync">
     <Columns>
         <PropertyColumn Property="equipment => equipment.Name" Title="@ManagementLabels.Columns.Name" />
