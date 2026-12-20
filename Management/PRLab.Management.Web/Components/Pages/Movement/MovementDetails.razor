@@ -15,7 +15,7 @@
             <MudText><strong>@ManagementLabels.Columns.Category</strong>
                 @if (movement.Category is { } category)
                 {
-                    <MudLink Href="@ManagementRoutes.WithMovementOrigin(ManagementRoutes.MovementCategory.GetDetails(category.Id), movement.Id)">@category.Name</MudLink>
+                    <MudLink Href="@ManagementRoutes.Movement.WithOrigin(ManagementRoutes.MovementCategory.GetDetails(category.Id), movement.Id)">@category.Name</MudLink>
                 }
                 else { @ManagementLabels.Columns.None }
             </MudText>
@@ -32,7 +32,7 @@
             <MudText><strong>@ManagementLabels.Columns.VariantOf</strong>
                 @if (movement.VariantOfMovement is { } parent)
                 {
-                    <MudLink Href="@ManagementRoutes.WithMovementOrigin(ManagementRoutes.Movement.GetDetails(parent.Id), movement.Id)">@parent.Name</MudLink>
+                    <MudLink Href="@ManagementRoutes.Movement.WithOrigin(ManagementRoutes.Movement.GetDetails(parent.Id), movement.Id)">@parent.Name</MudLink>
                 }
                 else { @ManagementLabels.Columns.None }
             </MudText>
@@ -40,7 +40,7 @@
                 <MudText><strong>@ManagementLabels.Columns.Variants</strong></MudText>
                 @foreach (var variant in movement.Variants ?? [])
                 {
-                    <MudLink Href="@ManagementRoutes.WithMovementOrigin(ManagementRoutes.Movement.GetDetails(variant.Id), movement.Id)">@variant.Name</MudLink>
+                    <MudLink Href="@ManagementRoutes.Movement.WithOrigin(ManagementRoutes.Movement.GetDetails(variant.Id), movement.Id)">@variant.Name</MudLink>
                 }
                 @if (movement.Variants is null or { Count: 0 }) { <MudText>@ManagementLabels.Columns.None</MudText> }
             </MudStack>
@@ -53,7 +53,7 @@
                     <MudText><strong>@label</strong></MudText>
                     @foreach (var muscle in muscles ?? [])
                     {
-                        <MudLink Href="@ManagementRoutes.WithMovementOrigin(ManagementRoutes.Muscle.GetDetails(muscle.Id), movement.Id)">@muscle.Name</MudLink>
+                        <MudLink Href="@ManagementRoutes.Movement.WithOrigin(ManagementRoutes.Muscle.GetDetails(muscle.Id), movement.Id)">@muscle.Name</MudLink>
                     }
                     @if (muscles is null or { Count: 0 }) { <MudText>@ManagementLabels.Columns.None</MudText> }
                 </MudStack>
@@ -66,7 +66,7 @@
                     <MudText><strong>@requirement.GroupKey (@requirement.Kind)</strong></MudText>
                     @foreach (var equipment in requirement.Options ?? [])
                     {
-                        <MudLink Href="@ManagementRoutes.WithMovementOrigin(ManagementRoutes.Equipment.GetDetails(equipment.Id), movement.Id)">@equipment.Name</MudLink>
+                        <MudLink Href="@ManagementRoutes.Movement.WithOrigin(ManagementRoutes.Equipment.GetDetails(equipment.Id), movement.Id)">@equipment.Name</MudLink>
                     }
                 </MudStack>
             }

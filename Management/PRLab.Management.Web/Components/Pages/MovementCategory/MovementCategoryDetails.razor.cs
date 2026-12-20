@@ -14,10 +14,10 @@ public partial class MovementCategoryDetails
     [Parameter]
     public Guid Id { get; set; }
 
-    [SupplyParameterFromQuery(Name = ManagementRoutes.OriginMovementQuery)]
+    [SupplyParameterFromQuery(Name = ManagementRoutes.Movement.OriginQuery)]
     public string? OriginMovement { get; set; }
 
-    private string BackHref => ManagementRoutes.GetDetailsBackRoute(OriginMovement, ManagementRoutes.MovementCategory.List);
+    private string BackHref => ManagementRoutes.Movement.GetDetailsBackRoute(OriginMovement, ManagementRoutes.MovementCategory.List);
 
     private MovementCategoryGetDTO? Category => State.Value.DetailsLoadingState.IsLoaded &&
         State.Value.DetailsLoadingState.RequestId == requestId && State.Value.Details?.Id == Id

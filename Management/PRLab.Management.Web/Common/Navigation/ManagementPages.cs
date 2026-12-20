@@ -84,18 +84,18 @@ public static class ManagementPages
         }
     };
     
-    public static readonly EntityPageDefinition Exercices = new(
-        name: "movement",
-        collectionName: "Movements",
-        searchSubject: "movements",
-        route: ManagementRoutes.Movement.List,
-        icon: Icons.Material.Filled.DirectionsRun)
+    public static readonly EntityPageDefinition Exercises = new(
+        name: "exercise",
+        collectionName: "Exercises",
+        searchSubject: "exercises",
+        route: ManagementRoutes.Exercise.List,
+        icon: Icons.Material.Filled.Rowing)
     {
-        Messages = new EntityMessages("movement")
+        Messages = new EntityMessages("exercise")
         {
-            NotFound = "Movement was not found.",
+            NotFound = "Exercise was not found.",
             SubmissionConflict = "A movement with this name already exists.",
-            Deleted = "Movement deleted."
+            Deleted = "Exercise deleted."
         }
     };
     
