@@ -10,12 +10,12 @@
     <MudPaper Class="pa-4" Outlined="true" Elevation="0">
         <MudStack Spacing="3">
             <MudText Typo="Typo.h5">@muscle.Name</MudText>
-            <MudText><strong>@ManagementLabels.Columns.LatinName</strong> @muscle.LatinName</MudText>
+            <PRLabDetailValue Label="@ManagementLabels.Columns.LatinName" Value="@muscle.LatinName" />
             <MudText><strong>@ManagementLabels.Columns.BodySection</strong> @muscle.BodySection</MudText>
-            <MudText><strong>@ManagementLabels.Columns.Description</strong> @muscle.Description?.Content</MudText>
-            <MudText><strong>@ManagementLabels.Columns.Aliases</strong> @string.Join(", ", muscle.Aliases ?? [])</MudText>
+            <PRLabDetailValue Label="@ManagementLabels.Columns.Description" Value="@muscle.Description?.Content" />
+            <PRLabDetailValue Label="@ManagementLabels.Columns.Aliases" Value="@string.Join(", ", muscle.Aliases ?? [])" />
             <MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.Functions</MudText>
-            @if (muscle.Functions.Count == 0)
+            @if (muscle.Functions is null or { Count: 0 })
             {
                 <MudText>@ManagementLabels.Columns.None</MudText>
             }
@@ -33,7 +33,7 @@
             }
             <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Spacing="1">
                 <MudText><strong>@ManagementLabels.Columns.Antagonists</strong></MudText>
-                @if (muscle.Antagonists.Count == 0)
+                @if (muscle.Antagonists is null or { Count: 0 })
                 {
                     <MudText>@ManagementLabels.Columns.None</MudText>
                 }

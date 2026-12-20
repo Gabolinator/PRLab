@@ -11,8 +11,8 @@
         <MudStack Spacing="3">
             <MudText Typo="Typo.h5">@equipment.Name</MudText>
             <MudText><strong>@ManagementLabels.Columns.Visibility</strong> @equipment.Visibility</MudText>
-            <MudText><strong>@ManagementLabels.Columns.Description</strong> @equipment.Descriptor?.Content</MudText>
-            <MudText><strong>@ManagementLabels.Columns.Aliases</strong> @string.Join(", ", equipment.Aliases ?? [])</MudText>
+            <PRLabDetailValue Label="@ManagementLabels.Columns.Description" Value="@equipment.Descriptor?.Content" />
+            <PRLabDetailValue Label="@ManagementLabels.Columns.Aliases" Value="@string.Join(", ", equipment.Aliases ?? [])" />
             <MudText><strong>@ManagementLabels.Columns.Id</strong> @equipment.Id</MudText>
             <PRLabDetailActions BackHref="@BackHref"
                                  OnEdit="@(() => EditEntity(equipment.Id))"

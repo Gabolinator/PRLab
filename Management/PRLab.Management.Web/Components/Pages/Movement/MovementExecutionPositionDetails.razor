@@ -1,0 +1,40 @@
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Components.Common
+
+<MudDivider />
+<MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.ExecutionPositions</MudText>
+<PRLabDetailValue Label="@ManagementLabels.Columns.SupportsPause" Value="@FormatSupport(Movement.SupportsPause)" />
+<PRLabDetailValue Label="@ManagementLabels.Columns.SupportsIsometricHold" Value="@FormatSupport(Movement.SupportsIsometricHold)" />
+
+@if (Movement.ExecutionPositions is null or { Count: 0 })
+{
+    <MudText>@ManagementLabels.Columns.None</MudText>
+}
+else
+{
+    <MudSimpleTable Dense="true">
+        <thead>
+            <tr>
+                <th>@ManagementLabels.Columns.Name</th>
+                <th>@ManagementLabels.Columns.PositionType</th>
+                <th>@ManagementLabels.Columns.SupportsPause</th>
+                <th>@ManagementLabels.Columns.SupportsIsometricHold</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var position in Movement.ExecutionPositions)
+            {
+                <tr>
+                    <td>@position.Name</td>
+                    <td>@position.PositionType</td>
+                    <td>@FormatSupport(position.SupportsPause)</td>
+                    <td>@FormatSupport(position.SupportsIsometricHold)</td>
+                </tr>
+            }
+        </tbody>
+    </MudSimpleTable>
+}
+
+<MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.DefaultExecutionPositions</MudText>
+<PRLabDetailValue Label="@ManagementLabels.Columns.Pause" Value="@GetDefaultPositionName(RepPositionExecutionIntent.Pause)" />
+<PRLabDetailValue Label="@ManagementLabels.Columns.IsometricHold" Value="@GetDefaultPositionName(RepPositionExecutionIntent.IsometricHold)" />

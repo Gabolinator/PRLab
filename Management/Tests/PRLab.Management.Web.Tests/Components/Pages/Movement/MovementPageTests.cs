@@ -8,6 +8,7 @@ using MudBlazor.Services;
 using PRLab.ApiClient.Management;
 using PRLab.Common.Logging;
 using PRLab.Management.Web.Common.Navigation;
+using PRLab.Management.Web.Components.Common;
 using PRLab.Management.Web.Components.Forms.Movement;
 using PRLab.Management.Web.Components.Pages.Equipment;
 using PRLab.Management.Web.Components.Pages.Movement;
@@ -104,10 +105,23 @@ public sealed class MovementPageTests : BunitContext, IAsyncLifetime
         create.WaitForAssertion(() => picker.Instance.Disabled.Should().BeFalse());
         var options = await picker.Instance.SearchFunc!("Strength", default)!;
         await form.InvokeAsync(() => picker.Instance.SelectOptionAsync(options.Single()));
+        await form.FindAll("button").Last(button => button.TextContent.Trim() == "Add").ClickAsync();
+        var positionFields = form.FindComponent<MovementPositionFields>();
+        await positionFields.Find("input[type='text']").InputAsync(new ChangeEventArgs { Value = "Top" });
+        var pauseCheckbox = positionFields.FindComponents<MudCheckBox<bool>>().Single(box => box.Instance.Label == "Supports pause");
+        await pauseCheckbox.Find("input").ChangeAsync(new ChangeEventArgs { Value = true });
+        var defaultPause = form.FindComponents<MudSelect<Guid?>>().Single(select => select.Instance.Label == "Default Pause position");
+        await form.InvokeAsync(() => defaultPause.Instance.ValueChanged.InvokeAsync(positionFields.Instance.Model.Key));
         await create.Find("form").SubmitAsync();
         create.WaitForAssertion(() => client.Created.Should().NotBeNull());
         client.Created!.MovementCategoryId.Should().Be(categories.Category.Id);
         client.Created.Name.Should().Be("New movement");
+        var createdPosition = client.Created.ExecutionPositions.Should().ContainSingle().Which;
+        createdPosition.Name.Should().Be("Top");
+        createdPosition.SupportsPause.Should().BeTrue();
+        var createdDefault = client.Created.DefaultExecutionPositions.Should().ContainSingle().Which;
+        createdDefault.Intent.Should().Be(RepPositionExecutionIntent.Pause);
+        createdDefault.PositionName.Should().Be("Top");
 
         var edit = Render<MovementEdit>(parameters => parameters.Add(page => page.Id, client.Movement.Id));
         edit.WaitForAssertion(() => edit.FindComponents<MovementForm>().Should().ContainSingle());
@@ -132,32 +146,125 @@ public sealed class MovementPageTests : BunitContext, IAsyncLifetime
     }
 
     [Fact]
-    public async Task Details_WhenManagingExecutionPositions_ShouldRefreshAndConfirmMutations()
+    public async Task Edit_WhenManagingExecutionPositions_ShouldRefreshAndConfirmMutations()
     {
         var dialogs = Render<MudDialogProvider>();
-        var page = Render<MovementDetails>(parameters => parameters.Add(item => item.Id, client.Movement.Id));
+        var page = Render<MovementEdit>(parameters => parameters.Add(item => item.Id, client.Movement.Id));
         page.WaitForAssertion(() => page.FindComponents<MovementExecutionPositions>().Should().ContainSingle());
+
         await Button(page, "Add execution position").ClickAsync();
         var fields = page.FindComponent<MovementPositionFields>();
         await fields.Find("input[type='text']").InputAsync(new ChangeEventArgs { Value = "Bottom" });
-        await Button(page, "Save").ClickAsync();
-        page.WaitForAssertion(() => page.Markup.Should().Contain("Bottom"));
+        var pause = fields.FindComponents<MudCheckBox<bool>>().Single(box => box.Instance.Label == "Supports pause");
+        await pause.Find("input").ChangeAsync(new ChangeEventArgs { Value = true });
+        await Button(page.FindComponent<MovementExecutionPositions>(), "Save").ClickAsync();
+        page.WaitForAssertion(() => page.Find("button[aria-label='Edit Bottom']").Should().NotBeNull());
         client.PositionWrites.Should().Be(1);
+
         await page.Find("button[aria-label='Edit Bottom']").ClickAsync();
         fields = page.FindComponent<MovementPositionFields>();
         await fields.Find("input[type='text']").InputAsync(new ChangeEventArgs { Value = "Bottom position" });
-        var saving = Button(page, "Save").ClickAsync();
+        var saving = Button(page.FindComponent<MovementExecutionPositions>(), "Save").ClickAsync();
         dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain("Confirm update"));
         await Button(dialogs, "Cancel").ClickAsync();
         await saving;
         client.PositionWrites.Should().Be(1);
         fields.Instance.Model.Name.Should().Be("Bottom position");
-        saving = Button(page, "Save").ClickAsync();
+
+        saving = Button(page.FindComponent<MovementExecutionPositions>(), "Save").ClickAsync();
         dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain("Confirm update"));
         await Button(dialogs, "Save changes").ClickAsync();
         await saving;
         page.WaitForAssertion(() => page.Find("button[aria-label='Edit Bottom position']").Should().NotBeNull());
         client.PositionWrites.Should().Be(2);
+
+        var positionId = client.Movement.ExecutionPositions.Single().Id;
+        var changingDefault = ChangeDefaultPositionAsync(page, positionId);
+        dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain("Confirm update"));
+        client.PositionWrites.Should().Be(2);
+        await Button(dialogs, "Save changes").ClickAsync();
+        await changingDefault;
+        page.WaitForAssertion(() => DefaultPositionSelector(page).Instance.Value.Should().Be(positionId));
+        client.Movement.DefaultExecutionPositions.Should().ContainSingle().Which.PositionId.Should().Be(positionId);
+        client.PositionWrites.Should().Be(3);
+
+        changingDefault = ChangeDefaultPositionAsync(page, null);
+        dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain("Confirm update"));
+        await Button(dialogs, "Save changes").ClickAsync();
+        await changingDefault;
+        page.WaitForAssertion(() => DefaultPositionSelector(page).Instance.Value.Should().BeNull());
+        client.Movement.DefaultExecutionPositions.Should().BeEmpty();
+        client.PositionWrites.Should().Be(4);
+
+        var deleting = page.Find("button[aria-label='Delete Bottom position']").ClickAsync();
+        dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain("Confirm deletion"));
+        await Button(dialogs, "Delete").ClickAsync();
+        await deleting;
+        page.WaitForAssertion(() => page.FindAll("button[aria-label='Edit Bottom position']").Should().BeEmpty());
+        client.Movement.ExecutionPositions.Should().BeEmpty();
+        client.PositionWrites.Should().Be(5);
+    }
+
+    [Fact]
+    public async Task Details_WhenPositionsExist_ShouldDisplayReadOnlyInformationAndNavigateToEdit()
+    {
+        var position = new MovementExecutionPositionGetDTO
+        {
+            Id = Guid.NewGuid(), Name = "Bottom", PositionType = MovementPositionType.Intermediate,
+            SupportsPause = true, SupportsIsometricHold = false
+        };
+        client.Movement.ExecutionPositions = [position];
+        client.Movement.DefaultExecutionPositions = [new() { Intent = RepPositionExecutionIntent.Pause, PositionId = position.Id }];
+        client.Movement.SupportsPause = true;
+        var navigation = Services.GetRequiredService<NavigationManager>();
+        navigation.NavigateTo(ManagementRoutes.Movement.GetDetails(client.Movement.Id));
+        var page = Render<MovementDetails>(parameters => parameters.Add(item => item.Id, client.Movement.Id));
+
+        page.WaitForAssertion(() => page.FindComponents<MovementExecutionPositionDetails>().Should().ContainSingle());
+        AssertReadOnlyDetails(page);
+        var positions = page.FindComponent<MovementExecutionPositionDetails>();
+        positions.FindAll("th").Select(cell => cell.TextContent.Trim())
+            .Should().Equal("Name", "Position type", "Supports pause", "Supports isometric hold");
+        positions.FindAll("tbody td").Select(cell => cell.TextContent.Trim())
+            .Should().Equal("Bottom", "Intermediate", "Yes", "No");
+        DetailValue(positions, "Supports pause").Should().Contain("Yes");
+        DetailValue(positions, "Supports isometric hold").Should().Contain("No");
+        DetailValue(positions, "Pause").Should().Contain("Bottom");
+        DetailValue(positions, "Isometric hold").Should().Contain("None");
+        page.FindComponents<MovementExecutionPositions>().Should().BeEmpty();
+        page.FindComponents<MovementPositionFields>().Should().BeEmpty();
+        client.PositionWrites.Should().Be(0);
+
+        BackLink(page).Should().Be(ManagementRoutes.Movement.List);
+        await Button(page, "Edit").ClickAsync();
+        navigation.Uri.Should().EndWith(ManagementRoutes.Movement.GetEdit(client.Movement.Id));
+        client.PositionWrites.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Details_WhenDeleting_ShouldRequireConfirmationAndReturnToListOnlyOnSuccess()
+    {
+        var dialogs = Render<MudDialogProvider>();
+        var navigation = Services.GetRequiredService<NavigationManager>();
+        var detailsRoute = ManagementRoutes.Movement.GetDetails(client.Movement.Id);
+        navigation.NavigateTo(detailsRoute);
+        var page = Render<MovementDetails>(parameters => parameters.Add(item => item.Id, client.Movement.Id));
+        page.WaitForAssertion(() => page.FindComponents<MovementExecutionPositionDetails>().Should().ContainSingle());
+
+        var deleting = Button(page, "Delete").ClickAsync();
+        dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain("Confirm deletion").And.Contain(client.Movement.Name));
+        await Button(dialogs, "Cancel").ClickAsync();
+        await deleting;
+        client.DeleteCount.Should().Be(0);
+        navigation.Uri.Should().EndWith(detailsRoute);
+        AssertReadOnlyDetails(page);
+
+        deleting = Button(page, "Delete").ClickAsync();
+        dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain("Confirm deletion"));
+        await Button(dialogs, "Delete").ClickAsync();
+        await deleting;
+        page.WaitForAssertion(() => navigation.Uri.Should().EndWith(ManagementRoutes.Movement.List));
+        client.DeleteCount.Should().Be(1);
     }
 
     [Fact]
@@ -165,6 +272,15 @@ public sealed class MovementPageTests : BunitContext, IAsyncLifetime
     {
         var page = Render<MovementDetails>(parameters => parameters.Add(item => item.Id, client.Movement.Id));
         page.WaitForAssertion(() => page.Markup.Should().Contain(client.Movement.Name));
+        AssertReadOnlyDetails(page);
+        DetailValue(page, "Aliases").Should().Contain("None");
+        DetailValue(page, "Allowed load targets").Should().Contain("None");
+        DetailValue(page, "Patterns").Should().Contain("None");
+        var positions = page.FindComponent<MovementExecutionPositionDetails>();
+        positions.FindAll("table").Should().BeEmpty();
+        positions.Markup.Should().Contain("Execution positions").And.Contain("None");
+        DetailValue(positions, "Pause").Should().Contain("None");
+        DetailValue(positions, "Isometric hold").Should().Contain("None");
         var movementRoute = ManagementRoutes.Movement.GetDetails(client.Movement.Id);
         var navigation = Services.GetRequiredService<NavigationManager>();
 
@@ -177,15 +293,40 @@ public sealed class MovementPageTests : BunitContext, IAsyncLifetime
         equipmentLink.Should().Be(ManagementRoutes.Movement.WithOrigin(ManagementRoutes.Equipment.GetDetails(equipment.Equipment.Id), client.Movement.Id));
 
         navigation.NavigateTo(categoryLink);
+        categories.Category.Description.Content = "";
         var category = Render<MovementCategoryDetails>(parameters => parameters.Add(item => item.Id, categories.Category.Id));
         category.WaitForAssertion(() => BackLink(category).Should().Be(movementRoute));
+        AssertReadOnlyDetails(category);
+        DetailValue(category, "Description").Should().Contain("None");
         navigation.NavigateTo(muscleLink);
         var muscle = Render<MuscleDetails>(parameters => parameters.Add(item => item.Id, muscles.Muscle.Id));
         muscle.WaitForAssertion(() => BackLink(muscle).Should().Be(movementRoute));
+        AssertReadOnlyDetails(muscle);
+        DetailValue(muscle, "Latin name").Should().Contain("None");
+        DetailValue(muscle, "Aliases").Should().Contain("None");
         navigation.NavigateTo(equipmentLink);
         var equipmentPage = Render<EquipmentDetails>(parameters => parameters.Add(item => item.Id, equipment.Equipment.Id));
         equipmentPage.WaitForAssertion(() => BackLink(equipmentPage).Should().Be(movementRoute));
+        AssertReadOnlyDetails(equipmentPage);
+        DetailValue(equipmentPage, "Aliases").Should().Contain("None");
     }
+
+    private static IRenderedComponent<MudSelect<Guid?>> DefaultPositionSelector(IRenderedComponent<MovementEdit> page) =>
+        page.FindComponent<MovementExecutionPositions>().FindComponents<MudSelect<Guid?>>()
+            .Single(select => select.Instance.Label == nameof(RepPositionExecutionIntent.Pause));
+
+    private static Task ChangeDefaultPositionAsync(IRenderedComponent<MovementEdit> page, Guid? positionId) =>
+        page.InvokeAsync(() => DefaultPositionSelector(page).Instance.ValueChanged.InvokeAsync(positionId));
+
+    private static void AssertReadOnlyDetails<T>(IRenderedComponent<T> page) where T : IComponent
+    {
+        page.FindAll("form, input, textarea, select, [contenteditable='true'], [role='combobox'], [role='checkbox']").Should().BeEmpty();
+        page.FindAll("button").Select(button => button.TextContent.Trim()).Should().Equal("Edit", "Delete");
+        BackLink(page).Should().NotBeNullOrWhiteSpace();
+    }
+
+    private static string DetailValue<T>(IRenderedComponent<T> page, string label) where T : class, IComponent =>
+        page.FindComponents<PRLabDetailValue>().Single(value => value.Instance.Label == label).Find("p").TextContent;
 
     private static AngleSharp.Dom.IElement Button<T>(IRenderedComponent<T> component, string text) where T : IComponent =>
         component.FindAll("button").Single(button => button.TextContent.Trim() == text);
@@ -245,6 +386,28 @@ public sealed class MovementPageTests : BunitContext, IAsyncLifetime
                 PositionType = body.PositionType, SupportsPause = body.SupportsPause, SupportsIsometricHold = body.SupportsIsometricHold };
             Movement.ExecutionPositions = [..Movement.ExecutionPositions.Where(item => item.Id != positionId), position];
             return Task.FromResult(position);
+        }
+        public override Task SetDefaultExecutionPositionAsync(Guid id, RepPositionExecutionIntent intent,
+            MovementDefaultExecutionPositionPutDTO? body = null, CancellationToken cancellationToken = default)
+        {
+            PositionWrites++;
+            Movement.DefaultExecutionPositions =
+                [..Movement.DefaultExecutionPositions.Where(item => item.Intent != intent), new() { Intent = intent, PositionId = body!.PositionId }];
+            return Task.CompletedTask;
+        }
+
+        public override Task ClearDefaultExecutionPositionAsync(Guid id, RepPositionExecutionIntent intent, CancellationToken cancellationToken = default)
+        {
+            PositionWrites++;
+            Movement.DefaultExecutionPositions = [..Movement.DefaultExecutionPositions.Where(item => item.Intent != intent)];
+            return Task.CompletedTask;
+        }
+
+        public override Task DeleteExecutionPositionAsync(Guid id, Guid positionId, CancellationToken cancellationToken = default)
+        {
+            PositionWrites++;
+            Movement.ExecutionPositions = [..Movement.ExecutionPositions.Where(item => item.Id != positionId)];
+            return Task.CompletedTask;
         }
     }
 

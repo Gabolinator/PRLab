@@ -2,7 +2,6 @@
 @inherits MovementActionPageBase
 @using PRLab.ApiClient.Management
 @using PRLab.Management.Web.Components.Common
-@using PRLab.Management.Web.Components.Forms.Movement
 
 <PageTitle>@ManagementPages.Movement.BrowserTitle</PageTitle>
 <MudText Typo="Typo.h4" HtmlTag="h1" Class="mb-4">@ManagementPages.Movement.CollectionName</MudText>
@@ -19,16 +18,16 @@
                 }
                 else { @ManagementLabels.Columns.None }
             </MudText>
-            <MudText><strong>@ManagementLabels.Columns.Description</strong> @movement.Description?.Content</MudText>
+            <PRLabDetailValue Label="@ManagementLabels.Columns.Description" Value="@movement.Description?.Content" />
             <MudText><strong>@ManagementLabels.Columns.Visibility</strong> @movement.Visibility</MudText>
-            <MudText><strong>@ManagementLabels.Columns.Aliases</strong> @string.Join(", ", movement.Aliases ?? [])</MudText>
+            <PRLabDetailValue Label="@ManagementLabels.Columns.Aliases" Value="@string.Join(", ", movement.Aliases ?? [])" />
             <MudText><strong>@ManagementLabels.Columns.DefaultWorkTarget</strong> @movement.DefaultWorkTargetType</MudText>
-            <MudText><strong>@ManagementLabels.Columns.AllowedWorkTargets</strong> @string.Join(", ", movement.AllowedWorkTargetTypes ?? [])</MudText>
-            <MudText><strong>@ManagementLabels.Columns.AllowedLoadTargets</strong> @string.Join(", ", movement.AllowedLoadTargetTypes ?? [])</MudText>
+            <PRLabDetailValue Label="@ManagementLabels.Columns.AllowedWorkTargets" Value="@string.Join(", ", movement.AllowedWorkTargetTypes ?? [])" />
+            <PRLabDetailValue Label="@ManagementLabels.Columns.AllowedLoadTargets" Value="@string.Join(", ", movement.AllowedLoadTargetTypes ?? [])" />
             <MudText><strong>@ManagementLabels.Columns.Laterality</strong> @movement.Laterality</MudText>
-            <MudText><strong>@ManagementLabels.Columns.Technique</strong> @(movement.Technique?.ToString() ?? ManagementLabels.Columns.None)</MudText>
-            <MudText><strong>@ManagementLabels.Columns.PrimaryPattern</strong> @(movement.PrimaryPattern?.ToString() ?? ManagementLabels.Columns.None)</MudText>
-            <MudText><strong>@ManagementLabels.Columns.Patterns</strong> @string.Join(", ", movement.Patterns ?? [])</MudText>
+            <PRLabDetailValue Label="@ManagementLabels.Columns.Technique" Value="@movement.Technique?.ToString()" />
+            <PRLabDetailValue Label="@ManagementLabels.Columns.PrimaryPattern" Value="@movement.PrimaryPattern?.ToString()" />
+            <PRLabDetailValue Label="@ManagementLabels.Columns.Patterns" Value="@string.Join(", ", movement.Patterns ?? [])" />
             <MudText><strong>@ManagementLabels.Columns.VariantOf</strong>
                 @if (movement.VariantOfMovement is { } parent)
                 {
@@ -64,6 +63,10 @@
             {
                 <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Spacing="1">
                     <MudText><strong>@requirement.GroupKey (@requirement.Kind)</strong></MudText>
+                    @if (requirement.Options is null or { Count: 0 })
+                    {
+                        <MudText>@ManagementLabels.Columns.None</MudText>
+                    }
                     @foreach (var equipment in requirement.Options ?? [])
                     {
                         <MudLink Href="@ManagementRoutes.Movement.WithOrigin(ManagementRoutes.Equipment.GetDetails(equipment.Id), movement.Id)">@equipment.Name</MudLink>
@@ -71,7 +74,7 @@
                 </MudStack>
             }
             <MudText><strong>@ManagementLabels.Columns.Id</strong> @movement.Id</MudText>
-            <MovementExecutionPositions Movement="movement" OnRefresh="LoadDetails" />
+            <MovementExecutionPositionDetails Movement="movement" />
             <PRLabDetailActions BackHref="@BackHref" OnEdit="@(() => EditEntity(movement.Id))"
                                  IsBusy="@IsDeletionBusy(movement.Id)" DeleteDisabled="@(!CanDelete(movement.Id))"
                                  OnDelete="@(() => DeleteCurrentAsync(movement))" />

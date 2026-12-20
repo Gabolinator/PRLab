@@ -12,7 +12,7 @@
             <MudText Typo="Typo.h5">@category.Name</MudText>
             <MudText><strong>@ManagementLabels.Columns.BaseCategory</strong> @category.BaseCategory</MudText>
             <MudText><strong>@ManagementLabels.Columns.Visibility</strong> @category.Visibility</MudText>
-            <MudText><strong>@ManagementLabels.Columns.Description</strong> @category.Description?.Content</MudText>
+            <PRLabDetailValue Label="@ManagementLabels.Columns.Description" Value="@category.Description?.Content" />
             <MudText><strong>@ManagementLabels.Columns.Id</strong> @category.Id</MudText>
             <PRLabDetailActions BackHref="@BackHref"
                                  OnEdit="@(() => EditEntity(category.Id))"

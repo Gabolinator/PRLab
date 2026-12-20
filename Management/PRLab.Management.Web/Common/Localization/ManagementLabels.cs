@@ -34,6 +34,8 @@ public static class ManagementLabels
         public const string DefaultExecutionPositions = "Default execution positions";
         public const string Position = "Position";
         public const string Intent = "Intent";
+        public const string Pause = "Pause";
+        public const string IsometricHold = "Isometric hold";
         public const string LatinName = "Latin name";
         public const string BodySection = "Body section";
         public const string Functions = "Functions";
@@ -41,6 +43,8 @@ public static class ManagementLabels
         public const string Role = "Role";
         public const string Antagonists = "Antagonists";
         public const string None = "None";
+        public const string Yes = "Yes";
+        public const string No = "No";
         public const string Visibility = "Visibility";
         public const string Aliases = "Aliases";
         public const string Alias = "Alias";
