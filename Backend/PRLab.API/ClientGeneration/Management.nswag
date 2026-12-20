@@ -10,6 +10,7 @@
       "generateClientClasses": true,
       "generateClientInterfaces": true,
       "generateDtoTypes": true,
+      "excludedTypeNames": ["MovementPositionType"],
       "injectHttpClient": true,
       "disposeHttpClient": false,
       "useBaseUrl": false,

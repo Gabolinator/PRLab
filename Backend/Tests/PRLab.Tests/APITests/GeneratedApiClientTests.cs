@@ -239,15 +239,19 @@ public sealed class GeneratedApiClientTests
         var omittedMovement = JsonSerializer.Deserialize<PRLab.API.DTO.Management.Movement.MovementPutDTO>(
             handler.Body, ApiTestJson.Options)!;
         Assert.False(omittedMovement.WasTechniqueProvided);
+        omittedMovement.WasPrimaryPatternProvided.Should().BeFalse();
         Assert.Equal(categoryId, omittedMovement.MovementCategoryId);
 
         movement.ClearTechnique();
+        movement.ClearPrimaryPattern();
         await Assert.ThrowsAsync<Management.ApiException<Management.ValidationProblemDetails>>(
             () => movementClient.UpdateMovementAsync(movementId, movement));
         var clearedMovement = JsonSerializer.Deserialize<PRLab.API.DTO.Management.Movement.MovementPutDTO>(
             handler.Body, ApiTestJson.Options)!;
         Assert.True(clearedMovement.WasTechniqueProvided);
         Assert.Null(clearedMovement.Technique);
+        clearedMovement.WasPrimaryPatternProvided.Should().BeTrue();
+        clearedMovement.PrimaryPattern.Should().BeNull();
 
         var exerciseClient = new Management.ManagementExercisesClient(http);
         var exerciseId = Guid.NewGuid();

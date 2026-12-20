@@ -81,82 +81,6 @@ public static partial class MovementMapper
         return MapSummary(movement);
     }
 
-    public static Movement ToEntity(
-        MovementPostDTO payload,
-        User currentUser)
-    {
-        ArgumentNullException.ThrowIfNull(payload);
-        ArgumentNullException.ThrowIfNull(currentUser);
-
-        var movement = Movement.NewUserCreated(
-            name: payload.Name,
-            movementCategoryId: IdentifierMapper.ToMovementCategoryId(payload.MovementCategoryId),
-            description: payload.Descriptor?.Content,
-            owner: currentUser,
-            defaultWorkTargetType: payload.DefaultWorkTargetType,
-            laterality: payload.Laterality,
-            technique: payload.Technique,
-            allowedWorkTargetTypes: payload.AllowedWorkTargetTypes,
-            visibilityScope: payload.Visibility);
-
-        ApplyEquipmentRequirements(
-            movement,
-            payload.EquipmentRequirements,
-            currentUser);
-
-        ApplyMuscles(
-            movement,
-            payload.Muscles,
-            currentUser);
-
-        ApplyPatterns(
-            movement,
-            payload.Patterns,
-            payload.PrimaryPattern,
-            currentUser);
-
-        if (payload.VariantOfMovementId.HasValue)
-        {
-            movement.MakeVariantOf(
-                IdentifierMapper.ToMovementId(payload.VariantOfMovementId.Value),
-                currentUser);
-        }
-
-        ApplyExecutionPositions(movement, payload, currentUser);
-        return movement;
-    }
-
-    private static void ApplyExecutionPositions(Movement movement, MovementPostDTO payload, User user)
-    {
-        foreach (var position in payload.ExecutionPositions)
-        {
-            MovementExecutionPositionMapper.Add(movement, position, user);
-        }
-
-        var defaults = payload.DefaultExecutionPositions.ToList();
-        if (payload.DefaultPausePositionName is { } legacyName)
-        {
-            defaults.Add(new MovementDefaultExecutionPositionPostDTO(RepPositionExecutionIntent.Pause, legacyName));
-        }
-
-        var positionsByIntent = new Dictionary<RepPositionExecutionIntent, MovementExecutionPositionId>();
-        foreach (var entry in defaults)
-        {
-            ArgumentNullException.ThrowIfNull(entry);
-            DomainGuard.NotEmptyName(entry.PositionName, nameof(entry.PositionName));
-            var key = FormatingUtilities.NormalizeNameKey(entry.PositionName);
-            var position = movement.ExecutionPositions.SingleOrDefault(position => position.NameKey == key) ??
-                throw new ArgumentException($"The default {entry.Intent} position must name a position included in the request.");
-            if (positionsByIntent.TryGetValue(entry.Intent, out var existing) && existing != position.Id)
-            {
-                throw new ArgumentException($"Conflicting defaults for {entry.Intent}.");
-            }
-
-            positionsByIntent[entry.Intent] = position.Id;
-            movement.SetDefaultExecutionPosition(entry.Intent, position.Id, user);
-        }
-    }
-
     private static IReadOnlyList<MovementEquipmentRequirementGetDTO> ToEquipmentRequirementGetDTOs(
         IReadOnlyCollection<MovementEquipmentRequirement> requirements)
     {
@@ -181,90 +105,13 @@ public static partial class MovementMapper
             .ToList();
     }
 
-    private static void ApplyEquipmentRequirements(
-        Movement movement,
-        IReadOnlyCollection<MovementEquipmentRequirementPostDTO>? requirements,
-        User? currentUser)
-    {
-        if (requirements is null)
-        {
-            return;
-        }
-
-        foreach (var requirement in requirements)
-        {
-            foreach (var equipmentId in requirement.EquipmentIds.Distinct())
-            {
-                if (requirement.Kind == EquipmentRequirementKind.Optional)
-                {
-                    movement.AddOptionalEquipment(
-                        IdentifierMapper.ToEquipmentId(equipmentId),
-                        requirement.GroupKey,
-                        currentUser);
-                }
-                else
-                {
-                    movement.AddRequiredEquipmentOption(
-                        IdentifierMapper.ToEquipmentId(equipmentId),
-                        requirement.GroupKey,
-                        currentUser);
-                }
-            }
-        }
-    }
-
-    private static void ApplyMuscles(
-        Movement movement,
-        IReadOnlyCollection<MovementMusclePostDTO>? muscles,
-        User? currentUser)
-    {
-        if (muscles is null)
-        {
-            return;
-        }
-
-        foreach (var muscle in muscles.DistinctBy(muscle => muscle.MuscleId))
-        {
-            movement.AddMuscle(
-                IdentifierMapper.ToMuscleId(muscle.MuscleId),
-                muscle.Role,
-                currentUser);
-        }
-    }
-
-    private static void ApplyPatterns(
-        Movement movement,
-        IReadOnlyCollection<MovementPattern>? patterns,
-        MovementPattern? primaryPattern,
-        User? currentUser)
-    {
-        if (patterns is not null)
-        {
-            foreach (var pattern in patterns.Distinct())
-            {
-                movement.AddPattern(
-                    pattern,
-                    currentUser);
-            }
-        }
-
-        if (primaryPattern.HasValue)
-        {
-            movement.SetPrimaryPattern(
-                primaryPattern.Value,
-                currentUser);
-        }
-        else
-        {
-            movement.AutoResolvePrimaryPattern(currentUser);
-        }
-    }
-
     [MapProperty(nameof(Movement.Visibility) + "." + nameof(VisibilityInfo.Scope), nameof(MovementGetDTO.Visibility))]
     [MapProperty(nameof(Movement.AllowedWorkTargets), nameof(MovementGetDTO.AllowedWorkTargetTypes), Use = nameof(MapAllowedWorkTargetTypes))]
     [MapProperty(nameof(Movement.EquipmentRequirements), nameof(MovementGetDTO.EquipmentRequirements), Use = nameof(ToEquipmentRequirementGetDTOs))]
     [MapPropertyFromSource(nameof(MovementGetDTO.PrimaryMuscles), Use = nameof(MapPrimaryMuscles))]
     [MapPropertyFromSource(nameof(MovementGetDTO.SecondaryMuscles), Use = nameof(MapSecondaryMuscles))]
+    [MapPropertyFromSource(nameof(MovementGetDTO.StabilizerMuscles), Use = nameof(MapStabilizerMuscles))]
+    [MapPropertyFromSource(nameof(MovementGetDTO.Variants), Use = nameof(MapVariants))]
     [MapPropertyFromSource(nameof(MovementGetDTO.Patterns), Use = nameof(MapPatterns))]
     [MapProperty(nameof(Movement.VariantOf), nameof(MovementGetDTO.VariantOfMovement))]
     [MapPropertyFromSource(nameof(MovementGetDTO.ExecutionPositions), Use = nameof(MapExecutionPositions))]
@@ -290,6 +137,12 @@ public static partial class MovementMapper
 
     private static IReadOnlyList<MuscleSummaryDTO> MapSecondaryMuscles(Movement movement) =>
         MapMuscles(movement, MuscleRole.Secondary);
+
+    private static IReadOnlyList<MuscleSummaryDTO> MapStabilizerMuscles(Movement movement) =>
+        MapMuscles(movement, MuscleRole.Stabilizer);
+
+    private static IReadOnlyList<MovementSummaryDTO> MapVariants(Movement movement) =>
+        movement.Variants.Where(variant => !variant.Audit.IsDeleted).Select(ToSummaryDTO).ToArray();
 
     private static IReadOnlyList<MuscleSummaryDTO> MapMuscles(Movement movement, MuscleRole role) =>
         movement.Muscles

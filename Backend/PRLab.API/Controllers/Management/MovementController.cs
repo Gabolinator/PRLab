@@ -1,14 +1,11 @@
-﻿using PRLab.API.Mapper.Shared;
-using PRLab.API.Modularity;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using PRLab.API.DTO.Management.Movement;
 using PRLab.API.Mapper.Management;
 using PRLab.API.Mapper.Management.UpdateMapper;
-using PRLab.Application.Interface.DB;
-using PRLab.Application.Interface.DB.Repositories;
-using PRLab.Application.Interface.DB.Repositories.Entity;
-using PRLab.Application.Interface.UserService;
-using PRLab.Domain.Model.Value.Identifier;
+using PRLab.API.Mapper.Shared;
+using PRLab.API.Modularity;
+using PRLab.Application.Features.Movement;
 using PRLab.Domain.Utilities;
 
 namespace PRLab.API.Controllers.Management;
@@ -17,119 +14,73 @@ namespace PRLab.API.Controllers.Management;
 [Route("api/management/movements")]
 public sealed partial class MovementController : ControllerBase
 {
-    private readonly IMovementRepository repo;
-    private readonly ICurrentUserService userService;
+    private readonly ISender sender;
 
-    public MovementController(
-        IMovementRepository repo,
-        ICurrentUserService userService)
+    public MovementController(ISender sender)
     {
-        this.repo = repo;
-        this.userService = userService;
+        this.sender = sender;
     }
 
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<MovementGetDTO>> GetMovement(
-        Guid id,
-        [FromQuery] LocalizationHelper.Language? language = null,
-        CancellationToken ct = default)
+        Guid id, [FromQuery] LocalizationHelper.Language? language = null, CancellationToken ct = default)
     {
         if (id == Guid.Empty)
         {
             return BadRequest("Movement id cannot be empty.");
         }
 
-        var movement = await repo.GetByIdAsync(IdentifierMapper.ToMovementId(id), ct);
-
-        if (movement is null)
-        {
-            return NotFound();
-        }
-
-        return Ok(MovementMapper.ToGetDTO(movement, language));
+        var movement = await sender.Send(new GetMovementQuery(IdentifierMapper.ToMovementId(id)), ct);
+        return movement is null ? NotFound() : Ok(MovementMapper.ToGetDTO(movement, language));
     }
 
     [HttpGet]
     [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.Search))]
     public async Task<ActionResult<IReadOnlyCollection<MovementGetDTO>>> GetAllMovements(
-        [FromQuery] LocalizationHelper.Language? language = null,
-        CancellationToken ct = default)
+        [FromQuery] LocalizationHelper.Language? language = null, CancellationToken ct = default)
     {
-        var movements = await repo.ListAsync(ct);
-
+        var movements = await sender.Send(new ListMovementsQuery(), ct);
         return Ok(MovementMapper.ToGetDTOs(movements, language));
     }
 
     [HttpPost]
     [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.CreateWithCurrentUser))]
-    public async Task<ActionResult<MovementGetDTO>> CreateMovement(
-        MovementPostDTO payload,
-        CancellationToken ct = default)
+    public async Task<ActionResult<MovementGetDTO>> CreateMovement(MovementPostDTO payload, CancellationToken ct = default)
     {
-        var nameExists = await repo.NameExistsAsync(
-            payload.Name,
-            null,
-            ct);
-
-        if (nameExists)
-        {
-            return Conflict("A movement with this name already exists.");
-        }
-
-        var activeUser = await userService.GetCurrentUserAsync(ct);
-
-        if (activeUser is null)
-        {
-            return Unauthorized();
-        }
-
-        var movement = MovementMapper.ToEntity(payload, activeUser);
-
-        var createdMovement = await repo.CreateAsync(movement, ct);
-
-        return CreatedAtAction(
-            nameof(GetMovement),
-            new { id = createdMovement.Id.Value },
-            MovementMapper.ToGetDTO(createdMovement));
+        var result = await sender.Send(MovementCommandMapper.ToCreateCommand(payload), ct);
+        return result.TryGetValue(out var movement)
+            ? CreatedAtAction(nameof(GetMovement), new { id = movement.Id.Value }, MovementMapper.ToGetDTO(movement))
+            : this.ToHttpFailure(result);
     }
 
     [HttpPut("{id:guid}")]
-    public async Task<ActionResult<MovementGetDTO>> UpdateMovement(
-        Guid id,
-        MovementPutDTO payload,
-        CancellationToken ct = default)
+    [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.Update))]
+    public async Task<ActionResult<MovementGetDTO>> UpdateMovement(Guid id, MovementPutDTO payload, CancellationToken ct = default)
     {
         if (id == Guid.Empty)
         {
             return BadRequest("Movement id cannot be empty.");
         }
-
         var movementId = IdentifierMapper.ToMovementId(id);
-
-        var movement = await repo.GetTrackedByIdAsync(movementId, ct);
-
-        if (movement is null)
+        UpdateMovementCommand command;
+        try
         {
-            return NotFound();
+            command = new UpdateMovementCommand(movementId, MovementUpdateMapper.ToUpdate(movementId, payload));
         }
-
-        var nameExists = await repo.NameExistsAsync(
-            payload.Name,
-            movementId,
-            ct);
-
-        if (nameExists)
+        catch (ArgumentException exception)
         {
-            return Conflict("Another movement with this name already exists.");
+            ModelState.AddModelError(exception.ParamName ?? string.Empty, exception.Message);
+            return ValidationProblem(ModelState);
         }
+        var result = await sender.Send(command, ct);
+        return result.TryGetValue(out var movement) ? Ok(MovementMapper.ToGetDTO(movement)) : this.ToHttpFailure(result);
+    }
 
-        var activeUser = await userService.GetCurrentUserAsync(ct);
-        var update = MovementUpdateMapper.ToUpdate(movement, payload, activeUser);
-
-        movement.Update(update);
-
-        await repo.UpdateAsync(movement, ct);
-
-        return Ok(MovementMapper.ToGetDTO(movement));
+    [HttpDelete("{id:guid}")]
+    [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.WriteExecutionPositionWithoutResponse))]
+    public async Task<ActionResult> DeleteMovement(Guid id, CancellationToken ct = default)
+    {
+        var result = await sender.Send(new DeleteMovementCommand(IdentifierMapper.ToMovementId(id)), ct);
+        return result.TryGetValue(out _) ? NoContent() : this.ToHttpFailure(result);
     }
 }

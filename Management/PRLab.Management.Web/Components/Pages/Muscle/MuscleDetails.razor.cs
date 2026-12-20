@@ -14,6 +14,11 @@ public partial class MuscleDetails
     [Parameter]
     public Guid Id { get; set; }
 
+    [SupplyParameterFromQuery(Name = ManagementRoutes.OriginMovementQuery)]
+    public string? OriginMovement { get; set; }
+
+    private string BackHref => ManagementRoutes.GetDetailsBackRoute(OriginMovement, ManagementRoutes.Muscle.List);
+
     private MuscleGetDTO? Muscle => State.Value.DetailsLoadingState.IsLoaded &&
         State.Value.DetailsLoadingState.RequestId == requestId && State.Value.Details?.Id == Id
         ? State.Value.Details : null;

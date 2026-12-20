@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using PRLab.API.DTO.Management.Movement;
 using PRLab.API.Mapper.Management;
 using PRLab.API.Mapper.Management.UpdateMapper;
+using PRLab.Application.Features.Movement;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.Movement;
@@ -68,7 +69,7 @@ public sealed class MovementTechniqueTests
             Technique = technique
         };
 
-        var movement = MovementMapper.ToEntity(payload, user);
+        var movement = MovementFactory.Create(MovementCommandMapper.ToCreateCommand(payload), user);
 
         Assert.Equal(technique, movement.Technique);
         Assert.Equal(technique, MovementMapper.ToGetDTO(movement).Technique);
@@ -85,7 +86,7 @@ public sealed class MovementTechniqueTests
             Name = movement.Name, MovementCategoryId = movement.MovementCategoryId,
             DefaultWorkTargetType = WorkTargetType.Repetitions
         };
-        movement.Update(MovementUpdateMapper.ToUpdate(movement, payload));
+        movement.Update(MovementUpdateMapper.ToUpdate(movement.Id, payload));
         Assert.Equal(MovementTechnique.Strict, movement.Technique);
         Assert.Throws<ArgumentOutOfRangeException>(() => movement.Update(new MovementUpdate
         {
@@ -94,7 +95,7 @@ public sealed class MovementTechniqueTests
         var json = JsonSerializer.Serialize(payload);
         var clear = JsonSerializer.Deserialize<MovementPutDTO>(json)!;
         Assert.True(clear.WasTechniqueProvided);
-        movement.Update(MovementUpdateMapper.ToUpdate(movement, clear));
+        movement.Update(MovementUpdateMapper.ToUpdate(movement.Id, clear));
         Assert.Null(movement.Technique);
         Assert.Throws<InvalidOperationException>(() => MovementSeedValidator.Validate(new MovementSeedJsonDto
         {

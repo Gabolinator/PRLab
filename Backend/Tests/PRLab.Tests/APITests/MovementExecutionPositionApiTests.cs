@@ -1,10 +1,14 @@
 using System.Text.Json;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 using PRLab.API.Controllers.Management;
 using PRLab.API.DTO.Management.Movement;
 using PRLab.API.DTO.Management.Movement.Relation;
 using PRLab.API.Mapper.Management;
 using PRLab.Application.Interface.UserService;
+using PRLab.Application.Interface.DB.Repositories.Entity;
+using PRLab.Application.Modularity;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
@@ -27,7 +31,15 @@ public sealed class MovementExecutionPositionApiTests
         await database.Db.SaveChangesAsync();
         var owner = User.Existing(UserId.New(), "Owner", UserRole.User);
         var users = new PositionTestUserService { CurrentUser = owner };
-        var controller = new MovementController(new MovementRepository(database.Db), users);
+        using var application = new ServiceCollection()
+            .AddSingleton<IMovementRepository>(new MovementRepository(database.Db))
+            .AddSingleton<IMovementCategoryRepository>(new MovementCategoryRepository(database.Db))
+            .AddSingleton<IEquipmentRepository>(new EquipmentRepository(database.Db))
+            .AddSingleton<IMuscleRepository>(new MuscleRepository(database.Db))
+            .AddSingleton<ICurrentUserService>(users)
+            .AddPRLabApplication()
+            .BuildServiceProvider();
+        var controller = new MovementController(application.GetRequiredService<ISender>());
         var payload = new MovementPostDTO
         {
             Name = "Squat",
@@ -78,7 +90,7 @@ public sealed class MovementExecutionPositionApiTests
         users.CurrentUser = null;
         Assert.IsType<UnauthorizedResult>((await controller.CreateExecutionPosition(id, standingPayload)).Result);
         users.CurrentUser = User.Existing(UserId.New(), "Other user", UserRole.User);
-        Assert.Equal(403, Assert.IsType<StatusCodeResult>((await controller.CreateExecutionPosition(id, standingPayload)).Result).StatusCode);
+        Assert.Equal(403, Assert.IsType<ObjectResult>((await controller.CreateExecutionPosition(id, standingPayload)).Result).StatusCode);
         users.CurrentUser = owner;
         var standing = Assert.IsType<MovementExecutionPositionGetDTO>(
             Assert.IsType<CreatedAtActionResult>((await controller.CreateExecutionPosition(id, standingPayload)).Result).Value);

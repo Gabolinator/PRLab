@@ -51,6 +51,14 @@ The server resolves the authenticated or development user and applies the existi
 
 The Management OpenAPI operation is `ManagementVisibility_SetVisibility`, exposed through the generated `IManagementVisibilityClient.SetVisibilityAsync`.
 
+### Movement management
+
+Movement list and detail requests, creation, updates, deletion, execution-position operations and default-position operations dispatch typed MediatR requests. A successful `DELETE /api/management/movements/{id}` returns 204 and performs an audited soft deletion. The owner or an administrator may delete an unreferenced movement. References from exercise steps or variants return 409.
+
+Movement responses include primary, secondary and stabilizer muscles, variants, aliases and allowed work and load target types. Movement creation accepts aliases and allowed load target types. For updates, omission or null preserves optional collections, an empty array clears them and a non-empty array replaces them. Explicit null clears the technique or primary pattern. Visibility changes continue through the shared visibility endpoint.
+
+Execution positions retain their individual create, update and delete routes. Default positions reference positions on the owning movement and must support the specified execution intent.
+
 ### Movement category management
 
 The Management movement category collection supports list, detail, name lookup, create, update and delete through MediatR. The existing `language` and `baseCategory` query parameters continue to work. Creation accepts the base category and required initial visibility. Ordinary updates accept the name, base movement category and description. Subsequent visibility modifications use the shared visibility endpoint.

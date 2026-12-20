@@ -1,0 +1,51 @@
+@attribute [Route(ManagementRoutes.Movement.List)]
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Common.Dialogs
+@using PRLab.Management.Web.Components.Common
+@inherits MovementActionPageBase
+
+@{
+    var state = MovementState.Value;
+    var pageDefinition = ManagementPages.Movement;
+}
+
+<PageTitle>@pageDefinition.BrowserTitle</PageTitle>
+<MudText Typo="Typo.h4" HtmlTag="h1">@pageDefinition.CollectionName</MudText>
+
+<PRLabDataGrid T="MovementGetDTO"
+               Items="state.Items"
+               LoadingState="state.ListLoadingState"
+               Selectable="true"
+               SearchFields="SearchFields"
+               SearchPlaceholder="@pageDefinition.SearchPlaceholder"
+               EmptyMessage="@pageDefinition.EmptyMessage"
+               NoMatchingResultsMessage="@pageDefinition.NoMatchingResultsMessage"
+               LoadingMessage="@pageDefinition.LoadingMessage"
+               OnRefresh="LoadMovement"
+               OnCreate="CreateMovement"
+               OnView="ViewMovement"
+               OnEdit="EditMovement"
+               OnExport="@(_ => DialogService.ShowNotImplementedDialogAsync(ManagementLabels.Actions.Export))"
+               OnDelete="DeleteMovementAsync">
+    <Columns>
+        <PropertyColumn Property="movement => movement.Name" Title="@ManagementLabels.Columns.Name" />
+        <PropertyColumn Property="movement => movement.Category!.Name" Title="@ManagementLabels.Columns.Category" />
+        <PropertyColumn Property="movement => movement.PrimaryPattern" Title="@ManagementLabels.Columns.PrimaryPattern" />
+        <PropertyColumn Property="movement => movement.Technique" Title="@ManagementLabels.Columns.Technique" />
+        <PropertyColumn Property="movement => movement.Laterality" Title="@ManagementLabels.Columns.Laterality" />
+        <PropertyColumn Property="movement => movement.DefaultWorkTargetType" Title="@ManagementLabels.Columns.DefaultWorkTarget" />
+        <PropertyColumn Property="movement => movement.Visibility" Title="@ManagementLabels.Columns.Visibility">
+            <CellTemplate>
+                <PRLabVisibilitySelector Value="context.Item.Visibility" Label="" Dense="true"
+                                         Disabled="@(state.DeletionOperations.GetValueOrDefault(context.Item.Id)?.IsLoading == true)"
+                                         LoadingState="state.VisibilityOperations.GetValueOrDefault(context.Item.Id)?.LoadingState"
+                                         ValueChanged="@(visibility => ChangeVisibility(context.Item, visibility))" />
+            </CellTemplate>
+        </PropertyColumn>
+        <PropertyColumn Property="movement => movement.Description.Content" Title="@ManagementLabels.Columns.Description" />
+        <TemplateColumn Title="@ManagementLabels.Columns.Aliases" Filterable="false" Sortable="false">
+            <CellTemplate>@string.Join(", ", context.Item.Aliases ?? [])</CellTemplate>
+        </TemplateColumn>
+        <PropertyColumn Property="movement => movement.Id" Title="@ManagementLabels.Columns.Id" />
+    </Columns>
+</PRLabDataGrid>

@@ -2991,6 +2991,11 @@ namespace PRLab.ApiClient.Management
         System.Threading.Tasks.Task<MovementGetDTO> UpdateMovementAsync(System.Guid id, MovementPutDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <returns>No Content</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task DeleteMovementAsync(System.Guid id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<System.Collections.Generic.ICollection<MovementGetDTO>> GetAllMovementsAsync(Language? language = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -3261,6 +3266,135 @@ namespace PRLab.ApiClient.Management
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
                             throw new ApiException<ValidationProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 409)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("Conflict", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 500)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("Internal Server Error", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new ApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <returns>No Content</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task DeleteMovementAsync(System.Guid id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        {
+            if (id == null)
+                throw new System.ArgumentNullException("id");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("DELETE");
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+
+                    // Operation Path: "api/management/movements/{id}"
+                    urlBuilder_.Append("api/management/movements/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(id, System.Globalization.CultureInfo.InvariantCulture)));
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 204)
+                        {
+                            return;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
                         }
                         else
                         if (status_ == 404)
@@ -10192,6 +10326,16 @@ namespace PRLab.ApiClient.Management
         [System.Text.Json.Serialization.JsonPropertyName("aliases")]
         public System.Collections.Generic.ICollection<string> Aliases { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("allowedLoadTargetTypes")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<LoadTargetType> AllowedLoadTargetTypes { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("stabilizerMuscles")]
+        public System.Collections.Generic.ICollection<MuscleSummaryDTO> StabilizerMuscles { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("variants")]
+        public System.Collections.Generic.ICollection<MovementSummaryDTO> Variants { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("executionPositions")]
         public System.Collections.Generic.ICollection<MovementExecutionPositionGetDTO> ExecutionPositions { get; set; } = default!;
 
@@ -10309,24 +10453,6 @@ namespace PRLab.ApiClient.Management
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
-    public enum MovementPositionType
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"None")]
-        None = 0,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"Start")]
-        Start = 1,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"Intermediate")]
-        Intermediate = 2,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"End")]
-        End = 3,
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MovementPostDTO
     {
 
@@ -10349,6 +10475,13 @@ namespace PRLab.ApiClient.Management
         [System.Text.Json.Serialization.JsonPropertyName("allowedWorkTargetTypes")]
         // TODO(system.text.json): Add ItemConverterType with enum converter when supported
         public System.Collections.Generic.ICollection<WorkTargetType> AllowedWorkTargetTypes { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("allowedLoadTargetTypes")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<LoadTargetType>? AllowedLoadTargetTypes { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("aliases")]
+        public System.Collections.Generic.ICollection<string>? Aliases { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("equipmentRequirements")]
         public System.Collections.Generic.ICollection<MovementEquipmentRequirementPostDTO> EquipmentRequirements { get; set; } = default!;
@@ -10413,13 +10546,20 @@ namespace PRLab.ApiClient.Management
 
         [System.Text.Json.Serialization.JsonPropertyName("allowedWorkTargetTypes")]
         // TODO(system.text.json): Add ItemConverterType with enum converter when supported
-        public System.Collections.Generic.ICollection<WorkTargetType> AllowedWorkTargetTypes { get; set; } = default!;
+        public System.Collections.Generic.ICollection<WorkTargetType>? AllowedWorkTargetTypes { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("allowedLoadTargetTypes")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<LoadTargetType>? AllowedLoadTargetTypes { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("aliases")]
+        public System.Collections.Generic.ICollection<string>? Aliases { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("equipmentRequirements")]
-        public System.Collections.Generic.ICollection<MovementEquipmentRequirementPutDTO> EquipmentRequirements { get; set; } = default!;
+        public System.Collections.Generic.ICollection<MovementEquipmentRequirementPutDTO>? EquipmentRequirements { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("muscles")]
-        public System.Collections.Generic.ICollection<MovementMusclePutDTO> Muscles { get; set; } = default!;
+        public System.Collections.Generic.ICollection<MovementMusclePutDTO>? Muscles { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("primaryPattern")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MovementPattern>))]
@@ -10427,7 +10567,7 @@ namespace PRLab.ApiClient.Management
 
         [System.Text.Json.Serialization.JsonPropertyName("patterns")]
         // TODO(system.text.json): Add ItemConverterType with enum converter when supported
-        public System.Collections.Generic.ICollection<MovementPattern> Patterns { get; set; } = default!;
+        public System.Collections.Generic.ICollection<MovementPattern>? Patterns { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("laterality")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MovementLaterality>))]

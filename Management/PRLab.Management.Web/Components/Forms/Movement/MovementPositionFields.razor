@@ -1,0 +1,17 @@
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Models.Forms.Movement
+
+<MudTextField T="string" Label="@ManagementLabels.Columns.Name" @bind-Value="Model.Name" @bind-Value:after="NotifyChangedAsync"
+              Immediate="true" Disabled="Disabled" Variant="Variant.Outlined" Required="true" />
+<MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center">
+    <MudText>@ManagementLabels.Columns.PositionType</MudText>
+    @foreach (var role in PositionRoles)
+    {
+        <MudCheckBox T="bool" Label="@role.ToString()" Value="@Model.PositionType.HasFlag(role)"
+                     ValueChanged="@(value => ChangeRoleAsync(role, value))" Disabled="Disabled" />
+    }
+</MudStack>
+<MudCheckBox T="bool" Label="@ManagementLabels.Columns.SupportsPause" @bind-Value="Model.SupportsPause"
+             @bind-Value:after="NotifyChangedAsync" Disabled="Disabled" />
+<MudCheckBox T="bool" Label="@ManagementLabels.Columns.SupportsIsometricHold" @bind-Value="Model.SupportsIsometricHold"
+             @bind-Value:after="NotifyChangedAsync" Disabled="Disabled" />

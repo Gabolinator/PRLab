@@ -47,6 +47,24 @@ public sealed partial record Movement : IAudited, IDescribed, IOwnedData, IVisib
         return relation is not null && aliases.Remove(relation);
     }
 
+    public bool UpdateAliases(IReadOnlyCollection<string> values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        var requested = values.Select(Alias.New).ToDictionary(alias => alias.ValueKey, StringComparer.Ordinal);
+        var changed = aliases.RemoveAll(relation => !requested.ContainsKey(relation.AliasValueKey)) > 0;
+        var existingKeys = aliases.Select(relation => relation.AliasValueKey).ToHashSet(StringComparer.Ordinal);
+        foreach (var alias in requested.Values)
+        {
+            if (existingKeys.Add(alias.ValueKey))
+            {
+                AddAlias(alias);
+                changed = true;
+            }
+        }
+
+        return changed;
+    }
+
     public MovementCategoryId MovementCategoryId { get; private set; }
 
     public MovementCategory MovementCategory { get; private set; } = null!;
@@ -565,6 +583,10 @@ public sealed partial record Movement : IAudited, IDescribed, IOwnedData, IVisib
         {
             hasChanged |= ReplaceAllowedLoadTargetTypes(update.AllowedLoadTargetTypes);
         }
+        if (update.Aliases is not null)
+        {
+            hasChanged |= UpdateAliases(update.Aliases);
+        }
         
         if (update.EquipmentRequirements is not null)
         {
@@ -586,6 +608,14 @@ public sealed partial record Movement : IAudited, IDescribed, IOwnedData, IVisib
             if (PrimaryPattern != update.PrimaryPattern.Value)
             {
                 SetPrimaryPattern(update.PrimaryPattern.Value);
+                hasChanged = true;
+            }
+        }
+        else if (update.WasPrimaryPatternProvided)
+        {
+            if (PrimaryPattern is not null)
+            {
+                ClearPrimaryPattern();
                 hasChanged = true;
             }
         }

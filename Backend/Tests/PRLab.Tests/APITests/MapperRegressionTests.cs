@@ -188,7 +188,7 @@ public sealed class MapperRegressionTests
             Technique = null
         };
 
-        var update = MovementUpdateMapper.ToUpdate(movement, request, owner);
+        var update = MovementUpdateMapper.ToUpdate(movement.Id, request);
         var requirement = Assert.Single(update.EquipmentRequirements!);
 
         Assert.Equal(movement.Id, requirement.MovementId);
@@ -198,9 +198,9 @@ public sealed class MapperRegressionTests
         Assert.Null(update.Technique);
         Assert.True(update.WasVariantOfProvided);
         Assert.Null(update.VariantOfId);
-        Assert.Null(update.Laterality);
+        update.Laterality.Should().Be(MovementLaterality.Bilateral);
         Assert.Null(update.Description);
-        Assert.Same(owner, update.UpdatedBy);
+        update.UpdatedBy.Should().BeNull();
         Assert.Equal("Squat", movement.Name);
     }
 

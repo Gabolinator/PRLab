@@ -14,7 +14,7 @@
             <MudText><strong>@ManagementLabels.Columns.Visibility</strong> @category.Visibility</MudText>
             <MudText><strong>@ManagementLabels.Columns.Description</strong> @category.Description?.Content</MudText>
             <MudText><strong>@ManagementLabels.Columns.Id</strong> @category.Id</MudText>
-            <PRLabDetailActions BackHref="@ManagementRoutes.MovementCategory.List"
+            <PRLabDetailActions BackHref="@BackHref"
                                  OnEdit="@(() => EditEntity(category.Id))"
                                  IsBusy="@IsDeletionBusy(category.Id)"
                                  DeleteDisabled="@(!CanDelete(category.Id))"
@@ -26,7 +26,7 @@ else if (DetailsError is not null)
 {
     <MudAlert Severity="Severity.Error">@DetailsError</MudAlert>
     <MudButton OnClick="LoadDetails">@ManagementLabels.Actions.Refresh</MudButton>
-    <MudButton Href="@ManagementRoutes.MovementCategory.List">@ManagementLabels.Actions.Back</MudButton>
+    <MudButton Href="@BackHref">@ManagementLabels.Actions.Back</MudButton>
 }
 else
 {

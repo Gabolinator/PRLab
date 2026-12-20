@@ -5,6 +5,7 @@ using PRLab.API.DTO.Management.Description;
 using PRLab.API.DTO.Management.Movement.Relation;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
+using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.System;
 
 namespace PRLab.API.DTO.Management.Movement;
@@ -28,6 +29,9 @@ public sealed record MovementGetDTO(
     public MovementTechnique? Technique { get; init; }
 
     public IReadOnlyList<string> Aliases { get; init; } = [];
+    public IReadOnlyList<LoadTargetType> AllowedLoadTargetTypes { get; init; } = [];
+    public IReadOnlyList<MuscleSummaryDTO> StabilizerMuscles { get; init; } = [];
+    public IReadOnlyList<MovementSummaryDTO> Variants { get; init; } = [];
 
     public IReadOnlyList<MovementExecutionPositionGetDTO> ExecutionPositions { get; init; } = [];
 

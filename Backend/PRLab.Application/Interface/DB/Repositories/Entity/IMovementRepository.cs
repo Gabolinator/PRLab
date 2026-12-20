@@ -50,6 +50,7 @@ public interface IMovementRepository
     Task<Movement> UpdateAsync(Movement movement, CancellationToken ct);
 
     Task<bool> ExistsAsync(MovementId id, CancellationToken ct);
+    Task<bool> HasDependenciesAsync(MovementId id, CancellationToken ct);
 
     Task<bool> NameExistsAsync(string name, MovementId? excludedMovementId, CancellationToken ct);
 }

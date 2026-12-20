@@ -19,30 +19,6 @@ public static partial class MovementExecutionPositionMapper
             .Select(MapDefaultPosition)
             .ToArray();
 
-    public static MovementExecutionPosition Add(
-        Movement movement,
-        MovementExecutionPositionWriteDTO payload,
-        User user) =>
-        movement.AddExecutionPosition(
-            payload.Name,
-            payload.PositionType,
-            payload.SupportsPause,
-            payload.SupportsIsometricHold,
-            user);
-
-    public static void Update(
-        Movement movement,
-        MovementExecutionPositionId id,
-        MovementExecutionPositionWriteDTO payload,
-        User user) =>
-        movement.UpdateExecutionPosition(
-            id,
-            payload.Name,
-            payload.PositionType,
-            payload.SupportsPause,
-            payload.SupportsIsometricHold,
-            user);
-
-    private static partial MovementDefaultExecutionPositionGetDTO MapDefaultPosition(
+    public static partial MovementDefaultExecutionPositionGetDTO MapDefaultPosition(
         MovementDefaultExecutionPosition position);
 }

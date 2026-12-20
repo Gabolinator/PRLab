@@ -24,12 +24,14 @@ public sealed class MovementUpdate
     public IReadOnlyCollection<WorkTargetType>? AllowedWorkTargetTypes { get; init; }
 
     public IReadOnlyCollection<LoadTargetType>? AllowedLoadTargetTypes { get; init; }
+    public IReadOnlyCollection<string>? Aliases { get; init; }
 
     public IReadOnlyCollection<MovementEquipmentRequirement>? EquipmentRequirements { get; init; }
 
     public IReadOnlyCollection<MovementMuscle>? Muscles { get; init; }
 
     public MovementPattern? PrimaryPattern { get; init; }
+    public bool WasPrimaryPatternProvided { get; init; }
 
     public IReadOnlyCollection<MovementPatternTag>? Patterns { get; init; }
 

@@ -26,6 +26,7 @@ public sealed class MovementCategoryPageTests : BunitContext, IAsyncLifetime
     {
         Services.AddMudServices();
         Services.AddManagementStore();
+        Services.AddSingleton<IManagementMovementsClient>(new ManagementMovementsClient(new HttpClient()));
         Services.AddSingleton<IManagementMusclesClient>(new ManagementMusclesClient(new HttpClient()));
         Services.AddSingleton<IManagementMovementCategoriesClient>(client);
         Services.AddSingleton<IManagementEquipmentClient>(new ManagementEquipmentClient(new HttpClient()));

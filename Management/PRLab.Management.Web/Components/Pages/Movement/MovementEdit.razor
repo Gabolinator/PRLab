@@ -1,0 +1,42 @@
+@attribute [Route(ManagementRoutes.Movement.Edit)]
+@inherits MovementFormPageBase
+@using PRLab.Management.Web.Components.Forms.Movement
+
+<PageTitle>@ManagementPages.Movement.EditBrowserTitle</PageTitle>
+
+<MudText Typo="Typo.h4" HtmlTag="h1" Class="mb-4">@ManagementPages.Movement.EditTitle</MudText>
+
+@if (FormModel is not null && FormEditContext is not null)
+{
+    <MudPaper Class="pa-4" Outlined="true" Elevation="0">
+        <MovementForm Model="FormModel" EditContext="FormEditContext" Mode="Mode" LoadingState="EffectiveSubmissionState"
+                       OnSubmit="SubmitMovementAsync" OnCancel="CancelAsync" OnReset="ResetForm" />
+    </MudPaper>
+    <MudPaper Class="pa-4 mt-4" Outlined="true" Elevation="0">
+        @if (PositionDetails is { } movement)
+        {
+            <MovementExecutionPositions Movement="movement" OnRefresh="RefreshPositionDetails" Disabled="IsSubmitting" />
+        }
+        else if (DetailsError is not null)
+        {
+            <MudAlert Severity="Severity.Error">@DetailsError</MudAlert>
+            <MudButton OnClick="RefreshPositionDetails">@ManagementLabels.Actions.Refresh</MudButton>
+        }
+        else
+        {
+            <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+        }
+    </MudPaper>
+}
+else if (DetailsError is not null)
+{
+    <MudAlert Severity="Severity.Error">@DetailsError</MudAlert>
+    <MudButton OnClick="LoadDetails" Class="mt-2">@ManagementLabels.Actions.Refresh</MudButton>
+    <MudButton OnClick="CancelAsync">@ManagementLabels.Actions.Back</MudButton>
+}
+else
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+    <MudText Class="mt-2">@ManagementPages.Movement.LoadingMessage</MudText>
+}
+

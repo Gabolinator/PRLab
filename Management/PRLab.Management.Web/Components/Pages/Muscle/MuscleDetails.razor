@@ -46,7 +46,7 @@
                 }
             </MudStack>
             <MudText><strong>@ManagementLabels.Columns.Id</strong> @muscle.Id</MudText>
-            <PRLabDetailActions BackHref="@ManagementRoutes.Muscle.List"
+            <PRLabDetailActions BackHref="@BackHref"
                                  OnEdit="@(() => EditEntity(muscle.Id))"
                                  IsBusy="@IsDeletionBusy(muscle.Id)"
                                  DeleteDisabled="@(!CanDelete(muscle.Id))"
@@ -58,7 +58,7 @@ else if (DetailsError is not null)
 {
     <MudAlert Severity="Severity.Error">@DetailsError</MudAlert>
     <MudButton OnClick="LoadDetails">@ManagementLabels.Actions.Refresh</MudButton>
-    <MudButton Href="@ManagementRoutes.Muscle.List">@ManagementLabels.Actions.Back</MudButton>
+    <MudButton Href="@BackHref">@ManagementLabels.Actions.Back</MudButton>
 }
 else
 {

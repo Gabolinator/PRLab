@@ -57,7 +57,7 @@ public static class ManagementPages
         collectionName: "Muscles",
         searchSubject: "muscles",
         route: ManagementRoutes.Muscle.List,
-        icon: Icons.Material.Filled.FitnessCenter)
+        icon: Icons.Material.Filled.WavingHand)
     {
         Messages = new EntityMessages("muscle")
         {
@@ -69,7 +69,38 @@ public static class ManagementPages
         LoadingFailedMessage = "Unable to load muscles from the Management API. Check that the backend is running and try refreshing."
     };
 
-    public static ImmutableArray<EntityPageDefinition> EntityNavigationPages { get; } = [Equipment, MovementCategory, Muscle];
+    public static readonly EntityPageDefinition Movement = new(
+        name: "movement",
+        collectionName: "Movements",
+        searchSubject: "movements",
+        route: ManagementRoutes.Movement.List,
+        icon: Icons.Material.Filled.DirectionsRun)
+    {
+        Messages = new EntityMessages("movement")
+        {
+            NotFound = "Movement was not found.",
+            SubmissionConflict = "A movement with this name already exists.",
+            Deleted = "Movement deleted."
+        }
+    };
+    
+    public static readonly EntityPageDefinition Exercices = new(
+        name: "movement",
+        collectionName: "Movements",
+        searchSubject: "movements",
+        route: ManagementRoutes.Movement.List,
+        icon: Icons.Material.Filled.DirectionsRun)
+    {
+        Messages = new EntityMessages("movement")
+        {
+            NotFound = "Movement was not found.",
+            SubmissionConflict = "A movement with this name already exists.",
+            Deleted = "Movement deleted."
+        }
+    };
+    
+
+    public static ImmutableArray<EntityPageDefinition> EntityNavigationPages { get; } = [Equipment, MovementCategory, Muscle, Movement];
 
 }
 

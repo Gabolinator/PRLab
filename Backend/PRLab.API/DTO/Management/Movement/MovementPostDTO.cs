@@ -2,6 +2,7 @@ using PRLab.API.DTO.Management.Description;
 using PRLab.API.DTO.Management.Movement.Relation;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
+using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.System;
 
 namespace PRLab.API.DTO.Management.Movement;
@@ -17,6 +18,8 @@ public sealed record MovementPostDTO
     public required WorkTargetType DefaultWorkTargetType { get; init; }
 
     public IReadOnlyList<WorkTargetType> AllowedWorkTargetTypes { get; init; } = [];
+    public IReadOnlyList<LoadTargetType>? AllowedLoadTargetTypes { get; init; }
+    public IReadOnlyList<string>? Aliases { get; init; }
 
     public IReadOnlyList<MovementEquipmentRequirementPostDTO> EquipmentRequirements { get; init; } = [];
 

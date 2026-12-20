@@ -1,0 +1,16 @@
+@attribute [Route(ManagementRoutes.Movement.Create)]
+@inherits MovementFormPageBase
+@using PRLab.Management.Web.Components.Forms.Movement
+
+<PageTitle>@ManagementPages.Movement.CreateBrowserTitle</PageTitle>
+
+<MudText Typo="Typo.h4" HtmlTag="h1" Class="mb-4">@ManagementPages.Movement.CreateTitle</MudText>
+
+@if (FormModel is not null && FormEditContext is not null)
+{
+    <MudPaper Class="pa-4" Outlined="true" Elevation="0">
+        <MovementForm Model="FormModel" EditContext="FormEditContext" Mode="Mode" LoadingState="SubmissionLoadingState"
+                       OnSubmit="SubmitAsync" OnCancel="CancelAsync" OnReset="ResetForm" />
+    </MudPaper>
+}
+

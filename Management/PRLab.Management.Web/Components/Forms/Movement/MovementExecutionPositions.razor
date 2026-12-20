@@ -1,0 +1,75 @@
+@using Fluxor.Blazor.Web.Components
+@using PRLab.ApiClient.Management
+@inherits FluxorComponent
+
+<MudDivider />
+<MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.ExecutionPositions</MudText>
+<MudText><strong>@ManagementLabels.Columns.SupportsPause</strong> @Movement.SupportsPause</MudText>
+<MudText><strong>@ManagementLabels.Columns.SupportsIsometricHold</strong> @Movement.SupportsIsometricHold</MudText>
+@if (Movement.ExecutionPositions is null or { Count: 0 })
+{
+    <MudText>@ManagementLabels.Columns.None</MudText>
+}
+else
+{
+    <MudSimpleTable Dense="true">
+        <thead>
+            <tr>
+                <th>@ManagementLabels.Columns.Name</th>
+                <th>@ManagementLabels.Columns.PositionType</th>
+                <th>@ManagementLabels.Columns.SupportsPause</th>
+                <th>@ManagementLabels.Columns.SupportsIsometricHold</th>
+                <th>@ManagementLabels.Columns.Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var position in Movement.ExecutionPositions)
+            {
+                <tr>
+                    <td>@position.Name</td>
+                    <td>@position.PositionType</td>
+                    <td>@position.SupportsPause</td>
+                    <td>@position.SupportsIsometricHold</td>
+                    <td>
+                        <MudIconButton Icon="@Icons.Material.Filled.Edit" aria-label="@($"Edit {position.Name}")"
+                                       Disabled="IsBusy" OnClick="@(() => EditPosition(position))" />
+                        <MudIconButton Icon="@Icons.Material.Filled.Delete" aria-label="@($"Delete {position.Name}")"
+                                       Color="Color.Error" Disabled="IsBusy" OnClick="@(() => DeleteAsync(position))" />
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </MudSimpleTable>
+}
+<MudButton Variant="Variant.Outlined" OnClick="CreatePosition" Disabled="IsBusy" StartIcon="@Icons.Material.Filled.Add">Add execution position</MudButton>
+@if (editor is not null)
+{
+    <MudPaper Outlined="true" Class="pa-3">
+        <MudStack>
+            <MovementPositionFields Model="editor" Disabled="IsBusy" OnChanged="ClearError" />
+            <MudStack Row="true" Justify="Justify.FlexEnd">
+                <MudButton OnClick="CloseEditor" Disabled="IsBusy">@ManagementLabels.Actions.Cancel</MudButton>
+                <MudButton OnClick="SaveAsync" Disabled="IsBusy" Color="Color.Primary" Variant="Variant.Filled">@ManagementLabels.Actions.Save</MudButton>
+            </MudStack>
+        </MudStack>
+    </MudPaper>
+}
+<MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.DefaultExecutionPositions</MudText>
+@foreach (var intent in Enum.GetValues<RepPositionExecutionIntent>())
+{
+    <MudSelect T="Guid?" Label="@intent.ToString()" Value="GetDefaultPosition(intent)"
+               ValueChanged="@(id => ChangeDefaultAsync(intent, id))" Clearable="true" Disabled="IsBusy" Variant="Variant.Outlined">
+        @foreach (var position in (Movement.ExecutionPositions ?? []).Where(position => Supports(position, intent)))
+        {
+            <MudSelectItem T="Guid?" Value="@((Guid?)position.Id)">@position.Name</MudSelectItem>
+        }
+    </MudSelect>
+}
+@if (IsBusy)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+}
+@if (DisplayError is not null)
+{
+    <MudAlert Severity="Severity.Error">@DisplayError</MudAlert>
+}

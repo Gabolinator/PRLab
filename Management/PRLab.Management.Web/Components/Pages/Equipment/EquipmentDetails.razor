@@ -14,7 +14,7 @@
             <MudText><strong>@ManagementLabels.Columns.Description</strong> @equipment.Descriptor?.Content</MudText>
             <MudText><strong>@ManagementLabels.Columns.Aliases</strong> @string.Join(", ", equipment.Aliases ?? [])</MudText>
             <MudText><strong>@ManagementLabels.Columns.Id</strong> @equipment.Id</MudText>
-            <PRLabDetailActions BackHref="@ManagementRoutes.Equipment.List"
+            <PRLabDetailActions BackHref="@BackHref"
                                  OnEdit="@(() => EditEntity(equipment.Id))"
                                  IsBusy="@IsDeletionBusy(equipment.Id)"
                                  DeleteDisabled="@(!CanDelete(equipment.Id))"
@@ -26,7 +26,7 @@ else if (DetailsError is not null)
 {
     <MudAlert Severity="Severity.Error">@DetailsError</MudAlert>
     <MudButton OnClick="LoadDetails">@ManagementLabels.Actions.Refresh</MudButton>
-    <MudButton Href="@ManagementRoutes.Equipment.List">@ManagementLabels.Actions.Back</MudButton>
+    <MudButton Href="@BackHref">@ManagementLabels.Actions.Back</MudButton>
 }
 else
 {

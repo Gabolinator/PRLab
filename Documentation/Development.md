@@ -26,6 +26,8 @@ Equipment Management is the reference feature for the mediator pattern. `PRLab.A
 - Preserve existing access policies during migrations. Equipment creation requires a resolved current user; updates currently permit a missing user and use the domain's system audit identity. The handler resolves the audit user itself.
 - Add unit tests for handler orchestration and authorization, and integration tests for route and response compatibility. Keep pipeline behaviors focused on immediate needs.
 
+Movement Management follows the same mediator conventions for aggregate CRUD, execution positions and default execution positions. The Movement request handlers resolve and validate entity relationships, enforce mutation permissions and persist domain changes. The controller maps transport DTOs to the corresponding requests and application results to HTTP responses.
+
 Further features can migrate incrementally while their existing controllers coexist with the Equipment mediator implementation.
 
 ### Entity visibility management

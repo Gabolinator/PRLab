@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using PRLab.Application.Interface.DB.Repositories.Entity;
 using PRLab.Domain;
 using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.Anatomy;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Identifier;
@@ -221,6 +222,13 @@ public sealed class MovementRepository(PRLabPgDBContext db) : IMovementRepositor
                 movement => movement.Id == id &&
                             !movement.Audit.IsDeleted,
                 ct);
+    }
+
+    public async Task<bool> HasDependenciesAsync(MovementId id, CancellationToken ct)
+    {
+        DomainGuard.NotEmptyId(id, nameof(id));
+        return await db.Movements.AnyAsync(movement => movement.VariantOfId == id, ct) ||
+               await db.Set<ExerciseSteps>().AnyAsync(step => step.MovementId == id, ct);
     }
 
     public async Task<bool> NameExistsAsync(

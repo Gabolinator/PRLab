@@ -27,6 +27,9 @@ public abstract class PRLabClientBase
             var technique = type.Properties.Single(property => property.Name == "technique");
             technique.ShouldSerialize = (instance, value) =>
                 value is not null || ((MovementPutDTO)instance).ClearsTechnique;
+            var primaryPattern = type.Properties.Single(property => property.Name == "primaryPattern");
+            primaryPattern.ShouldSerialize = (instance, value) =>
+                value is not null || ((MovementPutDTO)instance).ClearsPrimaryPattern;
         }
         else if (type.Type == typeof(ExerciseStepPutDTO))
         {
