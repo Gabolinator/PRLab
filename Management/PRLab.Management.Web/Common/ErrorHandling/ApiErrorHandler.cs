@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Net;
 using PRLab.ApiClient.Management;
+using PRLab.Common.Formatting;
 using PRLab.Management.Web.Common.Localization;
 using PRLab.Management.Web.Models.ErrorHandling;
 
@@ -56,5 +57,5 @@ public static class ApiErrorHandler
             StringComparer.Ordinal);
     }
 
-    private static string ResolveMessage(string? message, string fallback) => string.IsNullOrWhiteSpace(message) ? fallback : message.Trim();
+    private static string ResolveMessage(string? message, string fallback) => StringNormalization.NormalizeOptionalText(message) ?? fallback;
 }

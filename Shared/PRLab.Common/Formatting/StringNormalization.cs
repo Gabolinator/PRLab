@@ -4,6 +4,11 @@ namespace PRLab.Common.Formatting;
 
 public static class StringNormalization
 {
+    public static string NormalizeName(string name) => name.Trim();
+
+    public static string? NormalizeOptionalText(string? text) =>
+        string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+
     public static string NormalizeNullableString(string? content)
     {
         return !string.IsNullOrWhiteSpace(content)

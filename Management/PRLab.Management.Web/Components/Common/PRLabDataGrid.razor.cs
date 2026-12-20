@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
+using PRLab.Common.Formatting;
 using PRLab.Management.Web.Common.Localization;
 using PRLab.Management.Web.Models.DataGrid;
 using PRLab.Management.Web.Store.Common;
@@ -207,7 +208,7 @@ public partial class PRLabDataGrid<T>
     private async Task SearchChangedAsync(string? value)
     {
         searchText = value;
-        var normalized = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+        var normalized = StringNormalization.NormalizeOptionalText(value);
         if (normalizedSearchText == normalized)
         {
             return;

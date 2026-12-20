@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using PRLab.ApiClient.Management;
+using PRLab.Common.Formatting;
 using PRLab.Management.Web.Mappers;
 using PRLab.Management.Web.Models.Forms;
 using PRLab.Management.Web.Models.Forms.Muscle;
@@ -98,7 +99,7 @@ public partial class MuscleForm
     private Task<IEnumerable<MuscleAntagonistFormModel>> SearchAntagonistsAsync(string? search, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
-        var term = search?.Trim() ?? string.Empty;
+        var term = StringNormalization.NormalizeOptionalText(search) ?? string.Empty;
         var matches = AntagonistOptions
             .Where(muscle => muscle.Id != Model.Id && Model.Antagonists.All(selected => selected.Id != muscle.Id))
             .Where(muscle => muscle.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
