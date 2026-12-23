@@ -1,35 +1,19 @@
-﻿using PRLab.API.Mapper.Shared;
-using PRLab.API.Modularity;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using PRLab.API.DTO.Management.Exercise;
 using PRLab.API.Mapper.Management;
 using PRLab.API.Mapper.Management.UpdateMapper;
-using PRLab.Application.Interface.DB;
-using PRLab.Application.Interface.DB.Repositories.Entity;
-using PRLab.Application.Interface.UserService;
-using PRLab.Domain.Model.Value.Identifier;
+using PRLab.API.Mapper.Shared;
+using PRLab.API.Modularity;
+using PRLab.Application.Features.Exercise;
 using PRLab.Domain.Utilities;
 
 namespace PRLab.API.Controllers.Management;
 
 [ApiController]
 [Route("api/management/exercises")]
-public sealed class ExerciseController : ControllerBase
+public sealed class ExerciseController(ISender sender) : ControllerBase
 {
-    private readonly IExerciseRepository repo;
-    private readonly IMovementRepository movements;
-    private readonly ICurrentUserService userService;
-
-    public ExerciseController(
-        IExerciseRepository repo,
-        ICurrentUserService userService,
-        IMovementRepository movements)
-    {
-        this.repo = repo;
-        this.movements = movements;
-        this.userService = userService;
-    }
-
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<ExerciseGetDTO>> GetExercise(
         Guid id,
@@ -41,14 +25,8 @@ public sealed class ExerciseController : ControllerBase
             return BadRequest("Exercise id cannot be empty.");
         }
 
-        var exercise = await repo.GetByIdAsync(IdentifierMapper.ToExerciseId(id), ct);
-
-        if (exercise is null)
-        {
-            return NotFound();
-        }
-
-        return Ok(ExerciseMapper.ToGetDTO(exercise, language));
+        var exercise = await sender.Send(new GetExerciseQuery(IdentifierMapper.ToExerciseId(id)), ct);
+        return exercise is null ? NotFound() : Ok(ExerciseMapper.ToGetDTO(exercise, language));
     }
 
     [HttpGet]
@@ -57,13 +35,14 @@ public sealed class ExerciseController : ControllerBase
         [FromQuery] LocalizationHelper.Language? language = null,
         CancellationToken ct = default)
     {
-        var exercises = await repo.ListAsync(ct);
-
+        var exercises = await sender.Send(new ListExercisesQuery(), ct);
         return Ok(ExerciseMapper.ToGetDTOs(exercises, language));
     }
 
     [HttpGet("by-movement/{movementId:guid}")]
-    [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.Search))]
+    [ProducesResponseType<IReadOnlyCollection<ExerciseGetDTO>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
     public async Task<ActionResult<IReadOnlyCollection<ExerciseGetDTO>>> GetExercisesByMovement(
         Guid movementId,
         [FromQuery] LocalizationHelper.Language? language = null,
@@ -74,109 +53,58 @@ public sealed class ExerciseController : ControllerBase
             return BadRequest("Movement id cannot be empty.");
         }
 
-        var exercises = await repo.ListByMovementAsync(
-            IdentifierMapper.ToMovementId(movementId),
-            ct);
-
+        var exercises = await sender.Send(new ListExercisesByMovementQuery(IdentifierMapper.ToMovementId(movementId)), ct);
         return Ok(ExerciseMapper.ToGetDTOs(exercises, language));
     }
 
     [HttpPost]
     [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.CreateWithCurrentUser))]
-    public async Task<ActionResult<ExerciseGetDTO>> CreateExercise(
-        ExercisePostDTO payload,
-        CancellationToken ct = default)
+    public async Task<ActionResult<ExerciseGetDTO>> CreateExercise(ExercisePostDTO payload, CancellationToken ct = default)
     {
+        CreateExerciseCommand command;
         try
         {
-            var nameExists = await repo.NameExistsAsync(
-                payload.Name,
-                null,
-                ct);
-
-            if (nameExists)
-            {
-                return Conflict("An exercise with this name already exists.");
-            }
-
-            var activeUser = await userService.GetCurrentUserAsync(ct);
-
-            if (activeUser is null)
-            {
-                return Unauthorized();
-            }
-
-            var movementIds = payload.Steps
-                .Where(step => step.ExecutionDetails?.PositionExecutions.Count > 0)
-                .Select(step => IdentifierMapper.ToMovementId(step.MovementId))
-                .Distinct()
-                .ToArray();
-            var executionMovements = await movements.GetExecutionMovementsAsync(movementIds, ct);
-            var exercise = ExerciseMapper.ToEntity(payload, activeUser, executionMovements.GetValueOrDefault);
-
-            var createdExercise = await repo.CreateAsync(exercise, ct);
-
-            return CreatedAtAction(
-                nameof(GetExercise),
-                new { id = createdExercise.Id.Value },
-                ExerciseMapper.ToGetDTO(createdExercise));
+            command = ExerciseCommandMapper.ToCreateCommand(payload);
         }
-        catch (ArgumentException)
+        catch (ArgumentException exception)
         {
-            return BadRequest("The request contains invalid values.");
+            return BadRequest(exception.Message);
         }
+
+        var result = await sender.Send(command, ct);
+        return result.TryGetValue(out var exercise)
+            ? CreatedAtAction(nameof(GetExercise), new { id = exercise.Id.Value }, ExerciseMapper.ToGetDTO(exercise))
+            : this.ToHttpFailure(result);
     }
 
     [HttpPut("{id:guid}")]
-    public async Task<ActionResult<ExerciseGetDTO>> UpdateExercise(
-        Guid id,
-        ExercisePutDTO payload,
-        CancellationToken ct = default)
+    [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.Update))]
+    public async Task<ActionResult<ExerciseGetDTO>> UpdateExercise(Guid id, ExercisePutDTO payload, CancellationToken ct = default)
     {
         if (id == Guid.Empty)
         {
             return BadRequest("Exercise id cannot be empty.");
         }
 
+        UpdateExerciseCommand command;
         try
         {
-            var exerciseId = IdentifierMapper.ToExerciseId(id);
-
-            var exercise = await repo.GetTrackedByIdAsync(exerciseId, ct);
-
-            if (exercise is null)
-            {
-                return NotFound();
-            }
-
-            var nameExists = await repo.NameExistsAsync(
-                payload.Name,
-                exerciseId,
-                ct);
-
-            if (nameExists)
-            {
-                return Conflict("Another exercise with this name already exists.");
-            }
-
-            var activeUser = await userService.GetCurrentUserAsync(ct);
-            var update = ExerciseUpdateMapper.ToUpdate(exercise, payload, activeUser);
-
-            var movementIds = (payload.Blocks ?? [])
-                .Where(step => step.ExecutionDetails?.PositionExecutions.Count > 0)
-                .Select(step => IdentifierMapper.ToMovementId(step.MovementId))
-                .Distinct()
-                .ToArray();
-            var executionMovements = await movements.GetExecutionMovementsAsync(movementIds, ct);
-            exercise.Update(update, executionMovements.GetValueOrDefault);
-
-            await repo.UpdateAsync(exercise, ct);
-
-            return Ok(ExerciseMapper.ToGetDTO(exercise));
+            command = new UpdateExerciseCommand(IdentifierMapper.ToExerciseId(id), ExerciseUpdateMapper.ToUpdate(payload));
         }
-        catch (ArgumentException)
+        catch (ArgumentException exception)
         {
-            return BadRequest("The request contains invalid values.");
+            return BadRequest(exception.Message);
         }
+
+        var result = await sender.Send(command, ct);
+        return result.TryGetValue(out var exercise) ? Ok(ExerciseMapper.ToGetDTO(exercise)) : this.ToHttpFailure(result);
+    }
+
+    [HttpDelete("{id:guid}")]
+    [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.WriteExecutionPositionWithoutResponse))]
+    public async Task<ActionResult> DeleteExercise(Guid id, CancellationToken ct = default)
+    {
+        var result = await sender.Send(new DeleteExerciseCommand(IdentifierMapper.ToExerciseId(id)), ct);
+        return result.TryGetValue(out _) ? NoContent() : this.ToHttpFailure(result);
     }
 }

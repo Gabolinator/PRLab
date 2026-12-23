@@ -514,120 +514,15 @@ public sealed class WorkoutSeedRelationResolver : IWorkoutSeedRelationResolver
             return null;
         }
 
-        return dto.Type switch
+        try
         {
-            LoadTargetType.None => LoadTarget.None(),
-
-            LoadTargetType.BodyWeight => LoadTarget.BodyWeight(),
-
-            LoadTargetType.RepMax when dto.Unit == LoadUnit.RM => LoadTarget.RepMax(
-                RequireRepMaxReps(dto),
-                ToLoadReference(options, dto.LoadReference)),
-
-            LoadTargetType.RepMax when dto.Unit == LoadUnit.Percent => LoadTarget.PercentageRepMax(
-                RequireLoadValue(dto),
-                ToLoadReference(options, dto.LoadReference),
-                RequireReferenceRepMax(dto)),
-
-            LoadTargetType.ExternalLoad => LoadTarget.ExternalLoad(
-                RequireLoadValue(dto),
-                RequireLoadUnit(dto)),
-
-            LoadTargetType.AddedBodyWeightLoad => LoadTarget.AddedBodyWeightLoad(
-                RequireLoadValue(dto),
-                RequireLoadUnit(dto)),
-
-            LoadTargetType.AssistedBodyWeight => LoadTarget.AssistedBodyWeight(
-                RequireLoadValue(dto),
-                RequireLoadUnit(dto)),
-
-            _ => throw new InvalidOperationException(
-                $"Unsupported load target type/unit combination '{dto.Type}' / '{dto.Unit}'.")
-        };
-    }
-    
-    private static int RequireRepMaxReps(
-        LoadTargetSeedJsonDto dto)
-    {
-        var value = RequireLoadValue(dto);
-
-        if (value % 1 != 0)
-        {
-            throw new InvalidOperationException(
-                $"Load target '{dto.Type}' with unit '{dto.Unit}' must provide a whole-number Value.");
+            return LoadTarget.New(dto.Value, dto.Type, dto.Unit,
+                dto.LoadReference?.ToDomain(options.IgnoreReferenceIds), dto.ReferenceRepMax);
         }
-
-        return (int)value;
-    }
-
-    private static decimal RequireLoadValue(
-        LoadTargetSeedJsonDto dto)
-    {
-        if (!dto.Value.HasValue)
+        catch (ArgumentException exception)
         {
-            throw new InvalidOperationException(
-                $"Load target '{dto.Type}' must provide Value.");
+            throw new InvalidOperationException($"Invalid load target '{dto.Type}': {exception.Message}", exception);
         }
-
-        return dto.Value.Value;
-    }
-
-    private static LoadUnit RequireLoadUnit(
-        LoadTargetSeedJsonDto dto)
-    {
-        if (!dto.Unit.HasValue)
-        {
-            throw new InvalidOperationException(
-                $"Load target '{dto.Type}' must provide Unit.");
-        }
-
-        return dto.Unit.Value;
-    }
-
-    private static int RequireReferenceRepMax(
-        LoadTargetSeedJsonDto dto)
-    {
-        if (!dto.ReferenceRepMax.HasValue)
-        {
-            throw new InvalidOperationException(
-                $"Load target '{dto.Type}' must provide ReferenceRepMax.");
-        }
-
-        return dto.ReferenceRepMax.Value;
-    }
-
-    private static LoadReference? ToLoadReference(
-        SeedExecutionOptions options,
-        LoadReferenceSeedJsonDto? dto)
-    {
-        if (dto is null)
-        {
-            return null;
-        }
-
-        if (dto.Kind == LoadReferenceKind.Named && !string.IsNullOrWhiteSpace(dto.Name))
-        {
-            return LoadReference.Named(dto.Name);
-        }
-
-        if (options.IgnoreReferenceIds)
-        {
-            throw new InvalidOperationException(
-                $"Load reference kind '{dto.Kind}' uses an id-based reference, but seed execution is ignoring reference ids. " +
-                "Use a Named load reference in seed JSON, or extend LoadReferenceSeedJsonDto to support NameKey/Name references.");
-        }
-
-        return dto.Kind switch
-        {
-            LoadReferenceKind.Exercise when dto.ExerciseId.HasValue =>
-                LoadReference.Exercise(ExerciseId.FromGuid(dto.ExerciseId.Value)),
-
-            LoadReferenceKind.Movement when dto.MovementId.HasValue =>
-                LoadReference.Movement(MovementId.FromGuid(dto.MovementId.Value)),
-
-            _ => throw new InvalidOperationException(
-                $"Invalid load reference. Kind '{dto.Kind}' must provide the matching ExerciseId, MovementId, or Name.")
-        };
     }
 
     private static RestTarget? ToRestTarget(

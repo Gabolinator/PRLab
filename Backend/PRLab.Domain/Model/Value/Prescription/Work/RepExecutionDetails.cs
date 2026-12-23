@@ -36,6 +36,10 @@ public sealed record RepExecutionDetails
         Eccentric = eccentric?.Copy();
         Concentric = concentric?.Copy();
         Intent = string.IsNullOrWhiteSpace(intent) ? null : intent.Trim();
+        if (Intent?.Length > 500)
+        {
+            throw new ArgumentException("Execution intent must contain at most 500 characters.", nameof(intent));
+        }
         var positions = new HashSet<MovementExecutionPositionId>();
         foreach (var execution in positionExecutions ?? [])
         {

@@ -27,6 +27,8 @@ public interface IExerciseRepository
 
     Task<bool> ExistsAsync(ExerciseId id, CancellationToken ct);
 
+    Task<bool> HasDependenciesAsync(ExerciseId id, CancellationToken ct);
+
     Task<bool> NameExistsAsync(
         string name,
         ExerciseId? excludedExerciseId,

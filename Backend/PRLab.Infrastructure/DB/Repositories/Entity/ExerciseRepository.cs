@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using PRLab.Application.Interface.DB.Repositories.Entity;
 using PRLab.Domain;
 using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Utilities;
 using PRLab.Infrastructure.DB.Context;
@@ -100,6 +101,11 @@ public sealed class ExerciseRepository(
             exercise.Id,
             nameof(exercise.Id));
 
+        if (exercise.Steps.Count == 0)
+        {
+            throw new ArgumentException("An exercise must contain at least one step.", nameof(exercise));
+        }
+
         await EquipmentConfigurationReferences.ValidateExerciseAsync(db, exercise, ct);
         await db.Exercises.AddAsync(
             exercise,
@@ -131,7 +137,7 @@ public sealed class ExerciseRepository(
         await EquipmentConfigurationReferences.ValidateRemovedExerciseStepsAsync(db, exercise, ct);
         await EquipmentConfigurationReferences.ValidateExerciseAsync(db, exercise, ct);
         await LoadMissingStepMovementsAsync(db, exercise, ct);
-        await EquipmentConfigurationReferences.ValidateWorkoutAssistanceForExerciseAsync(db, exercise, ct);
+        await EquipmentConfigurationReferences.ValidateWorkoutOverridesForExerciseAsync(db, exercise, ct);
         await db.SaveChangesAsync(ct);
 
         return exercise;
@@ -167,6 +173,23 @@ public sealed class ExerciseRepository(
             .AnyAsync(
                 exercise => exercise.Id == id,
                 ct);
+    }
+
+    public async Task<bool> HasDependenciesAsync(ExerciseId id, CancellationToken ct)
+    {
+        DomainGuard.NotEmptyId(id, nameof(id));
+        if (await db.WorkoutBlockSegmentSteps.AnyAsync(step => step.ExerciseId == id, ct) ||
+            await db.Set<ExerciseSteps>().AnyAsync(step => step.ExerciseId != id &&
+                step.LoadTarget.LoadReference != null && step.LoadTarget.LoadReference.ExerciseId == id, ct))
+        {
+            return true;
+        }
+
+        return await db.WorkoutBlockSegmentSteps.AnyAsync(step => step.Prescription != null &&
+            ((step.Prescription.LoadTarget != null && step.Prescription.LoadTarget.LoadReference != null &&
+                step.Prescription.LoadTarget.LoadReference.ExerciseId == id) ||
+             (step.Prescription.Partition != null && step.Prescription.Partition.RepeatDetails.Any(repeat =>
+                repeat.LoadTarget != null && repeat.LoadTarget.LoadReference != null && repeat.LoadTarget.LoadReference.ExerciseId == id))), ct);
     }
 
     public Task<bool> NameExistsAsync(

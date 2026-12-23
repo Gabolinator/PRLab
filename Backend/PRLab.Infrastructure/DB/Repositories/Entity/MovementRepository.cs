@@ -26,6 +26,7 @@ public sealed class MovementRepository(PRLabPgDBContext db) : IMovementRepositor
         return await db.Movements.ActiveOnly().AsNoTracking()
             .Where(movement => ids.Contains(movement.Id))
             .Include(movement => movement.ExecutionPositions)
+            .Include(movement => movement.EquipmentRequirements)
             .ToDictionaryAsync(movement => movement.Id, ct);
     }
 

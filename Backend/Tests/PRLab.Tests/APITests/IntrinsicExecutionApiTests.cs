@@ -1,3 +1,7 @@
+using MediatR;
+using Microsoft.Extensions.DependencyInjection;
+using PRLab.Application.Interface.DB.Repositories.Entity;
+using PRLab.Application.Modularity;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using PRLab.API.DTO.Shared.Exercise.Relation;
@@ -32,8 +36,13 @@ public sealed class IntrinsicExecutionApiTests
         database.Db.ChangeTracker.Clear();
 
         var users = new ExecutionUserService();
-        var controller = new ExerciseController(new ExerciseRepository(database.Db), users,
-            new MovementRepository(database.Db));
+        using var services = new ServiceCollection()
+            .AddSingleton<IExerciseRepository>(new ExerciseRepository(database.Db))
+            .AddSingleton<IMovementRepository>(new MovementRepository(database.Db))
+            .AddSingleton<ICurrentUserService>(users)
+            .AddPRLabApplication()
+            .BuildServiceProvider();
+        var controller = new ExerciseController(services.GetRequiredService<ISender>());
         var execution = new RepExecutionDetailsDTO
         {
             Eccentric = new(null, 3),

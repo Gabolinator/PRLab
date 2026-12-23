@@ -10,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PRLab.API.Controllers.Consumer;
 using PRLab.API.Controllers.Management;
 using PRLab.API.DTO.Management.Equipment;
+using PRLab.API.DTO.Management.Exercise;
 using PRLab.API.DTO.Shared.Equipment;
 using PRLab.API.Modularity;
 using PRLab.Domain.Model.Entity;
@@ -96,7 +97,7 @@ public sealed class EquipmentApiTests
                     .Select(method => $"{method} /{endpoint.RoutePattern.RawText}"))
                 .ToArray();
         Assert.Equal(routes.Length, routes.Distinct(StringComparer.OrdinalIgnoreCase).Count());
-        Assert.Equal(63, routes.Count(route => route.Contains(" /api/management/", StringComparison.Ordinal)));
+        Assert.Equal(64, routes.Count(route => route.Contains(" /api/management/", StringComparison.Ordinal)));
         Assert.Contains("DELETE /api/management/muscles/{id:guid}", routes);
         Assert.Contains("PUT /api/management/visibility/{entityType}/{id}", routes);
         Assert.Contains("GET /api/management/users/me", routes);
@@ -105,6 +106,7 @@ public sealed class EquipmentApiTests
         Assert.Contains("PUT /api/management/equipment/{id:guid}", routes);
         Assert.Contains("DELETE /api/management/movement-categories/{id:guid}", routes);
         Assert.Contains("DELETE /api/management/movements/{id:guid}", routes);
+        Assert.Contains("DELETE /api/management/exercises/{id:guid}", routes);
         Assert.Equal(
             ["GET /api/equipment", "GET /api/equipment/{id:guid}"],
             routes.Where(route => route.Contains(" /api/equipment", StringComparison.Ordinal)).Order());
@@ -125,6 +127,11 @@ public sealed class EquipmentApiTests
         AssertStatusCodes(descriptions, "POST", "api/management/muscles", 201, 400, 409, 500);
         AssertStatusCodes(descriptions, "DELETE", "api/management/muscles/{id}", 204, 400, 401, 403, 404, 409, 500);
         AssertStatusCodes(descriptions, "DELETE", "api/management/movements/{id}", 204, 400, 401, 403, 404, 409, 500);
+        AssertStatusCodes(descriptions, "DELETE", "api/management/exercises/{id}", 204, 400, 401, 403, 404, 409, 500);
+        AssertStatusCodes(descriptions, "POST", "api/management/exercises", 201, 400, 401, 409, 500);
+        AssertStatusCodes(descriptions, "PUT", "api/management/exercises/{id}", 200, 400, 404, 409, 500);
+        AssertStatusCodes(descriptions, "GET", "api/management/exercises/by-movement/{movementId}", 200, 400, 500);
+        AssertResponseType(descriptions, "GET", "api/management/exercises/by-movement/{movementId}", StatusCodes.Status200OK, typeof(IReadOnlyCollection<ExerciseGetDTO>));
         AssertStatusCodes(descriptions, "DELETE", "api/management/movements/{id}/execution-positions/{positionId}",
             204, 400, 401, 403, 404, 409, 500);
         AssertStatusCodes(descriptions, "DELETE", "api/management/workouts/{id}/blocks/{assignmentId}",
@@ -145,6 +152,7 @@ public sealed class EquipmentApiTests
         Assert.Equal(operations.Length, operations.Select(operation => operation.OperationId).Distinct().Count());
         Assert.Contains(operations, operation => operation.OperationId == "ConsumerEquipment_GetEquipment");
         Assert.Contains(operations, operation => operation.OperationId == "ManagementEquipment_GetEquipment");
+        Assert.Contains(operations, operation => operation.OperationId == "ManagementExercises_DeleteExercise");
 
         var schemas = openApi.Components!.Schemas!;
         Assert.Contains("Omission, null, or an empty array", schemas["EquipmentPostDTO"].Properties!["aliases"].Description);

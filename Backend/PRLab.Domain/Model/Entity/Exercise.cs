@@ -48,6 +48,49 @@ public sealed partial record Exercise : IAudited, IDescribed, IOwnedData, IVisib
         return relation is not null && aliases.Remove(relation);
     }
 
+    public bool UpdateAliases(IReadOnlyCollection<string> values) => ApplyAliases(ValidateAliases(values));
+
+    private static Dictionary<string, Alias> ValidateAliases(IReadOnlyCollection<string> values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        var requested = new Dictionary<string, Alias>(StringComparer.Ordinal);
+        foreach (var value in values)
+        {
+            Alias alias;
+            try
+            {
+                alias = Alias.New(value);
+            }
+            catch (ArgumentException exception)
+            {
+                throw new ArgumentException($"An alias must have a non-empty normalized value of at most {Alias.MaxValueLength} characters.", "aliases", exception);
+            }
+
+            if (!requested.TryAdd(alias.ValueKey, alias))
+            {
+                throw new ArgumentException($"Alias '{alias.Value}' occurs more than once.", "aliases");
+            }
+        }
+
+        return requested;
+    }
+
+    private bool ApplyAliases(IReadOnlyDictionary<string, Alias> requested)
+    {
+        var changed = aliases.RemoveAll(relation => !requested.ContainsKey(relation.AliasValueKey)) > 0;
+        var existingKeys = aliases.Select(relation => relation.AliasValueKey).ToHashSet(StringComparer.Ordinal);
+        foreach (var alias in requested.Values)
+        {
+            if (existingKeys.Add(alias.ValueKey))
+            {
+                AddAlias(alias);
+                changed = true;
+            }
+        }
+
+        return changed;
+    }
+
     public Description Description { get; private set; } = null!;
     
     public OwnershipInfo Ownership { get; private set; } = null!;
@@ -383,7 +426,14 @@ public bool UpdateVisibility(
     {
         ArgumentNullException.ThrowIfNull(update);
 
+        var updatedAliases = update.Aliases is not null ? ValidateAliases(update.Aliases) : null;
         var hasChanged = false;
+
+        if (update.Steps is not null)
+        {
+            ReplaceSteps(update.Steps, resolveMovement);
+            hasChanged = true;
+        }
 
         if (!string.IsNullOrWhiteSpace(update.Name))
         {
@@ -392,18 +442,13 @@ public bool UpdateVisibility(
 
         if (update.Description is not null)
         {
-            Description = Description.ChangeContent(
-                update.Description.Content,
-                update.Description.Language
-            );
-
+            Description = Description.ChangeContent(update.Description.Content, update.Description.Language);
             hasChanged = true;
         }
 
-        if (update.Steps is not null)
+        if (updatedAliases is not null)
         {
-            ReplaceSteps(update.Steps, resolveMovement);
-            hasChanged = true;
+            hasChanged = ApplyAliases(updatedAliases) || hasChanged;
         }
 
         if (hasChanged)

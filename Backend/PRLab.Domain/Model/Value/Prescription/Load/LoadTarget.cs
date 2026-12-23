@@ -29,6 +29,11 @@ public sealed record LoadTarget
         LoadReference? loadReference = null,
         int? referenceRepMax = null)
     {
+        if (type == LoadTargetType.PercentageOfOneRepMax)
+        {
+            referenceRepMax ??= 1;
+        }
+
         ValidateOrThrow(
             value,
             type,
@@ -42,6 +47,10 @@ public sealed record LoadTarget
         LoadReference = loadReference;
         ReferenceRepMax = referenceRepMax;
     }
+
+    public static LoadTarget New(decimal? value, LoadTargetType type, LoadUnit? unit = null,
+        LoadReference? loadReference = null, int? referenceRepMax = null) =>
+        new(value, type, unit, loadReference, referenceRepMax);
 
     public static LoadTarget BodyWeight()
     {
@@ -105,6 +114,21 @@ public sealed record LoadTarget
             unit);
     }
 
+    public static LoadTarget ResistanceBand(decimal value, LoadUnit unit) =>
+        New(value, LoadTargetType.ResistanceBand, unit);
+
+    public static LoadTarget MachineSetting(int level) =>
+        New(level, LoadTargetType.MachineSetting, LoadUnit.Level);
+
+    public static LoadTarget PercentageOfOneRepMax(decimal percent, LoadReference? loadReference = null) =>
+        New(percent, LoadTargetType.PercentageOfOneRepMax, LoadUnit.Percent, loadReference);
+
+    public static LoadTarget RateOfPerceivedExertion(decimal value) =>
+        New(value, LoadTargetType.RateOfPerceivedExertion);
+
+    public static LoadTarget RepsInReserve(int value) =>
+        New(value, LoadTargetType.RepsInReserve);
+
     public static LoadTarget None()
     {
         return new LoadTarget(
@@ -133,6 +157,10 @@ public sealed record LoadTarget
     {
         ValidateValue(value, type);
         ValidateReferenceRepMax(referenceRepMax);
+        if (unit.HasValue && !System.Enum.IsDefined(unit.Value))
+        {
+            throw new ArgumentOutOfRangeException(nameof(unit));
+        }
 
         switch (type)
         {
@@ -151,6 +179,47 @@ public sealed record LoadTarget
                     value,
                     unit,
                     referenceRepMax);
+                break;
+
+            case LoadTargetType.PercentageOfOneRepMax:
+                if (unit != LoadUnit.Percent || referenceRepMax != 1)
+                {
+                    throw new ArgumentException("Percentage of one rep max requires Percent unit and a one-rep reference.");
+                }
+
+                ValidateRepMax(value, unit, referenceRepMax);
+                break;
+
+            case LoadTargetType.ResistanceBand:
+                ValidateConcreteLoad(type, value, unit, loadReference, referenceRepMax);
+                if (unit is not (LoadUnit.Level or LoadUnit.Kilogram or LoadUnit.Pound))
+                {
+                    throw new ArgumentException("Resistance band requires a level or weight unit.", nameof(unit));
+                }
+                break;
+
+            case LoadTargetType.MachineSetting:
+                ValidateConcreteLoad(type, value, unit, loadReference, referenceRepMax);
+                if (unit != LoadUnit.Level || value % 1 != 0)
+                {
+                    throw new ArgumentException("Machine setting requires a whole-number level.");
+                }
+                break;
+
+            case LoadTargetType.RateOfPerceivedExertion:
+                ValidateUnitlessTarget(type, value, unit, loadReference, referenceRepMax);
+                if (value > 10)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(value), "RPE must be between zero and ten.");
+                }
+                break;
+
+            case LoadTargetType.RepsInReserve:
+                ValidateUnitlessTarget(type, value, unit, loadReference, referenceRepMax);
+                if (value % 1 != 0)
+                {
+                    throw new ArgumentException("Repetitions in reserve must be a whole number.", nameof(value));
+                }
                 break;
 
             case LoadTargetType.ExternalLoad:
@@ -274,15 +343,33 @@ public sealed record LoadTarget
 
     private static void ValidateValue(decimal? value, LoadTargetType type)
     {
-        if (type == LoadTargetType.ExternalLoad && value < 0)
+        if (type is LoadTargetType.ExternalLoad or LoadTargetType.MachineSetting or
+            LoadTargetType.RateOfPerceivedExertion or LoadTargetType.RepsInReserve)
         {
-            throw new ArgumentException("External load cannot be negative.", nameof(value));
+            if (value < 0)
+            {
+                var message = type == LoadTargetType.ExternalLoad ? "External load cannot be negative." : $"{type} cannot be negative.";
+                throw new ArgumentException(message, nameof(value));
+            }
+
+            return;
         }
 
-        if (type != LoadTargetType.ExternalLoad && value <= 0)
+        if (value <= 0)
         {
             throw new ArgumentException("Load target value must be greater than zero.", nameof(value));
         }
+    }
+
+    private static void ValidateUnitlessTarget(LoadTargetType type, decimal? value, LoadUnit? unit,
+        LoadReference? loadReference, int? referenceRepMax)
+    {
+        if (!value.HasValue)
+        {
+            throw new ArgumentException($"{type} requires a value.", nameof(value));
+        }
+
+        ValidateNoValueUnitOrReference(type, null, unit, loadReference, referenceRepMax);
     }
 
     private static void ValidateReferenceRepMax(int? referenceRepMax)

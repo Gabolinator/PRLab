@@ -1,5 +1,17 @@
+using System.Text.Json;
+using FluentAssertions;
+using PRLab.Application.Models.DB.Seeding.Catalog.Movement;
+using PRLab.Domain.Model.Catalog;
+using PRLab.Domain.Model.Value.Identifier;
+using PRLab.Domain.Model.Value.Enum.Prescription.Load;
+using PRLab.Domain.Model.Value.Prescription.Load;
+using PRLab.Domain.Model.Value.Prescription.Rest;
+using PRLab.Infrastructure.DB.Seeding.FromJson.Dtos.Exercise;
+using PRLab.Infrastructure.DB.Seeding.FromJson.Relations;
+using PRLab.Application.WorkoutFormatting;
 using Microsoft.EntityFrameworkCore;
 using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Join;
 using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
@@ -16,6 +28,55 @@ namespace PRLab.Tests.InfrastructureTests;
 
 public sealed class ExerciseReseedingPrescriptionTests
 {
+    [Fact]
+    public void ExerciseSeedExportAndImport_ShouldPreserveExpandedLoadTypesAndStepPrescriptions()
+    {
+        var category = MovementCategory.NewBuiltIn("Strength", "Fixture", BaseMovementCategory.Resistance);
+        var movement = Movement.NewBuiltIn("Squat", category.Id, "Fixture", WorkTargetType.Repetitions, MovementLaterality.Bilateral);
+        var original = Exercise.NewBuiltIn("Squat exercise", "Fixture");
+        var targets = new[]
+        {
+            LoadTarget.ResistanceBand(2, LoadUnit.Level),
+            LoadTarget.MachineSetting(0),
+            LoadTarget.RateOfPerceivedExertion(7.5m),
+            LoadTarget.RepsInReserve(0),
+            LoadTarget.PercentageOfOneRepMax(75, LoadReference.Named("Back squat")),
+            LoadTarget.PercentageRepMax(80, LoadReference.Movement(movement.Id), 3)
+        };
+        foreach (var target in targets)
+        {
+            original.AddStep(movement.Id, WorkTarget.ForRepsPerSide(5), target,
+                RestTarget.Range(10, 30), RestTarget.AsNeeded());
+        }
+
+        var seed = JsonSerializer.Deserialize<ExerciseSeedJsonDto>(
+            JsonSerializer.Serialize(ExerciseSeedJsonDto.FromExercise(original)))!;
+        var catalog = new MovementSeedCatalog(new EntityCatalog<MovementId, Movement>(
+            [movement], item => item.Id, item => item.NameKey));
+        var restored = Exercise.NewBuiltIn("Restored", "Fixture");
+        new ExerciseSeedRelationResolver().ApplyRelations(restored, seed, catalog, SeedExecutionOptions.Default, User.Admin());
+
+        restored.Steps.Select(step => step.LoadTarget).Should().Equal(targets);
+        restored.Steps.Should().OnlyContain(step => step.Target == WorkTarget.ForRepsPerSide(5)
+            && step.RestBetweenReps == RestTarget.Range(10, 30)
+            && step.TransitionAfterStep == RestTarget.AsNeeded());
+
+        var block = WorkoutBlock.NewBuiltIn("Block", WorkoutBlockType.Custom);
+        var segment = WorkoutBlockSegment.FixedWork(block.Id, "Segment", 1, WorkIntent.Normal);
+        foreach (var (target, index) in targets.Select((target, index) => (target, index)))
+        {
+            segment.AddStep(WorkoutBlockSegmentStep.NewExerciseStep(segment.Id, restored, index + 1,
+                WorkoutStepPrescription.New(loadTarget: target)));
+        }
+        block.AddSegment(segment);
+        var workout = Workout.NewBuiltIn("Workout", "Fixture");
+        workout.AddBlock(WorkoutBlockAssignment.New(workout.Id, block, 1));
+
+        var formatted = new PlainTextWorkoutFormatter().FormatWorkout(workout);
+        formatted.Should().Contain("resistance band level 2").And.Contain("machine setting level 0")
+            .And.Contain("RPE 7.5").And.Contain("0 RIR").And.Contain("75% of 1RM");
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -64,7 +125,7 @@ public sealed class ExerciseReseedingPrescriptionTests
         await EquipmentConfigurationReferences.ValidateRemovedExerciseStepsAsync(database.Db, existing, default);
         await EquipmentConfigurationReferences.ValidateExerciseAsync(database.Db, existing, default);
         await ExerciseRepository.LoadMissingStepMovementsAsync(database.Db, existing, default);
-        await EquipmentConfigurationReferences.ValidateWorkoutAssistanceForExerciseAsync(database.Db, existing, default);
+        await EquipmentConfigurationReferences.ValidateWorkoutOverridesForExerciseAsync(database.Db, existing, default);
         await database.Db.SaveChangesAsync();
         database.Db.ChangeTracker.Clear();
 
@@ -130,13 +191,13 @@ public sealed class ExerciseReseedingPrescriptionTests
         {
             Assert.Empty(persisted.EquipmentConfigurationOverrides);
             var exception = await Assert.ThrowsAsync<ArgumentException>(() =>
-                EquipmentConfigurationReferences.ValidateWorkoutAssistanceForExerciseAsync(database.Db, existing, default));
+                EquipmentConfigurationReferences.ValidateWorkoutOverridesForExerciseAsync(database.Db, existing, default));
             Assert.Contains("absent from the effective equipment", exception.Message);
         }
         else
         {
             Assert.Equal(equipment, Assert.Single(persisted.EquipmentConfigurationOverrides));
-            await EquipmentConfigurationReferences.ValidateWorkoutAssistanceForExerciseAsync(database.Db, existing, default);
+            await EquipmentConfigurationReferences.ValidateWorkoutOverridesForExerciseAsync(database.Db, existing, default);
         }
     }
 }

@@ -18,8 +18,19 @@ public sealed partial record Exercise
         IReadOnlyCollection<ExerciseStepUpdate> updatedSteps,
         Func<MovementId, Movement?>? resolveMovement)
     {
+        if (updatedSteps.Count == 0)
+        {
+            throw new ArgumentException("An exercise must contain at least one step.", nameof(updatedSteps));
+        }
+
+        if (updatedSteps.Any(step => step is null) ||
+            updatedSteps.Select(step => step.Sequence).Distinct().Count() != updatedSteps.Count)
+        {
+            throw new ArgumentException("Exercise steps must be present and have unique sequences.", nameof(updatedSteps));
+        }
+
         var available = steps.ToDictionary(step => step.Id);
-        var replacements = new List<(ExerciseSteps? Existing, ExerciseSteps Replacement, Movement? Movement, bool UpdatesExecution)>();
+        var replacements = new List<(ExerciseSteps? Existing, ExerciseSteps Replacement, Movement? Movement, ExerciseStepUpdate Update)>();
         var explicitIds = updatedSteps.Select(step => step.Id).OfType<ExerciseStepsId>().ToHashSet();
         foreach (var update in updatedSteps.OrderBy(step => step.Sequence))
         {
@@ -28,19 +39,14 @@ public sealed partial record Exercise
                 : FindMatchingStep(update, available.Values, explicitIds);
             if (existing is not null)
             {
-                if (existing.MovementId != update.MovementId)
-                {
-                    throw new ArgumentException("An existing exercise step cannot change its movement identity.");
-                }
-
                 available.Remove(existing.Id);
             }
 
             var updatesExecution = update.WasExecutionDetailsProvided || update.ExecutionDetails is not null;
+            var execution = updatesExecution ? update.ExecutionDetails : existing?.ExecutionDetails;
             var assistance = update.AssistanceConfigurations ?? existing?.AssistanceConfigurations;
-            var movement = update.ExecutionDetails?.PositionExecutions.Count > 0 || assistance?.Count > 0
-                ? resolveMovement?.Invoke(update.MovementId) ?? existing?.Movement
-                : null;
+            var movement = resolveMovement?.Invoke(update.MovementId) ??
+                (existing?.MovementId == update.MovementId ? existing.Movement : null);
             var replacement = ExerciseSteps.New(
                 Id,
                 update.MovementId,
@@ -49,15 +55,15 @@ public sealed partial record Exercise
                 update.LoadTarget,
                 update.RestBetweenReps,
                 update.TransitionAfterStep,
-                update.ExecutionDetails,
+                execution,
                 update.EquipmentConfigurations ?? existing?.EquipmentConfigurations,
                 movement: movement,
                 assistanceConfigurations: assistance);
-            replacements.Add((existing, replacement, movement, updatesExecution));
+            replacements.Add((existing, replacement, movement, update));
         }
 
         steps.RemoveAll(step => available.ContainsKey(step.Id));
-        foreach (var (existing, replacement, movement, updatesExecution) in replacements)
+        foreach (var (existing, replacement, movement, update) in replacements)
         {
             if (existing is null)
             {
@@ -65,17 +71,24 @@ public sealed partial record Exercise
                 continue;
             }
 
+            existing.ChangeMovement(replacement.MovementId);
             existing.ChangeSequence(replacement.Sequence);
             existing.ChangeTarget(replacement.Target);
             existing.ChangeLoadTarget(replacement.LoadTarget);
             existing.ChangeRestBetweenReps(replacement.RestBetweenReps);
             existing.ChangeTransitionAfterStep(replacement.TransitionAfterStep);
-            if (updatesExecution)
+            if (update.WasExecutionDetailsProvided || update.ExecutionDetails is not null)
             {
                 existing.ChangeExecutionDetails(replacement.ExecutionDetails, movement);
             }
-            existing.ReplaceEquipmentConfigurations(replacement.EquipmentConfigurations);
-            existing.ReplaceAssistanceConfigurations(replacement.AssistanceConfigurations);
+            if (update.EquipmentConfigurations is not null)
+            {
+                existing.ReplaceEquipmentConfigurations(replacement.EquipmentConfigurations);
+            }
+            if (update.AssistanceConfigurations is not null)
+            {
+                existing.ReplaceAssistanceConfigurations(replacement.AssistanceConfigurations);
+            }
         }
 
         ResequenceSteps();
@@ -186,6 +199,11 @@ public sealed partial record Exercise
         if (Step is null)
         {
             return;
+        }
+
+        if (steps.Count == 1)
+        {
+            throw new InvalidOperationException("An exercise must contain at least one step.");
         }
 
         steps.Remove(Step);

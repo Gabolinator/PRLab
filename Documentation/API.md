@@ -59,6 +59,26 @@ Movement responses include primary, secondary and stabilizer muscles, variants, 
 
 Execution positions retain their individual create, update and delete routes. Default positions reference positions on the owning movement and must support the specified execution intent.
 
+### Exercise management
+
+The list, detail, by-movement, create, update and delete Exercise routes dispatch typed MediatR requests. The existing `steps` property on creation and `blocks` property on update and read responses are retained. An Exercise must have at least one step. Omitting `blocks` or providing null on update preserves existing steps. A supplied empty array returns 400. A replacement list can reorder steps, change the movement of a retained step ID or add and remove steps. Existing execution positions and workout overrides must remain valid for the resulting movement and step identities.
+
+Creation and updates accept aliases. Omission or null on update preserves aliases. An empty array clears them. Optional step equipment and assistance collections use the same convention. Omitting `executionDetails` retains the existing instructions, while explicitly sending null clears them. Step responses and requests also carry the work target scope, rest policy and range, and load-reference and reference-rep-max values supported by the domain. Rest requests containing only `seconds` continue to represent fixed rest.
+
+The load-target types now support these additional prescriptions.
+
+| Type | Accepted value and unit |
+| --- | --- |
+| `ResistanceBand` | Positive value with `Level`, `Kilogram` or `Pound` |
+| `MachineSetting` | Non-negative whole number with `Level` |
+| `RateOfPerceivedExertion` | Unitless 0–10 inclusive, including fractional values |
+| `RepsInReserve` | Unitless non-negative whole number |
+| `PercentageOfOneRepMax` | Positive percent up to 100, `Percent` unit, optional load reference, and `referenceRepMax` fixed at 1 (defaulted when omitted) |
+
+Existing `RepMax` RM and percentage prescriptions continue to work. Only rep-max load targets support named, exercise or movement load references.
+
+`DELETE /api/management/exercises/{id}` returns 204 after audited soft deletion. The owner or an administrator can delete an unreferenced Exercise. References from workouts or load references in other exercises return 409. Ordinary updates retain the existing current-user and system-audit identity policy. Visibility changes continue through the dedicated visibility endpoint.
+
 ### Movement category management
 
 The Management movement category collection supports list, detail, name lookup, create, update and delete through MediatR. The existing `language` and `baseCategory` query parameters continue to work. Creation accepts the base category and required initial visibility. Ordinary updates accept the name, base movement category and description. Subsequent visibility modifications use the shared visibility endpoint.
@@ -96,7 +116,7 @@ Consumer Equipment filters by public visibility and relies on the repository to 
 - JSON enums use their declared names, such as `"Public"` or `"Repetitions"`. Send names in request bodies.
 - Dates use ISO 8601 calendar dates, such as `2026-12-17`. Timestamps are returned in UTC, such as `2026-12-17T09:00:00Z`. Offset timestamps are normalized to UTC.
 - `TimeSpan` values use ISO 8601 durations, such as `PT5M` or `PT30S`. Numeric fields with units in their names, such as `durationSeconds`, retain those units.
-- Response collections use arrays, including empty arrays. For optional collection replacement updates, including Equipment aliases and exercise collections, omitted or null collections preserve existing values, empty arrays clear them, and non-empty arrays replace them. Presence-sensitive fields retain their existing behavior. For example, omitting `executionDetails` preserves it and explicitly sending null clears it.
+- Response collections use arrays, including empty arrays. For optional collection replacement updates, including Equipment aliases and Exercise step equipment and assistance configurations, omitted or null collections preserve existing values, empty arrays clear them, and non-empty arrays replace them. Exercise step replacements must contain at least one step. Presence-sensitive fields retain their existing behavior. For example, omitting `executionDetails` preserves it and explicitly sending null clears it.
 
 UUID objects, numeric JSON enum values, and clock-formatted `TimeSpan` strings from older clients need to be migrated to the formats above.
 

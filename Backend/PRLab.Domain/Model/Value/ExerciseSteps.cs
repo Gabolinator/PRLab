@@ -67,6 +67,9 @@ public sealed record ExerciseSteps
         ArgumentNullException.ThrowIfNull(restBetweenReps);
         ArgumentNullException.ThrowIfNull(transitionAfterStep);
         ArgumentNullException.ThrowIfNull(executionDetails);
+        DomainGuard.NotEmptyId(id, nameof(id));
+        DomainGuard.NotEmptyId(exerciseId, nameof(exerciseId));
+        DomainGuard.NotEmptyId(movementId, nameof(movementId));
 
         Id = id;
         ExerciseId = exerciseId;
@@ -144,6 +147,18 @@ public sealed record ExerciseSteps
         ArgumentNullException.ThrowIfNull(target);
 
         Target = target;
+    }
+
+    internal void ChangeMovement(MovementId movementId)
+    {
+        DomainGuard.NotEmptyId(movementId, nameof(movementId));
+        if (MovementId == movementId)
+        {
+            return;
+        }
+
+        MovementId = movementId;
+        Movement = null!;
     }
 
     public void AddEquipmentConfiguration(EquipmentConfiguration configuration)

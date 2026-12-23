@@ -1,3 +1,4 @@
+using PRLab.Application.Features.Exercise;
 using System.Text.Json;
 using PRLab.API.DTO.Shared.Exercise.Relation;
 using PRLab.API.DTO.Management.Exercise;
@@ -42,7 +43,7 @@ public sealed class EquipmentConfigurationApiTests
                 }
             ]
         };
-        var exercise = ExerciseMapper.ToEntity(RoundTrip(post), User.Admin());
+        var exercise = ExerciseFactory.Create(ExerciseCommandMapper.ToCreateCommand(RoundTrip(post)), User.Admin());
         var step = Assert.Single(exercise.Steps);
         var configuration = Assert.Single(step.EquipmentConfigurations);
         Assert.Null(configuration.Quantity);
@@ -52,7 +53,7 @@ public sealed class EquipmentConfigurationApiTests
         Assert.Equal(EquipmentConfigurationDTO.FromDomain(configuration),
             RoundTrip(EquipmentConfigurationDTO.FromDomain(configuration)));
 
-        exercise.Update(ExerciseUpdateMapper.ToUpdate(exercise, new ExercisePutDTO { Name = "Box Step Up Renamed" }));
+        exercise.Update(ExerciseUpdateMapper.ToUpdate(new ExercisePutDTO { Name = "Box Step Up Renamed" }));
         Assert.Same(step, Assert.Single(exercise.Steps));
         Assert.Single(step.EquipmentConfigurations);
 
@@ -71,7 +72,7 @@ public sealed class EquipmentConfigurationApiTests
                 }
             ]
         };
-        exercise.Update(ExerciseUpdateMapper.ToUpdate(exercise, RoundTrip(update)));
+        exercise.Update(ExerciseUpdateMapper.ToUpdate(RoundTrip(update)));
         Assert.Same(step, Assert.Single(exercise.Steps));
         Assert.Empty(step.EquipmentConfigurations);
     }

@@ -10,7 +10,7 @@
       "generateClientClasses": true,
       "generateClientInterfaces": true,
       "generateDtoTypes": true,
-      "excludedTypeNames": ["MovementPositionType"],
+      "excludedTypeNames": ["MovementPositionType", "AssistanceEffect"],
       "injectHttpClient": true,
       "disposeHttpClient": false,
       "useBaseUrl": false,

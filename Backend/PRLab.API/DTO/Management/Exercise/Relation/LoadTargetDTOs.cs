@@ -7,7 +7,11 @@ namespace PRLab.API.DTO.Management.Exercise.Relation;
 public sealed record LoadTargetGetDTO(
     decimal? Value,
     LoadTargetType Type,
-    LoadUnit? Unit);
+    LoadUnit? Unit,
+    LoadReferenceDTO? LoadReference = null,
+    int? ReferenceRepMax = null);
+
+public sealed record LoadReferenceDTO(LoadReferenceKind Kind, Guid? ExerciseId = null, Guid? MovementId = null, string? Name = null);
 
 public sealed record LoadTargetPostDTO
 {
@@ -16,6 +20,8 @@ public sealed record LoadTargetPostDTO
     public required LoadTargetType Type { get; init; }
 
     public LoadUnit? Unit { get; init; }
+    public LoadReferenceDTO? LoadReference { get; init; }
+    public int? ReferenceRepMax { get; init; }
 }
 
 public sealed record LoadTargetPutDTO
@@ -25,4 +31,6 @@ public sealed record LoadTargetPutDTO
     public required LoadTargetType Type { get; init; }
 
     public LoadUnit? Unit { get; init; }
+    public LoadReferenceDTO? LoadReference { get; init; }
+    public int? ReferenceRepMax { get; init; }
 }

@@ -413,7 +413,7 @@ public sealed class ExerciseTests
     }
 
     [Fact]
-    public void RemoveStep_ShouldRemoveStep_WhenStepExists()
+    public void RemoveStep_ShouldRejectRemovalOfLastStep()
     {
         var exercise = Exercise.NewBuiltIn(
             "Pull-up Exercise",
@@ -429,9 +429,10 @@ public sealed class ExerciseTests
 
         var stepId = exercise.Steps.First().Id;
 
-        exercise.RemoveStep(stepId);
+        var act = () => exercise.RemoveStep(stepId);
+        act.Should().Throw<InvalidOperationException>().WithMessage("An exercise must contain at least one step.");
 
-        exercise.Steps.Should().BeEmpty();
+        exercise.Steps.Should().ContainSingle().Which.Id.Should().Be(stepId);
     }
 
     [Fact]

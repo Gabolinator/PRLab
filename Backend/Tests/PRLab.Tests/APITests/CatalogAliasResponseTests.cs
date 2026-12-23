@@ -53,8 +53,11 @@ public sealed class CatalogAliasResponseTests
             .AddPRLabApplication()
             .BuildServiceProvider();
         var movementController = new MovementController(movementApplication.GetRequiredService<ISender>());
-        var exerciseController = new ExerciseController(new ExerciseRepository(database.Db), null!,
-            new MovementRepository(database.Db));
+        using var exerciseApplication = new ServiceCollection()
+            .AddSingleton<IExerciseRepository>(new ExerciseRepository(database.Db))
+            .AddPRLabApplication()
+            .BuildServiceProvider();
+        var exerciseController = new ExerciseController(exerciseApplication.GetRequiredService<ISender>());
         using var muscleApplication = new ServiceCollection()
             .AddSingleton<IMuscleRepository>(new MuscleRepository(database.Db))
             .AddSingleton<ICurrentUserService>(new CurrentUserProbe(null))

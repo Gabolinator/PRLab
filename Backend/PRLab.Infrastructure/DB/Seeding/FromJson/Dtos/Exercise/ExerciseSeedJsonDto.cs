@@ -4,6 +4,7 @@ using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.Prescription;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
+using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Identifier;
@@ -11,6 +12,7 @@ using PRLab.Domain.Model.Value.Prescription;
 using PRLab.Domain.Model.Value.Prescription.Load;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Domain.Model.Value.Prescription.Work;
+using LoadReferenceSeedJsonDto = PRLab.Infrastructure.DB.Seeding.FromJson.Dtos.WorkoutJsons.Prescription.LoadReferenceSeedJsonDto;
 
 namespace PRLab.Infrastructure.DB.Seeding.FromJson.Dtos.Exercise;
 
@@ -126,6 +128,7 @@ public sealed record WorkTargetSeedJsonDto
     public decimal Value { get; init; }
 
     public WorkTargetType TargetType { get; init; }
+    public WorkTargetScope Scope { get; init; }
 
     public static WorkTargetSeedJsonDto FromWorkTarget(WorkTarget target)
     {
@@ -135,6 +138,7 @@ public sealed record WorkTargetSeedJsonDto
         {
             Value = target.Value,
             TargetType = target.TargetType,
+            Scope = target.Scope,
         };
     }
 }
@@ -146,6 +150,8 @@ public sealed record LoadTargetSeedJsonDto
     public LoadTargetType Type { get; init; }
 
     public LoadUnit? Unit { get; init; }
+    public int? ReferenceRepMax { get; init; }
+    public LoadReferenceSeedJsonDto? LoadReference { get; init; }
 
     public static LoadTargetSeedJsonDto FromLoadTarget(LoadTarget loadTarget)
     {
@@ -156,6 +162,8 @@ public sealed record LoadTargetSeedJsonDto
             Value = loadTarget.Value,
             Type = loadTarget.Type,
             Unit = loadTarget.Unit,
+            ReferenceRepMax = loadTarget.ReferenceRepMax,
+            LoadReference = LoadReferenceSeedJsonDto.FromLoadReference(loadTarget.LoadReference),
         };
     }
 }
@@ -163,6 +171,9 @@ public sealed record LoadTargetSeedJsonDto
 public sealed record RestTargetSeedJsonDto
 {
     public int? Seconds { get; init; }
+    public RestPolicy? Policy { get; init; }
+    public int? MinimumSeconds { get; init; }
+    public int? MaximumSeconds { get; init; }
 
     public static RestTargetSeedJsonDto FromRestTarget(RestTarget restTarget)
     {
@@ -171,6 +182,9 @@ public sealed record RestTargetSeedJsonDto
         return new RestTargetSeedJsonDto
         {
             Seconds = restTarget.Seconds,
+            Policy = restTarget.Policy,
+            MinimumSeconds = restTarget.MinimumSeconds,
+            MaximumSeconds = restTarget.MaximumSeconds,
         };
     }
 }

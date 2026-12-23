@@ -109,7 +109,7 @@ internal static class EquipmentConfigurationReferences
         }
     }
 
-    public static async Task ValidateWorkoutAssistanceForExerciseAsync(
+    public static async Task ValidateWorkoutOverridesForExerciseAsync(
         PRLabPgDBContext db, Exercise exercise, CancellationToken ct, Movement? updatedMovement = null)
     {
         var query = db.Set<WorkoutBlockSegmentStep>()
@@ -118,7 +118,7 @@ internal static class EquipmentConfigurationReferences
             .Where(step => step.ExerciseId == exercise.Id && step.Prescription != null);
         var hasIntrinsicAssistanceEquipment = exercise.Steps.Any(step =>
             step.AssistanceConfigurations.Any(configuration => configuration.EquipmentId.HasValue));
-        if (!hasIntrinsicAssistanceEquipment)
+        if (updatedMovement is not null && !hasIntrinsicAssistanceEquipment)
         {
             query = query.Where(step => EF.Property<List<WorkoutAssistanceOverride>>(step, "assistanceOverrides").Any());
         }
@@ -127,6 +127,23 @@ internal static class EquipmentConfigurationReferences
         foreach (var step in steps)
         {
             var prescription = step.Prescription!;
+            if (updatedMovement is null)
+            {
+                try
+                {
+                    if (prescription.EquipmentConfigurationOverrides.Count > 0)
+                    {
+                        ExerciseEquipmentResolver.Resolve(exercise, prescription.EquipmentConfigurationOverrides);
+                    }
+
+                    ExerciseExecutionResolver.Validate(exercise, prescription.ExecutionOverrides);
+                }
+                catch (ArgumentException exception)
+                {
+                    throw new InvalidOperationException($"The exercise update conflicts with an existing workout override: {exception.Message}", exception);
+                }
+            }
+
             ExerciseAssistanceResolver.Resolve(
                 exercise, prescription.AssistanceOverrides, prescription.EquipmentConfigurationOverrides, updatedMovement);
         }
@@ -146,7 +163,7 @@ internal static class EquipmentConfigurationReferences
         foreach (var exercise in exercises)
         {
             ExerciseAssistanceResolver.Resolve(exercise, updatedMovement: movement);
-            await ValidateWorkoutAssistanceForExerciseAsync(db, exercise, ct, movement);
+            await ValidateWorkoutOverridesForExerciseAsync(db, exercise, ct, movement);
         }
     }
 

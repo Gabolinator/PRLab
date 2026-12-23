@@ -4,6 +4,7 @@ using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.Prescription;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
+using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription;
@@ -56,6 +57,7 @@ public sealed class ExerciseSeedRelationResolver : IExerciseSeedRelationResolver
 
             var loadTarget = ToLoadTarget(
                 stepDto.LoadTarget,
+                options,
                 seedDto.Name,
                 stepDto.Sequence);
 
@@ -183,66 +185,31 @@ public sealed class ExerciseSeedRelationResolver : IExerciseSeedRelationResolver
 
         return WorkTarget.New(
             dto.Value,
-            dto.TargetType);
+            dto.TargetType,
+            dto.Scope);
     }
 
     private static LoadTarget ToLoadTarget(
         LoadTargetSeedJsonDto? dto,
+        SeedExecutionOptions options,
         string exerciseName,
-        int StepSequence)
+        int stepSequence)
     {
-        if (dto is null || dto.Type == LoadTargetType.None)
+        if (dto is null)
         {
             return LoadTarget.None();
         }
 
-        return dto.Type switch
+        try
         {
-            LoadTargetType.BodyWeight => LoadTarget.BodyWeight(),
-
-            LoadTargetType.ExternalLoad => LoadTarget.ExternalLoad(
-                RequireLoadValue(dto, exerciseName, StepSequence),
-                RequireLoadUnit(dto, exerciseName, StepSequence)),
-
-            LoadTargetType.AddedBodyWeightLoad => LoadTarget.AddedBodyWeightLoad(
-                RequireLoadValue(dto, exerciseName, StepSequence),
-                RequireLoadUnit(dto, exerciseName, StepSequence)),
-
-            LoadTargetType.AssistedBodyWeight => LoadTarget.AssistedBodyWeight(
-                RequireLoadValue(dto, exerciseName, StepSequence),
-                RequireLoadUnit(dto, exerciseName, StepSequence)),
-
-            _ => throw new InvalidOperationException(
-                $"Exercise seed '{exerciseName}' Step '{StepSequence}' has unsupported load target type '{dto.Type}'.")
-        };
-    }
-
-    private static decimal RequireLoadValue(
-        LoadTargetSeedJsonDto dto,
-        string exerciseName,
-        int StepSequence)
-    {
-        if (!dto.Value.HasValue)
+            return LoadTarget.New(dto.Value, dto.Type, dto.Unit,
+                dto.LoadReference?.ToDomain(options.IgnoreReferenceIds), dto.ReferenceRepMax);
+        }
+        catch (ArgumentException exception)
         {
             throw new InvalidOperationException(
-                $"Exercise seed '{exerciseName}' Step '{StepSequence}' load target '{dto.Type}' must provide Value.");
+                $"Exercise seed '{exerciseName}' step '{stepSequence}' has an invalid load target: {exception.Message}", exception);
         }
-
-        return dto.Value.Value;
-    }
-
-    private static LoadUnit RequireLoadUnit(
-        LoadTargetSeedJsonDto dto,
-        string exerciseName,
-        int StepSequence)
-    {
-        if (!dto.Unit.HasValue)
-        {
-            throw new InvalidOperationException(
-                $"Exercise seed '{exerciseName}' Step '{StepSequence}' load target '{dto.Type}' must provide Unit.");
-        }
-
-        return dto.Unit.Value;
     }
 
     private static RestTarget ToRestTarget(
@@ -251,18 +218,21 @@ public sealed class ExerciseSeedRelationResolver : IExerciseSeedRelationResolver
         int StepSequence,
         string fieldName)
     {
-        if (dto is null || dto.Seconds is null)
+        if (dto is null)
         {
             return RestTarget.None();
         }
 
-        if (dto.Seconds.Value < 0)
+        try
+        {
+            return RestTarget.New(dto.Policy ?? (dto.Seconds.HasValue ? RestPolicy.Fixed : RestPolicy.None),
+                dto.Seconds, dto.MinimumSeconds, dto.MaximumSeconds);
+        }
+        catch (ArgumentException exception)
         {
             throw new InvalidOperationException(
-                $"Exercise seed '{exerciseName}' Step '{StepSequence}' has invalid {fieldName}. Seconds cannot be negative.");
+                $"Exercise seed '{exerciseName}' step '{StepSequence}' has an invalid {fieldName}: {exception.Message}", exception);
         }
-
-        return RestTarget.SecondsDuration(dto.Seconds.Value);
     }
 
 

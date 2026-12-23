@@ -107,7 +107,7 @@ public class ExerciseSeeder(
             .ValidateExerciseAsync(db, existingExercise, ct);
         await PRLab.Infrastructure.DB.Repositories.Entity.ExerciseRepository.LoadMissingStepMovementsAsync(db, existingExercise, ct);
         await PRLab.Infrastructure.DB.Repositories.Entity.EquipmentConfigurationReferences
-            .ValidateWorkoutAssistanceForExerciseAsync(db, existingExercise, ct);
+            .ValidateWorkoutOverridesForExerciseAsync(db, existingExercise, ct);
 
         var aliasesChanged = SeedAliases.AddMissing(
             existingExercise.Aliases.Select(relation => relation.Alias),

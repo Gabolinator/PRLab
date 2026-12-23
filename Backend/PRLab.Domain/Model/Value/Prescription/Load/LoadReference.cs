@@ -38,6 +38,10 @@ public sealed record LoadReference
             : name.Trim();
     }
 
+    public static LoadReference New(LoadReferenceKind kind, ExerciseId? exerciseId = null,
+        MovementId? movementId = null, string? name = null) =>
+        new(kind, exerciseId, movementId, name);
+
     public static LoadReference Exercise(ExerciseId exerciseId)
     {
         return new LoadReference(
@@ -109,6 +113,11 @@ public sealed record LoadReference
                     throw new ArgumentException(
                         "Named load reference requires a name.",
                         nameof(name));
+                }
+
+                if (name.Trim().Length > 200)
+                {
+                    throw new ArgumentException("A named load reference must contain at most 200 characters.", nameof(name));
                 }
 
                 if (exerciseId.HasValue || movementId.HasValue)

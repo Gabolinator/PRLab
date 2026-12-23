@@ -9,6 +9,8 @@ public sealed class ExerciseUpdate
 
     public DescriptionUpdate? Description { get; init; }
 
+    public IReadOnlyCollection<string>? Aliases { get; init; }
+
     public IReadOnlyCollection<ExerciseStepUpdate>? Steps { get; init; }
 
     public User? UpdatedBy { get; init; }

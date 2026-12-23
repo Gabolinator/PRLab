@@ -33,6 +33,9 @@ public sealed record RestTarget
         MaximumSeconds = maximumSeconds;
     }
 
+    public static RestTarget New(RestPolicy policy, int? seconds = null, int? minimumSeconds = null, int? maximumSeconds = null) =>
+        new(policy, seconds, minimumSeconds, maximumSeconds);
+
     public static RestTarget None()
     {
         return new RestTarget(

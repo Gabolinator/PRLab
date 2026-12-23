@@ -150,6 +150,11 @@ public sealed partial class PlainTextWorkoutFormatter
                 ? $"{units} of {reps}RM"
                 : $"{units} of rep max (rep count unavailable)",
             LoadTargetType.RepMax => units,
+            LoadTargetType.ResistanceBand => $"resistance band {units}",
+            LoadTargetType.MachineSetting => $"machine setting {units}",
+            LoadTargetType.PercentageOfOneRepMax => $"{units} of 1RM",
+            LoadTargetType.RateOfPerceivedExertion => $"RPE {quantity}",
+            LoadTargetType.RepsInReserve => $"{quantity} RIR",
             _ => $"{units} (load type unsupported)"
         };
 
