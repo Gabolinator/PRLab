@@ -1,0 +1,74 @@
+@using Fluxor.Blazor.Web.Components
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Components.Common
+@using PRLab.Management.Web.Models.Forms
+@using PRLab.Management.Web.Models.Forms.Exercise
+@using Microsoft.AspNetCore.Components.Forms
+@inherits FluxorComponent
+
+<PRLabEntityForm EditContext="EditContext" LoadingState="LoadingState"
+                 SubmitLabel="@(Mode == EntityFormMode.Create ? ManagementLabels.Actions.Create : ManagementLabels.Actions.SaveChanges)"
+                 OnSubmit="SubmitAsync" OnCancel="OnCancel" OnReset="OnReset">
+    <MudTextField T="string" Label="@ManagementLabels.Columns.Name" @bind-Value="Model.Name" For="@(() => Model.Name)"
+                  Immediate="true" Disabled="LoadingState.IsLoading" Required="true" Variant="Variant.Outlined" />
+    <MudTextField T="string" Label="@ManagementLabels.Columns.Description" @bind-Value="Model.Description" For="@(() => Model.Description)"
+                  Immediate="true" Disabled="LoadingState.IsLoading" Required="Model.RequiresDescription" Lines="5" Variant="Variant.Outlined" />
+    <MudSelect T="VisibilityScope" Label="@ManagementLabels.Columns.Visibility" @bind-Value="Model.Visibility"
+               For="@(() => Model.Visibility)" Disabled="@(LoadingState.IsLoading || Mode == EntityFormMode.Edit)" Variant="Variant.Outlined">
+        @foreach (var value in Enum.GetValues<VisibilityScope>())
+        {
+            <MudSelectItem T="VisibilityScope" Value="value">@value</MudSelectItem>
+        }
+    </MudSelect>
+    <MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.Aliases</MudText>
+    <MudStack Row="true" AlignItems="AlignItems.Center">
+        <MudTextField T="string" Label="@ManagementLabels.Columns.Alias" @bind-Value="aliasText" Immediate="true"
+                      Error="@(aliasError is not null)" ErrorText="@aliasError" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined" />
+        <MudButton ButtonType="ButtonType.Button" OnClick="AddAlias" Disabled="LoadingState.IsLoading">@ManagementLabels.Actions.Add</MudButton>
+    </MudStack>
+    <MudStack Row="true" Wrap="Wrap.Wrap">
+        @foreach (var alias in Model.Aliases)
+        {
+            <MudChip T="string" Text="@alias" @key="alias" OnClose="@(_ => RemoveAlias(alias))" Disabled="LoadingState.IsLoading" />
+        }
+    </MudStack>
+    <ValidationMessage For="@(() => Model.Aliases)" />
+
+    <MudText Typo="Typo.h6">@ManagementLabels.Columns.ExerciseSteps</MudText>
+    @for (var index = 0; index < Model.Steps.Count; index++)
+    {
+        var step = Model.Steps[index];
+        var position = index;
+        <MudPaper Outlined="true" Class="pa-4" @key="step.Key">
+            <MudStack Spacing="3">
+                <MudStack Row="true" AlignItems="AlignItems.Center">
+                    <MudText Typo="Typo.h6" Class="flex-grow-1">Step @(position + 1)</MudText>
+                    <MudTooltip Text="Move up"><MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" aria-label="Move step up"
+                        Disabled="@(LoadingState.IsLoading || position == 0)" OnClick="@(() => MoveStep(position, -1))" /></MudTooltip>
+                    <MudTooltip Text="Move down"><MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" aria-label="Move step down"
+                        Disabled="@(LoadingState.IsLoading || position == Model.Steps.Count - 1)" OnClick="@(() => MoveStep(position, 1))" /></MudTooltip>
+                    <MudTooltip Text="Remove step"><MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" aria-label="Remove step"
+                        Disabled="@(LoadingState.IsLoading || Model.Steps.Count == 1)" OnClick="@(() => RemoveStep(step))" /></MudTooltip>
+                </MudStack>
+                <ExerciseStepFields Model="step" Movements="MovementState.Value.Items" Equipments="EquipmentState.Value.Items"
+                                    Exercises="ExerciseState.Value.Items" Disabled="LoadingState.IsLoading" OnChanged="NotifySteps" />
+            </MudStack>
+        </MudPaper>
+    }
+    <MudButton ButtonType="ButtonType.Button" OnClick="AddStep" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined"
+               StartIcon="@Icons.Material.Filled.Add">Add exercise step</MudButton>
+    <ValidationMessage For="@(() => Model.Steps)" />
+    @if (LookupStates.Any(state => state.IsLoading))
+    {
+        <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+    }
+    @foreach (var error in LookupStates.Select(state => state.ErrorMessage).Where(error => error is not null).Distinct())
+    {
+        <MudAlert Severity="Severity.Error">@error</MudAlert>
+    }
+    @if (LookupStates.Any(state => state.ErrorMessage is not null))
+    {
+        <MudButton ButtonType="ButtonType.Button" OnClick="LoadLookups" Disabled="LoadingState.IsLoading">@ManagementLabels.Actions.Refresh</MudButton>
+    }
+</PRLabEntityForm>
+

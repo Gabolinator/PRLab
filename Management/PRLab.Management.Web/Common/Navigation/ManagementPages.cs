@@ -84,7 +84,7 @@ public static class ManagementPages
         }
     };
     
-    public static readonly EntityPageDefinition Exercises = new(
+    public static readonly EntityPageDefinition Exercise = new(
         name: "exercise",
         collectionName: "Exercises",
         searchSubject: "exercises",
@@ -94,13 +94,13 @@ public static class ManagementPages
         Messages = new EntityMessages("exercise")
         {
             NotFound = "Exercise was not found.",
-            SubmissionConflict = "A movement with this name already exists.",
+            SubmissionConflict = "An exercise with this name already exists.",
             Deleted = "Exercise deleted."
         }
     };
     
 
-    public static ImmutableArray<EntityPageDefinition> EntityNavigationPages { get; } = [Equipment, MovementCategory, Muscle, Movement];
+    public static ImmutableArray<EntityPageDefinition> EntityNavigationPages { get; } = [Equipment, MovementCategory, Muscle, Movement, Exercise];
 
 }
 

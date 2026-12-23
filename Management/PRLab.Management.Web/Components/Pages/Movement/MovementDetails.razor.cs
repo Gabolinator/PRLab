@@ -17,7 +17,11 @@ public partial class MovementDetails
     [SupplyParameterFromQuery(Name = ManagementRoutes.Movement.OriginQuery)]
     public string? OriginMovement { get; set; }
 
-    private string BackHref => ManagementRoutes.Movement.GetDetailsBackRoute(OriginMovement, ManagementRoutes.Movement.List);
+    [SupplyParameterFromQuery(Name = ManagementRoutes.Exercise.OriginQuery)]
+    public string? OriginExercise { get; set; }
+
+    private string BackHref => ManagementRoutes.Exercise.GetDetailsBackRoute(OriginExercise,
+        ManagementRoutes.Movement.GetDetailsBackRoute(OriginMovement, ManagementRoutes.Movement.List));
 
     private MovementGetDTO? Movement => State.Value.DetailsLoadingState.IsLoaded &&
         State.Value.DetailsLoadingState.RequestId == requestId && State.Value.Details?.Id == Id

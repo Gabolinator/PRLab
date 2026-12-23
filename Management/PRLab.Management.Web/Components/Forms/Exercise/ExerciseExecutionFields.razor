@@ -1,0 +1,53 @@
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Models.Forms.Exercise
+
+<MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.ExecutionInstructions</MudText>
+<MudTextField T="string" Label="Execution intent" @bind-Value="Model.ExecutionIntent" @bind-Value:after="Notify"
+              Immediate="true" Variant="Variant.Outlined" Disabled="Disabled" />
+@foreach (var phase in Phases)
+{
+    <MudStack Row="true" AlignItems="AlignItems.Center">
+        <MudSelect T="RepPhaseExecutionIntent?" Label="@($"{phase.Name} intent")" @bind-Value="phase.Model.Intent" @bind-Value:after="Notify"
+                   Clearable="true" Variant="Variant.Outlined" Disabled="Disabled">
+            @foreach (var intent in Enum.GetValues<RepPhaseExecutionIntent>())
+            {
+                <MudSelectItem T="RepPhaseExecutionIntent?" Value="@((RepPhaseExecutionIntent?)intent)">@intent</MudSelectItem>
+            }
+        </MudSelect>
+        <MudNumericField T="int?" Label="@($"{phase.Name} duration (seconds)")" @bind-Value="phase.Model.DurationSeconds"
+                         @bind-Value:after="Notify" Immediate="true" Variant="Variant.Outlined" Disabled="Disabled" />
+    </MudStack>
+}
+<MudText Typo="Typo.subtitle2">@ManagementLabels.Columns.PositionInstructions</MudText>
+@foreach (var position in Model.Positions)
+{
+    <MudPaper Outlined="true" Class="pa-3" @key="position.Key">
+        <MudStack Spacing="2">
+            <MudSelect T="RepPositionExecutionIntent" Label="Position intent" Value="position.Intent"
+                       ValueChanged="@(value => ChangeIntent(position, value))" Variant="Variant.Outlined" Disabled="Disabled">
+                @foreach (var intent in Enum.GetValues<RepPositionExecutionIntent>())
+                {
+                    <MudSelectItem T="RepPositionExecutionIntent" Value="intent">@intent</MudSelectItem>
+                }
+            </MudSelect>
+            <MudSelect T="Guid?" Label="Execution position" @bind-Value="position.PositionId" @bind-Value:after="Notify"
+                       Variant="Variant.Outlined" Disabled="Disabled">
+                @foreach (var option in PositionOptions(position.Intent))
+                {
+                    <MudSelectItem T="Guid?" Value="@((Guid?)option.Id)">@option.Name</MudSelectItem>
+                }
+                @if (position.PositionId is { } id && PositionOptions(position.Intent).All(option => option.Id != id))
+                {
+                    <MudSelectItem T="Guid?" Value="@((Guid?)id)">@id</MudSelectItem>
+                }
+            </MudSelect>
+            <MudNumericField T="int?" Label="Duration (seconds)" @bind-Value="position.DurationSeconds" @bind-Value:after="Notify"
+                             Immediate="true" Variant="Variant.Outlined" Disabled="Disabled" />
+            <MudButton ButtonType="ButtonType.Button" OnClick="@(() => RemovePosition(position))" Color="Color.Error" Disabled="Disabled">Remove position</MudButton>
+        </MudStack>
+    </MudPaper>
+}
+<MudButton ButtonType="ButtonType.Button" OnClick="AddPosition" Variant="Variant.Outlined"
+           Disabled="@(Disabled || Movement?.ExecutionPositions?.Any(position => position.SupportsPause || position.SupportsIsometricHold) != true)">
+    Add position instruction
+</MudButton>

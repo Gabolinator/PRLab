@@ -1,0 +1,54 @@
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Models.Forms.Exercise
+
+<MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.LoadTarget</MudText>
+<MudSelect T="LoadTargetType" Label="Load type" Value="Model.Type" ValueChanged="ChangeType" Variant="Variant.Outlined" Disabled="Disabled">
+    @foreach (var type in AllowedTypes)
+    {
+        <MudSelectItem T="LoadTargetType" Value="type">@type</MudSelectItem>
+    }
+</MudSelect>
+@if (Model.RequiresValue)
+{
+    <MudNumericField T="double?" Label="Load value" @bind-Value="Model.Value" @bind-Value:after="Notify" Immediate="true" Variant="Variant.Outlined" Disabled="Disabled" />
+}
+@if (Model.Units.Count > 0)
+{
+    <MudSelect T="LoadUnit?" Label="Load unit" @bind-Value="Model.Unit" @bind-Value:after="Notify" Variant="Variant.Outlined" Disabled="Disabled">
+        @foreach (var unit in Model.Units)
+        {
+            <MudSelectItem T="LoadUnit?" Value="@((LoadUnit?)unit)">@unit</MudSelectItem>
+        }
+    </MudSelect>
+}
+@if (Model.RequiresRepMax)
+{
+    <MudNumericField T="int?" Label="Reference rep max" @bind-Value="Model.ReferenceRepMax" @bind-Value:after="Notify" Immediate="true" Variant="Variant.Outlined" Disabled="Disabled" />
+}
+@if (Model.AllowsReference)
+{
+    <MudSelect T="LoadReferenceKind?" Label="Reference type" Value="Model.ReferenceKind" ValueChanged="ChangeReferenceKind"
+               Clearable="true" Variant="Variant.Outlined" Disabled="Disabled">
+        @foreach (var kind in Enum.GetValues<LoadReferenceKind>())
+        {
+            <MudSelectItem T="LoadReferenceKind?" Value="@((LoadReferenceKind?)kind)">@kind</MudSelectItem>
+        }
+    </MudSelect>
+    @if (Model.ReferenceKind == LoadReferenceKind.Named)
+    {
+        <MudTextField T="string" Label="Reference name" @bind-Value="Model.ReferenceName" @bind-Value:after="Notify" Immediate="true" Variant="Variant.Outlined" Disabled="Disabled" />
+    }
+    else if (Model.ReferenceKind is LoadReferenceKind.Exercise or LoadReferenceKind.Movement)
+    {
+        <MudSelect T="Guid?" Label="Reference entity" @bind-Value="Model.ReferenceId" @bind-Value:after="Notify" Variant="Variant.Outlined" Disabled="Disabled">
+            @foreach (var option in ReferenceOptions)
+            {
+                <MudSelectItem T="Guid?" Value="@((Guid?)option.Id)">@option.Name</MudSelectItem>
+            }
+            @if (Model.ReferenceId is { } id && ReferenceOptions.All(option => option.Id != id))
+            {
+                <MudSelectItem T="Guid?" Value="@((Guid?)id)">@id</MudSelectItem>
+            }
+        </MudSelect>
+    }
+}

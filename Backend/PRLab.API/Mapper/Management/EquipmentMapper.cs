@@ -2,6 +2,7 @@
 using Riok.Mapperly.Abstractions;
 using PRLab.API.DTO.Management.Description;
 using PRLab.Domain.Model.Value.Access;
+using PRLab.Domain.Model.Value.Enum.Equipment;
 using PRLab.API.DTO.Management.Equipment;
 using PRLab.Application.Features.Equipment;
 using PRLab.Domain.Model.Entity;
@@ -36,7 +37,8 @@ public static partial class EquipmentMapper
         return MapResponse(
             equipment,
             DescriptionMapper.ToGetDTO(equipment.Description, language),
-            aliases);
+            aliases,
+            equipment.SupportedConfigurationTypes.ToArray());
     }
 
     public static IReadOnlyCollection<EquipmentGetDTO> ToGetDTOs(
@@ -67,5 +69,6 @@ public static partial class EquipmentMapper
     private static partial EquipmentGetDTO MapResponse(
         Equipment equipment,
         DescriptionGetDTO descriptor,
-        IReadOnlyList<string> aliases);
+        IReadOnlyList<string> aliases,
+        IReadOnlyList<EquipmentConfigurationType> supportedConfigurationTypes);
 }

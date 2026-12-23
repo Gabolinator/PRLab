@@ -1,0 +1,22 @@
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Models.Forms.Exercise
+
+<MudText Typo="Typo.subtitle1">@Title</MudText>
+<MudSelect T="RestPolicy" Label="Rest policy" @bind-Value="Model.Policy" @bind-Value:after="Notify" Variant="Variant.Outlined" Disabled="Disabled">
+    @foreach (var policy in Enum.GetValues<RestPolicy>())
+    {
+        <MudSelectItem T="RestPolicy" Value="policy">@policy</MudSelectItem>
+    }
+</MudSelect>
+@if (Model.HasSeconds)
+{
+    <MudNumericField T="int?" Label="Seconds" @bind-Value="Model.Seconds" @bind-Value:after="Notify"
+                     Immediate="true" Variant="Variant.Outlined" Disabled="Disabled" />
+}
+else if (Model.Policy == RestPolicy.Range)
+{
+    <MudNumericField T="int?" Label="Minimum seconds" @bind-Value="Model.MinimumSeconds" @bind-Value:after="Notify"
+                     Immediate="true" Variant="Variant.Outlined" Disabled="Disabled" />
+    <MudNumericField T="int?" Label="Maximum seconds" @bind-Value="Model.MaximumSeconds" @bind-Value:after="Notify"
+                     Immediate="true" Variant="Variant.Outlined" Disabled="Disabled" />
+}

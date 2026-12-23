@@ -1,0 +1,87 @@
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Models.Forms.Exercise
+
+<MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.EquipmentConfigurations</MudText>
+@foreach (var item in Model.Equipment)
+{
+    <MudPaper Outlined="true" Class="pa-3" @key="item.Key">
+        <MudStack Spacing="2">
+            <MudSelect T="Guid?" Label="Equipment" Value="item.EquipmentId" ValueChanged="@(id => ChangeEquipment(item, id))" Variant="Variant.Outlined" Disabled="Disabled">
+                @foreach (var option in Equipments.OrderBy(option => option.Name))
+                {
+                    <MudSelectItem T="Guid?" Value="@((Guid?)option.Id)">@option.Name</MudSelectItem>
+                }
+                @if (item.EquipmentId is { } id && Equipments.All(option => option.Id != id))
+                {
+                    <MudSelectItem T="Guid?" Value="@((Guid?)id)">@id</MudSelectItem>
+                }
+            </MudSelect>
+            <MudNumericField T="int?" Label="Quantity" @bind-Value="item.Quantity" @bind-Value:after="Notify" Immediate="true" Variant="Variant.Outlined" Disabled="Disabled" />
+            <MudCheckBox T="bool" Label="Fixed quantity" @bind-Value="item.IsQuantityFixed" @bind-Value:after="Notify" Disabled="Disabled" />
+            <MudSelect T="EquipmentUsage?" Label="Usage" @bind-Value="item.Usage" @bind-Value:after="Notify" Clearable="true"
+                       Variant="Variant.Outlined" Disabled="Disabled">
+                @foreach (var usage in Enum.GetValues<EquipmentUsage>())
+                {
+                    <MudSelectItem T="EquipmentUsage?" Value="@((EquipmentUsage?)usage)">@usage</MudSelectItem>
+                }
+            </MudSelect>
+            <MudSelect T="EquipmentConfigurationType?" Label="Measurement type" Value="item.MeasurementType"
+                       ValueChanged="@(type => ChangeMeasurement(item, type))" Clearable="true" Variant="Variant.Outlined" Disabled="Disabled">
+                @foreach (var type in MeasurementTypes(item))
+                {
+                    <MudSelectItem T="EquipmentConfigurationType?" Value="@((EquipmentConfigurationType?)type)">@type</MudSelectItem>
+                }
+            </MudSelect>
+            @if (item.MeasurementType is not null)
+            {
+                <MudNumericField T="double?" Label="Measurement value" @bind-Value="item.MeasurementValue" @bind-Value:after="Notify"
+                                 Immediate="true" Variant="Variant.Outlined" Disabled="Disabled" />
+                <MudSelect T="EquipmentMeasurementUnit?" Label="Measurement unit" @bind-Value="item.MeasurementUnit" @bind-Value:after="Notify"
+                           Variant="Variant.Outlined" Disabled="Disabled">
+                    @foreach (var unit in item.Units)
+                    {
+                        <MudSelectItem T="EquipmentMeasurementUnit?" Value="@((EquipmentMeasurementUnit?)unit)">@unit</MudSelectItem>
+                    }
+                </MudSelect>
+            }
+            <MudButton ButtonType="ButtonType.Button" OnClick="@(() => RemoveEquipment(item))" Color="Color.Error" Disabled="Disabled">Remove equipment configuration</MudButton>
+        </MudStack>
+    </MudPaper>
+}
+<MudButton ButtonType="ButtonType.Button" OnClick="AddEquipment" Variant="Variant.Outlined" Disabled="Disabled">Add equipment configuration</MudButton>
+
+<MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.AssistanceConfigurations</MudText>
+@foreach (var item in Model.Assistance)
+{
+    <MudPaper Outlined="true" Class="pa-3" @key="item.Key">
+        <MudStack Spacing="2">
+            <MudSelect T="AssistanceMechanism" Label="Mechanism" Value="item.Mechanism" ValueChanged="@(value => ChangeMechanism(item, value))"
+                       Variant="Variant.Outlined" Disabled="Disabled">
+                @foreach (var mechanism in Enum.GetValues<AssistanceMechanism>())
+                {
+                    <MudSelectItem T="AssistanceMechanism" Value="mechanism">@mechanism</MudSelectItem>
+                }
+            </MudSelect>
+            <MudCheckBox T="bool" Label="Stability" Value="@item.Effect.HasFlag(AssistanceEffect.Stability)"
+                         ValueChanged="@(value => ChangeEffect(item, AssistanceEffect.Stability, value))" Disabled="Disabled" />
+            <MudCheckBox T="bool" Label="Force reduction" Value="@item.Effect.HasFlag(AssistanceEffect.ForceReduction)"
+                         ValueChanged="@(value => ChangeEffect(item, AssistanceEffect.ForceReduction, value))" Disabled="Disabled" />
+            @if (item.Mechanism != AssistanceMechanism.Partner)
+            {
+                <MudSelect T="Guid?" Label="Assistance equipment" @bind-Value="item.EquipmentId" @bind-Value:after="Notify"
+                           Clearable="true" Variant="Variant.Outlined" Disabled="Disabled">
+                    @foreach (var id in AssistanceEquipmentIds(item))
+                    {
+                        <MudSelectItem T="Guid?" Value="@((Guid?)id)">@EquipmentName(id)</MudSelectItem>
+                    }
+                </MudSelect>
+            }
+            <MudTextField T="string" Label="Instructions" @bind-Value="item.Instructions" @bind-Value:after="Notify" Immediate="true"
+                          Variant="Variant.Outlined" Disabled="Disabled" Lines="2" />
+            <MudButton ButtonType="ButtonType.Button" OnClick="@(() => RemoveAssistance(item))" Color="Color.Error" Disabled="Disabled">Remove assistance</MudButton>
+        </MudStack>
+    </MudPaper>
+}
+<MudButton ButtonType="ButtonType.Button" OnClick="AddAssistance" Variant="Variant.Outlined" Disabled="Disabled">Add assistance configuration</MudButton>
+
+

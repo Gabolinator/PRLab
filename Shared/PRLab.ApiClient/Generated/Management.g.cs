@@ -9521,6 +9521,10 @@ namespace PRLab.ApiClient.Management
         [System.Text.Json.Serialization.JsonPropertyName("aliases")]
         public System.Collections.Generic.ICollection<string> Aliases { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("supportedConfigurationTypes")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<EquipmentConfigurationType> SupportedConfigurationTypes { get; set; } = default!;
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]

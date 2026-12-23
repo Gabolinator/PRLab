@@ -1,0 +1,29 @@
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Models.Forms.Exercise
+@using PRLab.Management.Web.Models.Forms.Movement
+
+<MudAutocomplete T="MovementReference" Label="@ManagementLabels.Columns.Movement" Value="Model.Movement" ValueChanged="ChangeMovement"
+                 SearchFunc="SearchMovements" ToStringFunc="ReferenceName" Clearable="true" ResetValueOnEmptyText="true"
+                 Required="true" Variant="Variant.Outlined" Disabled="Disabled" />
+<MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.WorkTarget</MudText>
+<MudSelect T="WorkTargetType" Label="Target type" @bind-Value="Model.TargetType" @bind-Value:after="Notify"
+           Variant="Variant.Outlined" Disabled="Disabled">
+    @foreach (var type in WorkTypes)
+    {
+        <MudSelectItem T="WorkTargetType" Value="type">@type</MudSelectItem>
+    }
+</MudSelect>
+<MudNumericField T="double?" Label="Target value" @bind-Value="Model.WorkValue" @bind-Value:after="Notify"
+                 Immediate="true" Variant="Variant.Outlined" Disabled="Disabled" />
+<MudSelect T="WorkTargetScope" Label="Target scope" @bind-Value="Model.Scope" @bind-Value:after="Notify" Variant="Variant.Outlined" Disabled="Disabled">
+    @foreach (var scope in Enum.GetValues<WorkTargetScope>())
+    {
+        <MudSelectItem T="WorkTargetScope" Value="scope">@scope</MudSelectItem>
+    }
+</MudSelect>
+<ExerciseLoadFields Model="Model.Load" AllowedTypes="LoadTypes" Movements="Movements" Exercises="Exercises" Disabled="Disabled" OnChanged="Notify" />
+<ExerciseRestFields Model="Model.RestBetweenReps" Title="@ManagementLabels.Columns.RestBetweenReps" Disabled="Disabled" OnChanged="Notify" />
+<ExerciseRestFields Model="Model.TransitionAfterStep" Title="@ManagementLabels.Columns.TransitionAfterStep" Disabled="Disabled" OnChanged="Notify" />
+
+<ExerciseExecutionFields Model="Model" Movement="SelectedMovement" Disabled="Disabled" OnChanged="Notify" />
+<ExerciseEquipmentFields Model="Model" Movement="SelectedMovement" Equipments="Equipments" Disabled="Disabled" OnChanged="Notify" />

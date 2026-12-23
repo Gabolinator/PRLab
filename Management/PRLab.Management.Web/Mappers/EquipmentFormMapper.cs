@@ -19,16 +19,16 @@ public static partial class EquipmentFormMapper
     [MapperIgnoreSource(nameof(EquipmentFormModel.Mode))]
     [MapperIgnoreSource(nameof(EquipmentFormModel.RequiresDescription))]
     [MapProperty(nameof(EquipmentFormModel.Aliases), nameof(EquipmentPostDTO.Aliases), Use = nameof(CopyAliases))]
-    [MapProperty(nameof(EquipmentFormModel.Name), nameof(EquipmentPostDTO.Name), Use = nameof(@StringNormalization.NormalizeName))]
+    [MapProperty(nameof(EquipmentFormModel.Name), nameof(EquipmentPostDTO.Name), Use = nameof(NormalizeName))]
     [MapProperty(nameof(EquipmentFormModel.Visibility), nameof(EquipmentPostDTO.VisibilityScope))]
     [MapProperty(nameof(EquipmentFormModel.Description), nameof(EquipmentPostDTO.Descriptor), Use = nameof(@DescriptionMapper.CreateDescription))]
     public static partial EquipmentPostDTO ToCreateDto(EquipmentFormModel model);
-
+    
     [MapperIgnoreSource(nameof(EquipmentFormModel.Mode))]
     [MapperIgnoreSource(nameof(EquipmentFormModel.RequiresDescription))]
     [MapperIgnoreSource(nameof(EquipmentFormModel.Visibility))]
     [MapProperty(nameof(EquipmentFormModel.Aliases), nameof(EquipmentPutDTO.Aliases), Use = nameof(CopyAliases))]
-    [MapProperty(nameof(EquipmentFormModel.Name), nameof(EquipmentPutDTO.Name), Use = nameof(@StringNormalization.NormalizeName))]
+    [MapProperty(nameof(EquipmentFormModel.Name), nameof(EquipmentPutDTO.Name), Use = nameof(NormalizeName))]
     [MapProperty(nameof(EquipmentFormModel.Description), nameof(EquipmentPutDTO.Description), Use = nameof(@DescriptionMapper.UpdateDescription))]
     public static partial EquipmentPutDTO ToUpdateDto(EquipmentFormModel model);
 
@@ -41,4 +41,7 @@ public static partial class EquipmentFormMapper
     private static partial void MapEquipmentFields(EquipmentGetDTO equipment, EquipmentFormModel model);
 
     private static ICollection<string> CopyAliases(List<string> aliases) => [..aliases];
+    
+    private static string NormalizeName(string name) => PRLab.Common.Formatting.StringNormalization.NormalizeName(name);
+
 }

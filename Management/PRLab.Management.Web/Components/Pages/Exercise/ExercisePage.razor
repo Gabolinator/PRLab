@@ -1,0 +1,51 @@
+@attribute [Route(ManagementRoutes.Exercise.List)]
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Common.Dialogs
+@using PRLab.Management.Web.Components.Common
+@inherits ExerciseActionPageBase
+
+@{
+    var state = ExerciseState.Value;
+    var pageDefinition = ManagementPages.Exercise;
+}
+
+<PageTitle>@pageDefinition.BrowserTitle</PageTitle>
+
+<MudText Typo="Typo.h4" HtmlTag="h1">@pageDefinition.CollectionName</MudText>
+
+<PRLabDataGrid T="ExerciseGetDTO"
+               Items="state.Items"
+               LoadingState="state.ListLoadingState"
+               Selectable="true"
+               SearchFields="AllSearchFields"
+               SearchPlaceholder="@pageDefinition.SearchPlaceholder"
+               EmptyMessage="@pageDefinition.EmptyMessage"
+               NoMatchingResultsMessage="@pageDefinition.NoMatchingResultsMessage"
+               LoadingMessage="@pageDefinition.LoadingMessage"
+               OnRefresh="LoadExercise"
+               OnCreate="CreateExercise"
+               OnView="ViewExercise"
+               OnRowClick="ViewExercise"
+               OnEdit="EditExercise"
+               OnExport="@(_ => DialogService.ShowNotImplementedDialogAsync(ManagementLabels.Actions.Export))"
+               OnDelete="DeleteExerciseAsync">
+    <Columns>
+        <PropertyColumn Property="exercise => exercise.Name" Title="@ManagementLabels.Columns.Name" Tag="@("name")" Hideable="false" />
+        <PropertyColumn Property="exercise => exercise.Blocks.Count" Title="@ManagementLabels.Columns.Steps" Tag="@("steps")" />
+        <TemplateColumn Title="@ManagementLabels.Columns.Movements" Tag="@("movements")" Sortable="false" Filterable="false"><CellTemplate>@string.Join(", ", context.Item.Blocks.Select(step => step.Movement.Name))</CellTemplate></TemplateColumn>
+        <TemplateColumn Title="@ManagementLabels.Columns.Aliases" Tag="@("aliases")" Sortable="false" Filterable="false"><CellTemplate>@string.Join(", ", context.Item.Aliases ?? [])</CellTemplate></TemplateColumn>
+        <PropertyColumn Property="exercise => exercise.Visibility" Title="@ManagementLabels.Columns.Visibility" Tag="@("visibility")">
+            <CellTemplate>
+                <PRLabGridInteractiveCell>
+                    <PRLabVisibilitySelector Value="context.Item.Visibility" Label="" Dense="true"
+                                             Disabled="@(state.DeletionOperations.GetValueOrDefault(context.Item.Id)?.IsLoading == true)"
+                                             LoadingState="state.VisibilityOperations.GetValueOrDefault(context.Item.Id)?.LoadingState"
+                                             ValueChanged="@(visibility => ChangeVisibility(context.Item, visibility))" />
+                </PRLabGridInteractiveCell>
+            </CellTemplate>
+        </PropertyColumn>
+        <PropertyColumn Property="exercise => exercise.Description.Content" Title="@ManagementLabels.Columns.Description" Tag="@("description")" />
+        <PropertyColumn Property="exercise => exercise.Id" Title="@ManagementLabels.Columns.Id" Tag="@("id")" Hidden="true" />
+    </Columns>
+</PRLabDataGrid>
+

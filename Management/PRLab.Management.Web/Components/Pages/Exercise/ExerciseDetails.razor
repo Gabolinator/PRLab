@@ -1,0 +1,59 @@
+@attribute [Route(ManagementRoutes.Exercise.Details)]
+@inherits ExerciseActionPageBase
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Components.Common
+
+<PageTitle>@ManagementPages.Exercise.CollectionName | @ManagementLabels.ApplicationName</PageTitle>
+<MudText Typo="Typo.h4" HtmlTag="h1" Class="mb-4">@ManagementPages.Exercise.CollectionName</MudText>
+
+@if (Exercise is { } exercise)
+{
+    <MudPaper Class="pa-4" Outlined="true" Elevation="0">
+        <MudStack Spacing="3">
+            <MudText Typo="Typo.h5">@exercise.Name</MudText>
+            <PRLabDetailValue Label="@ManagementLabels.Columns.Visibility" Value="@exercise.Visibility.ToString()" />
+            <PRLabDetailValue Label="@ManagementLabels.Columns.Description" Value="@exercise.Description?.Content" />
+            <PRLabDetailValue Label="@ManagementLabels.Columns.Aliases" Value="@string.Join(", ", exercise.Aliases ?? [])" />
+            <PRLabDetailValue Label="@ManagementLabels.Columns.Id" Value="@exercise.Id.ToString()" />
+            <MudText Typo="Typo.h6">@ManagementLabels.Columns.ExerciseSteps</MudText>
+            @if (exercise.Blocks is not { Count: > 0 })
+            {
+                <MudText>@ManagementLabels.Columns.None</MudText>
+            }
+            @if (LookupStates.Any(state => state.IsLoading))
+            {
+                <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+            }
+            @foreach (var error in LookupStates.Select(state => state.ErrorMessage).Where(error => error is not null).Distinct())
+            {
+                <MudAlert Severity="Severity.Error">@error</MudAlert>
+            }
+            @if (LookupStates.Any(state => state.ErrorMessage is not null))
+            {
+                <MudButton OnClick="LoadLookups">@ManagementLabels.Actions.Refresh</MudButton>
+            }
+            @foreach (var step in (exercise.Blocks ?? []).OrderBy(step => step.Sequence))
+            {
+                <ExerciseStepDetails Step="step" ExerciseId="exercise.Id" Movements="MovementState.Value.Items"
+                                     Equipments="EquipmentState.Value.Items" Exercises="ExerciseState.Value.Items" @key="step.Id" />
+            }
+            <PRLabDetailActions BackHref="@BackHref"
+                                 OnEdit="@(() => EditEntity(exercise.Id))"
+                                 IsBusy="@IsDeletionBusy(exercise.Id)"
+                                 DeleteDisabled="@(!CanDelete(exercise.Id))"
+                                 OnDelete="@(() => DeleteCurrentAsync(exercise))" />
+        </MudStack>
+    </MudPaper>
+}
+else if (DetailsError is not null)
+{
+    <MudAlert Severity="Severity.Error">@DetailsError</MudAlert>
+    <MudButton OnClick="LoadDetails">@ManagementLabels.Actions.Refresh</MudButton>
+    <MudButton Href="@BackHref">@ManagementLabels.Actions.Back</MudButton>
+}
+else
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+    <MudText Class="mt-2">@ManagementPages.Exercise.LoadingMessage</MudText>
+}
+

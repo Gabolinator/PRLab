@@ -1,0 +1,27 @@
+@attribute [Route(ManagementRoutes.Exercise.Edit)]
+@inherits ExerciseFormPageBase
+@using PRLab.Management.Web.Components.Forms.Exercise
+
+<PageTitle>@ManagementPages.Exercise.EditBrowserTitle</PageTitle>
+
+<MudText Typo="Typo.h4" HtmlTag="h1" Class="mb-4">@ManagementPages.Exercise.EditTitle</MudText>
+
+@if (FormModel is not null && FormEditContext is not null)
+{
+    <MudPaper Class="pa-4" Outlined="true" Elevation="0">
+        <ExerciseForm Model="FormModel" EditContext="FormEditContext" Mode="Mode" LoadingState="SubmissionLoadingState"
+                       OnSubmit="SubmitAsync" OnCancel="CancelAsync" OnReset="ResetForm" />
+    </MudPaper>
+}
+else if (DetailsError is not null)
+{
+    <MudAlert Severity="Severity.Error">@DetailsError</MudAlert>
+    <MudButton OnClick="LoadDetails" Class="mt-2">@ManagementLabels.Actions.Refresh</MudButton>
+    <MudButton OnClick="CancelAsync">@ManagementLabels.Actions.Back</MudButton>
+}
+else
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+    <MudText Class="mt-2">@ManagementPages.Exercise.LoadingMessage</MudText>
+}
+
