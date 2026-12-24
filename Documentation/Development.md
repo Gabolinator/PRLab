@@ -85,7 +85,7 @@ Muscle uses that lifecycle for name, Latin name, body section, description, func
 - [x] Shared entity visibility modification endpoint.
 - [x] Equipment visibility editing.
 - [x] Equipment deletion.
-- [ ] Equipment file export.
+- [x] Equipment seed JSON file export.
 
 ## PRTool
 

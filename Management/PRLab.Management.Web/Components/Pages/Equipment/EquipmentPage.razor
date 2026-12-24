@@ -28,7 +28,7 @@
                OnView="ViewEquipment"
                OnRowClick="ViewEquipment"
                OnEdit="EditEquipment"
-               OnExport="@(_ => DialogService.ShowNotImplementedDialogAsync(ManagementLabels.Actions.Export))"
+               OnExport="ExportEquipmentAsync"
                OnDelete="DeleteEquipmentAsync">
     <Columns>
         <PropertyColumn Property="equipment => equipment.Name" Title="@ManagementLabels.Columns.Name" Tag="@("name")" Hideable="false" />

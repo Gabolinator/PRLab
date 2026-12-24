@@ -84,49 +84,82 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         cut.Find("button[aria-label='View']").HasAttribute("disabled").Should().BeFalse();
     }
 
-    [Theory]
-    [InlineData(ManagementLabels.Actions.Export)]
+    [Fact]
+    public async Task ExportSelectionShowsFilenameAndSavesGeneratedContent()
+    {
+        var dialogs = Render<MudDialogProvider>();
+        var cut = await RenderPageAsync();
+        var equipment = CreateEquipment("Barbell");
+        (await client.NextAsync()).Completion.SetResult([equipment, CreateEquipment("Dumbbell")]);
+        cut.WaitForAssertion(() => cut.Find("tbody").TextContent.Should().Contain("Barbell"));
+        await cut.Find("tbody input[type='checkbox']").ChangeAsync(new ChangeEventArgs { Value = true });
+        var invoking = cut.FindAll("button").Single(button => button.TextContent.Trim() == "Export (1)").ClickAsync();
 
-    public async Task Action_WhenClicked_ShouldShowNotImplementedDialog(string actionName)
+        dialogs.WaitForAssertion(() =>
+        {
+            dialogs.Find(".mud-dialog-title").TextContent.Trim().Should().Be("Export equipment");
+            dialogs.Find(".mud-dialog-content").TextContent.Should().Contain("1 selected");
+            dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("equipment.seed.json");
+        });
+
+        await dialogs.Find(".mud-dialog input").InputAsync(new ChangeEventArgs { Value = "selected.json" });
+        await dialogs.FindAll(".mud-dialog button").Single(button => button.TextContent.Trim() == "Export").ClickAsync();
+        var request = await client.Exports.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+        request.Ids.Should().Equal(equipment.Id);
+        var bytes = System.Text.Encoding.UTF8.GetBytes("[]");
+        request.Completion.SetResult(new FileResponse(200, new Dictionary<string, IEnumerable<string>>(), new MemoryStream(bytes), null, null));
+        dialogs.WaitForAssertion(() => dialogs.FindAll(".mud-dialog button").Should().Contain(button => button.TextContent.Trim() == "Save"));
+
+        JSInterop.Setup<bool>("prlabExport.save", _ => true).SetResult(true);
+        await dialogs.FindAll(".mud-dialog button").Single(button => button.TextContent.Trim() == "Save").ClickAsync();
+        await invoking.WaitAsync(TimeSpan.FromSeconds(5));
+        dialogs.WaitForAssertion(() => dialogs.FindAll(".mud-dialog").Should().BeEmpty());
+        var invocation = JSInterop.VerifyInvoke("prlabExport.save");
+        invocation.Arguments[0].Should().Be("selected.json");
+        invocation.Arguments[1].Should().BeEquivalentTo(bytes);
+    }
+
+    [Fact]
+    public async Task ExportCancellationStopsPendingRequest()
     {
         var dialogs = Render<MudDialogProvider>();
         var cut = await RenderPageAsync();
         (await client.NextAsync()).Completion.SetResult([CreateEquipment("Barbell")]);
         cut.WaitForAssertion(() => cut.Find("tbody").TextContent.Should().Contain("Barbell"));
+        await cut.Find("tbody input[type='checkbox']").ChangeAsync(new ChangeEventArgs { Value = true });
+        var invoking = cut.FindAll("button").Single(button => button.TextContent.Trim() == "Export (1)").ClickAsync();
+        dialogs.WaitForAssertion(() => dialogs.Find(".mud-dialog-title").TextContent.Should().Contain("Export equipment"));
+        await dialogs.FindAll(".mud-dialog button").Single(button => button.TextContent.Trim() == "Export").ClickAsync();
+        var request = await client.Exports.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+        await dialogs.FindAll(".mud-dialog button").Single(button => button.TextContent.Trim() == "Cancel").ClickAsync();
+        await invoking.WaitAsync(TimeSpan.FromSeconds(5));
+        request.Token.IsCancellationRequested.Should().BeTrue();
+    }
 
-        if (actionName == ManagementLabels.Actions.Export)
-        {
-            cut.FindAll("button").Single(button => button.TextContent.Trim() == "Export")
-                .HasAttribute("disabled").Should().BeTrue();
-            await cut.Find("tbody input[type='checkbox']").ChangeAsync(new ChangeEventArgs { Value = true });
-            cut.FindAll("button").Single(button => button.TextContent.Trim() == "Export (1)")
-                .HasAttribute("disabled").Should().BeFalse();
-        }
-
-        var action = cut.FindAll("button").Single(button =>
-            button.GetAttribute("aria-label") == actionName ||
-            button.TextContent.Trim() == actionName ||
-            button.TextContent.Trim() == $"{actionName} (1)");
-        var invoking = action.ClickAsync();
-
+    [Fact]
+    public async Task ExportFailureDisplaysSafeErrorAndAllowsRetry()
+    {
+        var dialogs = Render<MudDialogProvider>();
+        var cut = await RenderPageAsync();
+        (await client.NextAsync()).Completion.SetResult([CreateEquipment("Barbell")]);
+        cut.WaitForAssertion(() => cut.Find("tbody").TextContent.Should().Contain("Barbell"));
+        await cut.Find("tbody input[type='checkbox']").ChangeAsync(new ChangeEventArgs { Value = true });
+        var invoking = cut.FindAll("button").Single(button => button.TextContent.Trim() == "Export (1)").ClickAsync();
+        dialogs.WaitForAssertion(() => dialogs.Find(".mud-dialog-title").TextContent.Should().Contain("Export equipment"));
+        await dialogs.FindAll(".mud-dialog button").Single(button => button.TextContent.Trim() == "Export").ClickAsync();
+        var request = await client.Exports.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+        request.Completion.SetException(new ApiException("Internal technical detail", 500, null,
+            new Dictionary<string, IEnumerable<string>>(), null));
         dialogs.WaitForAssertion(() =>
         {
-            dialogs.Find(".mud-dialog-title").TextContent.Trim().Should().Be("Not implemented");
-            dialogs.Find(".mud-dialog-content").TextContent.Trim().Should().Be($"The {actionName} functionality is not implemented yet.");
-            dialogs.FindAll(".mud-dialog button").Should().ContainSingle()
-                .Which.TextContent.Trim().Should().Be(ManagementLabels.Actions.Close);
+            dialogs.Find(".mud-alert").TextContent.Should().Contain(ManagementLabels.Export.EquipmentFailed);
+            dialogs.Markup.Should().NotContain("Internal technical detail");
+            dialogs.FindAll(".mud-dialog button").Single(button => button.TextContent.Trim() == "Export")
+                .HasAttribute("disabled").Should().BeFalse();
         });
 
-        await dialogs.Find(".mud-dialog button").ClickAsync();
+        await dialogs.FindAll(".mud-dialog button").Single(button => button.TextContent.Trim() == "Cancel").ClickAsync();
         await invoking.WaitAsync(TimeSpan.FromSeconds(5));
-
-        dialogs.WaitForAssertion(() => dialogs.FindAll(".mud-dialog").Should().BeEmpty());
-        client.RequestCount.Should().Be(1);
-        if (actionName == ManagementLabels.Actions.Export)
-        {
-            cut.FindAll("button").Single(button => button.TextContent.Trim() == "Export (1)")
-                .HasAttribute("disabled").Should().BeFalse();
-        }
     }
 
     [Fact]
@@ -457,6 +490,16 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
 
     private sealed class EquipmentClientProbe : IManagementEquipmentClient
     {
+        public Channel<(IReadOnlyCollection<Guid> Ids, CancellationToken Token, TaskCompletionSource<FileResponse> Completion)> Exports { get; } =
+            Channel.CreateUnbounded<(IReadOnlyCollection<Guid>, CancellationToken, TaskCompletionSource<FileResponse>)>();
+
+        public Task<FileResponse> ExportEquipmentSeedAsync(EquipmentSeedExportDTO? body = null, CancellationToken cancellationToken = default)
+        {
+            var completion = new TaskCompletionSource<FileResponse>(TaskCreationOptions.RunContinuationsAsynchronously);
+            Exports.Writer.TryWrite((body!.EquipmentIds.ToArray(), cancellationToken, completion));
+            return completion.Task.WaitAsync(cancellationToken);
+        }
+
         private readonly Channel<EquipmentRequest> requests = Channel.CreateUnbounded<EquipmentRequest>();
         private int requestCount;
         public Channel<(Guid Id, TaskCompletionSource Completion)> Deletions { get; } = Channel.CreateUnbounded<(Guid, TaskCompletionSource)>();

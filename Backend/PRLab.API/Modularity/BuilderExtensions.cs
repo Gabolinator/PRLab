@@ -1,4 +1,5 @@
-﻿
+using PRLab.ImportExport.Modularity;
+
 
 using Microsoft.EntityFrameworkCore;
 using PRLab.API.DTO.Shared.Serialization;
@@ -31,6 +32,8 @@ public static class BuilderExtensions
 
        services.AddUtilities(clock, logger)
            .AddInfrastructure(configuration, builder.Environment.IsDevelopment() ,logger)
+           .AddDataSeeding(configuration, logger)
+           .AddEquipmentSeedExport()
            .AddPRLabApplication()
            .AddSwagger()
            .AddPRLabControllers();

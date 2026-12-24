@@ -33,10 +33,11 @@
     <ProjectReference Include="..\..\PRLab.Domain\PRLab.Domain.csproj" />
     <ProjectReference Include="..\..\PRLab.Infrastructure\PRLab.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\Shared\PRLab.ApiClient\PRLab.ApiClient.csproj" />
+    <ProjectReference Include="..\..\PRLab.ImportExport\PRLab.ImportExport.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\..\PRLab.Infrastructure\DB\Seeding\Data\equipment.seed.json;..\..\PRLab.Infrastructure\DB\Seeding\Data\muscles.seed.json;..\..\PRLab.Infrastructure\DB\Seeding\Data\movement-categories.seed.json;..\..\PRLab.Infrastructure\DB\Seeding\Data\movements.seed.json;..\..\PRLab.Infrastructure\DB\Seeding\Data\exercises.seed.json"
+    <None Include="..\..\PRLab.Infrastructure\DB\Seeding\Data\equipment.seed.json;..\..\PRLab.Infrastructure\DB\Seeding\Data\muscles.seed.json;..\..\PRLab.Infrastructure\DB\Seeding\Data\movement-categories.seed.json;..\..\PRLab.Infrastructure\DB\Seeding\Data\movements.seed.json;..\..\PRLab.Infrastructure\DB\Seeding\Data\exercises.seed.json;..\..\PRLab.Infrastructure\DB\Seeding\Data\workouts.seed.json"
           Link="SeedData\%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\PRLab.Infrastructure\WorkoutImport\Profiles\crossfit-coach.json"

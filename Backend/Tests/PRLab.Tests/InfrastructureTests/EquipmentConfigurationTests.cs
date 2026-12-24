@@ -21,9 +21,9 @@ using PRLab.Domain.Model.Value.WorkoutStructure;
 using PRLab.Domain.Model.Value.WorkoutValue;
 using PRLab.Domain.Policies;
 using PRLab.Infrastructure.DB.Query;
-using PRLab.Infrastructure.DB.Seeding.FromJson.Dtos.Exercise;
-using PRLab.Infrastructure.DB.Seeding.FromJson.Dtos.WorkoutJsons;
-using PRLab.Infrastructure.DB.Seeding.FromJson.Relations;
+using PRLab.ImportExport.FromJson.Dtos.Exercise;
+using PRLab.ImportExport.FromJson.Dtos.WorkoutJsons;
+using PRLab.ImportExport.FromJson.Relations;
 
 namespace PRLab.Tests.InfrastructureTests;
 

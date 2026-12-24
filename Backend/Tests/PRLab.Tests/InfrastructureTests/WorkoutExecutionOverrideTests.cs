@@ -13,7 +13,7 @@ using PRLab.Domain.Model.Value.WorkoutValue;
 using PRLab.Domain.Policies;
 using PRLab.Infrastructure.DB.Context;
 using PRLab.Infrastructure.DB.Repositories.Entity;
-using PRLab.Infrastructure.DB.Seeding.FromJson.Dtos.WorkoutJsons.Prescription;
+using PRLab.ImportExport.FromJson.Dtos.WorkoutJsons.Prescription;
 
 namespace PRLab.Tests.InfrastructureTests;
 

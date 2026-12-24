@@ -1,10 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using PRLab.Application.Interface.DB.Seeding;
 using PRLab.Common.Logging;
 using PRLab.Common.Utilities;
 using PRLab.Infrastructure.DB.Context;
-using PRLab.Infrastructure.DB.Seeding.Config;
+using PRLab.ImportExport.Config;
 using PRLab.Infrastructure.UserServices;
 
 namespace PRLab.API.Modularity;

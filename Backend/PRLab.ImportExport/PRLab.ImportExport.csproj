@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net9.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\..\Shared\PRLab.Common\PRLab.Common.csproj" />
+        <ProjectReference Include="..\PRLab.Domain\PRLab.Domain.csproj" />
+        <ProjectReference Include="..\PRLab.Application\PRLab.Application.csproj" />
+        <ProjectReference Include="..\PRLab.Infrastructure\PRLab.Infrastructure.csproj" />
+        <InternalsVisibleTo Include="PRLab.Tests" />
+    </ItemGroup>
+</Project>

@@ -12,6 +12,7 @@
       <ProjectReference Include="..\..\Backend\PRLab.Domain\PRLab.Domain.csproj" />
       <ProjectReference Include="..\..\Backend\PRLab.Application\PRLab.Application.csproj" />
       <ProjectReference Include="..\..\Backend\PRLab.Infrastructure\PRLab.Infrastructure.csproj" />
+      <ProjectReference Include="..\..\Backend\PRLab.ImportExport\PRLab.ImportExport.csproj" />
     </ItemGroup>
 
     <ItemGroup>

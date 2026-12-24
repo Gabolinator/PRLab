@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PRLab.Common.Logging;
 using PRLab.Common.Utilities;
@@ -24,7 +24,6 @@ public static class InfrastructureModularity
             .AddDBContextConfiguration(configuration, logger)
             .AddRepositories()
             .AddUserServices(isDevelopment, configuration)
-            .AddDataSeeding(configuration, logger)
             .AddWorkoutImport(configuration);
         
         return updatedServices;

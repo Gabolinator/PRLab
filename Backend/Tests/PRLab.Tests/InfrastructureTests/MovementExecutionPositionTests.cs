@@ -7,7 +7,7 @@ using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription.Work;
 using PRLab.Infrastructure.DB.Repositories.Entity;
 using PRLab.Infrastructure.DB.Context;
-using PRLab.Infrastructure.DB.Seeding.EntitySeeders;
+using PRLab.ImportExport.EntitySeeders;
 
 namespace PRLab.Tests.InfrastructureTests;
 

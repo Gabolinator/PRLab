@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PRLab.Application.Interface.DB;
 using PRLab.Application.Interface.DB.Repositories;
@@ -9,7 +9,6 @@ using PRLab.Application.Interface.UserService;
 using PRLab.Infrastructure.DB;
 using PRLab.Infrastructure.DB.Repositories;
 using PRLab.Infrastructure.DB.Repositories.Entity;
-using PRLab.Infrastructure.DB.Seeding;
 using PRLab.Infrastructure.UserServices;
 using PRLab.Infrastructure.UserServices.Authentication;
 

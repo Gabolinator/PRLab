@@ -17,6 +17,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{0AB3BF05
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PRLab.Tools.Tests", "Tests\PRLab.Tools.Tests\PRLab.Tools.Tests.csproj", "{D265EB33-CED6-4F6C-A1D8-51236B2D5773}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PRLab.ImportExport", "..\Backend\PRLab.ImportExport\PRLab.ImportExport.csproj", "{9E19B061-6724-4CE1-80CF-A1255E788AC3}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -99,6 +101,18 @@ Global
 		{D265EB33-CED6-4F6C-A1D8-51236B2D5773}.Release|x64.Build.0 = Release|Any CPU
 		{D265EB33-CED6-4F6C-A1D8-51236B2D5773}.Release|x86.ActiveCfg = Release|Any CPU
 		{D265EB33-CED6-4F6C-A1D8-51236B2D5773}.Release|x86.Build.0 = Release|Any CPU
+		{9E19B061-6724-4CE1-80CF-A1255E788AC3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9E19B061-6724-4CE1-80CF-A1255E788AC3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9E19B061-6724-4CE1-80CF-A1255E788AC3}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{9E19B061-6724-4CE1-80CF-A1255E788AC3}.Debug|x64.Build.0 = Debug|Any CPU
+		{9E19B061-6724-4CE1-80CF-A1255E788AC3}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{9E19B061-6724-4CE1-80CF-A1255E788AC3}.Debug|x86.Build.0 = Debug|Any CPU
+		{9E19B061-6724-4CE1-80CF-A1255E788AC3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9E19B061-6724-4CE1-80CF-A1255E788AC3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9E19B061-6724-4CE1-80CF-A1255E788AC3}.Release|x64.ActiveCfg = Release|Any CPU
+		{9E19B061-6724-4CE1-80CF-A1255E788AC3}.Release|x64.Build.0 = Release|Any CPU
+		{9E19B061-6724-4CE1-80CF-A1255E788AC3}.Release|x86.ActiveCfg = Release|Any CPU
+		{9E19B061-6724-4CE1-80CF-A1255E788AC3}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

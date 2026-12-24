@@ -414,6 +414,8 @@ public sealed class EquipmentFormPageTests : BunitContext, IAsyncLifetime
 
     private sealed class ClientProbe : IManagementEquipmentClient
     {
+        public Task<FileResponse> ExportEquipmentSeedAsync(EquipmentSeedExportDTO? body = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
         public Task DeleteEquipmentAsync(Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         private readonly Channel<DetailsRequest> details = Channel.CreateUnbounded<DetailsRequest>();
         private readonly Channel<MutationRequest> mutations = Channel.CreateUnbounded<MutationRequest>();

@@ -1,4 +1,4 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PRLab.Domain", "PRLab.Domain\PRLab.Domain.csproj", "{299D2509-9218-4D88-BDE1-FF3DC195990C}"
 EndProject
@@ -16,6 +16,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PRLab.ApiClient", "..\Share
 	ProjectSection(ProjectDependencies) = postProject
 		{D449F91A-52CB-4CF3-AE81-9B74F86A00AA} = {D449F91A-52CB-4CF3-AE81-9B74F86A00AA}
 	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PRLab.ImportExport", "PRLab.ImportExport\PRLab.ImportExport.csproj", "{C5FBBC41-B02E-4148-9A3D-FA9F2A21C70F}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -51,6 +53,10 @@ Global
 		{E13B76CF-02DD-4553-B234-55AD2902B470}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E13B76CF-02DD-4553-B234-55AD2902B470}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E13B76CF-02DD-4553-B234-55AD2902B470}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C5FBBC41-B02E-4148-9A3D-FA9F2A21C70F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C5FBBC41-B02E-4148-9A3D-FA9F2A21C70F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C5FBBC41-B02E-4148-9A3D-FA9F2A21C70F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C5FBBC41-B02E-4148-9A3D-FA9F2A21C70F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

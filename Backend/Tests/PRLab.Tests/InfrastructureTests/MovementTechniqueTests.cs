@@ -12,8 +12,8 @@ using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Update;
 using PRLab.Infrastructure.DB.Query;
-using PRLab.Infrastructure.DB.Seeding.FromJson.Dtos.Movement;
-using PRLab.Infrastructure.DB.Seeding.Validation;
+using PRLab.ImportExport.FromJson.Dtos.Movement;
+using PRLab.ImportExport.Validation;
 
 namespace PRLab.Tests.InfrastructureTests;
 

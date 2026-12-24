@@ -1,3 +1,4 @@
+using PRLab.ImportExport.FromJson;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
@@ -12,12 +13,12 @@ using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Identifier;
-using PRLab.Infrastructure.DB.Seeding.EntitySeeders;
+using PRLab.ImportExport.EntitySeeders;
 using PRLab.Infrastructure.DB.Query;
-using PRLab.Infrastructure.DB.Seeding.FromJson.Dtos.Movement;
-using PRLab.Infrastructure.DB.Seeding.FromJson.Factory;
-using PRLab.Infrastructure.DB.Seeding.FromJson.Relations;
-using PRLab.Infrastructure.DB.Seeding.Validation;
+using PRLab.ImportExport.FromJson.Dtos.Movement;
+using PRLab.ImportExport.FromJson.Factory;
+using PRLab.ImportExport.FromJson.Relations;
+using PRLab.ImportExport.Validation;
 using PRLab.Infrastructure.UserServices;
 
 namespace PRLab.Tests.InfrastructureTests;
@@ -29,12 +30,12 @@ public sealed class MovementExecutionPositionSeedTests
     {
         var source = new PositionSeedConfig(Path.Combine(AppContext.BaseDirectory, "SeedData"));
         var users = new DevSystemUserProvider();
-        var factory = new JsonMovementSeedFactory(users, source, new MovementSeedRelationResolver());
+        var factory = new JsonMovementSeedFactory(users, new DirectorySeedJsonSource(source), new MovementSeedRelationResolver());
         var options = SeedExecutionOptions.Default;
-        var equipment = new JsonEquipmentSeedFactory(users, source).CreateSeedItems(options).Select(item => item.Entity).ToArray();
-        var muscles = new JsonMuscleSeedFactory(users, source, new MuscleAntagonistSeedRelationResolver())
+        var equipment = new JsonEquipmentSeedFactory(users, new DirectorySeedJsonSource(source)).CreateSeedItems(options).Select(item => item.Entity).ToArray();
+        var muscles = new JsonMuscleSeedFactory(users, new DirectorySeedJsonSource(source), new MuscleAntagonistSeedRelationResolver())
             .CreateSeedItems(options).Select(item => item.Entity).ToArray();
-        var categories = new JsonMovementCategorySeedFactory(users, source).CreateSeedItems(options).Select(item => item.Entity).ToArray();
+        var categories = new JsonMovementCategorySeedFactory(users, new DirectorySeedJsonSource(source)).CreateSeedItems(options).Select(item => item.Entity).ToArray();
         var catalogs = new MovementSeedCatalogs(
             new EquipmentSeedCatalog(new EntityCatalog<EquipmentId, Equipment>(equipment, item => item.Id, item => item.NameKey)),
             new MuscleSeedCatalog(new EntityCatalog<MuscleId, Muscle>(muscles, item => item.Id, item => item.NameKey)),
@@ -76,7 +77,7 @@ public sealed class MovementExecutionPositionSeedTests
             dragon.ExecutionPositions.Select(position => position.Name).OrderBy(name => name));
         Assert.All(dragon.ExecutionPositions, position => Assert.True(position.SupportsPause && position.SupportsIsometricHold));
         var catalog = new MovementSeedCatalog(new EntityCatalog<MovementId, Movement>(loaded, item => item.Id, item => item.NameKey));
-        var exerciseFactory = new JsonExerciseSeedFactory(users, source, new ExerciseSeedRelationResolver());
+        var exerciseFactory = new JsonExerciseSeedFactory(users, new DirectorySeedJsonSource(source), new ExerciseSeedRelationResolver());
         var dragonExercise = Assert.Single(exerciseFactory.CreateInitialData(options, catalog, catalogs.Equipment),
             item => item.Entity.Name == "Dragon Squat").Entity;
         var dragonStep = Assert.Single(dragonExercise.Steps);
@@ -100,7 +101,7 @@ public sealed class MovementExecutionPositionSeedTests
             var serializer = new JsonSerializerOptions();
             serializer.Converters.Add(new JsonStringEnumConverter());
             File.WriteAllText(Path.Combine(folder.FullName, factory.SeedFileName), JsonSerializer.Serialize(exported, serializer));
-            var importer = new JsonMovementSeedFactory(users, new PositionSeedConfig(folder.FullName), new MovementSeedRelationResolver());
+            var importer = new JsonMovementSeedFactory(users, new DirectorySeedJsonSource(new PositionSeedConfig(folder.FullName)), new MovementSeedRelationResolver());
             var restored = importer.CreateInitialData(options, catalogs).ToDictionary(item => item.Entity.Name);
             foreach (var movement in exported)
             {

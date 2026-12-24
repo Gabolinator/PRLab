@@ -13,6 +13,26 @@ namespace PRLab.API.Controllers.Management;
 [Route("api/management/equipment")]
 public sealed class EquipmentManagementController(ISender sender) : ControllerBase
 {
+    [HttpPost("export-seed")]
+    [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
+    public async Task<ActionResult> ExportEquipmentSeed(
+        [FromBody] EquipmentSeedExportDTO payload,
+        CancellationToken ct = default)
+    {
+        var result = await sender.Send(new ExportEquipmentSeedQuery(
+            (payload.EquipmentIds ?? []).Select(IdentifierMapper.ToEquipmentId).ToArray()), ct);
+        if (!result.TryGetValue(out var document))
+        {
+            return this.ToHttpFailure(result);
+        }
+
+        return File(System.Text.Encoding.UTF8.GetBytes(document.Json), "application/json", document.FileName);
+    }
+
     [HttpDelete("{id:guid}")]
     [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.WriteExecutionPositionWithoutResponse))]
     public async Task<ActionResult> DeleteEquipment(Guid id, CancellationToken ct = default)

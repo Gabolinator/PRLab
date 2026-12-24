@@ -94,6 +94,19 @@ public static class ManagementLabels
         public const string ToggleNavigation = "Toggle navigation";
     }
 
+    public static class Export
+    {
+        public const string EquipmentTitle = "Export equipment";
+        public const string SeedJson = "Seed JSON";
+        public const string FileName = "Filename";
+        public const string SelectedCount = "{0} selected";
+        public const string InvalidFileName = "Enter a valid filename.";
+        public const string Exporting = "Exporting…";
+        public const string SaveFailed = "Unable to save the export file. Try again.";
+        public const string EquipmentUnavailable = "One or more selected equipment items are no longer available.";
+        public const string EquipmentFailed = "Unable to export equipment. Try again.";
+    }
+
     public static class Messages
     {
         public const string SearchPlaceholder = "Search...";

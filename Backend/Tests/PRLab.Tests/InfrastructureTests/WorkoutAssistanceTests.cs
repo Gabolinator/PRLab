@@ -20,9 +20,9 @@ using PRLab.Domain.Model.Value.Update;
 using PRLab.Domain.Policies;
 using PRLab.Infrastructure.DB.Context;
 using PRLab.Infrastructure.DB.Repositories.Entity;
-using PRLab.Infrastructure.DB.Seeding.FromJson.Dtos.Exercise;
-using PRLab.Infrastructure.DB.Seeding.FromJson.Dtos.WorkoutJsons;
-using PRLab.Infrastructure.DB.Seeding.FromJson.Relations;
+using PRLab.ImportExport.FromJson.Dtos.Exercise;
+using PRLab.ImportExport.FromJson.Dtos.WorkoutJsons;
+using PRLab.ImportExport.FromJson.Relations;
 using PRLab.Tests.WorkoutImport;
 
 namespace PRLab.Tests.InfrastructureTests;

@@ -1,4 +1,5 @@
-﻿using System.Drawing;
+using PRLab.ImportExport.FromJson;
+using System.Drawing;
 using Microsoft.Extensions.DependencyInjection;
 using PRLab.Application.Interface.DB.Seeding;
 using PRLab.Application.Interface.DB.Seeding.Export;
@@ -51,7 +52,7 @@ public sealed class ExportSeedToolCommandHandler(
         }
 
         var resolvedFilePath = data.FilePath
-                               ?? exportOrchestrator.GetDefaultFilePath(normalizedTarget);
+                               ?? GetDefaultFilePath(exportOrchestrator, normalizedTarget);
 
         if (File.Exists(resolvedFilePath)
             && !ConfirmOverwrite(resolvedFilePath))
@@ -62,9 +63,7 @@ public sealed class ExportSeedToolCommandHandler(
 
         logger.Log($"Exporting seed data for {normalizedTarget}...");
 
-        await exportOrchestrator.ExportAsync(
-            normalizedTarget,
-            resolvedFilePath);
+        await ExportFileAsync(exportOrchestrator, normalizedTarget, resolvedFilePath);
 
         logger.Log(
             $"Exported '{normalizedTarget}' seed data to default seed directory '{resolvedFilePath}'",
@@ -125,7 +124,7 @@ public sealed class ExportSeedToolCommandHandler(
                 continue;
             }
 
-            var resolvedFilePath = exportOrchestrator.GetDefaultFilePath(exportTarget);
+            var resolvedFilePath = GetDefaultFilePath(exportOrchestrator, exportTarget);
 
             if (File.Exists(resolvedFilePath)
                 && !ConfirmOverwrite(resolvedFilePath))
@@ -134,9 +133,7 @@ public sealed class ExportSeedToolCommandHandler(
                 continue;
             }
 
-            await exportOrchestrator.ExportAsync(
-                exportTarget,
-                resolvedFilePath);
+            await ExportFileAsync(exportOrchestrator, exportTarget, resolvedFilePath);
 
             logger.Log(
                 $"Exported '{exportTarget}' seed data to '{resolvedFilePath}'",
@@ -157,7 +154,7 @@ public sealed class ExportSeedToolCommandHandler(
 
         foreach (var target in supportedTargets)
         {
-            var resolvedFilePath = exportOrchestrator.GetDefaultFilePath(target);
+            var resolvedFilePath = GetDefaultFilePath(exportOrchestrator, target);
 
             if (File.Exists(resolvedFilePath)
                 && !ConfirmOverwrite(resolvedFilePath))
@@ -167,9 +164,7 @@ public sealed class ExportSeedToolCommandHandler(
                 continue;
             }
 
-            await exportOrchestrator.ExportAsync(
-                target,
-                resolvedFilePath);
+            await ExportFileAsync(exportOrchestrator, target, resolvedFilePath);
 
             logger.Log(
                 $"Exported '{target}' seed data to '{resolvedFilePath}'",
@@ -183,6 +178,30 @@ public sealed class ExportSeedToolCommandHandler(
             Color.Green);
     }
     
+    private string GetDefaultFilePath(ISeedDataExportOrchestrator orchestrator, string target)
+    {
+        var config = services.GetRequiredService<ISeedingConfig>();
+        return SeedFilePathBuilder.Build(config.SeedFileDirectory, orchestrator.GetSeedFileName(target));
+    }
+
+    private async Task ExportFileAsync(ISeedDataExportOrchestrator orchestrator, string target, string filePath)
+    {
+        if (string.IsNullOrWhiteSpace(filePath))
+        {
+            throw new ArgumentException("Export file path cannot be empty.", nameof(filePath));
+        }
+
+        var json = await orchestrator.ExportJsonAsync(target);
+        var directory = Path.GetDirectoryName(filePath);
+        if (!string.IsNullOrWhiteSpace(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+
+        await File.WriteAllTextAsync(filePath, json);
+        logger.Log($"Exported seed from {target} to {filePath}");
+    }
+
     private bool ConfirmOverwrite(string filePath)
     {
         logger.LogWarning("File already exists: ");

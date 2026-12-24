@@ -1,0 +1,124 @@
+using System.Text;
+using FluentAssertions;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using PRLab.API.Controllers.Management;
+using PRLab.API.Modularity;
+using Management = PRLab.ApiClient.Management;
+using PRLab.Application.Interface.DB.Repositories;
+using PRLab.Application.Interface.DB.Repositories.Entity;
+using PRLab.Application.Features.Equipment;
+using PRLab.Application.Results;
+using PRLab.ImportExport.Modularity;
+using PRLab.Tests.ApplicationTests.Equipment;
+using PRLab.Application.Interface.UserService;
+using PRLab.Application.Models.DB.Seeding;
+using PRLab.Application.Modularity;
+using PRLab.Common.Logging;
+using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Value.Enum.System;
+using PRLab.ImportExport.EntitySeeders;
+using PRLab.ImportExport.Export.Exporter;
+using PRLab.ImportExport.FromJson;
+using PRLab.ImportExport.FromJson.Factory;
+using PRLab.Infrastructure.DB.Repositories;
+using PRLab.Infrastructure.DB.Repositories.Entity;
+using PRLab.Infrastructure.UserServices;
+using PRLab.Infrastructure.UserServices.Authentication;
+using PRLab.Tests.InfrastructureTests;
+
+namespace PRLab.Tests.APITests;
+
+public sealed class EquipmentSeedExportApiTests
+{
+    [Fact]
+    public async Task SelectedEquipmentExportsThroughGeneratedClientAndCanBeSeededAgain()
+    {
+        await using var database = await RepositoryTestDatabase.CreateAsync();
+        var user = User.New("Exporter", UserRole.User);
+        var other = User.New("Other owner", UserRole.User);
+        var barbell = Equipment.NewBuiltIn("Barbell", "A straight bar");
+        barbell.AddAlias("BB");
+        var dumbbell = Equipment.NewBuiltIn("Dumbbell", "A free weight");
+        var privateEquipment = Equipment.NewUserCreated("Private equipment", Description.None(), other);
+        database.Db.AddRange(user, other, barbell, dumbbell, privateEquipment);
+        await database.Db.SaveChangesAsync();
+        database.Db.ChangeTracker.Clear();
+
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+        {
+            ApplicationName = typeof(EquipmentManagementController).Assembly.GetName().Name,
+            EnvironmentName = "Production"
+        });
+        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        builder.Services.AddPRLabControllers();
+        builder.Services.AddPRLabApplication();
+        builder.Services.AddSingleton(database.Db);
+        builder.Services.AddScoped<IEquipmentRepository, EquipmentRepository>();
+        builder.Services.AddScoped<IUserRepository, UserRepository>();
+        builder.Services.AddScoped<ICurrentUserService, DevCurrentUserService>();
+        builder.Services.AddEquipmentSeedExport();
+        var authentication = new DevAuthenticationOptions { UserId = user.Id.Value };
+        builder.Services.AddSingleton(Options.Create(authentication));
+        await using var app = builder.Build();
+        app.ConfigureRequestPipeline();
+        app.MapEndpoints();
+        await app.StartAsync();
+
+        using var http = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
+        var client = new Management.ManagementEquipmentClient(http);
+        using var file = await client.ExportEquipmentSeedAsync(new Management.EquipmentSeedExportDTO
+        {
+            EquipmentIds = [dumbbell.Id.Value, barbell.Id.Value, barbell.Id.Value]
+        });
+        file.Headers["Content-Type"].Single().Should().StartWith("application/json");
+        file.Headers["Content-Disposition"].Single().Should().Contain("equipment.seed.json");
+        using var reader = new StreamReader(file.Stream, Encoding.UTF8);
+        var json = await reader.ReadToEndAsync();
+
+        var exporter = new EquipmentJsonDataExporter(database.Db);
+        var allJson = await exporter.ExportJsonAsync();
+        var selected = JsonEquipmentSeedFactory.Deserialize(json);
+        selected.Select(dto => dto.Name).Should().Equal("Barbell", "Dumbbell");
+        selected.Should().OnlyContain(dto => dto.Action == SeedAction.Ignore);
+        var allDtos = JsonEquipmentSeedFactory.Deserialize(allJson);
+        selected.Should().BeEquivalentTo(allDtos.Where(dto => dto.Id == barbell.Id.Value || dto.Id == dumbbell.Id.Value));
+
+        await using var destination = await RepositoryTestDatabase.CreateAsync();
+        var seedUser = new DevSystemUserProvider();
+        var factory = new JsonEquipmentSeedFactory(seedUser, new JsonSource(json));
+        var seeder = new EquipmentSeeder(destination.Db, seedUser, factory, new PRLabLogger());
+        var result = await seeder.SeedAsync(new SeedExecutionOptions { ActionOverride = SeedAction.CreateOrUpdate });
+        result.ChangeCount.Should().Be(2);
+        var roundTrip = await new EquipmentJsonDataExporter(destination.Db).ExportJsonAsync();
+        roundTrip.Should().Be(json);
+
+        var invalid = await Assert.ThrowsAsync<Management.ApiException<Management.ValidationProblemDetails>>(() =>
+            client.ExportEquipmentSeedAsync(new Management.EquipmentSeedExportDTO { EquipmentIds = [] }));
+        invalid.StatusCode.Should().Be(400);
+        foreach (var unavailable in new[] { privateEquipment.Id.Value, Guid.NewGuid() })
+        {
+            var missing = await Assert.ThrowsAsync<Management.ApiException<Management.ProblemDetails>>(() =>
+                client.ExportEquipmentSeedAsync(new Management.EquipmentSeedExportDTO { EquipmentIds = [barbell.Id.Value, unavailable] }));
+            missing.StatusCode.Should().Be(404);
+        }
+
+        var repository = new EquipmentRepository(database.Db);
+        var privateQuery = new ExportEquipmentSeedQuery([privateEquipment.Id]);
+        var anonymous = new ExportEquipmentSeedHandler(repository, new CurrentUserProbe(null), exporter);
+        (await anonymous.Handle(privateQuery, default)).Error!.Kind.Should().Be(ApplicationErrorKind.Unauthorized);
+        var owner = new ExportEquipmentSeedHandler(repository, new CurrentUserProbe(other), exporter);
+        (await owner.Handle(privateQuery, default)).Success.Should().BeTrue();
+        var administrator = new ExportEquipmentSeedHandler(repository, new CurrentUserProbe(User.New("Admin", UserRole.Admin)), exporter);
+        (await administrator.Handle(privateQuery, default)).Success.Should().BeTrue();
+
+        await app.StopAsync();
+    }
+
+    private sealed class JsonSource(string json) : ISeedJsonSource
+    {
+        public string ReadJson(EntityType entity) => json;
+    }
+}

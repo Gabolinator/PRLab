@@ -151,7 +151,9 @@ public sealed class PRToolCommandInputDataTests
 
         Assert.Equal(EntityType.Equipment, Assert.Single(seeder.Entities!));
         Assert.Equal(SeedExecutionOptions.Default, seeder.Options);
-        Assert.Equal(("equipment", outputPath), exporter.Request);
+        Assert.Equal("equipment", exporter.Request);
+        Assert.Equal("[]", await File.ReadAllTextAsync(outputPath));
+        File.Delete(outputPath);
     }
 
     [Fact]
@@ -186,18 +188,17 @@ public sealed class PRToolCommandInputDataTests
 
     private sealed class RecordingExporter : ISeedDataExportOrchestrator
     {
-        public (string Target, string? Path) Request { get; private set; }
+        public string? Request { get; private set; }
 
-        public Task ExportAsync(string target, string? filePath = null, CancellationToken ct = default)
+        public Task<string> ExportJsonAsync(string target, CancellationToken ct = default)
         {
-            Request = (target, filePath);
-            return Task.CompletedTask;
+            Request = target;
+            return Task.FromResult("[]");
         }
 
         public IReadOnlySet<string> GetSupportedTargets() => new HashSet<string> { "equipment" };
 
-        public Task ExportAllAsync(string? filePath = null, CancellationToken ct = default) => throw new NotSupportedException();
 
-        public string GetDefaultFilePath(string target) => throw new NotSupportedException();
+        public string GetSeedFileName(string target) => throw new NotSupportedException();
     }
 }

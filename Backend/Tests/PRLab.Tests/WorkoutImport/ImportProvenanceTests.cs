@@ -7,7 +7,7 @@ using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Provenance;
 using PRLab.Domain.Model.Value.Update;
-using PRLab.Infrastructure.DB.Seeding.FromJson.Dtos.WorkoutJsons;
+using PRLab.ImportExport.FromJson.Dtos.WorkoutJsons;
 using PRLab.Common.Logging;
 using PRLab.Infrastructure.WorkoutImport.Materialization;
 using PRLab.Tests.InfrastructureTests;

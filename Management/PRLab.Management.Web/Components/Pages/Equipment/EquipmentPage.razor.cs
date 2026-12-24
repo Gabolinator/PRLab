@@ -46,6 +46,20 @@ public partial class EquipmentPage
         }
     }
 
+    private async Task ExportEquipmentAsync(IReadOnlyCollection<EquipmentGetDTO> selection)
+    {
+        var ids = selection.Select(equipment => equipment.Id).Distinct().ToArray();
+        var parameters = new DialogParameters<PRLabExportDialog>
+        {
+            { dialog => dialog.SelectedCount, ids.Length },
+            { dialog => dialog.DefaultFileName, PRLab.Common.Formatting.SeedExportFileNames.Equipment },
+            { dialog => dialog.CreateExportAction, (Guid requestId, CancellationToken ct) => new ExportEquipmentSeedAction(requestId, ids, ct) }
+        };
+        var reference = await DialogService.ShowAsync<PRLabExportDialog>(
+            ManagementLabels.Export.EquipmentTitle, parameters, new DialogOptions { CloseOnEscapeKey = true, BackdropClick = false });
+        await reference.Result;
+    }
+
     private void LoadEquipment() => Dispatcher.Dispatch(new LoadEquipmentAction());
 
     private void ChangeVisibility(EquipmentGetDTO equipment, VisibilityScope? visibility)

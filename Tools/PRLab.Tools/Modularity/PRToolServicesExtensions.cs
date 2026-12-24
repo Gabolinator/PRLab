@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Configuration;
+using PRLab.ImportExport.Modularity;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PRLab.Application.WorkoutFormatting;
 using PRLab.Common.Logging;
@@ -46,6 +47,7 @@ public static class PRToolServicesExtensions
        return services
            .AddUtilities(clock, logger)
            .AddInfrastructure(configuration, isDevelopment ,logger)
+           .AddDataSeeding(configuration, logger)
            .AddPRToolHandlers(configuration);
     }
 }

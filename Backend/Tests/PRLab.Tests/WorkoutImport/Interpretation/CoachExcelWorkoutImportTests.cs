@@ -14,7 +14,7 @@ using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription.Intensity;
 using PRLab.Domain.Utilities;
-using PRLab.Infrastructure.DB.Seeding.FromJson.Dtos;
+using PRLab.ImportExport.FromJson.Dtos;
 using PRLab.Common.Logging;
 using PRLab.Application.WorkoutImport.Context;
 using PRLab.Application.WorkoutImport.Model.Draft;

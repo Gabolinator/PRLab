@@ -35,4 +35,7 @@
              Link="Fixtures\WorkoutImportTestCatalogs.cs" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\..\..\Backend\PRLab.Infrastructure\DB\Seeding\Data\*.seed.json" Link="SeedData\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

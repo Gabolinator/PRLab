@@ -1,16 +1,8 @@
-﻿namespace PRLab.Application.Interface.DB.Seeding.Export;
+namespace PRLab.Application.Interface.DB.Seeding.Export;
 
 public interface ISeedDataExportOrchestrator
 {
-    Task ExportAsync(
-        string target,
-        string? filePath = null,
-        CancellationToken ct = default);
-
-    public IReadOnlySet<string> GetSupportedTargets();
-    
-    Task ExportAllAsync(string? filePath = null, CancellationToken ct = default);
-    
-    string GetDefaultFilePath(string target);
-    
+    Task<string> ExportJsonAsync(string target, CancellationToken ct = default);
+    IReadOnlySet<string> GetSupportedTargets();
+    string GetSeedFileName(string target);
 }

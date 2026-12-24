@@ -1,3 +1,4 @@
+using PRLab.ImportExport.FromJson;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using PRLab.Application.Interface.DB.Seeding;
@@ -23,10 +24,10 @@ using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Update;
 using PRLab.Infrastructure.DB.Repositories.Entity;
-using PRLab.Infrastructure.DB.Seeding.EntitySeeders;
-using PRLab.Infrastructure.DB.Seeding.Export.Exporter;
-using PRLab.Infrastructure.DB.Seeding.FromJson.Factory;
-using PRLab.Infrastructure.DB.Seeding.FromJson.Relations;
+using PRLab.ImportExport.EntitySeeders;
+using PRLab.ImportExport.Export.Exporter;
+using PRLab.ImportExport.FromJson.Factory;
+using PRLab.ImportExport.FromJson.Relations;
 using PRLab.Common.Logging;
 using PRLab.Application.WorkoutImport.Model.Profile;
 using PRLab.Application.WorkoutImport.Model.Semantic;
@@ -134,12 +135,12 @@ public sealed class CatalogAliasTests
 
         var directory = Directory.CreateTempSubdirectory("prlab-alias-seed-");
         var config = new AliasSeedConfig(directory.FullName);
-        var exporter = new EquipmentJsonDataExporter(source.Db, config);
+        var exporter = new EquipmentJsonDataExporter(source.Db);
         try
         {
-            await exporter.ExportAsync();
+            await File.WriteAllTextAsync(Path.Combine(directory.FullName, exporter.SeedFileName), await exporter.ExportJsonAsync());
             var users = new TestUserProvider();
-            var factory = new JsonEquipmentSeedFactory(users, config);
+            var factory = new JsonEquipmentSeedFactory(users, new DirectorySeedJsonSource(config));
             var seed = Assert.Single(factory.CreateInitialData(SeedExecutionOptions.FullReseed));
             Assert.Equal(new[] { "DB", "Dumb Bell" }, seed.Entity.Aliases.Select(relation => relation.Alias.Value));
 
@@ -161,7 +162,7 @@ public sealed class CatalogAliasTests
         }
         finally
         {
-            File.Delete(exporter.DefaultFilePath);
+            File.Delete(Path.Combine(directory.FullName, exporter.SeedFileName));
             directory.Delete();
         }
     }
@@ -389,9 +390,9 @@ public sealed class CatalogAliasTests
     {
         var config = new AliasSeedConfig(Path.Combine(AppContext.BaseDirectory, "SeedData"));
         var options = SeedExecutionOptions.Default;
-        var equipmentFactory = new JsonEquipmentSeedFactory(users, config);
-        var muscleFactory = new JsonMuscleSeedFactory(users, config, new MuscleAntagonistSeedRelationResolver());
-        var categoryFactory = new JsonMovementCategorySeedFactory(users, config);
+        var equipmentFactory = new JsonEquipmentSeedFactory(users, new DirectorySeedJsonSource(config));
+        var muscleFactory = new JsonMuscleSeedFactory(users, new DirectorySeedJsonSource(config), new MuscleAntagonistSeedRelationResolver());
+        var categoryFactory = new JsonMovementCategorySeedFactory(users, new DirectorySeedJsonSource(config));
         var equipment =
             equipmentFactory.CreateSeedItems(options)
                 .Select(item => item.Entity)
@@ -409,7 +410,7 @@ public sealed class CatalogAliasTests
             new EquipmentSeedCatalog(new EntityCatalog<EquipmentId, Equipment>(equipment, item => item.Id, item => item.NameKey)),
             new MuscleSeedCatalog(new EntityCatalog<MuscleId, Muscle>(muscles, item => item.Id, item => item.NameKey)),
             new MovementCategorySeedCatalog(new EntityCatalog<MovementCategoryId, MovementCategory>(categories, item => item.Id, item => item.NameKey)));
-        var movementFactory = new JsonMovementSeedFactory(users, config, new MovementSeedRelationResolver());
+        var movementFactory = new JsonMovementSeedFactory(users, new DirectorySeedJsonSource(config), new MovementSeedRelationResolver());
         var movements =
             movementFactory.CreateInitialData(options, catalogs)
                 .Select(item => item.Entity)
@@ -421,7 +422,7 @@ public sealed class CatalogAliasTests
             "Back Stretch", "Couch Stretch", "Kneeling Bent Arm Front Rack Opener",
             "Squat", "Back Squat", "Bench Press", "Standing Bent Over Hamstring Stretch"
         ];
-        var exerciseFactory = new JsonExerciseSeedFactory(users, config, new ExerciseSeedRelationResolver());
+        var exerciseFactory = new JsonExerciseSeedFactory(users, new DirectorySeedJsonSource(config), new ExerciseSeedRelationResolver());
         var exercises =
             exerciseFactory.CreateInitialData(options, movementCatalog, catalogs.Equipment)
                 .Where(item => exerciseNames.Contains(item.Entity.Name))

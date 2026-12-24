@@ -8,10 +8,10 @@ using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Identifier;
-using PRLab.Infrastructure.DB.Seeding.FromJson.Dtos;
-using PRLab.Infrastructure.DB.Seeding.FromJson.Dtos.Exercise;
-using PRLab.Infrastructure.DB.Seeding.FromJson.Relations;
-using PRLab.Infrastructure.DB.Seeding.Validation;
+using PRLab.ImportExport.FromJson.Dtos;
+using PRLab.ImportExport.FromJson.Dtos.Exercise;
+using PRLab.ImportExport.FromJson.Relations;
+using PRLab.ImportExport.Validation;
 
 namespace PRLab.Tests.InfrastructureTests;
 

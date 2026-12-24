@@ -29,8 +29,8 @@ using PRLab.Domain.Model.Value.Prescription.Work;
 using PRLab.Domain.Model.Value.Prescription.Workout;
 using PRLab.Domain.Model.Value.WorkoutValue;
 using PRLab.Domain.Policies;
-using PRLab.Infrastructure.DB.Seeding.FromJson.Dtos.WorkoutJsons;
-using PRLab.Infrastructure.DB.Seeding.FromJson.Relations;
+using PRLab.ImportExport.FromJson.Dtos.WorkoutJsons;
+using PRLab.ImportExport.FromJson.Relations;
 using PRLab.Infrastructure.WorkoutImport.Materialization;
 using PRLab.Infrastructure.WorkoutImport.Materialization.Factories;
 
