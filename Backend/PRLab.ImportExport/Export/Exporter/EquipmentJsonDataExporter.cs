@@ -1,4 +1,3 @@
-using PRLab.Application.Interface.DB.Seeding.Export;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Infrastructure.DB.Context;
@@ -8,21 +7,19 @@ using PRLab.ImportExport.FromJson.Dtos;
 namespace PRLab.ImportExport.Export.Exporter;
 
 public sealed class EquipmentJsonDataExporter(PRLabPgDBContext db)
-    : BaseJsonSeedDataExporter<EquipmentSeedJsonDto>, IEquipmentSeedExporter
+    : BaseJsonSeedDataExporter<Equipment, EquipmentSeedJsonDto>
 {
     public override EntityType Entity => EntityType.Equipment;
 
-    public string ExportJson(IReadOnlyCollection<Equipment> equipments) => Serialize(CreateSeedDtos(equipments));
-
-    protected override async Task<IReadOnlyList<EquipmentSeedJsonDto>> CreateSeedDtosAsync(CancellationToken ct)
+    protected override async Task<IReadOnlyCollection<Equipment>> LoadAllAsync(CancellationToken ct)
     {
         var catalog = await SeedCatalogBuilder.CreateEquipmentCatalog(db, ct, includeAliases: true);
-        return CreateSeedDtos(catalog.GetAll());
+        return catalog.GetAll();
     }
 
-    private static IReadOnlyList<EquipmentSeedJsonDto> CreateSeedDtos(IEnumerable<Equipment> equipments) =>
-        equipments
-            .OrderBy(equipment => equipment.Name)
+    protected override Task<IReadOnlyList<EquipmentSeedJsonDto>> CreateSeedDtosAsync(IReadOnlyCollection<Equipment> entities, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<EquipmentSeedJsonDto>>(entities
+            .OrderBy(entity => entity.Name)
             .Select(EquipmentSeedJsonDto.FromEquipment)
-            .ToList();
+            .ToList());
 }

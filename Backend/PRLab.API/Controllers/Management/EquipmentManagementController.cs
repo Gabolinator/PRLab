@@ -25,12 +25,7 @@ public sealed class EquipmentManagementController(ISender sender) : ControllerBa
     {
         var result = await sender.Send(new ExportEquipmentSeedQuery(
             (payload.EquipmentIds ?? []).Select(IdentifierMapper.ToEquipmentId).ToArray()), ct);
-        if (!result.TryGetValue(out var document))
-        {
-            return this.ToHttpFailure(result);
-        }
-
-        return File(System.Text.Encoding.UTF8.GetBytes(document.Json), "application/json", document.FileName);
+        return this.ToSeedExportResponse(result);
     }
 
     [HttpDelete("{id:guid}")]

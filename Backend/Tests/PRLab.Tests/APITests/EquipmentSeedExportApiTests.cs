@@ -59,7 +59,7 @@ public sealed class EquipmentSeedExportApiTests
         builder.Services.AddScoped<IEquipmentRepository, EquipmentRepository>();
         builder.Services.AddScoped<IUserRepository, UserRepository>();
         builder.Services.AddScoped<ICurrentUserService, DevCurrentUserService>();
-        builder.Services.AddEquipmentSeedExport();
+        builder.Services.AddSelectedSeedExports();
         var authentication = new DevAuthenticationOptions { UserId = user.Id.Value };
         builder.Services.AddSingleton(Options.Create(authentication));
         await using var app = builder.Build();

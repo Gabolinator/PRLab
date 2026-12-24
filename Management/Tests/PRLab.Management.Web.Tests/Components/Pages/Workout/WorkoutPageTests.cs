@@ -61,8 +61,12 @@ public sealed class WorkoutPageTests : BunitContext, IAsyncLifetime
         Button(page, "Export").HasAttribute("disabled").Should().BeTrue();
         await page.Find("thead input[type='checkbox']").ChangeAsync(new ChangeEventArgs { Value = true });
         var exporting = Button(page, "Export (1)").ClickAsync();
-        dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain("Not implemented"));
-        await Button(dialogs, "Close").ClickAsync();
+        dialogs.WaitForAssertion(() =>
+        {
+            dialogs.Find(".mud-dialog-title").TextContent.Should().Contain("Export workout");
+            dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("workouts.seed.json");
+        });
+        await Button(dialogs, "Cancel").ClickAsync();
         await exporting;
 
         var selector = page.FindComponent<PRLabVisibilitySelector>();

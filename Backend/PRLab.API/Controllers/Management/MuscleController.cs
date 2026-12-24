@@ -1,3 +1,4 @@
+using PRLab.API.DTO.Management;
 using MediatR;
 using PRLab.API.Mapper.Shared;
 using PRLab.API.Modularity;
@@ -18,6 +19,21 @@ namespace PRLab.API.Controllers.Management;
 [Route("api/management/muscles")]
 public sealed class MuscleController(ISender sender) : ControllerBase
 {
+    [HttpPost("export-seed")]
+    [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
+    public async Task<ActionResult> ExportMuscleSeed(
+        [FromBody] EntitySeedExportDTO payload,
+        CancellationToken ct = default)
+    {
+        var result = await sender.Send(new ExportMuscleSeedQuery(
+            (payload.EntityIds ?? []).Select(IdentifierMapper.ToMuscleId).ToArray()), ct);
+        return this.ToSeedExportResponse(result);
+    }
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<MuscleGetDTO>> GetMuscle(
         Guid id,

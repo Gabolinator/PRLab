@@ -1,3 +1,4 @@
+using PRLab.Management.Web.Common.Dialogs;
 using Fluxor;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
@@ -45,6 +46,9 @@ public partial class MovementCategoryPage
             LoadMovementCategory();
         }
     }
+
+    private Task ExportMovementCategoryAsync(IReadOnlyCollection<MovementCategoryGetDTO> selection) =>
+        DialogService.ShowSeedExportAsync(PageDefinition, EntityType.MovementCategory, selection.Select(entity => entity.Id), PRLab.Common.Formatting.SeedExportFileNames.MovementCategory);
 
     private void LoadMovementCategory() => Dispatcher.Dispatch(new LoadMovementCategoryAction());
 

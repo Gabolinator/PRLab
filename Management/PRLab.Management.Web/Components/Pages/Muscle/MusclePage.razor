@@ -1,6 +1,5 @@
 @attribute [Route(ManagementRoutes.Muscle.List)]
 @using PRLab.ApiClient.Management
-@using PRLab.Management.Web.Common.Dialogs
 @using PRLab.Management.Web.Components.Common
 @inherits MuscleActionPageBase
 
@@ -26,7 +25,7 @@
                OnView="ViewMuscle"
                OnRowClick="ViewMuscle"
                OnEdit="EditMuscle"
-               OnExport="@(_ => DialogService.ShowNotImplementedDialogAsync(ManagementLabels.Actions.Export))"
+               OnExport="ExportMuscleAsync"
                OnDelete="DeleteMuscleAsync">
     <Columns>
         <PropertyColumn Property="muscle => muscle.Name" Title="@ManagementLabels.Columns.Name" Tag="@("name")" Hideable="false" />

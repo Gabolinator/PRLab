@@ -1,3 +1,7 @@
+using PRLab.ApiClient.Management;
+using PRLab.Management.Web.Components.Common;
+using PRLab.Management.Web.Models.Navigation;
+using PRLab.Management.Web.Store.Common;
 using MudBlazor;
 using PRLab.Management.Web.Common.Localization;
 
@@ -10,4 +14,26 @@ public static class ManagementDialogExtensions
             ManagementLabels.Messages.NotImplementedTitle,
             string.Format(ManagementLabels.Messages.NotImplementedMessage, methodName),
             yesText: ManagementLabels.Actions.Close);
+
+    public static async Task ShowSeedExportAsync(this IDialogService dialogService, EntityPageDefinition pageDefinition, EntityType entityType, IEnumerable<Guid> selectedIds, string defaultFileName)
+    {
+        var ids = selectedIds.Distinct().ToArray();
+        if (ids.Length == 0)
+        {
+            return;
+        }
+
+        var parameters = new DialogParameters<PRLabExportDialog>
+        {
+            { dialog => dialog.SelectedCount, ids.Length },
+            { dialog => dialog.DefaultFileName, defaultFileName },
+            { dialog => dialog.CreateExportAction, (Guid requestId, CancellationToken ct) =>
+                new ExportSeedAction(requestId, entityType, ids, pageDefinition.Name, pageDefinition.SearchSubject, ct) }
+        };
+        var reference = await dialogService.ShowAsync<PRLabExportDialog>(
+            $"{ManagementLabels.Actions.Export} {pageDefinition.Name}", parameters,
+            new DialogOptions { CloseOnEscapeKey = true, BackdropClick = false });
+        await reference.Result;
+    }
+
 }

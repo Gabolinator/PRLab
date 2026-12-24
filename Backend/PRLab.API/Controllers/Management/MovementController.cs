@@ -1,3 +1,4 @@
+using PRLab.API.DTO.Management;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using PRLab.API.DTO.Management.Movement;
@@ -19,6 +20,21 @@ public sealed partial class MovementController : ControllerBase
     public MovementController(ISender sender)
     {
         this.sender = sender;
+    }
+
+    [HttpPost("export-seed")]
+    [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
+    public async Task<ActionResult> ExportMovementSeed(
+        [FromBody] EntitySeedExportDTO payload,
+        CancellationToken ct = default)
+    {
+        var result = await sender.Send(new ExportMovementSeedQuery(
+            (payload.EntityIds ?? []).Select(IdentifierMapper.ToMovementId).ToArray()), ct);
+        return this.ToSeedExportResponse(result);
     }
 
     [HttpGet("{id:guid}")]

@@ -1,4 +1,5 @@
-﻿using MediatR;
+using PRLab.API.DTO.Management;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using PRLab.API.DTO.Management.Workout;
 using PRLab.API.DTO.Management.Workout.WorkoutBlock;
@@ -19,6 +20,21 @@ namespace PRLab.API.Controllers.Management;
 [Route("api/management/workouts")]
 public sealed class WorkoutController(ISender sender) : ControllerBase
 {
+    [HttpPost("export-seed")]
+    [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
+    public async Task<ActionResult> ExportWorkoutSeed(
+        [FromBody] EntitySeedExportDTO payload,
+        CancellationToken ct = default)
+    {
+        var result = await sender.Send(new ExportWorkoutSeedQuery(
+            (payload.EntityIds ?? []).Select(IdentifierMapper.ToWorkoutId).ToArray()), ct);
+        return this.ToSeedExportResponse(result);
+    }
+
     [HttpGet]
     [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.Search))]
     public async Task<ActionResult<IReadOnlyCollection<WorkoutGetDTO>>> GetWorkouts(

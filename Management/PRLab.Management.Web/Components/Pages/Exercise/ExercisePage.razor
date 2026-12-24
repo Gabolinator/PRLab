@@ -1,6 +1,5 @@
 @attribute [Route(ManagementRoutes.Exercise.List)]
 @using PRLab.ApiClient.Management
-@using PRLab.Management.Web.Common.Dialogs
 @using PRLab.Management.Web.Components.Common
 @inherits ExerciseActionPageBase
 
@@ -27,7 +26,7 @@
                OnView="ViewExercise"
                OnRowClick="ViewExercise"
                OnEdit="EditExercise"
-               OnExport="@(_ => DialogService.ShowNotImplementedDialogAsync(ManagementLabels.Actions.Export))"
+               OnExport="ExportExerciseAsync"
                OnDelete="DeleteExerciseAsync">
     <Columns>
         <PropertyColumn Property="exercise => exercise.Name" Title="@ManagementLabels.Columns.Name" Tag="@("name")" Hideable="false" />

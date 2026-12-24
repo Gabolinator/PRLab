@@ -68,8 +68,12 @@ public sealed class MovementPageTests : BunitContext, IAsyncLifetime
         Button(page, "Export").HasAttribute("disabled").Should().BeTrue();
         await page.Find("thead input[type='checkbox']").ChangeAsync(new ChangeEventArgs { Value = true });
         var exporting = Button(page, "Export (1)").ClickAsync();
-        dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain("Not implemented").And.Contain("Export functionality"));
-        await Button(dialogs, "Close").ClickAsync();
+        dialogs.WaitForAssertion(() =>
+        {
+            dialogs.Find(".mud-dialog-title").TextContent.Should().Contain("Export movement");
+            dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("movements.seed.json");
+        });
+        await Button(dialogs, "Cancel").ClickAsync();
         await exporting;
 
         await page.InvokeAsync(() => page.FindComponent<MudSelect<VisibilityScope?>>().Instance.ValueChanged.InvokeAsync(VisibilityScope.Public));

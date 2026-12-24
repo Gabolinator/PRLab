@@ -1,3 +1,4 @@
+using PRLab.Management.Web.Common.Dialogs;
 using Fluxor;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
@@ -53,6 +54,9 @@ public partial class WorkoutPage
             LoadWorkout();
         }
     }
+
+    private Task ExportWorkoutAsync(IReadOnlyCollection<WorkoutGetDTO> selection) =>
+        DialogService.ShowSeedExportAsync(PageDefinition, EntityType.Workout, selection.Select(entity => entity.Id), PRLab.Common.Formatting.SeedExportFileNames.Workout);
 
     private void LoadWorkout() => Dispatcher.Dispatch(new LoadWorkoutAction());
 

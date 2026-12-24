@@ -29,7 +29,7 @@ public sealed class ApiErrorsTests
         builder.WebHost.UseUrls("http://127.0.0.1:0");
         builder.Services.AddPRLabControllers();
         builder.Services.AddPRLabApplication();
-        builder.Services.AddEquipmentSeedExport();
+        builder.Services.AddSelectedSeedExports();
         builder.Services.AddSwagger();
         builder.Services.AddDbContext<PRLabPgDBContext>(options => options.UseSqlite("Data Source=:memory:"));
         builder.Services.AddEntitiesRepositories();

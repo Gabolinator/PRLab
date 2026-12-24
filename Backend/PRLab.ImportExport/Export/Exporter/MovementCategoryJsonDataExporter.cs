@@ -1,6 +1,4 @@
-using Microsoft.EntityFrameworkCore;
-using PRLab.Application.Interface.DB.Seeding;
-using PRLab.Domain;
+using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Infrastructure.DB.Context;
 using PRLab.Infrastructure.DB.Helpers;
@@ -8,31 +6,20 @@ using PRLab.ImportExport.FromJson.Dtos;
 
 namespace PRLab.ImportExport.Export.Exporter;
 
-public class MovementCategoryJsonDataExporter(PRLabPgDBContext db)
-    : BaseJsonSeedDataExporter<MovementCategorySeedJsonDto>
+public sealed class MovementCategoryJsonDataExporter(PRLabPgDBContext db)
+    : BaseJsonSeedDataExporter<MovementCategory, MovementCategorySeedJsonDto>
 {
     public override EntityType Entity => EntityType.MovementCategory;
-    protected override async Task<IReadOnlyList<MovementCategorySeedJsonDto>> CreateSeedDtosAsync(CancellationToken ct)
-    {
-        var movementCategoryCatalog = await SeedCatalogBuilder.CreateMovementCategoryCatalog(
-            db,
-            ct);
 
-        return movementCategoryCatalog
-            .GetAll()
-            .OrderBy(movementCategory => movementCategory.Name)
-            .Select(MovementCategorySeedJsonDto.FromMovementCategory)
-            .ToList();
-        
-        // var MovementCategorys = await db.MovementCategories
-        //     .AsNoTracking()
-        //     .Include(MovementCategory => MovementCategory.Description)
-        //     .ThenInclude(description => description.Translations)
-        //     .OrderBy(MovementCategory => MovementCategory.Name)
-        //     .ToListAsync(ct);
-        //
-        // return MovementCategorys
-        //     .Select(MovementCategorySeedJsonDto.FromMovementCategory)
-        //     .ToList();
+    protected override async Task<IReadOnlyCollection<MovementCategory>> LoadAllAsync(CancellationToken ct)
+    {
+        var catalog = await SeedCatalogBuilder.CreateMovementCategoryCatalog(db, ct);
+        return catalog.GetAll();
     }
+
+    protected override Task<IReadOnlyList<MovementCategorySeedJsonDto>> CreateSeedDtosAsync(IReadOnlyCollection<MovementCategory> entities, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<MovementCategorySeedJsonDto>>(entities
+            .OrderBy(entity => entity.Name)
+            .Select(MovementCategorySeedJsonDto.FromMovementCategory)
+            .ToList());
 }

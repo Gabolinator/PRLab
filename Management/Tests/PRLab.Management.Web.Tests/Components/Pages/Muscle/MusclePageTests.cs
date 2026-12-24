@@ -45,7 +45,7 @@ public sealed class MusclePageTests : BunitContext, IAsyncLifetime
     Task IAsyncLifetime.DisposeAsync() => DisposeAsync().AsTask();
 
     [Fact]
-    public async Task List_WhenRowsAreSelected_ShouldEnableExportAndShowNotImplementedDialog()
+    public async Task List_WhenRowsAreSelected_ShouldEnableExportAndShowSeedExportDialog()
     {
         client.ExtraMuscles.Add(CreateMuscleOption("Triceps", "Triceps brachii"));
         var dialogs = Render<MudDialogProvider>();
@@ -64,10 +64,11 @@ public sealed class MusclePageTests : BunitContext, IAsyncLifetime
         var exporting = Button(cut, "Export (2)").ClickAsync();
         dialogs.WaitForAssertion(() =>
         {
-            dialogs.Find(".mud-dialog-title").TextContent.Trim().Should().Be("Not implemented");
-            dialogs.Find(".mud-dialog-content").TextContent.Trim().Should().Be("The Export functionality is not implemented yet.");
+            dialogs.Find(".mud-dialog-title").TextContent.Trim().Should().Be("Export muscle");
+            dialogs.Find(".mud-dialog-content").TextContent.Should().Contain("2 selected");
+            dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("muscles.seed.json");
         });
-        await Button(dialogs, ManagementLabels.Actions.Close).ClickAsync();
+        await Button(dialogs, ManagementLabels.Actions.Cancel).ClickAsync();
         await exporting.WaitAsync(TimeSpan.FromSeconds(5));
 
         Button(cut, "Export (2)").HasAttribute("disabled").Should().BeFalse();
@@ -339,6 +340,8 @@ public sealed class MusclePageTests : BunitContext, IAsyncLifetime
 
     private sealed class MuscleClient : IManagementMusclesClient
     {
+        public Task<FileResponse> ExportMuscleSeedAsync(EntitySeedExportDTO? body = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
         public MuscleGetDTO Muscle { get; } = new()
         {
             Id = Guid.NewGuid(), Name = "Biceps", LatinName = "Biceps brachii", BodySection = BodySection.UpperBody,

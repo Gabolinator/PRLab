@@ -142,8 +142,14 @@ public static class SeedingModularityExtensions
         return services;
     }
 
-    public static IServiceCollection AddEquipmentSeedExport(this IServiceCollection services) =>
-        services.AddScoped<IEquipmentSeedExporter, EquipmentJsonDataExporter>();
+    public static IServiceCollection AddSelectedSeedExports(this IServiceCollection services) =>
+        services
+            .AddScoped<ISelectedSeedExporter<PRLab.Domain.Model.Entity.Equipment>, EquipmentJsonDataExporter>()
+            .AddScoped<ISelectedSeedExporter<PRLab.Domain.Model.Entity.MovementCategory>, MovementCategoryJsonDataExporter>()
+            .AddScoped<ISelectedSeedExporter<PRLab.Domain.Model.Entity.Muscle>, MuscleJsonDataExporter>()
+            .AddScoped<ISelectedSeedExporter<PRLab.Domain.Model.Entity.Movement>, MovementJsonDataExporter>()
+            .AddScoped<ISelectedSeedExporter<PRLab.Domain.Model.Entity.Exercise>, ExerciseJsonDataExporter>()
+            .AddScoped<ISelectedSeedExporter<PRLab.Domain.Model.Entity.Workout>, WorkoutJsonDataExporter>();
 
     public static IServiceCollection AddSeedExporters(this IServiceCollection services)
     {

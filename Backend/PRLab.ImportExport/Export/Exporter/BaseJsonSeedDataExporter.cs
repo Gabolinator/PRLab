@@ -8,7 +8,7 @@ using PRLab.ImportExport.FromJson;
 
 namespace PRLab.ImportExport.Export.Exporter;
 
-public abstract class BaseJsonSeedDataExporter<TSeedDto> : ISeedDataExporter
+public abstract class BaseJsonSeedDataExporter<TEntity, TSeedDto> : ISeedDataExporter, ISelectedSeedExporter<TEntity>
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -27,12 +27,19 @@ public abstract class BaseJsonSeedDataExporter<TSeedDto> : ISeedDataExporter
     
     public async Task<string> ExportJsonAsync(CancellationToken ct = default)
     {
-        var seedDtos = await CreateSeedDtosAsync(ct);
+        var entities = await LoadAllAsync(ct);
+        return await ExportJsonAsync(entities, ct);
+    }
+
+    public async Task<string> ExportJsonAsync(IReadOnlyCollection<TEntity> entities, CancellationToken ct = default)
+    {
+        var seedDtos = await CreateSeedDtosAsync(entities, ct);
         return Serialize(seedDtos);
     }
 
     protected static string Serialize(IReadOnlyList<TSeedDto> seedDtos) =>
         JsonSerializer.Serialize(seedDtos, JsonOptions);
 
-    protected abstract Task<IReadOnlyList<TSeedDto>> CreateSeedDtosAsync(CancellationToken ct);
+    protected abstract Task<IReadOnlyCollection<TEntity>> LoadAllAsync(CancellationToken ct);
+    protected abstract Task<IReadOnlyList<TSeedDto>> CreateSeedDtosAsync(IReadOnlyCollection<TEntity> entities, CancellationToken ct);
 }

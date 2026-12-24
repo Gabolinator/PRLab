@@ -1,6 +1,5 @@
 @attribute [Route(ManagementRoutes.Movement.List)]
 @using PRLab.ApiClient.Management
-@using PRLab.Management.Web.Common.Dialogs
 @using PRLab.Management.Web.Components.Common
 @inherits MovementActionPageBase
 
@@ -26,7 +25,7 @@
                OnView="ViewMovement"
                OnRowClick="ViewMovement"
                OnEdit="EditMovement"
-               OnExport="@(_ => DialogService.ShowNotImplementedDialogAsync(ManagementLabels.Actions.Export))"
+               OnExport="ExportMovementAsync"
                OnDelete="DeleteMovementAsync">
     <Columns>
         <PropertyColumn Property="movement => movement.Name" Title="@ManagementLabels.Columns.Name" Tag="@("name")" Hideable="false" />

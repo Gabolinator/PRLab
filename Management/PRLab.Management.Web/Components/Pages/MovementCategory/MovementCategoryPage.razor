@@ -1,6 +1,5 @@
 @attribute [Route(ManagementRoutes.MovementCategory.List)]
 @using PRLab.ApiClient.Management
-@using PRLab.Management.Web.Common.Dialogs
 @using PRLab.Management.Web.Components.Common
 @inherits MovementCategoryActionPageBase
 
@@ -27,7 +26,7 @@
                OnView="ViewMovementCategory"
                OnRowClick="ViewMovementCategory"
                OnEdit="EditMovementCategory"
-               OnExport="@(_ => DialogService.ShowNotImplementedDialogAsync(ManagementLabels.Actions.Export))"
+               OnExport="ExportMovementCategoryAsync"
                OnDelete="DeleteMovementCategoryAsync">
     <Columns>
         <PropertyColumn Property="category => category.Name" Title="@ManagementLabels.Columns.Name" Tag="@("name")" Hideable="false" />

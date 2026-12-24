@@ -10,11 +10,11 @@ public static class SeedFileNames
         new()
         {
             [EntityType.Equipment] = SeedExportFileNames.Equipment,
-            [EntityType.Muscle] = "muscles.seed.json",
-            [EntityType.MovementCategory] = "movement-categories.seed.json",
-            [EntityType.Movement] = "movements.seed.json",
-            [EntityType.Exercise] = "exercises.seed.json",
-            [EntityType.Workout] = "workouts.seed.json",
+            [EntityType.Muscle] = SeedExportFileNames.Muscle,
+            [EntityType.MovementCategory] = SeedExportFileNames.MovementCategory,
+            [EntityType.Movement] = SeedExportFileNames.Movement,
+            [EntityType.Exercise] = SeedExportFileNames.Exercise,
+            [EntityType.Workout] = SeedExportFileNames.Workout,
             
         };
 

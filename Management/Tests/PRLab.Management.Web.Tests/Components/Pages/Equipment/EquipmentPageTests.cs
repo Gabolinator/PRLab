@@ -152,7 +152,7 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
             new Dictionary<string, IEnumerable<string>>(), null));
         dialogs.WaitForAssertion(() =>
         {
-            dialogs.Find(".mud-alert").TextContent.Should().Contain(ManagementLabels.Export.EquipmentFailed);
+            dialogs.Find(".mud-alert").TextContent.Should().Contain(string.Format(ManagementLabels.Export.Failed, "equipment"));
             dialogs.Markup.Should().NotContain("Internal technical detail");
             dialogs.FindAll(".mud-dialog button").Single(button => button.TextContent.Trim() == "Export")
                 .HasAttribute("disabled").Should().BeFalse();

@@ -33,7 +33,7 @@ public static class BuilderExtensions
        services.AddUtilities(clock, logger)
            .AddInfrastructure(configuration, builder.Environment.IsDevelopment() ,logger)
            .AddDataSeeding(configuration, logger)
-           .AddEquipmentSeedExport()
+           .AddSelectedSeedExports()
            .AddPRLabApplication()
            .AddSwagger()
            .AddPRLabControllers();

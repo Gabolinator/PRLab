@@ -1,3 +1,4 @@
+using PRLab.API.DTO.Management;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using PRLab.API.DTO.Management.MovementCategory;
@@ -15,6 +16,21 @@ namespace PRLab.API.Controllers.Management;
 [Route("api/management/movement-categories")]
 public sealed class MovementCategoryController(ISender sender) : ControllerBase
 {
+    [HttpPost("export-seed")]
+    [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
+    public async Task<ActionResult> ExportMovementCategorySeed(
+        [FromBody] EntitySeedExportDTO payload,
+        CancellationToken ct = default)
+    {
+        var result = await sender.Send(new ExportMovementCategorySeedQuery(
+            (payload.EntityIds ?? []).Select(IdentifierMapper.ToMovementCategoryId).ToArray()), ct);
+        return this.ToSeedExportResponse(result);
+    }
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<MovementCategoryGetDTO>> GetMovementCategory(
         Guid id,

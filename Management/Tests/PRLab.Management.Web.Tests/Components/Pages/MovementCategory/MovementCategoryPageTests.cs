@@ -45,7 +45,7 @@ public sealed class MovementCategoryPageTests : BunitContext, IAsyncLifetime
     Task IAsyncLifetime.DisposeAsync() => DisposeAsync().AsTask();
 
     [Fact]
-    public async Task List_WhenRowsAreSelected_ShouldEnableExportAndShowNotImplementedDialog()
+    public async Task List_WhenRowsAreSelected_ShouldEnableExportAndShowSeedExportDialog()
     {
         client.ExtraCategories.Add(new MovementCategoryGetDTO
         {
@@ -77,10 +77,11 @@ public sealed class MovementCategoryPageTests : BunitContext, IAsyncLifetime
         var exporting = cut.FindAll("button").Single(button => button.TextContent.Trim() == "Export (2)").ClickAsync();
         dialogs.WaitForAssertion(() =>
         {
-            dialogs.Find(".mud-dialog-title").TextContent.Trim().Should().Be("Not implemented");
-            dialogs.Find(".mud-dialog-content").TextContent.Trim().Should().Be("The Export functionality is not implemented yet.");
+            dialogs.Find(".mud-dialog-title").TextContent.Trim().Should().Be("Export movement category");
+            dialogs.Find(".mud-dialog-content").TextContent.Should().Contain("2 selected");
+            dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("movement-categories.seed.json");
         });
-        await Button(dialogs, ManagementLabels.Actions.Close).ClickAsync();
+        await Button(dialogs, ManagementLabels.Actions.Cancel).ClickAsync();
         await exporting.WaitAsync(TimeSpan.FromSeconds(5));
 
         cut.FindAll("button").Single(button => button.TextContent.Trim() == "Export (2)")
@@ -216,6 +217,8 @@ public sealed class MovementCategoryPageTests : BunitContext, IAsyncLifetime
 
     private sealed class CategoryClient : IManagementMovementCategoriesClient
     {
+        public Task<FileResponse> ExportMovementCategorySeedAsync(EntitySeedExportDTO? body = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
         public MovementCategoryGetDTO Category { get; } = new()
         {
             Id = Guid.NewGuid(), Name = "Resistance category", BaseCategory = BaseMovementCategory.Resistance,

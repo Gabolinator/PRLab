@@ -1,0 +1,56 @@
+using PRLab.Application.Interface.DB.Seeding.Export;
+using PRLab.Application.Interface.UserService;
+using PRLab.Application.Models.DB.Seeding;
+using PRLab.Application.Results;
+using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Interface;
+using PRLab.Domain.Model.Value.Enum.System;
+
+namespace PRLab.Application.Features.SeedExport;
+
+public static class SelectedSeedExport
+{
+    public static async Task<Result<SeedExportDocument>> ExecuteAsync<TEntity, TId>(
+        IReadOnlyCollection<TId> ids,
+        Func<TId, Guid> toGuid,
+        Func<TId, CancellationToken, Task<TEntity?>> load,
+        ICurrentUserService userService,
+        ISelectedSeedExporter<TEntity> exporter,
+        string validationField,
+        string validationMessage,
+        CancellationToken ct)
+        where TEntity : class
+    {
+        if (ids.Count == 0 || ids.Any(id => toGuid(id) == Guid.Empty))
+        {
+            return Result<SeedExportDocument>.Failure(ApplicationError.Validation(validationField, validationMessage));
+        }
+
+        var user = userService.IsAuthenticated ? await userService.GetCurrentUserAsync(ct) : null;
+        if (user is null)
+        {
+            return Result<SeedExportDocument>.Failure(new ApplicationError(ApplicationErrorKind.Unauthorized));
+        }
+
+        var entities = new List<TEntity>();
+        foreach (var id in ids.Distinct())
+        {
+            var entity = await load(id, ct);
+            if (entity is null || !CanRead(entity, user))
+            {
+                return Result<SeedExportDocument>.Failure(new ApplicationError(ApplicationErrorKind.NotFound));
+            }
+
+            entities.Add(entity);
+        }
+
+        var json = await exporter.ExportJsonAsync(entities, ct);
+        return Result<SeedExportDocument>.SuccessResult(new SeedExportDocument(exporter.SeedFileName, json));
+    }
+
+    private static bool CanRead<TEntity>(TEntity entity, User user) =>
+        user.Role == UserRole.Admin ||
+        entity is not IOwnedData owned ||
+        owned.Ownership.IsOwnedBy(user) ||
+        entity is IVisibilityScoped visible && visible.Visibility.IsVisibleToUser(user.Id);
+}

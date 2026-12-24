@@ -1,3 +1,4 @@
+using PRLab.Management.Web.Common.Dialogs;
 using Fluxor;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
@@ -31,6 +32,9 @@ public partial class MusclePage
             LoadMuscle();
         }
     }
+
+    private Task ExportMuscleAsync(IReadOnlyCollection<MuscleGetDTO> selection) =>
+        DialogService.ShowSeedExportAsync(PageDefinition, EntityType.Muscle, selection.Select(entity => entity.Id), PRLab.Common.Formatting.SeedExportFileNames.Muscle);
 
     private void LoadMuscle() => Dispatcher.Dispatch(new LoadMuscleAction());
 
