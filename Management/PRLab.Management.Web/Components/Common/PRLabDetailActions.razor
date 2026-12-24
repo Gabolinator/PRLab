@@ -1,7 +1,8 @@
+@using PRLab.Management.Web.Config
 <MudStack Row="true" Justify="Justify.FlexEnd">
     <MudButton Href="@BackHref">@ManagementLabels.Actions.Back</MudButton>
     <MudButton OnClick="@(() => OnEdit.InvokeAsync())" Disabled="IsBusy" Color="Color.Primary" Variant="Variant.Filled"
-               StartIcon="@Icons.Material.Filled.Edit">@ManagementLabels.Actions.Edit</MudButton>
+               StartIcon="@PRLabIcons.Actions.Edit">@ManagementLabels.Actions.Edit</MudButton>
     <MudButton OnClick="@(() => OnDelete.InvokeAsync())" Disabled="@(IsBusy || DeleteDisabled)" Color="Color.Error" Variant="Variant.Outlined"
-               StartIcon="@Icons.Material.Filled.Delete">@ManagementLabels.Actions.Delete</MudButton>
+               StartIcon="@PRLabIcons.Actions.Delete">@ManagementLabels.Actions.Delete</MudButton>
 </MudStack>

@@ -13,7 +13,7 @@ public static class ManagementPages
         public const string Name = "Home";
         public const string BrowserTitle = Name + " | " + ManagementLabels.ApplicationName;
         public const string Route = ManagementRoutes.Home;
-        public static readonly string Icon = PRLabIcons.Home;
+        public static readonly string Icon = PRLabIcons.Pages.Home;
     }
 
     public static readonly EntityPageDefinition Equipment = new(
@@ -21,7 +21,7 @@ public static class ManagementPages
         collectionName: "Equipment",
         searchSubject: "equipment",
         route: ManagementRoutes.Equipment.List,
-        icon: PRLabIcons.Equipment)
+        icon: PRLabIcons.Pages.Equipment)
     {
         Messages = new EntityMessages("equipment")
         {
@@ -39,7 +39,7 @@ public static class ManagementPages
         collectionName: "Movement Categories",
         searchSubject: "movement categories",
         route: ManagementRoutes.MovementCategory.List,
-        icon: PRLabIcons.MovementCategory)
+        icon: PRLabIcons.Pages.MovementCategory)
     {
         Messages = new EntityMessages("movement category")
         {
@@ -58,7 +58,7 @@ public static class ManagementPages
         collectionName: "Muscles",
         searchSubject: "muscles",
         route: ManagementRoutes.Muscle.List,
-        icon: PRLabIcons.Muscle)
+        icon: PRLabIcons.Pages.Muscle)
     {
         Messages = new EntityMessages("muscle")
         {
@@ -75,7 +75,7 @@ public static class ManagementPages
         collectionName: "Movements",
         searchSubject: "movements",
         route: ManagementRoutes.Movement.List,
-        icon: PRLabIcons.Movement)
+        icon: PRLabIcons.Pages.Movement)
     {
         Messages = new EntityMessages("movement")
         {
@@ -90,7 +90,7 @@ public static class ManagementPages
         collectionName: "Exercises",
         searchSubject: "exercises",
         route: ManagementRoutes.Exercise.List,
-        icon: PRLabIcons.Exercise)
+        icon: PRLabIcons.Pages.Exercise)
     {
         Messages = new EntityMessages("exercise")
         {
@@ -105,7 +105,7 @@ public static class ManagementPages
         collectionName: "Workouts",
         searchSubject: "workouts",
         route: ManagementRoutes.Workout.List,
-        icon: PRLabIcons.Workout)
+        icon: PRLabIcons.Pages.Workout)
     {
         Messages = new EntityMessages("workout")
         {

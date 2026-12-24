@@ -4,6 +4,7 @@
 @using PRLab.Management.Web.Models.Forms
 @using PRLab.Management.Web.Models.Forms.Movement
 @using Microsoft.AspNetCore.Components.Forms
+@using PRLab.Management.Web.Config
 @inherits FluxorComponent
 
 <PRLabEntityForm EditContext="EditContext" LoadingState="LoadingState"
@@ -108,7 +109,7 @@
                     <MudSelectItem T="MuscleRole" Value="role">@role</MudSelectItem>
                 }
             </MudSelect>
-            <MudIconButton Icon="@Icons.Material.Filled.Close" aria-label="@($"Remove {muscle.Name}")"
+            <MudIconButton Icon="@PRLabIcons.Actions.Close" aria-label="@($"Remove {muscle.Name}")"
                            OnClick="@(() => RemoveMuscle(muscle.MuscleId))" Disabled="LoadingState.IsLoading" />
         </MudStack>
     }

@@ -1,5 +1,6 @@
 @typeparam T
 @attribute [CascadingTypeParameter(nameof(T))]
+@using PRLab.Management.Web.Config
 @implements IDisposable
 
 @{
@@ -27,7 +28,7 @@
         {
             <MudButton Variant="Variant.Outlined"
                        Color="Color.Primary"
-                       StartIcon="@Icons.Material.Filled.Refresh"
+                       StartIcon="@PRLabIcons.Actions.Refresh"
                        Disabled="IsBusy"
                        OnClick="RefreshAsync">
                 @ManagementLabels.Actions.Refresh
@@ -37,7 +38,7 @@
         {
             <MudButton Variant="Variant.Outlined"
                        Color="Color.Primary"
-                       StartIcon="@Icons.Material.Filled.Download"
+                       StartIcon="@PRLabIcons.Actions.Export"
                        Disabled="@(!CanExport)"
                        OnClick="ExportAsync"
                        Class="ml-2">
@@ -48,7 +49,7 @@
         {
             <MudButton Variant="Variant.Filled"
                        Color="Color.Primary"
-                       StartIcon="@Icons.Material.Filled.Add"
+                       StartIcon="@PRLabIcons.Actions.Create"
                        Disabled="IsBusy"
                        OnClick="@(() => OnCreate.InvokeAsync())"
                        Class="ml-2">
@@ -126,7 +127,7 @@
                                 @if (OnView.HasDelegate)
                                 {
                                     <MudTooltip Text="@ManagementLabels.Actions.View">
-                                        <MudIconButton Icon="@Icons.Material.Filled.Visibility"
+                                        <MudIconButton Icon="@PRLabIcons.Actions.Visibility"
                                                        Size="Size.Small"
                                                        Disabled="IsBusy"
                                                        aria-label="@ManagementLabels.Actions.View"
@@ -136,7 +137,7 @@
                                 @if (OnEdit.HasDelegate)
                                 {
                                     <MudTooltip Text="@ManagementLabels.Actions.Edit">
-                                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                        <MudIconButton Icon="@PRLabIcons.Actions.Edit"
                                                        Size="Size.Small"
                                                        Color="Color.Primary"
                                                        Disabled="IsBusy"
@@ -147,7 +148,7 @@
                                 @if (OnDelete.HasDelegate)
                                 {
                                     <MudTooltip Text="@ManagementLabels.Actions.Delete">
-                                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                        <MudIconButton Icon="@PRLabIcons.Actions.Delete"
                                                        Size="Size.Small"
                                                        Color="Color.Error"
                                                        Disabled="IsBusy"

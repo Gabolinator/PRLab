@@ -1,7 +1,8 @@
+@using PRLab.Management.Web.Config
 @using PRLab.Management.Web.Models.DataGrid
 
 <div class="position-relative">
-    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.ViewColumn"
+    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@PRLabIcons.Actions.Column"
                OnClick="Toggle" aria-expanded="@isOpen">
         @ManagementLabels.Actions.Columns
     </MudButton>

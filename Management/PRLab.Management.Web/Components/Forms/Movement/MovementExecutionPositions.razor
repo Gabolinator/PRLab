@@ -1,5 +1,6 @@
 @using Fluxor.Blazor.Web.Components
 @using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Config
 @inherits FluxorComponent
 
 <MudDivider />
@@ -31,9 +32,9 @@ else
                     <td>@position.SupportsPause</td>
                     <td>@position.SupportsIsometricHold</td>
                     <td>
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit" aria-label="@($"Edit {position.Name}")"
+                        <MudIconButton Icon="@PRLabIcons.Actions.Edit" aria-label="@($"Edit {position.Name}")"
                                        Disabled="IsBusy" OnClick="@(() => EditPosition(position))" />
-                        <MudIconButton Icon="@Icons.Material.Filled.Delete" aria-label="@($"Delete {position.Name}")"
+                        <MudIconButton Icon="@PRLabIcons.Actions.Delete" aria-label="@($"Delete {position.Name}")"
                                        Color="Color.Error" Disabled="IsBusy" OnClick="@(() => DeleteAsync(position))" />
                     </td>
                 </tr>
@@ -41,7 +42,7 @@ else
         </tbody>
     </MudSimpleTable>
 }
-<MudButton Variant="Variant.Outlined" OnClick="CreatePosition" Disabled="IsBusy" StartIcon="@Icons.Material.Filled.Add">Add execution position</MudButton>
+<MudButton Variant="Variant.Outlined" OnClick="CreatePosition" Disabled="IsBusy" StartIcon="@PRLabIcons.Actions.Add">Add execution position</MudButton>
 @if (editor is not null)
 {
     <MudPaper Outlined="true" Class="pa-3">

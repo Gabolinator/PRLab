@@ -3,6 +3,7 @@
 @using PRLab.Management.Web.Models.Forms
 @using PRLab.Management.Web.Models.Forms.Muscle
 @using Microsoft.AspNetCore.Components.Forms
+@using PRLab.Management.Web.Config
 
 <PRLabEntityForm EditContext="EditContext" LoadingState="LoadingState"
                  SubmitLabel="@(Mode == EntityFormMode.Create ? ManagementLabels.Actions.Create : ManagementLabels.Actions.SaveChanges)"
@@ -34,7 +35,7 @@
                     <MudSelectItem T="MuscleFunctionRole" Value="role">@role</MudSelectItem>
                 }
             </MudSelect>
-            <MudIconButton Icon="@Icons.Material.Filled.Close" aria-label="@($"{ManagementLabels.Actions.Delete} {assignment.Function}")"
+            <MudIconButton Icon="@PRLabIcons.Actions.Close" aria-label="@($"{ManagementLabels.Actions.Delete} {assignment.Function}")"
                            Disabled="LoadingState.IsLoading" OnClick="@(() => RemoveFunction(assignment.Function))" />
         </MudStack>
     }

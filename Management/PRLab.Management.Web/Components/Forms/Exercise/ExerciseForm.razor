@@ -4,6 +4,7 @@
 @using PRLab.Management.Web.Models.Forms
 @using PRLab.Management.Web.Models.Forms.Exercise
 @using Microsoft.AspNetCore.Components.Forms
+@using PRLab.Management.Web.Config
 @inherits FluxorComponent
 
 <PRLabEntityForm EditContext="EditContext" LoadingState="LoadingState"
@@ -48,11 +49,11 @@
                                ExpandedChanged="@(expanded => sectionExpansion.SetExpanded(step, expanded))">
                 <MudStack Spacing="3">
                     <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexEnd">
-                        <MudTooltip Text="Move up"><MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" aria-label="Move step up"
+                        <MudTooltip Text="Move up"><MudIconButton Icon="@PRLabIcons.Actions.Up" aria-label="Move step up"
                             Disabled="@(LoadingState.IsLoading || position == 0)" OnClick="@(() => MoveStep(position, -1))" /></MudTooltip>
-                        <MudTooltip Text="Move down"><MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" aria-label="Move step down"
+                        <MudTooltip Text="Move down"><MudIconButton Icon="@PRLabIcons.Actions.Down" aria-label="Move step down"
                             Disabled="@(LoadingState.IsLoading || position == Model.Steps.Count - 1)" OnClick="@(() => MoveStep(position, 1))" /></MudTooltip>
-                        <MudTooltip Text="Remove step"><MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" aria-label="Remove step"
+                        <MudTooltip Text="Remove step"><MudIconButton Icon="@PRLabIcons.Actions.Delete" Color="Color.Error" aria-label="Remove step"
                             Disabled="@(LoadingState.IsLoading || Model.Steps.Count == 1)" OnClick="@(() => RemoveStep(step))" /></MudTooltip>
                     </MudStack>
                     <ExerciseStepFields Model="step" Movements="MovementState.Value.Items" Equipments="EquipmentState.Value.Items"
@@ -62,7 +63,7 @@
         }
     </MudExpansionPanels>
     <MudButton ButtonType="ButtonType.Button" OnClick="AddStep" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined"
-               StartIcon="@Icons.Material.Filled.Add">Add exercise step</MudButton>
+               StartIcon="@PRLabIcons.Actions.Add">Add exercise step</MudButton>
     <ValidationMessage For="@(() => Model.Steps)" />
     @if (LookupStates.Any(state => state.IsLoading))
     {
