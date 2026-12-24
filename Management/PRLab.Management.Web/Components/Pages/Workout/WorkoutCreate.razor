@@ -1,0 +1,15 @@
+@attribute [Route(ManagementRoutes.Workout.Create)]
+@inherits WorkoutFormPageBase
+@using PRLab.Management.Web.Components.Forms.Workout
+
+<PageTitle>@ManagementPages.Workout.CreateBrowserTitle</PageTitle>
+
+<MudText Typo="Typo.h4" HtmlTag="h1" Class="mb-4">@ManagementPages.Workout.CreateTitle</MudText>
+
+@if (FormModel is not null && FormEditContext is not null)
+{
+    <MudPaper Class="pa-4" Outlined="true" Elevation="0">
+        <WorkoutForm Model="FormModel" EditContext="FormEditContext" Mode="Mode" LoadingState="SubmissionLoadingState"
+                       OnSubmit="SubmitAsync" OnCancel="CancelAsync" OnReset="ResetForm" />
+    </MudPaper>
+}

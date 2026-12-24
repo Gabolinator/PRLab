@@ -12,7 +12,7 @@ namespace PRLab.API.DTO.Management.Workout.WorkoutSegments;
 public class WorkoutBlockSegmentPostDTO
 {
     [Required]
-    [StringLength(256, MinimumLength = 2)]
+    [StringLength(200, MinimumLength = 2)]
     public required string Name { get; init; }
 
     [Range(1, int.MaxValue)]

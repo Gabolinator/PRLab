@@ -8015,8 +8015,9 @@ namespace PRLab.ApiClient.Management
         System.Threading.Tasks.Task<WorkoutGetDTO> GetWorkoutAsync(System.Guid id, Language? language = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task UpdateWorkoutAsync(System.Guid id, WorkoutPutDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+        System.Threading.Tasks.Task<WorkoutGetDTO> UpdateWorkoutAsync(System.Guid id, WorkoutPutDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>No Content</returns>
@@ -8399,8 +8400,9 @@ namespace PRLab.ApiClient.Management
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task UpdateWorkoutAsync(System.Guid id, WorkoutPutDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        public virtual async System.Threading.Tasks.Task<WorkoutGetDTO> UpdateWorkoutAsync(System.Guid id, WorkoutPutDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
         {
             if (id == null)
                 throw new System.ArgumentNullException("id");
@@ -8416,6 +8418,7 @@ namespace PRLab.ApiClient.Management
                     content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json");
                     request_.Content = content_;
                     request_.Method = new System.Net.Http.HttpMethod("PUT");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
 
                     var urlBuilder_ = new System.Text.StringBuilder();
 
@@ -8446,6 +8449,16 @@ namespace PRLab.ApiClient.Management
                         ProcessResponse(client_, response_);
 
                         var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<WorkoutGetDTO>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
                         if (status_ == 400)
                         {
                             var objectResponse_ = await ReadObjectResponseAsync<ValidationProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
@@ -8454,6 +8467,26 @@ namespace PRLab.ApiClient.Management
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
                             throw new ApiException<ValidationProblemDetails>("Bad Request", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
                         }
                         else
                         if (status_ == 404)
@@ -8484,13 +8517,6 @@ namespace PRLab.ApiClient.Management
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
                             throw new ApiException<ProblemDetails>("Internal Server Error", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
-                        }
-                        else
-
-                        if (status_ == 200 || status_ == 204)
-                        {
-
-                            return;
                         }
                         else
                         {
@@ -8582,6 +8608,16 @@ namespace PRLab.ApiClient.Management
                             throw new ApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
                         }
                         else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
                         if (status_ == 404)
                         {
                             var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
@@ -8590,6 +8626,16 @@ namespace PRLab.ApiClient.Management
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
                             throw new ApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 409)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("Conflict", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
                         }
                         else
                         if (status_ == 500)
@@ -8815,6 +8861,16 @@ namespace PRLab.ApiClient.Management
                             throw new ApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
                         }
                         else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
                         if (status_ == 404)
                         {
                             var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
@@ -8823,6 +8879,16 @@ namespace PRLab.ApiClient.Management
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
                             throw new ApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 409)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("Conflict", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
                         }
                         else
                         if (status_ == 500)
@@ -8941,6 +9007,16 @@ namespace PRLab.ApiClient.Management
                             throw new ApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
                         }
                         else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
                         if (status_ == 404)
                         {
                             var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
@@ -8949,6 +9025,16 @@ namespace PRLab.ApiClient.Management
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
                             throw new ApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 409)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("Conflict", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
                         }
                         else
                         if (status_ == 500)
@@ -9067,6 +9153,16 @@ namespace PRLab.ApiClient.Management
                             throw new ApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
                         }
                         else
+                        if (status_ == 403)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
                         if (status_ == 404)
                         {
                             var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
@@ -9075,6 +9171,16 @@ namespace PRLab.ApiClient.Management
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
                             throw new ApiException<ProblemDetails>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 409)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("Conflict", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
                         }
                         else
                         if (status_ == 500)
@@ -11839,15 +11945,31 @@ namespace PRLab.ApiClient.Management
     {
 
         [System.Text.Json.Serialization.JsonPropertyName("workoutBlockId")]
-        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
-        public System.Guid WorkoutBlockId { get; set; } = default!;
+        public System.Guid? WorkoutBlockId { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("block")]
-        [System.ComponentModel.DataAnnotations.Required]
-        public WorkoutBlockPostDTO Block { get; set; } = new WorkoutBlockPostDTO();
+        public WorkoutBlockPostDTO? Block { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("sequence")]
         public int? Sequence { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class WorkoutBlockAssignmentPutDTO
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public System.Guid? Id { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("workoutBlockId")]
+        public System.Guid? WorkoutBlockId { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("block")]
+        public WorkoutBlockPutDTO? Block { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("sequence")]
+        public int Sequence { get; set; } = default!;
 
     }
 
@@ -11893,7 +12015,7 @@ namespace PRLab.ApiClient.Management
 
         [System.Text.Json.Serialization.JsonPropertyName("name")]
         [System.ComponentModel.DataAnnotations.Required]
-        [System.ComponentModel.DataAnnotations.StringLength(256, MinimumLength = 2)]
+        [System.ComponentModel.DataAnnotations.StringLength(200, MinimumLength = 2)]
         public string Name { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("blockType")]
@@ -11911,6 +12033,36 @@ namespace PRLab.ApiClient.Management
         [System.Text.Json.Serialization.JsonPropertyName("visibility")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<VisibilityScope>))]
         public VisibilityScope? Visibility { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class WorkoutBlockPutDTO
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(200, MinimumLength = 2)]
+        public string Name { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("blockType")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<WorkoutBlockType>))]
+        public WorkoutBlockType BlockType { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("repeatPrescription")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public BlockRepeatPrescription RepeatPrescription { get; set; } = new BlockRepeatPrescription();
+
+        [System.Text.Json.Serialization.JsonPropertyName("visibility")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<VisibilityScope>))]
+        public VisibilityScope? Visibility { get; set; } = default!;
+
+        /// <summary>
+        /// Omitted or null preserves segments; an empty array clears them; a non-empty array replaces them. Retain segment identifiers for updates.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("segments")]
+        public System.Collections.Generic.ICollection<WorkoutBlockSegmentPutDTO>? Segments { get; set; } = default!;
 
     }
 
@@ -11964,7 +12116,7 @@ namespace PRLab.ApiClient.Management
 
         [System.Text.Json.Serialization.JsonPropertyName("name")]
         [System.ComponentModel.DataAnnotations.Required]
-        [System.ComponentModel.DataAnnotations.StringLength(256, MinimumLength = 2)]
+        [System.ComponentModel.DataAnnotations.StringLength(200, MinimumLength = 2)]
         public string Name { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("sequence")]
@@ -12002,6 +12154,59 @@ namespace PRLab.ApiClient.Management
 
         [System.Text.Json.Serialization.JsonPropertyName("steps")]
         public System.Collections.Generic.ICollection<WorkoutBlockSegmentStepPostDTO> Steps { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class WorkoutBlockSegmentPutDTO
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public System.Guid? Id { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(200, MinimumLength = 2)]
+        public string Name { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("sequence")]
+        [System.ComponentModel.DataAnnotations.Range(1, 2147483647)]
+        public int Sequence { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("workMode")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<WorkMode>))]
+        public WorkMode WorkMode { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("intent")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public WorkIntentPrescription Intent { get; set; } = new WorkIntentPrescription();
+
+        [System.Text.Json.Serialization.JsonPropertyName("scoreType")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<WorkoutScoreType>))]
+        public WorkoutScoreType ScoreType { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("timeConstraint")]
+        public TimeConstraint? TimeConstraint { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("intervalPrescription")]
+        public IntervalPrescription? IntervalPrescription { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("estimatedSegmentDuration")]
+        public EstimatedDuration? EstimatedSegmentDuration { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("restAfterStep")]
+        public RestTarget? RestAfterStep { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("restAfterSegment")]
+        public RestTarget? RestAfterSegment { get; set; } = default!;
+
+        /// <summary>
+        /// Omitted or null preserves steps; an empty array clears them; a non-empty array replaces them. Retain step identifiers for updates.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("steps")]
+        public System.Collections.Generic.ICollection<WorkoutBlockSegmentStepPutDTO>? Steps { get; set; } = default!;
 
     }
 
@@ -12051,6 +12256,37 @@ namespace PRLab.ApiClient.Management
 
         [System.Text.Json.Serialization.JsonPropertyName("prescription")]
         public WorkoutStepPrescription? Prescription { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("rest")]
+        public RestTarget? Rest { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("notes")]
+        [System.ComponentModel.DataAnnotations.StringLength(1000)]
+        public string? Notes { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class WorkoutBlockSegmentStepPutDTO
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public System.Guid? Id { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("stepKind")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<WorkoutStepKind>))]
+        public WorkoutStepKind StepKind { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("sequence")]
+        [System.ComponentModel.DataAnnotations.Range(1, 2147483647)]
+        public int Sequence { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("exerciseId")]
+        public System.Guid? ExerciseId { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("prescription")]
+        public WorkoutStepPrescriptionPutDTO? Prescription { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("rest")]
         public RestTarget? Rest { get; set; } = default!;
@@ -12177,6 +12413,7 @@ namespace PRLab.ApiClient.Management
 
         [System.Text.Json.Serialization.JsonPropertyName("name")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        [System.ComponentModel.DataAnnotations.StringLength(200)]
         public string Name { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("description")]
@@ -12200,7 +12437,26 @@ namespace PRLab.ApiClient.Management
 
         [System.Text.Json.Serialization.JsonPropertyName("name")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        [System.ComponentModel.DataAnnotations.StringLength(200)]
         public string Name { get; set; } = default!;
+
+        /// <summary>
+        /// Omission preserves the description. Explicit null clears the default-language description.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("description")]
+        public DescriptionPutDTO? Description { get; set; } = default!;
+
+        /// <summary>
+        /// Omission preserves the estimated duration. Explicit null clears it.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("estimatedDuration")]
+        public EstimatedDuration? EstimatedDuration { get; set; } = default!;
+
+        /// <summary>
+        /// Omitted or null preserves assignments; an empty array clears them; a non-empty array replaces them. Retain assignment identifiers to update or reorder existing assignments.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("blocks")]
+        public System.Collections.Generic.ICollection<WorkoutBlockAssignmentPutDTO>? Blocks { get; set; } = default!;
 
     }
 
@@ -12298,6 +12554,58 @@ namespace PRLab.ApiClient.Management
 
         [System.Text.Json.Serialization.JsonPropertyName("assistanceOverrides")]
         public System.Collections.Generic.ICollection<WorkoutAssistanceOverride> AssistanceOverrides { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class WorkoutStepPrescriptionPutDTO
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("workTarget")]
+        public WorkTarget? WorkTarget { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("loadTarget")]
+        public LoadTarget? LoadTarget { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("restAfterStep")]
+        public RestTarget? RestAfterStep { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("timeConstraint")]
+        public TimeConstraint? TimeConstraint { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("estimatedStepDuration")]
+        public EstimatedDuration? EstimatedStepDuration { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("intentOverride")]
+        public WorkIntentPrescription? IntentOverride { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("partition")]
+        public WorkPartitionPrescription? Partition { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("sideExecution")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<LateralityExecution>))]
+        public LateralityExecution? SideExecution { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("notes")]
+        public string? Notes { get; set; } = default!;
+
+        /// <summary>
+        /// Omitted or null preserves overrides; an empty array clears them; a non-empty array replaces them.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("equipmentConfigurationOverrides")]
+        public System.Collections.Generic.ICollection<EquipmentConfigurationOverride>? EquipmentConfigurationOverrides { get; set; } = default!;
+
+        /// <summary>
+        /// Omitted or null preserves overrides; an empty array clears them; a non-empty array replaces them.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("executionOverrides")]
+        public System.Collections.Generic.ICollection<RepExecutionOverride>? ExecutionOverrides { get; set; } = default!;
+
+        /// <summary>
+        /// Omitted or null preserves overrides; an empty array clears them; a non-empty array replaces them.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("assistanceOverrides")]
+        public System.Collections.Generic.ICollection<WorkoutAssistanceOverride>? AssistanceOverrides { get; set; } = default!;
 
     }
 

@@ -9,7 +9,7 @@ namespace PRLab.API.DTO.Management.Workout.WorkoutBlock;
 public sealed record WorkoutBlockPostDTO
 {
     [Required]
-    [StringLength(256, MinimumLength = 2)]
+    [StringLength(200, MinimumLength = 2)]
     public required string Name { get; init; }
 
     public required WorkoutBlockType BlockType { get; init; }

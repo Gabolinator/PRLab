@@ -59,17 +59,13 @@ public sealed partial record WorkoutBlock
             return;
         }
 
-        segments.Remove(segment);
-
-        var targetIndex = Math.Min(
-            newSequence - 1,
-            segments.Count);
-
-        segments.Insert(
-            targetIndex,
-            segment);
-
-        ResequenceSegments();
+        var ordered = Segments.ToList();
+        ordered.Remove(segment);
+        ordered.Insert(Math.Min(newSequence - 1, ordered.Count), segment);
+        for (var index = 0; index < ordered.Count; index++)
+        {
+            ordered[index].ChangeSequence(index + 1);
+        }
 
         MarkUpdated(changedBy);
     }

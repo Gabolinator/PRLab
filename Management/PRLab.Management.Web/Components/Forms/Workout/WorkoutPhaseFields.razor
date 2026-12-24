@@ -1,0 +1,5 @@
+@inherits WorkoutEditorComponent
+
+<WorkoutEnum T="RepPhaseExecutionIntent?" Label="Phase intent" @bind-Value="Phase.Intent" Clearable="true" />
+<MudNumericField T="int?" Label="Phase duration (seconds)" @bind-Value="Phase.DurationSeconds" @bind-Value:after="Notify"
+                 Min="0" Immediate="true" Disabled="Disabled" Variant="Variant.Outlined" />

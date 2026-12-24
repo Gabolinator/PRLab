@@ -1,0 +1,33 @@
+@inherits WorkoutEditorComponent
+
+<WorkoutOptional T="TargetIntensity" Label="Target intensity" Value="Value" ValueChanged="ValueChanged"
+                 Create="@(() => new TargetIntensity { Type = IntensityMeasureType.Rpe, Value = 5 })" Context="intensity">
+    <WorkoutEnum T="IntensityMeasureType" Label="Intensity measure" Value="intensity.Type"
+                 ValueChanged="@(type => ChangeType(intensity, type))" Options="Types" />
+    @if (intensity.Type == IntensityMeasureType.Qualitative)
+    {
+        <WorkoutEnum T="IntensityLevel?" Label="Intensity level" @bind-Value="intensity.Level" />
+    }
+    else if (intensity.PaceTarget is { } pace)
+    {
+        <WorkoutEnum T="PaceUnit" Label="Pace unit" @bind-Value="pace.Unit" />
+        <WorkoutSeconds Label="Pace duration" Value="pace.Duration" ValueChanged="@(value => pace.Duration = value ?? TimeSpan.Zero)" />
+    }
+    else
+    {
+        <MudSwitch T="bool" Label="Use intensity range" Value="@(intensity.Range is not null)"
+                   ValueChanged="@(enabled => ChangeRange(intensity, enabled))" Disabled="Disabled" />
+        @if (intensity.Range is { } range)
+        {
+            <MudNumericField T="double" Label="Minimum intensity" @bind-Value="range.MinValue" @bind-Value:after="Notify"
+                             Immediate="true" Disabled="Disabled" Variant="Variant.Outlined" />
+            <MudNumericField T="double" Label="Maximum intensity" @bind-Value="range.MaxValue" @bind-Value:after="Notify"
+                             Immediate="true" Disabled="Disabled" Variant="Variant.Outlined" />
+        }
+        else
+        {
+            <MudNumericField T="double?" Label="Intensity value" @bind-Value="intensity.Value" @bind-Value:after="Notify"
+                             Immediate="true" Disabled="Disabled" Variant="Variant.Outlined" />
+        }
+    }
+</WorkoutOptional>

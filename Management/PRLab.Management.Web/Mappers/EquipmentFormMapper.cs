@@ -34,6 +34,7 @@ public static partial class EquipmentFormMapper
 
     [MapperIgnoreSource(nameof(EquipmentGetDTO.Id))]
     [MapperIgnoreSource(nameof(EquipmentGetDTO.Aliases))]
+    [MapperIgnoreSource(nameof(EquipmentGetDTO.SupportedConfigurationTypes))]
     [MapperIgnoreTarget(nameof(EquipmentFormModel.Mode))]
     [MapperIgnoreTarget(nameof(EquipmentFormModel.RequiresDescription))]
     [MapperIgnoreTarget(nameof(EquipmentFormModel.Aliases))]

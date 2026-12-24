@@ -31,6 +31,15 @@ public abstract class PRLabClientBase
             primaryPattern.ShouldSerialize = (instance, value) =>
                 value is not null || ((MovementPutDTO)instance).ClearsPrimaryPattern;
         }
+        else if (type.Type == typeof(WorkoutPutDTO))
+        {
+            var description = type.Properties.Single(property => property.Name == "description");
+            description.ShouldSerialize = (instance, value) =>
+                value is not null || ((WorkoutPutDTO)instance).ClearsDescription;
+            var duration = type.Properties.Single(property => property.Name == "estimatedDuration");
+            duration.ShouldSerialize = (instance, value) =>
+                value is not null || ((WorkoutPutDTO)instance).ClearsEstimatedDuration;
+        }
         else if (type.Type == typeof(ExerciseStepPutDTO))
         {
             var details = type.Properties.Single(property => property.Name == "executionDetails");

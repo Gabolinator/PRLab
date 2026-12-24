@@ -1,0 +1,29 @@
+@using PRLab.Management.Web.Components.Common
+@inherits WorkoutEditorComponent
+
+@if (Assignment.Block is { } block)
+{
+    <MudTextField T="string" Label="Block name" @bind-Value="block.Name" @bind-Value:after="Notify" Immediate="true"
+                  Required="true" Disabled="Disabled" Variant="Variant.Outlined" />
+    <WorkoutEnum T="WorkoutBlockType" Label="Block type" @bind-Value="block.BlockType" />
+    <WorkoutEnum T="VisibilityScope?" Label="@ManagementLabels.Columns.Visibility" @bind-Value="block.Visibility" Clearable="true" />
+    <MudExpansionPanels>
+        <MudExpansionPanel Text="Block repeat prescription">
+            <MudStack Spacing="2">
+                <MudNumericField T="int" Label="Repeat count" @bind-Value="block.RepeatPrescription.RepeatCount" @bind-Value:after="Notify"
+                                 Min="1" Immediate="true" Disabled="Disabled" Variant="Variant.Outlined" />
+                <WorkoutSeconds Label="Prepare time" @bind-Value="block.RepeatPrescription.PrepareTime" />
+                <WorkoutRestEditor Label="Rest between repeats" @bind-Value="block.RepeatPrescription.RestBetweenRepeats" />
+                <WorkoutRestEditor Label="Rest after block" @bind-Value="block.RepeatPrescription.RestAfterBlock" />
+                <WorkoutDurationFields Label="Estimated repeat duration" @bind-Value="block.RepeatPrescription.EstimatedRepeatDuration" />
+            </MudStack>
+        </MudExpansionPanel>
+    </MudExpansionPanels>
+    <WorkoutCollection T="WorkoutBlockSegmentPutDTO" Label="Segment" Items="Segments" Create="NewSegment" Context="segment">
+        <WorkoutSegmentFields Segment="segment" />
+    </WorkoutCollection>
+}
+else
+{
+    <PRLabDetailValue Label="Existing block" Value="@ExistingBlockName" />
+}

@@ -1,0 +1,74 @@
+@inherits WorkoutEditorComponent
+
+<MudExpansionPanels>
+    <MudExpansionPanel Text="Equipment, execution and assistance overrides">
+        <MudStack Spacing="2">
+            <WorkoutCollection T="EquipmentConfigurationOverride" Label="Equipment override" Items="EquipmentOverrides"
+                               Reorderable="false" Create="NewEquipment" Context="item">
+                <WorkoutReferenceSelect Label="Exercise step (optional)" @bind-Value="item.ExerciseStepId" Options="ExerciseSteps" />
+                <WorkoutReferenceSelect Label="@ManagementLabels.Columns.Equipment" Value="AsNullable(item.Configuration.EquipmentId)"
+                                        ValueChanged="@(id => ChangeEquipment(item.Configuration, id))" Options="EquipmentOptions" />
+                <MudNumericField T="int?" Label="Quantity" @bind-Value="item.Configuration.Quantity" @bind-Value:after="Notify"
+                                 Min="1" Immediate="true" Disabled="Disabled" Variant="Variant.Outlined" />
+                <WorkoutEnum T="EquipmentUsage?" Label="Usage" @bind-Value="item.Configuration.Usage" Clearable="true" />
+                @if (MeasurementTypes(item.Configuration).Any() || item.Configuration.Measurement is not null)
+                {
+                    <WorkoutOptional T="EquipmentMeasurement" Label="Measurement" @bind-Value="item.Configuration.Measurement"
+                                     Create="@(() => NewMeasurement(item.Configuration))" Context="measurement">
+                        <WorkoutEnum T="EquipmentConfigurationType" Label="Measurement type" Value="measurement.Type"
+                                     Options="MeasurementTypes(item.Configuration)" ValueChanged="@(type => ChangeMeasurement(measurement, type))" />
+                        <MudNumericField T="double" Label="Measurement value" @bind-Value="measurement.Value" @bind-Value:after="Notify"
+                                         Immediate="true" Disabled="Disabled" Variant="Variant.Outlined" />
+                        <WorkoutEnum T="EquipmentMeasurementUnit" Label="Measurement unit" @bind-Value="measurement.Unit"
+                                     Options="MeasurementUnits(measurement.Type)" />
+                    </WorkoutOptional>
+                }
+            </WorkoutCollection>
+            <WorkoutCollection T="RepExecutionOverride" Label="Execution override" Items="ExecutionOverrides"
+                               Reorderable="false" Create="NewExecution" Context="item">
+                <WorkoutReferenceSelect Label="Exercise step" Value="AsNullable(item.ExerciseStepId)"
+                                        ValueChanged="@(id => ChangeExecutionStep(item, id))" Options="ExerciseSteps" />
+                <MudTextField T="string" Label="Execution intent" @bind-Value="item.ExecutionDetails.Intent" @bind-Value:after="Notify"
+                              Immediate="true" Disabled="Disabled" Variant="Variant.Outlined" />
+                <WorkoutOptional T="RepPhaseExecutionDetails" Label="Eccentric phase" @bind-Value="item.ExecutionDetails.Eccentric"
+                                 Create="NewPhase" Context="phase">
+                    <WorkoutPhaseFields Phase="phase" />
+                </WorkoutOptional>
+                <WorkoutOptional T="RepPhaseExecutionDetails" Label="Concentric phase" @bind-Value="item.ExecutionDetails.Concentric"
+                                 Create="NewPhase" Context="phase">
+                    <WorkoutPhaseFields Phase="phase" />
+                </WorkoutOptional>
+                <WorkoutCollection T="RepPositionExecutionDetails" Label="Position instruction" Items="Positions(item)"
+                                   Reorderable="false" Create="@(() => new())" Context="position">
+                    <WorkoutEnum T="RepPositionExecutionIntent" Label="Position intent" Value="position.Intent"
+                                 ValueChanged="@(intent => ChangePositionIntent(position, intent))" />
+                    <WorkoutReferenceSelect Label="Execution position" Value="AsNullable(position.PositionId)"
+                                            ValueChanged="@(id => position.PositionId = id ?? Guid.Empty)"
+                                            Options="PositionOptions(item.ExerciseStepId, position.Intent)" />
+                    <MudNumericField T="int?" Label="Position duration (seconds)" @bind-Value="position.DurationSeconds" @bind-Value:after="Notify"
+                                     Min="1" Immediate="true" Disabled="Disabled" Variant="Variant.Outlined" />
+                </WorkoutCollection>
+            </WorkoutCollection>
+            <WorkoutCollection T="WorkoutAssistanceOverride" Label="Assistance override" Items="AssistanceOverrides"
+                               Reorderable="false" Create="NewAssistance" Context="item">
+                <WorkoutReferenceSelect Label="Exercise step" Value="AsNullable(item.ExerciseStepId)"
+                                        ValueChanged="@(id => item.ExerciseStepId = id ?? Guid.Empty)" Options="ExerciseSteps" />
+                <WorkoutCollection T="AssistanceConfiguration" Label="Assistance configuration" Items="Configurations(item)"
+                                   Reorderable="false" Create="@(() => new())" Context="configuration">
+                    <WorkoutEnum T="AssistanceMechanism" Label="Mechanism" Value="configuration.Mechanism"
+                                 ValueChanged="@(mechanism => ChangeMechanism(configuration, mechanism))" />
+                    <MudCheckBox T="bool" Label="Stability" Value="@configuration.Effect.HasFlag(AssistanceEffect.Stability)"
+                                 ValueChanged="@(value => ChangeEffect(configuration, AssistanceEffect.Stability, value))" Disabled="Disabled" />
+                    <MudCheckBox T="bool" Label="Force reduction" Value="@configuration.Effect.HasFlag(AssistanceEffect.ForceReduction)"
+                                 ValueChanged="@(value => ChangeEffect(configuration, AssistanceEffect.ForceReduction, value))" Disabled="Disabled" />
+                    @if (configuration.Mechanism != AssistanceMechanism.Partner)
+                    {
+                        <WorkoutReferenceSelect Label="Assistance equipment" @bind-Value="configuration.EquipmentId" Options="EquipmentOptions" />
+                    }
+                    <MudTextField T="string" Label="Instructions" @bind-Value="configuration.Instructions" @bind-Value:after="Notify"
+                                  Immediate="true" Disabled="Disabled" Variant="Variant.Outlined" />
+                </WorkoutCollection>
+            </WorkoutCollection>
+        </MudStack>
+    </MudExpansionPanel>
+</MudExpansionPanels>

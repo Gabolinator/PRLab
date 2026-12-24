@@ -1,0 +1,44 @@
+@using Fluxor.Blazor.Web.Components
+@using Microsoft.AspNetCore.Components.Forms
+@using PRLab.Management.Web.Components.Common
+@using PRLab.Management.Web.Models.Forms
+@inherits FluxorComponent
+
+<PRLabEntityForm EditContext="EditContext" LoadingState="LoadingState"
+                 SubmitLabel="@(Mode == EntityFormMode.Create ? ManagementLabels.Actions.Create : ManagementLabels.Actions.SaveChanges)"
+                 OnSubmit="OnSubmit" OnCancel="OnCancel" OnReset="OnReset">
+    <CascadingValue Value="EditorContext">
+        <MudTextField T="string" Label="@ManagementLabels.Columns.Name" @bind-Value="Model.Name" For="@(() => Model.Name)"
+                      Immediate="true" Required="true" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined" />
+        <MudTextField T="string" Label="@ManagementLabels.Columns.Description" @bind-Value="Model.Description" For="@(() => Model.Description)"
+                      Immediate="true" Lines="4" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined" />
+        @if (Mode == EntityFormMode.Create)
+        {
+            <WorkoutEnum T="VisibilityScope" Label="@ManagementLabels.Columns.Visibility" @bind-Value="Model.Visibility" />
+        }
+        else
+        {
+            <PRLabDetailValue Label="@ManagementLabels.Columns.Visibility" Value="@Model.Visibility.ToString()" />
+        }
+        <WorkoutDurationFields Label="Estimated workout duration" @bind-Value="Model.EstimatedDuration" />
+        <ValidationMessage For="@(() => Model.EstimatedDuration)" />
+        <MudText Typo="Typo.h6">Blocks</MudText>
+        <WorkoutCollection T="WorkoutBlockAssignmentPutDTO" Label="Block" Items="Model.Blocks" Create="NewBlock" Context="assignment">
+            <WorkoutBlockFields Assignment="assignment" />
+        </WorkoutCollection>
+        <WorkoutReferenceSelect Label="Add existing block" ValueChanged="AddExistingBlock" Options="ExistingBlocks" />
+        <ValidationMessage For="@(() => Model.Blocks)" />
+        @if (LookupStates.Any(state => state.IsLoading))
+        {
+            <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+        }
+        @foreach (var error in LookupStates.Select(state => state.ErrorMessage).OfType<string>().Distinct())
+        {
+            <MudAlert Severity="Severity.Error">@error</MudAlert>
+        }
+        @if (LookupStates.Any(state => state.ErrorMessage is not null))
+        {
+            <MudButton ButtonType="ButtonType.Button" OnClick="LoadLookups" Disabled="LoadingState.IsLoading">@ManagementLabels.Actions.Refresh</MudButton>
+        }
+    </CascadingValue>
+</PRLabEntityForm>

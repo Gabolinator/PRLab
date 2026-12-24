@@ -34,6 +34,7 @@ public sealed class MovementPageTests : BunitContext, IAsyncLifetime
         client = new MovementClient(categories.Category, muscles.Muscle, equipment.Equipment);
         Services.AddMudServices();
         Services.AddManagementStore();
+        Services.AddExerciseAndWorkoutTestClients();
         Services.AddSingleton<IManagementMovementsClient>(client);
         Services.AddSingleton<IManagementMovementCategoriesClient>(categories);
         Services.AddSingleton<IManagementMusclesClient>(muscles);

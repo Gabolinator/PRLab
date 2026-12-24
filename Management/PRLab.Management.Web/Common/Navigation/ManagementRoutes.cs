@@ -80,4 +80,17 @@ public static class ManagementRoutes
         public static string GetDetailsBackRoute(string? originExercise, string fallback) =>
             Guid.TryParse(originExercise, out var id) && id != Guid.Empty ? GetDetails(id) : fallback;
     }
+
+    public sealed class Workout : EntityRoutes
+    {
+        public const string List = "/workouts";
+        public const string Details = List + DetailsSuffix;
+        public const string Create = List + CreateSuffix;
+        public const string Edit = Details + EditSuffix;
+        public const string OriginQuery = "fromWorkout";
+
+        public static string GetDetails(Guid id) => BuildDetails(List, id);
+        public static string GetEdit(Guid id) => BuildEdit(List, id);
+        public static string WithOrigin(string detailsRoute, Guid id) => $"{detailsRoute}?{OriginQuery}={id}";
+    }
 }

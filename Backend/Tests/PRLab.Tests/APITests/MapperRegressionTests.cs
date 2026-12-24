@@ -11,6 +11,7 @@ using PRLab.API.Mapper.Management.UpdateMapper;
 using PRLab.API.Mapper.Shared;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Movement;
+using PRLab.Domain.Model.Value.Enum.Equipment;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Identifier;
@@ -53,7 +54,8 @@ public sealed class MapperRegressionTests
         string content)
     {
         var owner = User.Admin();
-        var equipment = Equipment.NewUserCreated("Dumbbell", Description.None(), owner, VisibilityScope.Shared);
+        var equipment = Equipment.NewUserCreated("Dumbbell", Description.None(), owner, VisibilityScope.Shared,
+            [EquipmentConfigurationType.Resistance]);
         equipment.ChangeDescription("A free weight.", LocalizationHelper.Language.EN, owner);
         equipment.ChangeDescription("Poids libre.", LocalizationHelper.Language.FR, owner);
         equipment.AddAlias("Dumb Bell");
@@ -66,7 +68,8 @@ public sealed class MapperRegressionTests
             Name = "Dumbbell",
             Descriptor = new { Id = equipment.Description.Id.Value, RequestedLanguage = requestedLanguage, ResolvedLanguage = resolvedLanguage, Content = content },
             Visibility = VisibilityScope.Shared,
-            Aliases = new[] { "DB", "Dumb Bell" }
+            Aliases = new[] { "DB", "Dumb Bell" },
+            SupportedConfigurationTypes = new[] { EquipmentConfigurationType.Resistance }
         };
         AssertJsonEquals(expectedManagement, management);
         AssertJsonEquals(new { Id = equipment.Id.Value, Name = "Dumbbell" }, EquipmentSummaryMapper.ToSummaryDTO(equipment));

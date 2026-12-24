@@ -1,0 +1,5 @@
+@inherits WorkoutEditorComponent
+
+<MudAutocomplete T="ReferenceOption" Label="@Label" Value="Selected" ValueChanged="SelectAsync" SearchFunc="SearchAsync"
+                 ToStringFunc="@(option => option?.Name ?? string.Empty)" Disabled="Disabled" Variant="Variant.Outlined"
+                 Clearable="true" ResetValueOnEmptyText="true" @key="selectionVersion" />

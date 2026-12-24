@@ -21,6 +21,8 @@
     <ItemGroup>
       <Folder Include="Components\Pages\MovementCategory\" />
       <Folder Include="Components\Pages\Muscle\" />
+      <Folder Include="Components\Pages\Workout\" />
+      <Folder Include="Models\Forms\Workout\" />
       <Folder Include="Store\Muscle\" />
     </ItemGroup>
 

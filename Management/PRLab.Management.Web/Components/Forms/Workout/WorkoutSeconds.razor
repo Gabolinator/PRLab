@@ -1,0 +1,4 @@
+@inherits WorkoutEditorComponent
+
+<MudNumericField T="double?" Label="@($"{Label} (seconds)")" Value="Value?.TotalSeconds" ValueChanged="ChangeAsync"
+                 Min="0" Max="MaximumSeconds" Immediate="true" Disabled="Disabled" Variant="Variant.Outlined" />

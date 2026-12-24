@@ -1,0 +1,10 @@
+@inherits WorkoutEditorComponent
+
+<WorkoutOptional T="TimeConstraint" Label="Time constraint" Value="Value" ValueChanged="ValueChanged"
+                 Create="@(() => new TimeConstraint { Kind = TimeConstraintKind.Target, Duration = TimeSpan.FromMinutes(1) })" Context="constraint">
+    <WorkoutEnum T="TimeConstraintKind" Label="Constraint type" Value="constraint.Kind" ValueChanged="@(kind => ChangeKind(constraint, kind))" />
+    @if (constraint.Kind != TimeConstraintKind.RemainingSegmentTime)
+    {
+        <WorkoutSeconds Label="Constraint duration" @bind-Value="constraint.Duration" />
+    }
+</WorkoutOptional>

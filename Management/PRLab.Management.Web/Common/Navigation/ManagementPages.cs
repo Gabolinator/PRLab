@@ -99,10 +99,21 @@ public static class ManagementPages
         }
     };
     
+    public static readonly EntityPageDefinition Workout = new(
+        name: "workout",
+        collectionName: "Workouts",
+        searchSubject: "workouts",
+        route: ManagementRoutes.Workout.List,
+        icon: Icons.Material.Filled.Rowing)
+    {
+        Messages = new EntityMessages("workout")
+        {
+            NotFound = "Workout was not found.",
+            SubmissionConflict = "A workout with this name already exists.",
+            Deleted = "Workout deleted."
+        }
+    };
 
-    public static ImmutableArray<EntityPageDefinition> EntityNavigationPages { get; } = [Equipment, MovementCategory, Muscle, Movement, Exercise];
+    public static ImmutableArray<EntityPageDefinition> EntityNavigationPages { get; } = [Equipment, MovementCategory, Muscle, Movement, Exercise, Workout];
 
 }
-
-
-

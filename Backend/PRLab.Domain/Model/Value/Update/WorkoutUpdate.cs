@@ -1,5 +1,6 @@
 ﻿using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Join;
+using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription.Common;
 using PRLab.Domain.Model.Value.WorkoutStructure;
 using PRLab.Domain.Model.Value.WorkoutValue;
@@ -12,6 +13,7 @@ public sealed class WorkoutUpdate
     public string? Name { get; init; }
 
     public DescriptionUpdate? Description { get; init; }
+    public bool ClearDescription { get; init; }
 
     public EstimatedDuration? EstimatedDuration { get; init; }
 
@@ -69,6 +71,7 @@ public sealed class WorkoutUpdate
 
 public sealed class WorkoutBlockAssignmentUpdate
 {
+    public WorkoutBlockAssignmentId? Id { get; init; }
     public int Sequence { get; init; }
 
     public WorkoutBlock WorkoutBlock { get; init; } = null!;

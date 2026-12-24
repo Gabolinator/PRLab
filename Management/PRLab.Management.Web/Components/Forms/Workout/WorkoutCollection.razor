@@ -1,0 +1,25 @@
+@typeparam T where T : class
+@inherits WorkoutEditorComponent
+
+@foreach (var (item, index) in Items.Select((item, index) => (item, index)))
+{
+    <MudPaper Outlined="true" Class="pa-3" @key="item">
+        <MudStack Spacing="2">
+            <MudStack Row="true" AlignItems="AlignItems.Center">
+                <MudText Typo="Typo.subtitle1" Class="flex-grow-1">@Label @(index + 1)</MudText>
+                @if (Reorderable)
+                {
+                    <MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" aria-label="@($"Move {Label} up")"
+                                   Disabled="@(Disabled || index == 0)" OnClick="@(() => Move(index, -1))" />
+                    <MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" aria-label="@($"Move {Label} down")"
+                                   Disabled="@(Disabled || index == Items.Count - 1)" OnClick="@(() => Move(index, 1))" />
+                }
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" aria-label="@($"Remove {Label}")"
+                               Color="Color.Error" Disabled="Disabled" OnClick="@(() => Remove(item))" />
+            </MudStack>
+            @ChildContent(item)
+        </MudStack>
+    </MudPaper>
+}
+<MudButton ButtonType="ButtonType.Button" Variant="Variant.Outlined" Disabled="Disabled"
+           OnClick="Add" StartIcon="@Icons.Material.Filled.Add">Add @Label.ToLowerInvariant()</MudButton>

@@ -1,0 +1,21 @@
+@inherits WorkoutEditorComponent
+
+<WorkoutEnum T="WorkoutStepKind" Label="Step kind" Value="Step.StepKind" ValueChanged="ChangeKind" Options="SupportedKinds" />
+@if (Step.StepKind == WorkoutStepKind.Exercise)
+{
+    <WorkoutReferenceSelect Label="Exercise" Value="Step.ExerciseId" ValueChanged="ChangeExercise" Options="ExerciseOptions" />
+    <MudExpansionPanels>
+        <MudExpansionPanel Text="Step prescription">
+            @if (Step.Prescription is { } prescription)
+            {
+                <WorkoutStepPrescriptionFields Prescription="prescription" Exercise="SelectedExercise" />
+            }
+        </MudExpansionPanel>
+    </MudExpansionPanels>
+}
+else if (Step.StepKind == WorkoutStepKind.Rest)
+{
+    <WorkoutRestEditor Label="Rest target" @bind-Value="Step.Rest" Required="true" />
+}
+<MudTextField T="string" Label="Step notes" @bind-Value="Step.Notes" @bind-Value:after="Notify" Immediate="true"
+              Lines="2" Required="@(Step.StepKind == WorkoutStepKind.Instruction)" Disabled="Disabled" Variant="Variant.Outlined" />

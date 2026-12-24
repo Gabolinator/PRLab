@@ -366,7 +366,12 @@ public sealed partial record Workout : IAudited, IDescribed, IOwnedData, IVisibi
             hasChanged = TrySetName(update.Name) || hasChanged;
         }
 
-        if (update.Description is not null)
+        if (update.ClearDescription)
+        {
+            RemoveDescription((LocalizationHelper.Language?)null, update.UpdatedBy);
+            hasChanged = true;
+        }
+        else if (update.Description is not null)
         {
             Description = Description.ChangeContent(
                 update.Description.Content,

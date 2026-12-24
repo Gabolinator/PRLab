@@ -1,0 +1,12 @@
+@inherits WorkoutEditorComponent
+
+@if (Required)
+{
+    <ExerciseRestFields Model="model" Title="@Label" OnChanged="UpdateAsync" Disabled="Disabled" />
+}
+else
+{
+    <WorkoutOptional T="RestTarget" Label="@Label" Value="Value" ValueChanged="ValueChanged" Create="NewRest">
+        <ExerciseRestFields Model="model" Title="Rest" OnChanged="UpdateAsync" Disabled="Disabled" />
+    </WorkoutOptional>
+}

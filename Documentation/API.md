@@ -93,6 +93,17 @@ Muscle creation and ordinary update also accept `antagonistIds`. On update, omis
 
 `DELETE /api/management/muscles/{id}` performs audited soft deletion and returns 204. Muscles are built-in public entities, so deletion requires an administrator. References from movements or antagonist relationships return 409.
 
+### Workout management
+
+The Workout Management controller dispatches list, details, mine, create, update, deletion and block assignment requests through MediatR. Creating a workout requires an authenticated user. Updating, adding or removing blocks, reordering and deleting require an authenticated owner or administrator. A public workout owned by another user returns 403; inaccessible workouts return 404. The dedicated visibility endpoint continues to manage Workout visibility.
+
+- A block assignment in POST or the add-block endpoint accepts an inline block or an existing workout block ID. An omitted assignment sequence appends the block for the add-block endpoint.
+- PUT accepts the complete nested structure. Omitted or null collections preserve existing assignments, segments, steps and prescription override collections. Empty arrays clear the corresponding collections. Non-empty arrays replace them, ordered by sequence. Supply positive, unique sequence values and retain existing identifiers when editing nested elements. New elements omit their IDs.
+- Reusable blocks are cloned when their content is changed through a workout and the block has other assignments. The edited workout keeps its assignment ID while the cloned block, segments and steps receive new identifiers. Unchanged shared blocks retain their original identifiers.
+- Exercise, rest and instruction steps may change type or referenced exercise while retaining their step ID. Their prescription, rest and notes must satisfy the selected step kind. Step, segment and block prescriptions use the existing domain value objects.
+- Omitted description or estimated duration preserves the existing value. Explicit null clears the default-language description or estimated duration. The generated client provides ClearDescription and ClearEstimatedDuration methods. Import provenance remains read-only.
+- DELETE performs audited soft deletion, preserves reusable blocks and existing references, and returns 204.
+
 ## Consumer Equipment
 
 | Method and path | Successful response |
@@ -125,5 +136,3 @@ UUID objects, numeric JSON enum values, and clock-formatted `TimeSpan` strings f
 JSON error responses use `application/problem+json`. Validation and rejected input return `ValidationProblemDetails` with an `errors` object. Other HTTP errors use `ProblemDetails`. Unexpected exceptions produce a generic `500` response, with diagnostic details logged on the server.
 
 The API publishes the combined document at `/swagger/v1/swagger.json` and the two client surfaces at `/swagger/management/swagger.json` and `/swagger/consumer/swagger.json`. The combined document also includes health. Swagger tags group operations by surface and resource, such as `ManagementEquipment` and `ConsumerEquipment`. Operation IDs use `{group}_{action}`, such as `ConsumerEquipment_GetEquipment`.
-
-The workout PUT route still reaches the existing unimplemented update mapper after validation and lookup. OpenAPI documents the resulting `500` along with the earlier validation, missing-workout, and conflict responses.

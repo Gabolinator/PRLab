@@ -11,6 +11,8 @@ using PRLab.Management.Web.Components.Pages.Equipment;
 using PRLab.Management.Web.Components.Pages.MovementCategory;
 using PRLab.Management.Web.Components.Pages.Muscle;
 using PRLab.Management.Web.Components.Pages.Movement;
+using PRLab.Management.Web.Components.Pages.Exercise;
+using PRLab.Management.Web.Components.Pages.Workout;
 
 namespace PRLab.Management.Web.Tests.Common.Navigation;
 
@@ -40,7 +42,7 @@ public sealed class ManagementRoutesTests
     {
         var registeredRoutes = new[] { ManagementPages.Home.Route }
             .Concat(ManagementPages.EntityNavigationPages.Select(page => page.Route));
-        var implementedRoutes = new[] { typeof(Home), typeof(EquipmentPage), typeof(MovementCategoryPage), typeof(MusclePage), typeof(MovementPage) }
+        var implementedRoutes = new[] { typeof(Home), typeof(EquipmentPage), typeof(MovementCategoryPage), typeof(MusclePage), typeof(MovementPage), typeof(ExercisePage), typeof(WorkoutPage) }
             .SelectMany(pageType => pageType.GetCustomAttributes<RouteAttribute>())
             .Select(attribute => attribute.Template);
 
@@ -54,4 +56,3 @@ public sealed class ManagementRoutesTests
         registeredRoutes.Should().NotContain(ManagementRoutes.MovementCategory.Edit);
     }
 }
-

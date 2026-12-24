@@ -89,8 +89,7 @@ public sealed partial record WorkoutBlockSegment
                      .OrderByDescending(existingStep => existingStep.Sequence)
                      .ToList())
         {
-            var index = steps.IndexOf(step);
-            steps[index] = step.WithSequence(step.Sequence + 1);
+            step.ChangeSequence(step.Sequence + 1);
         }
     }
 
@@ -102,10 +101,7 @@ public sealed partial record WorkoutBlockSegment
 
         for (var index = 0; index < orderedSteps.Count; index++)
         {
-            orderedSteps[index] = orderedSteps[index] with
-            {
-                Sequence = index + 1
-            };
+            orderedSteps[index].ChangeSequence(index + 1);
         }
 
         steps.Clear();

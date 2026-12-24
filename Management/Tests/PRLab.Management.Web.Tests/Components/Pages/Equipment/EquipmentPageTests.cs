@@ -27,6 +27,7 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
     {
         Services.AddMudServices();
         Services.AddManagementStore();
+        Services.AddExerciseAndWorkoutTestClients();
         Services.AddSingleton<IManagementMovementsClient>(new ManagementMovementsClient(new HttpClient()));
         Services.AddSingleton<IManagementMusclesClient>(new ManagementMusclesClient(new HttpClient()));
         Services.AddSingleton<IManagementMovementCategoriesClient>(new ManagementMovementCategoriesClient(new HttpClient()));
@@ -497,5 +498,3 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         public TaskCompletionSource<ICollection<EquipmentGetDTO>> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     }
 }
-
-

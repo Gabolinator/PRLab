@@ -1,9 +1,10 @@
-﻿using PRLab.Domain.Model.Join;
-using PRLab.Domain.Model.Value.Identifier;
+﻿using PRLab.Domain.Model.Value.Identifier;
+using PRLab.Domain.Model.Value.WorkoutStructure;
 
 namespace PRLab.Application.Interface.DB.Repositories.Entity;
 
 public interface IWorkoutBlockRepository
 {
-    Task<WorkoutBlockAssignment> GetTrackedByIdAsync(WorkoutBlockId workoutBlockId, CancellationToken ct);
+    Task<WorkoutBlock?> GetTrackedByIdAsync(WorkoutBlockId workoutBlockId, CancellationToken ct);
+    Task<bool> HasOtherAssignmentsAsync(WorkoutBlockId workoutBlockId, WorkoutBlockAssignmentId assignmentId, CancellationToken ct);
 }

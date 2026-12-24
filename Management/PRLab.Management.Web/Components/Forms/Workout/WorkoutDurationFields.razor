@@ -1,0 +1,7 @@
+@inherits WorkoutEditorComponent
+
+<WorkoutOptional T="EstimatedDuration" Label="@Label" Value="Value" ValueChanged="ValueChanged" Create="@(() => new())" Context="duration">
+    <WorkoutSeconds Label="Expected" @bind-Value="duration.Expected" />
+    <WorkoutSeconds Label="Minimum" @bind-Value="duration.Minimum" />
+    <WorkoutSeconds Label="Maximum" @bind-Value="duration.Maximum" />
+</WorkoutOptional>

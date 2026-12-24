@@ -30,3 +30,21 @@ public partial class ExerciseStepPutDTO
         ClearsExecutionDetails = true;
     }
 }
+
+public partial class WorkoutPutDTO
+{
+    internal bool ClearsDescription { get; private set; }
+    internal bool ClearsEstimatedDuration { get; private set; }
+
+    public void ClearDescription()
+    {
+        Description = null;
+        ClearsDescription = true;
+    }
+
+    public void ClearEstimatedDuration()
+    {
+        EstimatedDuration = null;
+        ClearsEstimatedDuration = true;
+    }
+}

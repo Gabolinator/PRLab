@@ -30,6 +30,8 @@ Movement Management follows the same mediator conventions for aggregate CRUD, ex
 
 Exercise Management uses typed requests for list, detail, by-movement lookup, creation, update and deletion. Its handlers validate referenced movements and load references, coordinate persistence and preserve the ordinary update audit policy. Exercise step replacements require at least one step and can change a retained step's movement. Repository validation protects workout overrides and deletion dependencies.
 
+Workout Management follows the same MediatR pattern for CRUD, current-user listing and block assignments. All mutations of an existing workout require the owner or an administrator. Nested updates preserve identifiers, validate exercise and load references, and clone shared blocks before changing their content. The repository persists the ordered aggregate transactionally to protect the unique sequence indexes.
+
 Further features can migrate incrementally while their existing controllers coexist with the Equipment mediator implementation.
 
 ### Entity visibility management

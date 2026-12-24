@@ -26,6 +26,7 @@ public sealed class MovementCategoryPageTests : BunitContext, IAsyncLifetime
     {
         Services.AddMudServices();
         Services.AddManagementStore();
+        Services.AddExerciseAndWorkoutTestClients();
         Services.AddSingleton<IManagementMovementsClient>(new ManagementMovementsClient(new HttpClient()));
         Services.AddSingleton<IManagementMusclesClient>(new ManagementMusclesClient(new HttpClient()));
         Services.AddSingleton<IManagementMovementCategoriesClient>(client);
@@ -259,4 +260,3 @@ public sealed class MovementCategoryPageTests : BunitContext, IAsyncLifetime
         }
     }
 }
-

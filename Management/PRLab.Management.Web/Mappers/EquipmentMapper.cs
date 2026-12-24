@@ -11,6 +11,7 @@ public static partial class EquipmentMapper
         var copy = Copy(equipment);
         copy.Descriptor = equipment.Descriptor;
         copy.Aliases = equipment.Aliases;
+        copy.SupportedConfigurationTypes = [..equipment.SupportedConfigurationTypes ?? []];
         copy.Visibility = visibility;
         return copy;
     }
@@ -19,5 +20,7 @@ public static partial class EquipmentMapper
     [MapperIgnoreTarget(nameof(EquipmentGetDTO.Descriptor))]
     [MapperIgnoreSource(nameof(EquipmentGetDTO.Aliases))]
     [MapperIgnoreTarget(nameof(EquipmentGetDTO.Aliases))]
+    [MapperIgnoreSource(nameof(EquipmentGetDTO.SupportedConfigurationTypes))]
+    [MapperIgnoreTarget(nameof(EquipmentGetDTO.SupportedConfigurationTypes))]
     private static partial EquipmentGetDTO Copy(EquipmentGetDTO equipment);
 }

@@ -1,0 +1,10 @@
+@typeparam T where T : class
+@inherits WorkoutEditorComponent
+
+<MudSwitch T="bool" Value="@(Value is not null)" ValueChanged="ToggleAsync" Label="@Label" Disabled="Disabled" Color="Color.Primary" />
+@if (Value is { } value)
+{
+    <MudStack Spacing="2" Class="pl-3">
+        @ChildContent(value)
+    </MudStack>
+}

@@ -26,6 +26,7 @@ public sealed class MusclePageTests : BunitContext, IAsyncLifetime
     {
         Services.AddMudServices();
         Services.AddManagementStore();
+        Services.AddExerciseAndWorkoutTestClients();
         Services.AddSingleton<IManagementMovementsClient>(new ManagementMovementsClient(new HttpClient()));
         Services.AddSingleton<IManagementMusclesClient>(client);
         Services.AddSingleton<IManagementEquipmentClient>(new ManagementEquipmentClient(new HttpClient()));

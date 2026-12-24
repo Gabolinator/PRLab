@@ -1,0 +1,50 @@
+@attribute [Route(ManagementRoutes.Workout.List)]
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Common.Dialogs
+@using PRLab.Management.Web.Components.Common
+@inherits WorkoutActionPageBase
+
+@{
+    var state = WorkoutState.Value;
+    var pageDefinition = ManagementPages.Workout;
+}
+
+<PageTitle>@pageDefinition.BrowserTitle</PageTitle>
+
+<MudText Typo="Typo.h4" HtmlTag="h1">@pageDefinition.CollectionName</MudText>
+
+<PRLabDataGrid T="WorkoutGetDTO"
+               Items="state.Items"
+               LoadingState="state.ListLoadingState"
+               Selectable="true"
+               SearchFields="AllSearchFields"
+               SearchPlaceholder="@pageDefinition.SearchPlaceholder"
+               EmptyMessage="@pageDefinition.EmptyMessage"
+               NoMatchingResultsMessage="@pageDefinition.NoMatchingResultsMessage"
+               LoadingMessage="@pageDefinition.LoadingMessage"
+               OnRefresh="LoadWorkout"
+               OnCreate="CreateWorkout"
+               OnView="ViewWorkout"
+               OnRowClick="ViewWorkout"
+               OnEdit="EditWorkout"
+               OnExport="@(_ => DialogService.ShowNotImplementedDialogAsync(ManagementLabels.Actions.Export))"
+               OnDelete="DeleteWorkoutAsync">
+    <Columns>
+        <PropertyColumn Property="workout => workout.Name" Title="@ManagementLabels.Columns.Name" Tag="@("name")" Hideable="false" />
+        <PropertyColumn Property="workout => workout.Blocks.Count" Title="Blocks" Tag="@("blocks")" />
+        <TemplateColumn Title="Exercises" Tag="@("exercises")" Sortable="false" Filterable="false"><CellTemplate>@string.Join(", ", ExerciseNames(context.Item))</CellTemplate></TemplateColumn>
+        <PropertyColumn Property="workout => workout.Visibility" Title="@ManagementLabels.Columns.Visibility" Tag="@("visibility")">
+            <CellTemplate>
+                <PRLabGridInteractiveCell>
+                    <PRLabVisibilitySelector Value="context.Item.Visibility" Label="" Dense="true"
+                                             Disabled="@(state.DeletionOperations.GetValueOrDefault(context.Item.Id)?.IsLoading == true)"
+                                             LoadingState="state.VisibilityOperations.GetValueOrDefault(context.Item.Id)?.LoadingState"
+                                             ValueChanged="@(visibility => ChangeVisibility(context.Item, visibility))" />
+                </PRLabGridInteractiveCell>
+            </CellTemplate>
+        </PropertyColumn>
+        <PropertyColumn Property="workout => workout.Description.Content" Title="@ManagementLabels.Columns.Description" Tag="@("description")" />
+        <PropertyColumn Property="workout => workout.EstimatedDuration == null ? null : workout.EstimatedDuration.Expected" Title="Expected duration" Tag="@("duration")" />
+        <PropertyColumn Property="workout => workout.Id" Title="@ManagementLabels.Columns.Id" Tag="@("id")" Hidden="true" />
+    </Columns>
+</PRLabDataGrid>

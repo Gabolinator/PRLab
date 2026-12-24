@@ -1,0 +1,9 @@
+@typeparam T
+@inherits WorkoutEditorComponent
+
+<MudSelect T="T" Label="@Label" Value="Value" ValueChanged="ChangeAsync" Disabled="Disabled" Clearable="Clearable" Variant="Variant.Outlined">
+    @foreach (var option in Choices)
+    {
+        <MudSelectItem T="T" Value="option">@option</MudSelectItem>
+    }
+</MudSelect>

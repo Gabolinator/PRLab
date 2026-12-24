@@ -59,17 +59,13 @@ public sealed partial record Workout
             return;
         }
 
-        blocks.Remove(block);
-
-        var targetIndex = Math.Min(
-            newSequence - 1,
-            blocks.Count);
-
-        blocks.Insert(
-            targetIndex,
-            block);
-
-        ResequenceBlocks();
+        var ordered = Blocks.ToList();
+        ordered.Remove(block);
+        ordered.Insert(Math.Min(newSequence - 1, ordered.Count), block);
+        for (var index = 0; index < ordered.Count; index++)
+        {
+            ordered[index].ChangeSequence(index + 1);
+        }
 
         MarkUpdated(changedBy);
     }
@@ -137,18 +133,24 @@ public sealed partial record Workout
 
         ValidateBlockUpdates(updates);
 
-        blocks.Clear();
-
-        foreach (var update in updates.OrderBy(block => block.Sequence))
+        var current = blocks.ToDictionary(block => block.Id);
+        var ids = updates.Where(update => update.Id.HasValue).Select(update => update.Id!.Value).ToArray();
+        if (ids.Distinct().Count() != ids.Length || ids.Any(id => !current.ContainsKey(id)))
         {
-            blocks.Add(
-                WorkoutBlockAssignment.New(
-                    workoutId: Id,
-                    workoutBlock: update.WorkoutBlock,
-                    sequence: update.Sequence));
+            throw new ArgumentException("Block assignments must be unique and belong to this workout.", nameof(updates));
         }
 
-        ResequenceBlocks();
+        var replacements = new List<WorkoutBlockAssignment>();
+        foreach (var update in updates.OrderBy(block => block.Sequence))
+        {
+            var assignment = update.Id is { } id ? current[id] : WorkoutBlockAssignment.New(Id, update.WorkoutBlock, update.Sequence);
+            assignment.ChangeBlock(update.WorkoutBlock);
+            assignment.ChangeSequence(replacements.Count + 1);
+            replacements.Add(assignment);
+        }
+
+        blocks.Clear();
+        blocks.AddRange(replacements);
     }
 
     private static void ValidateBlockUpdates(

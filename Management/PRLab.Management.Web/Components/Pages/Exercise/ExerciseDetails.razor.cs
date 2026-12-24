@@ -23,7 +23,12 @@ public partial class ExerciseDetails
     private IEnumerable<LoadingState> LookupStates =>
         [MovementState.Value.ListLoadingState, EquipmentState.Value.ListLoadingState, ExerciseState.Value.ListLoadingState];
 
-    private string BackHref => ManagementRoutes.Exercise.List;
+    [SupplyParameterFromQuery(Name = ManagementRoutes.Workout.OriginQuery)]
+    public string? OriginWorkout { get; set; }
+
+    private string BackHref => Guid.TryParse(OriginWorkout, out var workoutId) && workoutId != Guid.Empty
+        ? ManagementRoutes.Workout.GetDetails(workoutId)
+        : ManagementRoutes.Exercise.List;
 
     private ExerciseGetDTO? Exercise => State.Value.DetailsLoadingState.IsLoaded &&
         State.Value.DetailsLoadingState.RequestId == requestId && State.Value.Details?.Id == Id
@@ -76,6 +81,3 @@ public partial class ExerciseDetails
         Dispatcher.Dispatch(action);
     }
 }
-
-
-

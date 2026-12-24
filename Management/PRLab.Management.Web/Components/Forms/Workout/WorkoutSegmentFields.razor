@@ -1,0 +1,26 @@
+@inherits WorkoutEditorComponent
+
+<MudTextField T="string" Label="Segment name" @bind-Value="Segment.Name" @bind-Value:after="Notify" Immediate="true"
+              Required="true" Disabled="Disabled" Variant="Variant.Outlined" />
+<WorkoutEnum T="WorkMode" Label="Work mode" Value="Segment.WorkMode" ValueChanged="ChangeMode" />
+<WorkoutEnum T="WorkoutScoreType" Label="Score type" @bind-Value="Segment.ScoreType" />
+<MudExpansionPanels>
+    <MudExpansionPanel Text="Segment prescription">
+        <MudStack Spacing="2">
+            <WorkoutIntentFields Intent="Segment.Intent" />
+            <WorkoutTimeConstraintFields @bind-Value="Segment.TimeConstraint" />
+            @if (Segment.WorkMode == WorkMode.Intervals && Segment.IntervalPrescription is { } interval)
+            {
+                <WorkoutSeconds Label="Interval duration" Value="interval.Duration" ValueChanged="@(value => interval.Duration = value ?? TimeSpan.Zero)" />
+                <WorkoutEnum T="IntervalScope" Label="Interval scope" @bind-Value="interval.Scope" />
+                <MudCheckBox T="bool" Label="Starts on clock" @bind-Value="interval.StartsOnClock" @bind-Value:after="Notify" Disabled="Disabled" />
+            }
+            <WorkoutDurationFields Label="Estimated segment duration" @bind-Value="Segment.EstimatedSegmentDuration" />
+            <WorkoutRestEditor Label="Default rest after step" @bind-Value="Segment.RestAfterStep" />
+            <WorkoutRestEditor Label="Rest after segment" @bind-Value="Segment.RestAfterSegment" />
+        </MudStack>
+    </MudExpansionPanel>
+</MudExpansionPanels>
+<WorkoutCollection T="WorkoutBlockSegmentStepPutDTO" Label="Step" Items="Steps" Create="NewStep" Context="step">
+    <WorkoutStepFields Step="step" />
+</WorkoutCollection>

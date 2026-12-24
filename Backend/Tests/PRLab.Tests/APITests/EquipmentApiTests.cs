@@ -135,8 +135,11 @@ public sealed class EquipmentApiTests
         AssertStatusCodes(descriptions, "DELETE", "api/management/movements/{id}/execution-positions/{positionId}",
             204, 400, 401, 403, 404, 409, 500);
         AssertStatusCodes(descriptions, "DELETE", "api/management/workouts/{id}/blocks/{assignmentId}",
-            200, 400, 401, 404, 500);
-        AssertStatusCodes(descriptions, "PUT", "api/management/workouts/{id}", 400, 404, 409, 500);
+            200, 400, 401, 403, 404, 409, 500);
+        AssertStatusCodes(descriptions, "PUT", "api/management/workouts/{id}", 200, 400, 401, 403, 404, 409, 500);
+        AssertStatusCodes(descriptions, "DELETE", "api/management/workouts/{id}", 204, 400, 401, 403, 404, 409, 500);
+        AssertStatusCodes(descriptions, "POST", "api/management/workouts/{id}/blocks", 200, 400, 401, 403, 404, 409, 500);
+        AssertStatusCodes(descriptions, "PUT", "api/management/workouts/{id}/blocks/order", 200, 400, 401, 403, 404, 409, 500);
 
         var swagger = app.Services.GetRequiredService<ISwaggerProvider>();
         var openApi = swagger.GetSwagger("v1");
@@ -196,4 +199,3 @@ public sealed class EquipmentApiTests
         Assert.Equal(statuses, action.SupportedResponseTypes.Select(response => response.StatusCode).Order());
     }
 }
-

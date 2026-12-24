@@ -1,0 +1,74 @@
+@using PRLab.Management.Web.Common.Formatting
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Components.Common
+
+<MudText Typo="Typo.h6">Blocks</MudText>
+@if (Workout.Blocks.Count == 0)
+{
+    <MudText>@ManagementLabels.Columns.None</MudText>
+}
+@foreach (var assignment in Workout.Blocks.OrderBy(item => item.Sequence))
+{
+    var block = assignment.Block;
+    <MudPaper Class="pa-3" Outlined="true" @key="assignment.Id">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">@assignment.Sequence. @block.Name</MudText>
+            <PRLabDetailValue Label="Block type" Value="@block.BlockType.ToString()" />
+            <PRLabDetailValue Label="@ManagementLabels.Columns.Visibility" Value="@block.Visibility.ToString()" />
+            @if (block.RepeatPrescription is { } repeat)
+            {
+                <PRLabDetailValue Label="Repeat count" Value="@repeat.RepeatCount.ToString()" />
+                <PRLabDetailValue Label="Prepare time" Value="@WorkoutPrescriptionText.Seconds(repeat.PrepareTime)" />
+                <PRLabDetailValue Label="Rest between repeats" Value="@WorkoutPrescriptionText.Rest(repeat.RestBetweenRepeats)" />
+                <PRLabDetailValue Label="Rest after block" Value="@WorkoutPrescriptionText.Rest(repeat.RestAfterBlock)" />
+                <PRLabDetailValue Label="Estimated repeat duration" Value="@WorkoutPrescriptionText.Duration(repeat.EstimatedRepeatDuration)" />
+            }
+            @if (block.Segments.Count == 0)
+            {
+                <PRLabDetailValue Label="Segments" />
+            }
+            @foreach (var segment in block.Segments.OrderBy(item => item.Sequence))
+            {
+                <MudPaper Class="pa-3" Outlined="true" @key="segment.Id">
+                    <MudStack Spacing="2">
+                        <MudText Typo="Typo.subtitle1">@segment.Sequence. @segment.Name</MudText>
+                        <PRLabDetailValue Label="Work mode" Value="@segment.WorkMode.ToString()" />
+                        <PRLabDetailValue Label="Intent" Value="@WorkoutPrescriptionText.Intent(segment.Intent)" />
+                        <PRLabDetailValue Label="Score type" Value="@segment.ScoreType.ToString()" />
+                        <PRLabDetailValue Label="Time constraint" Value="@WorkoutPrescriptionText.Constraint(segment.TimeConstraint)" />
+                        <PRLabDetailValue Label="Interval prescription" Value="@WorkoutPrescriptionText.Interval(segment.IntervalPrescription)" />
+                        <PRLabDetailValue Label="Estimated segment duration" Value="@WorkoutPrescriptionText.Duration(segment.EstimatedSegmentDuration)" />
+                        <PRLabDetailValue Label="Default rest after step" Value="@WorkoutPrescriptionText.Rest(segment.RestAfterStep)" />
+                        <PRLabDetailValue Label="Rest after segment" Value="@WorkoutPrescriptionText.Rest(segment.RestAfterSegment)" />
+                        @if (segment.Steps.Count == 0)
+                        {
+                            <PRLabDetailValue Label="Steps" />
+                        }
+                        @foreach (var step in segment.Steps.OrderBy(item => item.Sequence))
+                        {
+                            <MudPaper Class="pa-3" Outlined="true" @key="step.Id">
+                                <MudText Typo="Typo.subtitle2">Step @step.Sequence · @step.StepKind</MudText>
+                                @if (step.Exercise is { } exercise)
+                                {
+                                    <MudLink Href="@ManagementRoutes.Workout.WithOrigin(ManagementRoutes.Exercise.GetDetails(exercise.Id), Workout.Id)">@exercise.Name</MudLink>
+                                }
+                                @if (step.StepKind == WorkoutStepKind.Rest)
+                                {
+                                    <PRLabDetailValue Label="Rest target" Value="@WorkoutPrescriptionText.Rest(step.Rest)" />
+                                }
+                                <PRLabDetailValue Label="Notes" Value="@step.Notes" />
+                                @if (step.Prescription is { } prescription)
+                                {
+                                    @foreach (var field in WorkoutPrescriptionText.Prescription(prescription, step.Exercise))
+                                    {
+                                        <PRLabDetailValue Label="@field.Label" Value="@field.Value" />
+                                    }
+                                }
+                            </MudPaper>
+                        }
+                    </MudStack>
+                </MudPaper>
+            }
+        </MudStack>
+    </MudPaper>
+}

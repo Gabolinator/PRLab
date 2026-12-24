@@ -117,6 +117,13 @@ public sealed record WorkoutBlockAssignment
     //         sequence);
     // }
 
+    internal void ChangeBlock(WorkoutBlock workoutBlock)
+    {
+        ArgumentNullException.ThrowIfNull(workoutBlock);
+        WorkoutBlock = workoutBlock;
+        WorkoutBlockId = workoutBlock.Id;
+    }
+
     public void ChangeSequence(int sequence)
     {
         if (sequence < 1)

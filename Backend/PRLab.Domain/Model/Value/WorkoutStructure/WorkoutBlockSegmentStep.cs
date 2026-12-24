@@ -17,11 +17,14 @@ public sealed record WorkoutBlockSegmentStep
 
     public WorkoutBlockSegmentId SegmentId { get; init; }
 
-    public ExerciseId? ExerciseId { get; init; }
+    private ExerciseId? exerciseId;
+    public ExerciseId? ExerciseId { get => exerciseId; init => exerciseId = value; }
 
-    public Exercise? Exercise { get; init; }
+    private Exercise? exercise;
+    public Exercise? Exercise { get => exercise; init => exercise = value; }
 
-    public WorkoutStepKind StepKind { get; init; }
+    private WorkoutStepKind stepKind;
+    public WorkoutStepKind StepKind { get => stepKind; init => stepKind = value; }
 
     public WorkoutStepPrescription? Prescription
     {
@@ -30,23 +33,57 @@ public sealed record WorkoutBlockSegmentStep
             var result = executionOverrides.Count == 0 ? prescription : prescription?.WithExecutionOverrides(executionOverrides);
             return assistanceOverrides.Count == 0 ? result : result?.WithAssistanceOverrides(assistanceOverrides);
         }
-        init
+        init => SetPrescription(value);
+    }
+
+    private int sequence;
+    public int Sequence { get => sequence; init => sequence = value; }
+
+    private RestTarget? rest;
+    public RestTarget? Rest { get => rest; init => rest = value; }
+
+    private string? notes;
+    public string? Notes { get => notes; init => notes = value; }
+
+    private void SetPrescription(WorkoutStepPrescription? value)
+    {
+        executionOverrides = value?.ExecutionOverrides.ToList() ?? [];
+        assistanceOverrides = value?.AssistanceOverrides.ToList() ?? [];
+        prescription = executionOverrides.Count == 0 ? value : value?.WithExecutionOverrides([]);
+        if (assistanceOverrides.Count > 0)
         {
-            executionOverrides = value?.ExecutionOverrides.ToList() ?? [];
-            assistanceOverrides = value?.AssistanceOverrides.ToList() ?? [];
-            prescription = executionOverrides.Count == 0 ? value : value?.WithExecutionOverrides([]);
-            if (assistanceOverrides.Count > 0)
-            {
-                prescription = prescription?.WithAssistanceOverrides([]);
-            }
+            prescription = prescription?.WithAssistanceOverrides([]);
         }
     }
 
-    public int Sequence { get; init; }
+    internal void ChangeSequence(int newSequence)
+    {
+        ValidateSequenceOrThrow(newSequence);
+        sequence = newSequence;
+    }
 
-    public RestTarget? Rest { get; init; } // if a rest step
+    internal void ApplyContent(WorkoutBlockSegmentStep replacement)
+    {
+        if (replacement.Id != Id || replacement.SegmentId != SegmentId)
+        {
+            throw new ArgumentException("Step replacement must retain its identity and parent.", nameof(replacement));
+        }
 
-    public string? Notes { get; init; }
+        exerciseId = replacement.ExerciseId;
+        exercise = replacement.Exercise;
+        stepKind = replacement.StepKind;
+        if (Prescription != replacement.Prescription)
+        {
+            SetPrescription(replacement.Prescription);
+        }
+        if (rest != replacement.Rest)
+        {
+            rest = replacement.Rest;
+        }
+        notes = replacement.Notes;
+        ChangeSequence(replacement.Sequence);
+        ValidateOrThrow();
+    }
 
     private WorkoutBlockSegmentStep()
     {
@@ -64,7 +101,7 @@ public sealed record WorkoutBlockSegmentStep
         RestTarget? rest,
         string? notes)
     {
-        if (StepKind == WorkoutStepKind.Rest && (Rest is null || Rest.IsEmpty()))
+        if (stepKind == WorkoutStepKind.Rest && (rest is null || rest.IsEmpty()))
         {
             throw new ArgumentException("Workout Rest block must have RestTarget");
         }
