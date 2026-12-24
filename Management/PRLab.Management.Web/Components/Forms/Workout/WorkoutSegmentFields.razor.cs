@@ -15,6 +15,20 @@ public partial class WorkoutSegmentFields
         Prescription = new WorkoutStepPrescriptionPutDTO()
     };
 
+    private string StepTitle(WorkoutBlockSegmentStepPutDTO step)
+    {
+        if (step.StepKind == WorkoutStepKind.Exercise && step.ExerciseId is { } id)
+        {
+            var name = Editor.Exercises.FirstOrDefault(exercise => exercise.Id == id)?.Name;
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                return name;
+            }
+        }
+
+        return step.StepKind.ToString();
+    }
+
     private void ChangeMode(WorkMode mode)
     {
         Segment.WorkMode = mode;

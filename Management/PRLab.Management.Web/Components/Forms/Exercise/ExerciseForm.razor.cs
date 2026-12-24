@@ -1,4 +1,7 @@
 using Fluxor;
+using Microsoft.Extensions.Options;
+using PRLab.Management.Web.Config;
+using PRLab.Management.Web.Models.Presentation;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using PRLab.Common.Formatting;
@@ -13,11 +16,13 @@ namespace PRLab.Management.Web.Components.Forms.Exercise;
 
 public partial class ExerciseForm
 {
+    private readonly SectionExpansionState sectionExpansion = new();
     private EditContext? previousContext;
     private ValidationMessageStore? referenceMessages;
     private string? aliasText;
     private string? aliasError;
 
+    [Inject] private IOptions<SectionExpansionOptions> ExpansionOptions { get; set; } = default!;
     [Inject] private IState<MovementState> MovementState { get; set; } = default!;
     [Inject] private IState<EquipmentState> EquipmentState { get; set; } = default!;
     [Inject] private IState<ExerciseState> ExerciseState { get; set; } = default!;
@@ -30,6 +35,12 @@ public partial class ExerciseForm
     [Parameter] public EventCallback<EditContext> OnSubmit { get; set; }
     [Parameter] public EventCallback OnCancel { get; set; }
     [Parameter] public EventCallback OnReset { get; set; }
+
+    private bool StepsExpandedByDefault => (Mode == EntityFormMode.Create
+        ? ExpansionOptions.Value.ExerciseCreate : ExpansionOptions.Value.ExerciseEdit).StepsExpandedByDefault;
+
+    private static string StepTitle(ExerciseStepFormModel step, int position) =>
+        step.Movement is { } movement ? $"Step {position + 1} · {movement.Name}" : $"Step {position + 1}";
 
     private IEnumerable<LoadingState> LookupStates =>
         [MovementState.Value.ListLoadingState, EquipmentState.Value.ListLoadingState, ExerciseState.Value.ListLoadingState];
@@ -45,6 +56,7 @@ public partial class ExerciseForm
         base.OnParametersSet();
         if (previousContext != EditContext)
         {
+            sectionExpansion.Reset();
             previousContext = EditContext;
             referenceMessages = new ValidationMessageStore(EditContext);
             aliasText = null;
@@ -67,6 +79,7 @@ public partial class ExerciseForm
         referenceMessages?.Clear();
         Notify(nameof(Model.Steps));
         EditContext.NotifyValidationStateChanged();
+        _ = InvokeAsync(StateHasChanged);
     }
 
     private async Task SubmitAsync(EditContext context)
@@ -97,7 +110,9 @@ public partial class ExerciseForm
 
     private void AddStep()
     {
-        Model.Steps.Add(new());
+        var step = new ExerciseStepFormModel();
+        Model.Steps.Add(step);
+        sectionExpansion.SetExpanded(step, true);
         NotifySteps();
     }
 

@@ -5,7 +5,7 @@
 <WorkoutEnum T="WorkMode" Label="Work mode" Value="Segment.WorkMode" ValueChanged="ChangeMode" />
 <WorkoutEnum T="WorkoutScoreType" Label="Score type" @bind-Value="Segment.ScoreType" />
 <MudExpansionPanels>
-    <MudExpansionPanel Text="Segment prescription">
+    <PRLabSectionPanel Text="Segment prescription" ExpandedByDefault="Editor.ExpansionDefaults.SegmentPrescriptionExpandedByDefault">
         <MudStack Spacing="2">
             <WorkoutIntentFields Intent="Segment.Intent" />
             <WorkoutTimeConstraintFields @bind-Value="Segment.TimeConstraint" />
@@ -19,8 +19,8 @@
             <WorkoutRestEditor Label="Default rest after step" @bind-Value="Segment.RestAfterStep" />
             <WorkoutRestEditor Label="Rest after segment" @bind-Value="Segment.RestAfterSegment" />
         </MudStack>
-    </MudExpansionPanel>
+    </PRLabSectionPanel>
 </MudExpansionPanels>
-<WorkoutCollection T="WorkoutBlockSegmentStepPutDTO" Label="Step" Items="Steps" Create="NewStep" Context="step">
+<WorkoutCollection T="WorkoutBlockSegmentStepPutDTO" Label="Step" Items="Steps" Create="NewStep" PanelTitle="StepTitle" ExpandedByDefault="Editor.ExpansionDefaults.StepsExpandedByDefault" Context="step">
     <WorkoutStepFields Step="step" SegmentRest="Segment.RestAfterStep" />
 </WorkoutCollection>

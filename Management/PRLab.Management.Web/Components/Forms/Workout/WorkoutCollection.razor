@@ -7,7 +7,7 @@
         @foreach (var (item, index) in Items.Select((item, index) => (item, index)))
         {
             <MudExpansionPanel Text="@title(item)" KeepContentAlive="true" @key="item"
-                               Expanded="@expansion.IsExpanded(item)" ExpandedChanged="@(value => expansion.SetExpanded(item, value))">
+                               Expanded="@expansion.IsExpanded(item, ExpandedByDefault)" ExpandedChanged="@(value => expansion.SetExpanded(item, value))">
                 @RenderItem(item, index, false)
             </MudExpansionPanel>
         }

@@ -15,7 +15,10 @@
             <PRLabDetailValue Label="@ManagementLabels.Columns.Description" Value="@exercise.Description?.Content" />
             <PRLabDetailValue Label="@ManagementLabels.Columns.Aliases" Value="@string.Join(", ", exercise.Aliases ?? [])" />
             <PRLabDetailValue Label="@ManagementLabels.Columns.Id" Value="@exercise.Id.ToString()" />
-            <MudText Typo="Typo.h6">@ManagementLabels.Columns.ExerciseSteps</MudText>
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap">
+                <MudText Typo="Typo.h6">@ManagementLabels.Columns.ExerciseSteps</MudText>
+                <PRLabExpansionControls ExpandedChanged="sectionExpansion.SetAll" Disabled="@(exercise.Blocks is not { Count: > 0 })" />
+            </MudStack>
             @if (exercise.Blocks is not { Count: > 0 })
             {
                 <MudText>@ManagementLabels.Columns.None</MudText>
@@ -32,11 +35,17 @@
             {
                 <MudButton OnClick="LoadLookups">@ManagementLabels.Actions.Refresh</MudButton>
             }
-            @foreach (var step in (exercise.Blocks ?? []).OrderBy(step => step.Sequence))
-            {
-                <ExerciseStepDetails Step="step" ExerciseId="exercise.Id" Movements="MovementState.Value.Items"
-                                     Equipments="EquipmentState.Value.Items" Exercises="ExerciseState.Value.Items" @key="step.Id" />
-            }
+            <MudExpansionPanels MultiExpansion="true">
+                @foreach (var step in (exercise.Blocks ?? []).OrderBy(step => step.Sequence))
+                {
+                    <MudExpansionPanel Text="@step.Movement.Name" KeepContentAlive="true" @key="step.Id"
+                                       Expanded="@sectionExpansion.IsExpanded(step, ExpansionOptions.Value.ExerciseDetails.StepsExpandedByDefault)"
+                                       ExpandedChanged="@(expanded => sectionExpansion.SetExpanded(step, expanded))">
+                        <ExerciseStepDetails Step="step" ExerciseId="exercise.Id" Movements="MovementState.Value.Items"
+                                             Equipments="EquipmentState.Value.Items" Exercises="ExerciseState.Value.Items" />
+                    </MudExpansionPanel>
+                }
+            </MudExpansionPanels>
             <PRLabDetailActions BackHref="@BackHref"
                                  OnEdit="@(() => EditEntity(exercise.Id))"
                                  IsBusy="@IsDeletionBusy(exercise.Id)"

@@ -34,27 +34,33 @@
     </MudStack>
     <ValidationMessage For="@(() => Model.Aliases)" />
 
-    <MudText Typo="Typo.h6">@ManagementLabels.Columns.ExerciseSteps</MudText>
-    @for (var index = 0; index < Model.Steps.Count; index++)
-    {
-        var step = Model.Steps[index];
-        var position = index;
-        <MudPaper Outlined="true" Class="pa-4" @key="step.Key">
-            <MudStack Spacing="3">
-                <MudStack Row="true" AlignItems="AlignItems.Center">
-                    <MudText Typo="Typo.h6" Class="flex-grow-1">Step @(position + 1)</MudText>
-                    <MudTooltip Text="Move up"><MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" aria-label="Move step up"
-                        Disabled="@(LoadingState.IsLoading || position == 0)" OnClick="@(() => MoveStep(position, -1))" /></MudTooltip>
-                    <MudTooltip Text="Move down"><MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" aria-label="Move step down"
-                        Disabled="@(LoadingState.IsLoading || position == Model.Steps.Count - 1)" OnClick="@(() => MoveStep(position, 1))" /></MudTooltip>
-                    <MudTooltip Text="Remove step"><MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" aria-label="Remove step"
-                        Disabled="@(LoadingState.IsLoading || Model.Steps.Count == 1)" OnClick="@(() => RemoveStep(step))" /></MudTooltip>
+    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap">
+        <MudText Typo="Typo.h6">@ManagementLabels.Columns.ExerciseSteps</MudText>
+        <PRLabExpansionControls ExpandedChanged="sectionExpansion.SetAll" Disabled="@(Model.Steps.Count == 0)" />
+    </MudStack>
+    <MudExpansionPanels MultiExpansion="true">
+        @for (var index = 0; index < Model.Steps.Count; index++)
+        {
+            var step = Model.Steps[index];
+            var position = index;
+            <MudExpansionPanel Text="@StepTitle(step, position)" KeepContentAlive="true" @key="step.Key"
+                               Expanded="@sectionExpansion.IsExpanded(step, StepsExpandedByDefault)"
+                               ExpandedChanged="@(expanded => sectionExpansion.SetExpanded(step, expanded))">
+                <MudStack Spacing="3">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexEnd">
+                        <MudTooltip Text="Move up"><MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" aria-label="Move step up"
+                            Disabled="@(LoadingState.IsLoading || position == 0)" OnClick="@(() => MoveStep(position, -1))" /></MudTooltip>
+                        <MudTooltip Text="Move down"><MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" aria-label="Move step down"
+                            Disabled="@(LoadingState.IsLoading || position == Model.Steps.Count - 1)" OnClick="@(() => MoveStep(position, 1))" /></MudTooltip>
+                        <MudTooltip Text="Remove step"><MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" aria-label="Remove step"
+                            Disabled="@(LoadingState.IsLoading || Model.Steps.Count == 1)" OnClick="@(() => RemoveStep(step))" /></MudTooltip>
+                    </MudStack>
+                    <ExerciseStepFields Model="step" Movements="MovementState.Value.Items" Equipments="EquipmentState.Value.Items"
+                                        Exercises="ExerciseState.Value.Items" Disabled="LoadingState.IsLoading" OnChanged="NotifySteps" />
                 </MudStack>
-                <ExerciseStepFields Model="step" Movements="MovementState.Value.Items" Equipments="EquipmentState.Value.Items"
-                                    Exercises="ExerciseState.Value.Items" Disabled="LoadingState.IsLoading" OnChanged="NotifySteps" />
-            </MudStack>
-        </MudPaper>
-    }
+            </MudExpansionPanel>
+        }
+    </MudExpansionPanels>
     <MudButton ButtonType="ButtonType.Button" OnClick="AddStep" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined"
                StartIcon="@Icons.Material.Filled.Add">Add exercise step</MudButton>
     <ValidationMessage For="@(() => Model.Steps)" />

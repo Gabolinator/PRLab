@@ -13,10 +13,7 @@
     <MudAlert Severity="Severity.Warning">Some prescription references could not be loaded.</MudAlert>
     <MudButton OnClick="LoadLookups">@ManagementLabels.Actions.Refresh</MudButton>
 }
-<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap">
-    <MudText Typo="Typo.h6">Blocks</MudText>
-    <PRLabExpansionControls ExpandedChanged="sectionExpansion.SetAll" Disabled="@(Workout.Blocks.Count == 0)" />
-</MudStack>
+<MudText Typo="Typo.h6">Blocks</MudText>
 @if (Workout.Blocks.Count == 0)
 {
     <MudText>@ManagementLabels.Columns.None</MudText>
@@ -26,7 +23,7 @@
     {
         var block = assignment.Block;
         <MudExpansionPanel Text="@block.Name" KeepContentAlive="true" @key="assignment.Id"
-                           Expanded="@sectionExpansion.IsExpanded(assignment)"
+                           Expanded="@sectionExpansion.IsExpanded(assignment, ExpansionDefaults.BlocksExpandedByDefault)"
                            ExpandedChanged="@(expanded => sectionExpansion.SetExpanded(assignment, expanded))">
             <MudStack Spacing="2">
                 <PRLabDetailValue Label="Block type" Value="@block.BlockType.ToString()" />
@@ -47,7 +44,7 @@
                     @foreach (var segment in block.Segments.OrderBy(item => item.Sequence))
                     {
                         <MudExpansionPanel Text="@segment.Name" KeepContentAlive="true" @key="segment.Id"
-                                               Expanded="@sectionExpansion.IsExpanded(segment)"
+                                               Expanded="@sectionExpansion.IsExpanded(segment, ExpansionDefaults.SegmentsExpandedByDefault)"
                                                ExpandedChanged="@(expanded => sectionExpansion.SetExpanded(segment, expanded))">
                             <MudStack Spacing="2">
                                 <PRLabDetailValue Label="Work mode" Value="@segment.WorkMode.ToString()" />
@@ -62,27 +59,30 @@
                                 {
                                     <PRLabDetailValue Label="Steps" />
                                 }
-                                @foreach (var step in segment.Steps.OrderBy(item => item.Sequence))
-                                {
-                                    <MudPaper Class="pa-3" Outlined="true" @key="step.Id">
-                                        <MudText Typo="Typo.subtitle2">Step @step.Sequence · @step.StepKind</MudText>
-                                        @if (step.Exercise is { } exercise)
-                                        {
-                                            <MudLink Href="@ManagementRoutes.Workout.WithOrigin(ManagementRoutes.Exercise.GetDetails(exercise.Id), Workout.Id)">@exercise.Name</MudLink>
-                                            <WorkoutInheritedPrescription Exercise="exercise" Movements="MovementState.Value.Items" Equipment="EquipmentState.Value.Items" Exercises="@(new[] { exercise })" />
-                                        }
-                                        @if (step.StepKind == WorkoutStepKind.Rest)
-                                        {
-                                            <PRLabDetailValue Label="Rest target" Value="@WorkoutPrescriptionText.Rest(step.Rest)" />
-                                        }
-                                        <PRLabDetailValue Label="Notes" Value="@step.Notes" />
-                                        @if (step.Prescription is { } prescription)
-                                        {
-                                            <WorkoutPrescriptionOverrides Prescription="prescription" Exercise="step.Exercise" WorkoutId="Workout.Id" SegmentRest="segment.RestAfterStep"
-                                                                          Movements="MovementState.Value.Items" Equipment="EquipmentState.Value.Items" />
-                                        }
-                                    </MudPaper>
-                                }
+                                <MudExpansionPanels MultiExpansion="true">
+                                    @foreach (var step in segment.Steps.OrderBy(item => item.Sequence))
+                                    {
+                                        <MudExpansionPanel Text="@(string.IsNullOrWhiteSpace(step.Exercise?.Name) ? step.StepKind.ToString() : step.Exercise.Name)"
+                                                           KeepContentAlive="true" @key="step.Id" Expanded="@sectionExpansion.IsExpanded(step, ExpansionDefaults.StepsExpandedByDefault)"
+                                                           ExpandedChanged="@(expanded => sectionExpansion.SetExpanded(step, expanded))">
+                                            @if (step.Exercise is { } exercise)
+                                            {
+                                                <MudLink Href="@ManagementRoutes.Workout.WithOrigin(ManagementRoutes.Exercise.GetDetails(exercise.Id), Workout.Id)">@exercise.Name</MudLink>
+                                                <WorkoutInheritedPrescription ExpandedByDefault="ExpansionDefaults.InheritedExercisePrescriptionExpandedByDefault" Exercise="exercise" Movements="MovementState.Value.Items" Equipment="EquipmentState.Value.Items" Exercises="@(new[] { exercise })" />
+                                            }
+                                            @if (step.StepKind == WorkoutStepKind.Rest)
+                                            {
+                                                <PRLabDetailValue Label="Rest target" Value="@WorkoutPrescriptionText.Rest(step.Rest)" />
+                                            }
+                                            <PRLabDetailValue Label="Notes" Value="@step.Notes" />
+                                            @if (step.Prescription is { } prescription)
+                                            {
+                                                <WorkoutPrescriptionOverrides Prescription="prescription" Exercise="step.Exercise" WorkoutId="Workout.Id" SegmentRest="segment.RestAfterStep"
+                                                                              Movements="MovementState.Value.Items" Equipment="EquipmentState.Value.Items" />
+                                            }
+                                        </MudExpansionPanel>
+                                    }
+                                </MudExpansionPanels>
                             </MudStack>
                         </MudExpansionPanel>
                     }

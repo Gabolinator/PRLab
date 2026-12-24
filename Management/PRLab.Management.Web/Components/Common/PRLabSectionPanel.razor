@@ -1,0 +1,5 @@
+<MudExpansionPanel Text="@Text" KeepContentAlive="true"
+                   Expanded="@Expansion.IsExpanded(sectionKey, ExpandedByDefault)"
+                   ExpandedChanged="@(expanded => Expansion.SetExpanded(sectionKey, expanded))">
+    @ChildContent
+</MudExpansionPanel>

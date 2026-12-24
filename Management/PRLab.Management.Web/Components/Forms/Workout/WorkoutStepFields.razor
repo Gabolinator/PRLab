@@ -5,14 +5,14 @@
 @if (Step.StepKind == WorkoutStepKind.Exercise)
 {
     <WorkoutReferenceSelect Label="Exercise" Value="Step.ExerciseId" ValueChanged="ChangeExercise" Options="ExerciseOptions" />
-    <WorkoutInheritedPrescription Exercise="SelectedExercise" Movements="Editor.Movements" Equipment="Editor.Equipment" Exercises="Editor.Exercises" />
+    <WorkoutInheritedPrescription ExpandedByDefault="Editor.ExpansionDefaults.InheritedExercisePrescriptionExpandedByDefault" Exercise="SelectedExercise" Movements="Editor.Movements" Equipment="Editor.Equipment" Exercises="Editor.Exercises" />
     <MudExpansionPanels>
-        <MudExpansionPanel Text="Workout prescription overrides">
+        <PRLabSectionPanel Text="Workout prescription overrides" ExpandedByDefault="Editor.ExpansionDefaults.StepPrescriptionOverridesExpandedByDefault">
             @if (Step.Prescription is { } prescription)
             {
                 <WorkoutStepPrescriptionFields Prescription="prescription" Exercise="SelectedExercise" SegmentRest="SegmentRest" />
             }
-        </MudExpansionPanel>
+        </PRLabSectionPanel>
     </MudExpansionPanels>
 }
 else if (Step.StepKind == WorkoutStepKind.Rest)

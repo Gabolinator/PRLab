@@ -1,5 +1,8 @@
 using Fluxor;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Options;
+using PRLab.Management.Web.Config;
+using PRLab.Management.Web.Models.Presentation;
 using PRLab.ApiClient.Management;
 using PRLab.Management.Web.Common.Navigation;
 using PRLab.Management.Web.Store.Common;
@@ -13,10 +16,12 @@ public partial class ExerciseDetails
 {
     private Guid? requestedId;
     private Guid requestId;
+    private readonly SectionExpansionState sectionExpansion = new();
 
     [Parameter]
     public Guid Id { get; set; }
 
+    [Inject] private IOptions<SectionExpansionOptions> ExpansionOptions { get; set; } = default!;
     [Inject] private IState<MovementState> MovementState { get; set; } = default!;
     [Inject] private IState<EquipmentState> EquipmentState { get; set; } = default!;
 
@@ -59,6 +64,7 @@ public partial class ExerciseDetails
         base.OnParametersSet();
         if (requestedId != Id)
         {
+            sectionExpansion.Reset();
             LoadDetails();
         }
     }

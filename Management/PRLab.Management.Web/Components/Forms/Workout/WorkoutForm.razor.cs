@@ -1,10 +1,12 @@
 using Fluxor;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.Extensions.Options;
+using PRLab.Management.Web.Config;
 using PRLab.ApiClient.Management;
 using PRLab.Management.Web.Models.Forms;
 using PRLab.Management.Web.Models.Forms.Workout;
-using PRLab.Management.Web.Models.Presentation.Workout;
+using PRLab.Management.Web.Models.Presentation;
 using PRLab.Management.Web.Store.Common;
 using PRLab.Management.Web.Store.Equipment;
 using PRLab.Management.Web.Store.Exercise;
@@ -15,6 +17,7 @@ namespace PRLab.Management.Web.Components.Forms.Workout;
 
 public partial class WorkoutForm
 {
+    [Inject] private IOptions<SectionExpansionOptions> ExpansionOptions { get; set; } = default!;
     [Inject] private IState<ExerciseState> ExerciseState { get; set; } = default!;
     [Inject] private IState<MovementState> MovementState { get; set; } = default!;
     [Inject] private IState<EquipmentState> EquipmentState { get; set; } = default!;
@@ -29,10 +32,16 @@ public partial class WorkoutForm
     [Parameter] public EventCallback OnCancel { get; set; }
     [Parameter] public EventCallback OnReset { get; set; }
 
-    private readonly WorkoutSectionExpansion sectionExpansion = new();
+    private readonly SectionExpansionState sectionExpansion = new();
+
+    private WorkoutFormExpansionOptions ExpansionDefaults => Mode == EntityFormMode.Create
+        ? ExpansionOptions.Value.WorkoutCreate : ExpansionOptions.Value.WorkoutEdit;
 
     private WorkoutEditorContext EditorContext => new(LoadingState.IsLoading, NotifyChanged,
-        ExerciseState.Value.Items, MovementState.Value.Items, EquipmentState.Value.Items, WorkoutState.Value.Items);
+        ExerciseState.Value.Items, MovementState.Value.Items, EquipmentState.Value.Items, WorkoutState.Value.Items)
+    {
+        ExpansionDefaults = ExpansionDefaults
+    };
 
     private IEnumerable<(Guid Id, string Name)> ExistingBlocks =>
         WorkoutState.Value.Items.SelectMany(workout => workout.Blocks.Select(assignment => assignment.Block))
@@ -45,7 +54,6 @@ public partial class WorkoutForm
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        sectionExpansion.SetAll(Mode == EntityFormMode.Create);
         LoadLookups();
     }
 
@@ -72,6 +80,7 @@ public partial class WorkoutForm
     {
         EditContext.NotifyFieldChanged(new FieldIdentifier(Model, nameof(Model.Blocks)));
         EditContext.NotifyFieldChanged(new FieldIdentifier(Model, nameof(Model.EstimatedDuration)));
+        _ = InvokeAsync(StateHasChanged);
     }
 
     private string BlockTitle(WorkoutBlockAssignmentPutDTO assignment)

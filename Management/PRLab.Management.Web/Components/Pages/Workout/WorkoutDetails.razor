@@ -9,32 +9,35 @@
 @if (Workout is { } workout)
 {
     <MudPaper Outlined="true" Class="pa-4">
-        <MudStack Spacing="3">
-            <MudText Typo="Typo.h5">@workout.Name</MudText>
-            <PRLabDetailValue Label="@ManagementLabels.Columns.Description" Value="@workout.Description?.Content" />
-            <PRLabDetailValue Label="@ManagementLabels.Columns.Id" Value="@workout.Id.ToString()" />
-            <PRLabDetailValue Label="@ManagementLabels.Columns.Visibility" Value="@workout.Visibility.ToString()" />
-            <PRLabDetailValue Label="Estimated duration" Value="@WorkoutPrescriptionText.Duration(workout.EstimatedDuration)" />
-            @if (workout.Provenance is { } provenance)
-            {
-                <MudExpansionPanels>
-                    <MudExpansionPanel Text="Import provenance">
-                        <PRLabDetailValue Label="Source type" Value="@provenance.SourceType.ToString()" />
-                        <PRLabDetailValue Label="Source name" Value="@provenance.SourceName" />
-                        <PRLabDetailValue Label="Source identifier" Value="@provenance.SourceIdentifier" />
-                        <PRLabDetailValue Label="Source item identifier" Value="@provenance.SourceItemIdentifier" />
-                        <PRLabDetailValue Label="Source date" Value="@provenance.SourceItemDate?.ToString()" />
-                        <PRLabDetailValue Label="Import profile" Value="@provenance.ImportProfile" />
-                        <PRLabDetailValue Label="Content fingerprint" Value="@provenance.ContentFingerprint" />
-                        <PRLabDetailValue Label="Imported at" Value="@provenance.ImportedAt.ToString("g")" />
-                    </MudExpansionPanel>
-                </MudExpansionPanels>
-            }
-            <WorkoutStructureDetails Workout="workout" />
-            <PRLabDetailActions BackHref="@ManagementRoutes.Workout.List" OnEdit="@(() => EditEntity(workout.Id))"
-                                 IsBusy="@IsDeletionBusy(workout.Id)" DeleteDisabled="@(!CanDelete(workout.Id))"
-                                 OnDelete="@(() => DeleteCurrentAsync(workout))" />
-        </MudStack>
+        <CascadingValue Value="sectionExpansion">
+            <MudStack Spacing="3">
+                <MudText Typo="Typo.h5">@workout.Name</MudText>
+                <PRLabDetailValue Label="@ManagementLabels.Columns.Description" Value="@workout.Description?.Content" />
+                <PRLabDetailValue Label="@ManagementLabels.Columns.Id" Value="@workout.Id.ToString()" />
+                <PRLabDetailValue Label="@ManagementLabels.Columns.Visibility" Value="@workout.Visibility.ToString()" />
+                <PRLabDetailValue Label="Estimated duration" Value="@WorkoutPrescriptionText.Duration(workout.EstimatedDuration)" />
+                <PRLabExpansionControls ExpandedChanged="sectionExpansion.SetAll" Disabled="@(workout.Blocks.Count == 0 && workout.Provenance is null)" />
+                @if (workout.Provenance is { } provenance)
+                {
+                    <MudExpansionPanels>
+                        <PRLabSectionPanel Text="Import provenance" ExpandedByDefault="ExpansionDefaults.ImportProvenanceExpandedByDefault">
+                            <PRLabDetailValue Label="Source type" Value="@provenance.SourceType.ToString()" />
+                            <PRLabDetailValue Label="Source name" Value="@provenance.SourceName" />
+                            <PRLabDetailValue Label="Source identifier" Value="@provenance.SourceIdentifier" />
+                            <PRLabDetailValue Label="Source item identifier" Value="@provenance.SourceItemIdentifier" />
+                            <PRLabDetailValue Label="Source date" Value="@provenance.SourceItemDate?.ToString()" />
+                            <PRLabDetailValue Label="Import profile" Value="@provenance.ImportProfile" />
+                            <PRLabDetailValue Label="Content fingerprint" Value="@provenance.ContentFingerprint" />
+                            <PRLabDetailValue Label="Imported at" Value="@provenance.ImportedAt.ToString("g")" />
+                        </PRLabSectionPanel>
+                    </MudExpansionPanels>
+                }
+                <WorkoutStructureDetails Workout="workout" />
+                <PRLabDetailActions BackHref="@ManagementRoutes.Workout.List" OnEdit="@(() => EditEntity(workout.Id))"
+                                     IsBusy="@IsDeletionBusy(workout.Id)" DeleteDisabled="@(!CanDelete(workout.Id))"
+                                     OnDelete="@(() => DeleteCurrentAsync(workout))" />
+            </MudStack>
+        </CascadingValue>
     </MudPaper>
 }
 else if (DetailsError is { } error)

@@ -16,6 +16,7 @@ public static class BuilderExtensions
         services.AddRazorComponents()
             .AddInteractiveServerComponents();
         services.AddMudServices();
+        services.Configure<SectionExpansionOptions>(configuration.GetSection("SectionExpansion"));
         services.AddManagementStore();
         services.AddManagementApi(configuration);
     }
