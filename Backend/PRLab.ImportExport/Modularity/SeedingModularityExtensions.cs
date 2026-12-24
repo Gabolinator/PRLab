@@ -1,3 +1,4 @@
+using PRLab.ImportExport.Import;
 using PRLab.ImportExport.FromJson;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -141,6 +142,9 @@ public static class SeedingModularityExtensions
 
         return services;
     }
+
+    public static IServiceCollection AddEquipmentInteractiveImport(this IServiceCollection services) =>
+        services.AddScoped<EquipmentInteractiveImport>();
 
     public static IServiceCollection AddSelectedSeedExports(this IServiceCollection services) =>
         services

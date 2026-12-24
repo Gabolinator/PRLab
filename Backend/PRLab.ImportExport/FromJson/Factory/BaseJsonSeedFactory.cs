@@ -52,6 +52,16 @@ public abstract class BaseJsonSeedFactory<TEntity, TJsonDto>(
         return JsonSerializer.Deserialize<IReadOnlyList<TJsonDto>>(stream, JsonOptions) ?? [];
     }
 
+    public static JsonDocument ParseSeedDocument(string json) =>
+        JsonDocument.Parse(json, new JsonDocumentOptions
+        {
+            AllowTrailingCommas = JsonOptions.AllowTrailingCommas,
+            CommentHandling = JsonOptions.ReadCommentHandling
+        });
+
+    public static TJsonDto? DeserializeItem(JsonElement element) =>
+        element.Deserialize<TJsonDto>(JsonOptions);
+
     public IReadOnlyList<SeedItem<TEntity>> CreateSeedItems(SeedExecutionOptions options)
     {
         return LoadSeedDtos()
