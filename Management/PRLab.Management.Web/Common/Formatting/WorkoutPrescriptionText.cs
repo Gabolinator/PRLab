@@ -26,7 +26,7 @@ internal static class WorkoutPrescriptionText
     public static string? Intent(WorkIntentPrescription? value) => value is null ? null :
         Join(value.WorkIntent.ToString(), Intensity(value.TargetIntensity));
 
-    public static IEnumerable<(string Label, string? Value)> Prescription(WorkoutStepPrescription value, ExerciseGetDTO? exercise)
+    public static IEnumerable<(string Label, string? Value)> Prescription(WorkoutStepPrescription value)
     {
         yield return ("Work target", Work(value.WorkTarget));
         yield return ("Load target", Load(value.LoadTarget));
@@ -44,33 +44,6 @@ internal static class WorkoutPrescriptionText
             foreach (var repeat in (partition.RepeatDetails ?? []).OrderBy(repeat => repeat.Sequence))
                 yield return ($"Repeat {repeat.Sequence}", Join(Work(repeat.WorkTarget), Load(repeat.LoadTarget),
                     Intensity(repeat.TargetIntensity), Rest(repeat.RestAfterRepeat), repeat.Notes));
-        }
-
-        foreach (var item in value.EquipmentConfigurationOverrides ?? [])
-        {
-            var configuration = item.Configuration;
-            var measurement = configuration.Measurement;
-            yield return ($"Equipment override · {ExerciseStep(exercise, item.ExerciseStepId)}",
-                Join(configuration.EquipmentId.ToString(), configuration.Quantity is { } quantity ? $"Quantity {quantity}" : null,
-                    configuration.Usage?.ToString(), measurement is null ? null : $"{measurement.Type} {measurement.Value} {measurement.Unit}"));
-        }
-
-        foreach (var item in value.ExecutionOverrides ?? [])
-        {
-            var details = item.ExecutionDetails;
-            yield return ($"Execution override · {ExerciseStep(exercise, item.ExerciseStepId)}",
-                Join(details.Intent, Phase("Eccentric", details.Eccentric), Phase("Concentric", details.Concentric)));
-            foreach (var position in details.PositionExecutions ?? [])
-                yield return ("Position instruction", Join(position.PositionId.ToString(), position.Intent.ToString(),
-                    position.DurationSeconds is { } duration ? $"{duration} s" : null));
-        }
-
-        foreach (var item in value.AssistanceOverrides ?? [])
-        {
-            var configurations = (item.Configurations ?? []).Select(configuration => Join(
-                configuration.Mechanism.ToString(), configuration.Effect.ToString(), configuration.EquipmentId?.ToString(), configuration.Instructions));
-            yield return ($"Assistance override · {ExerciseStep(exercise, item.ExerciseStepId)}",
-                item.Configurations is { Count: > 0 } ? string.Join(" | ", configurations) : "No assistance");
         }
     }
 
@@ -90,10 +63,10 @@ internal static class WorkoutPrescriptionText
             value.Range is { } range ? $"{range.MinValue}–{range.MaxValue}" : null,
             value.PaceTarget is { } pace ? $"{Seconds(pace.Duration)} {pace.Unit}" : null);
 
-    private static string? Phase(string phase, RepPhaseExecutionDetails? value) => value is null ? null :
-        Join(phase, value.Intent?.ToString(), value.DurationSeconds is { } duration ? $"{duration} s" : null);
+    public static string? Phase(RepPhaseExecutionDetails? value) => value is null ? null :
+        Join(value.Intent?.ToString(), value.DurationSeconds is { } duration ? $"{duration} s" : null);
 
-    private static string ExerciseStep(ExerciseGetDTO? exercise, Guid? id)
+    public static string ExerciseStep(ExerciseGetDTO? exercise, Guid? id)
     {
         if (id is null) return "Whole exercise";
         var step = exercise?.Blocks?.FirstOrDefault(step => step.Id == id);

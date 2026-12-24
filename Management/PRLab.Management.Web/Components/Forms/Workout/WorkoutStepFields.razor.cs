@@ -6,6 +6,7 @@ namespace PRLab.Management.Web.Components.Forms.Workout;
 public partial class WorkoutStepFields
 {
     [Parameter, EditorRequired] public WorkoutBlockSegmentStepPutDTO Step { get; set; } = default!;
+    [Parameter] public RestTarget? SegmentRest { get; set; }
 
     private static readonly WorkoutStepKind[] SupportedKinds =
         [WorkoutStepKind.Exercise, WorkoutStepKind.Rest, WorkoutStepKind.Instruction];

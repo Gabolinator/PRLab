@@ -7,10 +7,17 @@ namespace PRLab.Management.Web.Components.Forms.Workout;
 
 public partial class WorkoutLoadEditor
 {
+    [Parameter] public string Label { get; set; } = "Load target";
+    [Parameter] public LoadTargetGetDTO? Inherited { get; set; }
+    [Parameter] public ICollection<LoadTargetType>? AllowedTypes { get; set; }
     [Parameter] public LoadTarget? Value { get; set; }
     [Parameter] public EventCallback<LoadTarget?> ValueChanged { get; set; }
 
     private static readonly LoadTargetType[] AllTypes = Enum.GetValues<LoadTargetType>();
+    private IReadOnlyCollection<LoadTargetType> Types =>
+        (AllowedTypes is { Count: > 0 } allowed ? allowed : AllTypes)
+            .Append(LoadTargetType.None).Append(Value?.Type ?? LoadTargetType.None).Distinct().ToArray();
+
     private ExerciseLoadFormModel model = new();
     private LoadTarget? source;
 
@@ -24,6 +31,29 @@ public partial class WorkoutLoadEditor
             ReferenceRepMax = Value?.ReferenceRepMax, ReferenceKind = Value?.LoadReference?.Kind,
             ReferenceId = Value?.LoadReference?.ExerciseId ?? Value?.LoadReference?.MovementId,
             ReferenceName = Value?.LoadReference?.Name
+        };
+    }
+
+    private LoadTarget NewLoad()
+    {
+        if (Inherited is not { } inherited || !Types.Contains(inherited.Type))
+        {
+            return new LoadTarget { Type = Types.Contains(LoadTargetType.BodyWeight) ? LoadTargetType.BodyWeight : LoadTargetType.None };
+        }
+
+        return new LoadTarget
+        {
+            Type = inherited.Type,
+            Value = inherited.Value,
+            Unit = inherited.Unit,
+            ReferenceRepMax = inherited.ReferenceRepMax,
+            LoadReference = inherited.LoadReference is { } reference ? new LoadReference
+            {
+                Kind = reference.Kind,
+                ExerciseId = reference.ExerciseId,
+                MovementId = reference.MovementId,
+                Name = reference.Name
+            } : null
         };
     }
 

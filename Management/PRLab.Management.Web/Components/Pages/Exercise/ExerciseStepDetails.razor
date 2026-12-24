@@ -6,13 +6,20 @@
 <MudPaper Outlined="true" Class="pa-4">
     <MudStack Spacing="2">
         <MudText Typo="Typo.h6">Step @Step.Sequence</MudText>
-        <MudText><strong>@ManagementLabels.Columns.Movement</strong> <MudLink Href="@MovementHref(Step.Movement.Id)">@Step.Movement.Name</MudLink></MudText>
+        @if (LinkReferences)
+        {
+            <MudText><strong>@ManagementLabels.Columns.Movement</strong> <MudLink Href="@MovementHref(Step.Movement.Id)">@Step.Movement.Name</MudLink></MudText>
+        }
+        else
+        {
+            <PRLabDetailValue Label="@ManagementLabels.Columns.Movement" Value="@Step.Movement.Name" />
+        }
         <PRLabDetailValue Label="@ManagementLabels.Columns.WorkTarget" Value="@($"{Step.Target.Value} {Step.Target.TargetType}")" />
         <PRLabDetailValue Label="@ManagementLabels.Columns.WorkTargetScope" Value="@Step.Target.Scope.ToString()" />
         <PRLabDetailValue Label="@ManagementLabels.Columns.LoadTarget" Value="@LoadText(Step.LoadTarget)" />
         @if (Step.LoadTarget?.LoadReference is { } reference)
         {
-            @if (reference.Kind == LoadReferenceKind.Movement && reference.MovementId is { } movementId)
+            @if (LinkReferences && reference.Kind == LoadReferenceKind.Movement && reference.MovementId is { } movementId)
             {
                 <MudText><strong>@ManagementLabels.Columns.LoadReference</strong> <MudLink Href="@MovementHref(movementId)">@MovementName(movementId)</MudLink></MudText>
             }

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using PRLab.ApiClient.Management;
 using PRLab.Management.Web.Common.Navigation;
+using PRLab.Management.Web.Common.Formatting;
 
 namespace PRLab.Management.Web.Components.Pages.Exercise;
 
@@ -8,15 +9,15 @@ public partial class ExerciseStepDetails
 {
     [Parameter, EditorRequired] public ExerciseStepGetDTO Step { get; set; } = default!;
     [Parameter] public Guid ExerciseId { get; set; }
+    [Parameter] public bool LinkReferences { get; set; } = true;
     [Parameter] public IReadOnlyCollection<MovementGetDTO> Movements { get; set; } = [];
     [Parameter] public IReadOnlyCollection<EquipmentGetDTO> Equipments { get; set; } = [];
     [Parameter] public IReadOnlyCollection<ExerciseGetDTO> Exercises { get; set; } = [];
 
     private string MovementHref(Guid id) => ManagementRoutes.Exercise.WithOrigin(ManagementRoutes.Movement.GetDetails(id), ExerciseId);
     private string MovementName(Guid id) => Movements.FirstOrDefault(item => item.Id == id)?.Name ?? id.ToString();
-    private string EquipmentName(Guid id) => Equipments.FirstOrDefault(item => item.Id == id)?.Name ?? id.ToString();
-    private string PositionName(Guid id) => Movements.FirstOrDefault(item => item.Id == Step.Movement.Id)?
-        .ExecutionPositions?.FirstOrDefault(position => position.Id == id)?.Name ?? id.ToString();
+    private string EquipmentName(Guid id) => PrescriptionLookup.EquipmentName(Equipments, id);
+    private string PositionName(Guid id) => PrescriptionLookup.PositionName(Movements, Step.Movement.Id, id);
 
     private string ReferenceText(LoadReferenceDTO reference) => reference.Kind switch
     {

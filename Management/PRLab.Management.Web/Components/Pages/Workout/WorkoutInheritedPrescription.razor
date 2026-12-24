@@ -1,0 +1,19 @@
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Components.Pages.Exercise
+
+@if (Exercise is { } exercise)
+{
+    <MudExpansionPanels>
+        <MudExpansionPanel Text="Inherited Exercise prescription">
+            @if (exercise.Blocks is not { Count: > 0 })
+            {
+                <MudText>@ManagementLabels.Columns.None</MudText>
+            }
+            @foreach (var step in (exercise.Blocks ?? []).OrderBy(step => step.Sequence))
+            {
+                <ExerciseStepDetails Step="step" LinkReferences="false" Movements="Movements"
+                                     Equipments="Equipment" Exercises="Exercises" @key="step.Id" />
+            }
+        </MudExpansionPanel>
+    </MudExpansionPanels>
+}

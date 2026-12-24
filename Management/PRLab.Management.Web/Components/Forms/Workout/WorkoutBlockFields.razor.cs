@@ -14,6 +14,9 @@ public partial class WorkoutBlockFields
         .Select(assignment => assignment.Block).FirstOrDefault(block => block.Id == Assignment.WorkoutBlockId)?.Name
         ?? Assignment.WorkoutBlockId?.ToString();
 
+    private static string SegmentTitle(WorkoutBlockSegmentPutDTO segment) =>
+        string.IsNullOrWhiteSpace(segment.Name) ? "New segment" : segment.Name;
+
     private static WorkoutBlockSegmentPutDTO NewSegment() => new()
     {
         Name = string.Empty, WorkMode = WorkMode.FixedWork, ScoreType = WorkoutScoreType.Completed,

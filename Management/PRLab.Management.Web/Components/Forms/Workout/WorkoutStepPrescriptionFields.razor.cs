@@ -8,6 +8,12 @@ public partial class WorkoutStepPrescriptionFields
 {
     [Parameter, EditorRequired] public WorkoutStepPrescriptionPutDTO Prescription { get; set; } = default!;
     [Parameter] public ExerciseGetDTO? Exercise { get; set; }
+    [Parameter] public RestTarget? SegmentRest { get; set; }
+
+    // Step-level targets apply to the whole Exercise. Use Movement restrictions only for a single-Movement Exercise.
+    private ExerciseStepGetDTO? InheritedStep => Exercise?.Blocks is { Count: 1 } steps ? steps.Single() : null;
+    private MovementGetDTO? ReferencedMovement => InheritedStep is { } step
+        ? Editor.Movements.FirstOrDefault(movement => movement.Id == step.Movement?.Id) : null;
 
     private IEnumerable<LateralityExecution?> SideOptions =>
         WorkoutFormValidation.AllowedSides(Prescription.WorkTarget?.Scope).Select(side => (LateralityExecution?)side)

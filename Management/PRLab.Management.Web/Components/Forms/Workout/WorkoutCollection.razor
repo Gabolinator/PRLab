@@ -1,12 +1,38 @@
 @typeparam T where T : class
 @inherits WorkoutEditorComponent
 
-@foreach (var (item, index) in Items.Select((item, index) => (item, index)))
+@if (PanelTitle is { } title && SectionExpansion is { } expansion)
 {
-    <MudPaper Outlined="true" Class="pa-3" @key="item">
-        <MudStack Spacing="2">
-            <MudStack Row="true" AlignItems="AlignItems.Center">
-                <MudText Typo="Typo.subtitle1" Class="flex-grow-1">@Label @(index + 1)</MudText>
+    <MudExpansionPanels MultiExpansion="true">
+        @foreach (var (item, index) in Items.Select((item, index) => (item, index)))
+        {
+            <MudExpansionPanel Text="@title(item)" KeepContentAlive="true" @key="item"
+                               Expanded="@expansion.IsExpanded(item)" ExpandedChanged="@(value => expansion.SetExpanded(item, value))">
+                @RenderItem(item, index, false)
+            </MudExpansionPanel>
+        }
+    </MudExpansionPanels>
+}
+else
+{
+    @foreach (var (item, index) in Items.Select((item, index) => (item, index)))
+    {
+        <MudPaper Outlined="true" Class="pa-3" @key="item">
+            @RenderItem(item, index, true)
+        </MudPaper>
+    }
+}
+<MudButton ButtonType="ButtonType.Button" Variant="Variant.Outlined" Disabled="@(Disabled || AddDisabled)"
+           OnClick="Add" StartIcon="@Icons.Material.Filled.Add">Add @Label.ToLowerInvariant()</MudButton>
+
+@code {
+    private RenderFragment RenderItem(T item, int index, bool showLabel) =>
+        @<MudStack Spacing="2">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="@(showLabel ? Justify.FlexStart : Justify.FlexEnd)">
+                @if (showLabel)
+                {
+                    <MudText Typo="Typo.subtitle1" Class="flex-grow-1">@Label @(index + 1)</MudText>
+                }
                 @if (Reorderable)
                 {
                     <MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" aria-label="@($"Move {Label} up")"
@@ -18,8 +44,5 @@
                                Color="Color.Error" Disabled="Disabled" OnClick="@(() => Remove(item))" />
             </MudStack>
             @ChildContent(item)
-        </MudStack>
-    </MudPaper>
+        </MudStack>;
 }
-<MudButton ButtonType="ButtonType.Button" Variant="Variant.Outlined" Disabled="Disabled"
-           OnClick="Add" StartIcon="@Icons.Material.Filled.Add">Add @Label.ToLowerInvariant()</MudButton>

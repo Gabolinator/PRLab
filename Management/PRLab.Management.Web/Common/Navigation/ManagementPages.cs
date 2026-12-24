@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using MudBlazor;
 using PRLab.Management.Web.Common.Localization;
+using PRLab.Management.Web.Config;
 using PRLab.Management.Web.Models.Navigation;
 
 namespace PRLab.Management.Web.Common.Navigation;
@@ -12,7 +13,7 @@ public static class ManagementPages
         public const string Name = "Home";
         public const string BrowserTitle = Name + " | " + ManagementLabels.ApplicationName;
         public const string Route = ManagementRoutes.Home;
-        public const string Icon = Icons.Material.Filled.Home;
+        public static readonly string Icon = PRLabIcons.Home;
     }
 
     public static readonly EntityPageDefinition Equipment = new(
@@ -20,7 +21,7 @@ public static class ManagementPages
         collectionName: "Equipment",
         searchSubject: "equipment",
         route: ManagementRoutes.Equipment.List,
-        icon: Icons.Material.Filled.FitnessCenter)
+        icon: PRLabIcons.Equipment)
     {
         Messages = new EntityMessages("equipment")
         {
@@ -38,7 +39,7 @@ public static class ManagementPages
         collectionName: "Movement Categories",
         searchSubject: "movement categories",
         route: ManagementRoutes.MovementCategory.List,
-        icon: Icons.Material.Filled.Category)
+        icon: PRLabIcons.MovementCategory)
     {
         Messages = new EntityMessages("movement category")
         {
@@ -57,7 +58,7 @@ public static class ManagementPages
         collectionName: "Muscles",
         searchSubject: "muscles",
         route: ManagementRoutes.Muscle.List,
-        icon: Icons.Material.Filled.WavingHand)
+        icon: PRLabIcons.Muscle)
     {
         Messages = new EntityMessages("muscle")
         {
@@ -74,7 +75,7 @@ public static class ManagementPages
         collectionName: "Movements",
         searchSubject: "movements",
         route: ManagementRoutes.Movement.List,
-        icon: Icons.Material.Filled.DirectionsRun)
+        icon: PRLabIcons.Movement)
     {
         Messages = new EntityMessages("movement")
         {
@@ -89,7 +90,7 @@ public static class ManagementPages
         collectionName: "Exercises",
         searchSubject: "exercises",
         route: ManagementRoutes.Exercise.List,
-        icon: Icons.Material.Filled.Rowing)
+        icon: PRLabIcons.Exercise)
     {
         Messages = new EntityMessages("exercise")
         {
@@ -104,7 +105,7 @@ public static class ManagementPages
         collectionName: "Workouts",
         searchSubject: "workouts",
         route: ManagementRoutes.Workout.List,
-        icon: Icons.Material.Filled.Rowing)
+        icon: PRLabIcons.Workout)
     {
         Messages = new EntityMessages("workout")
         {

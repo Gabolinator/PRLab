@@ -1,7 +1,7 @@
 @inherits WorkoutEditorComponent
 
-<WorkoutOptional T="LoadTarget" Label="Load target" Value="Value" ValueChanged="ValueChanged"
-                 Create="@(() => new LoadTarget { Type = LoadTargetType.BodyWeight })">
-    <ExerciseLoadFields Model="model" AllowedTypes="AllTypes" Movements="Editor.Movements" Exercises="Editor.Exercises"
+<WorkoutOptional T="LoadTarget" Label="@Label" Value="Value" ValueChanged="ValueChanged"
+                 Create="NewLoad">
+    <ExerciseLoadFields Model="model" AllowedTypes="Types" Movements="Editor.Movements" Exercises="Editor.Exercises"
                         OnChanged="UpdateAsync" Disabled="Disabled" />
 </WorkoutOptional>

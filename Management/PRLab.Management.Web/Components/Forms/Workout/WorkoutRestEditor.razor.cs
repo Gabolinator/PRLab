@@ -10,6 +10,7 @@ public partial class WorkoutRestEditor
     [Parameter] public RestTarget? Value { get; set; }
     [Parameter] public EventCallback<RestTarget?> ValueChanged { get; set; }
     [Parameter] public bool Required { get; set; }
+    [Parameter] public RestTargetGetDTO? Inherited { get; set; }
 
     private ExerciseRestFormModel model = new();
     private RestTarget? source;
@@ -25,7 +26,13 @@ public partial class WorkoutRestEditor
         };
     }
 
-    private static RestTarget NewRest() => new() { Policy = RestPolicy.Fixed, Seconds = 30 };
+    private RestTarget NewRest() => Inherited is { } inherited ? new RestTarget
+    {
+        Policy = inherited.Policy,
+        Seconds = inherited.Seconds,
+        MinimumSeconds = inherited.MinimumSeconds,
+        MaximumSeconds = inherited.MaximumSeconds
+    } : new RestTarget { Policy = RestPolicy.Fixed, Seconds = 30 };
 
     private async Task UpdateAsync()
     {

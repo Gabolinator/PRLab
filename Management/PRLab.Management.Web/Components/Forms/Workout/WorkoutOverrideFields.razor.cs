@@ -22,9 +22,16 @@ public partial class WorkoutOverrideFields
 
     private static Guid? AsNullable(Guid id) => id == Guid.Empty ? null : id;
     private static EquipmentConfigurationOverride NewEquipment() => new() { Configuration = new() };
-    private static RepExecutionOverride NewExecution() => new() { ExecutionDetails = new() };
-    private static WorkoutAssistanceOverride NewAssistance() => new();
-    private static RepPhaseExecutionDetails NewPhase() => new() { Intent = RepPhaseExecutionIntent.Controlled };
+    private RepExecutionOverride NewExecution() => new() { ExerciseStepId = DefaultExerciseStepId, ExecutionDetails = new() };
+    private WorkoutAssistanceOverride NewAssistance() => new() { ExerciseStepId = DefaultExerciseStepId };
+    private RepPhaseExecutionDetails NewPhase(RepExecutionOverride item, bool eccentric)
+    {
+        var execution = Exercise?.Blocks?.FirstOrDefault(step => step.Id == item.ExerciseStepId)?.ExecutionDetails;
+        var inherited = eccentric ? execution?.Eccentric : execution?.Concentric;
+        return inherited is { } phase
+            ? new RepPhaseExecutionDetails { Intent = phase.Intent, DurationSeconds = phase.DurationSeconds }
+            : new RepPhaseExecutionDetails { Intent = RepPhaseExecutionIntent.Controlled };
+    }
     private static ICollection<RepPositionExecutionDetails> Positions(RepExecutionOverride item) =>
         item.ExecutionDetails.PositionExecutions ??= new List<RepPositionExecutionDetails>();
     private static ICollection<AssistanceConfiguration> Configurations(WorkoutAssistanceOverride item) =>
@@ -32,13 +39,26 @@ public partial class WorkoutOverrideFields
     private static IReadOnlyList<EquipmentMeasurementUnit> MeasurementUnits(EquipmentConfigurationType type) =>
         new ExerciseEquipmentFormModel { MeasurementType = type }.Units;
 
-    private IEnumerable<(Guid Id, string Name)> PositionOptions(Guid stepId, RepPositionExecutionIntent intent)
+    private Guid DefaultExerciseStepId => Exercise?.Blocks is { Count: 1 } steps ? steps.Single().Id : Guid.Empty;
+
+    private IEnumerable<(Guid Id, string Name)> PositionOptions(RepExecutionOverride item, RepPositionExecutionIntent intent,
+        RepPositionExecutionDetails? current = null)
     {
-        var movementId = Exercise?.Blocks.FirstOrDefault(step => step.Id == stepId)?.Movement.Id;
+        var movementId = Exercise?.Blocks?.FirstOrDefault(step => step.Id == item.ExerciseStepId)?.Movement?.Id;
         var positions = Editor.Movements.FirstOrDefault(movement => movement.Id == movementId)?.ExecutionPositions ?? [];
-        return positions.Where(position => intent == RepPositionExecutionIntent.Pause ? position.SupportsPause : position.SupportsIsometricHold)
+        var usedIds = Positions(item).Where(position => !ReferenceEquals(position, current)).Select(position => position.PositionId).ToHashSet();
+        return positions.Where(position => !usedIds.Contains(position.Id) &&
+                (intent == RepPositionExecutionIntent.Pause ? position.SupportsPause : position.SupportsIsometricHold))
             .Select(position => (position.Id, position.Name));
     }
+
+    private IEnumerable<RepPositionExecutionIntent> PositionIntents(RepExecutionOverride item, RepPositionExecutionDetails? current = null) =>
+        Enum.GetValues<RepPositionExecutionIntent>().Where(intent => PositionOptions(item, intent, current).Any() || current?.Intent == intent);
+
+    private bool CanAddPosition(RepExecutionOverride item) => PositionIntents(item).Any();
+
+    private RepPositionExecutionDetails NewPosition(RepExecutionOverride item) =>
+        new() { Intent = PositionIntents(item).First() };
 
     private IEnumerable<EquipmentConfigurationType> MeasurementTypes(EquipmentConfiguration item)
     {
@@ -73,10 +93,13 @@ public partial class WorkoutOverrideFields
         Positions(item).Clear();
     }
 
-    private static void ChangePositionIntent(RepPositionExecutionDetails position, RepPositionExecutionIntent intent)
+    private void ChangePositionIntent(RepExecutionOverride item, RepPositionExecutionDetails position, RepPositionExecutionIntent intent)
     {
         position.Intent = intent;
-        position.PositionId = Guid.Empty;
+        if (!PositionOptions(item, intent, position).Any(option => option.Id == position.PositionId))
+        {
+            position.PositionId = Guid.Empty;
+        }
     }
 
     private static void ChangeMechanism(AssistanceConfiguration item, AssistanceMechanism mechanism)

@@ -69,6 +69,8 @@ public static class ManagementLabels
 
     public static class Actions
     {
+        public const string ExpandAll = "Expand All";
+        public const string CollapseAll = "Collapse All";
         public const string Create = "Create";
         public const string Edit = "Edit";
         public const string Delete = "Delete";

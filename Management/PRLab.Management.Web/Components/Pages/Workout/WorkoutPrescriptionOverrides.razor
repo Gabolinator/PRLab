@@ -1,0 +1,82 @@
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Common.Formatting
+@using PRLab.Management.Web.Components.Common
+
+<MudText Typo="Typo.subtitle2">Workout prescription overrides</MudText>
+@foreach (var field in WorkoutPrescriptionText.Prescription(Prescription).Where(field => !string.IsNullOrWhiteSpace(field.Value)))
+{
+    <PRLabDetailValue Label="@field.Label" Value="@field.Value" />
+}
+@if (MatchesSegmentRest)
+{
+    <MudText Typo="Typo.body2">The saved step rest matches the segment default.</MudText>
+}
+@foreach (var item in Prescription.EquipmentConfigurationOverrides ?? [])
+{
+    var configuration = item.Configuration;
+    <MudPaper Class="pa-3" Outlined="true">
+        <MudText Typo="Typo.subtitle2">Equipment override · @WorkoutPrescriptionText.ExerciseStep(Exercise, item.ExerciseStepId)</MudText>
+        <MudLink Href="@EquipmentHref(configuration.EquipmentId)">@EquipmentName(configuration.EquipmentId)</MudLink>
+        <PRLabDetailValue Label="Quantity" Value="@configuration.Quantity?.ToString()" />
+        <PRLabDetailValue Label="Usage" Value="@configuration.Usage?.ToString()" />
+        @if (configuration.Measurement is { } measurement)
+        {
+            <PRLabDetailValue Label="Measurement" Value="@($"{measurement.Type}: {measurement.Value} {measurement.Unit}")" />
+        }
+    </MudPaper>
+}
+@foreach (var item in Prescription.ExecutionOverrides ?? [])
+{
+    var details = item.ExecutionDetails;
+    <MudPaper Class="pa-3" Outlined="true">
+        <MudText Typo="Typo.subtitle2">Execution override · @WorkoutPrescriptionText.ExerciseStep(Exercise, item.ExerciseStepId)</MudText>
+        @if (!string.IsNullOrWhiteSpace(details.Intent))
+        {
+            <PRLabDetailValue Label="@ManagementLabels.Columns.Intent" Value="@details.Intent" />
+        }
+        @if (details.Eccentric is { } eccentric)
+        {
+            <PRLabDetailValue Label="Eccentric phase" Value="@WorkoutPrescriptionText.Phase(eccentric)" />
+        }
+        @if (details.Concentric is { } concentric)
+        {
+            <PRLabDetailValue Label="Concentric phase" Value="@WorkoutPrescriptionText.Phase(concentric)" />
+        }
+        @foreach (var position in details.PositionExecutions ?? [])
+        {
+            <MudText><strong>Position instruction</strong> @PositionName(item.ExerciseStepId, position.PositionId) · @position.Intent
+                @if (position.DurationSeconds is { } duration)
+                {
+                    @($" · {duration} s")
+                }
+            </MudText>
+        }
+    </MudPaper>
+}
+@foreach (var item in Prescription.AssistanceOverrides ?? [])
+{
+    <MudPaper Class="pa-3" Outlined="true">
+        <MudText Typo="Typo.subtitle2">Assistance override · @WorkoutPrescriptionText.ExerciseStep(Exercise, item.ExerciseStepId)</MudText>
+        @if (item.Configurations is not { Count: > 0 })
+        {
+            <MudText>No assistance</MudText>
+        }
+        @foreach (var configuration in item.Configurations ?? [])
+        {
+            <PRLabDetailValue Label="Mechanism" Value="@configuration.Mechanism.ToString()" />
+            <PRLabDetailValue Label="Effect" Value="@configuration.Effect.ToString()" />
+            @if (configuration.EquipmentId is { } equipmentId)
+            {
+                <MudText><strong>@ManagementLabels.Columns.Equipment</strong> <MudLink Href="@EquipmentHref(equipmentId)">@EquipmentName(equipmentId)</MudLink></MudText>
+            }
+            @if (!string.IsNullOrWhiteSpace(configuration.Instructions))
+            {
+                <PRLabDetailValue Label="Instructions" Value="@configuration.Instructions" />
+            }
+        }
+    </MudPaper>
+}
+@if (!HasOverrides)
+{
+    <MudText>No Workout overrides</MudText>
+}

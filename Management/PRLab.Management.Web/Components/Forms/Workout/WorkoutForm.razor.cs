@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Components.Forms;
 using PRLab.ApiClient.Management;
 using PRLab.Management.Web.Models.Forms;
 using PRLab.Management.Web.Models.Forms.Workout;
+using PRLab.Management.Web.Models.Presentation.Workout;
 using PRLab.Management.Web.Store.Common;
 using PRLab.Management.Web.Store.Equipment;
 using PRLab.Management.Web.Store.Exercise;
@@ -28,6 +29,8 @@ public partial class WorkoutForm
     [Parameter] public EventCallback OnCancel { get; set; }
     [Parameter] public EventCallback OnReset { get; set; }
 
+    private readonly WorkoutSectionExpansion sectionExpansion = new();
+
     private WorkoutEditorContext EditorContext => new(LoadingState.IsLoading, NotifyChanged,
         ExerciseState.Value.Items, MovementState.Value.Items, EquipmentState.Value.Items, WorkoutState.Value.Items);
 
@@ -42,6 +45,7 @@ public partial class WorkoutForm
     protected override void OnInitialized()
     {
         base.OnInitialized();
+        sectionExpansion.SetAll(Mode == EntityFormMode.Create);
         LoadLookups();
     }
 
@@ -68,6 +72,17 @@ public partial class WorkoutForm
     {
         EditContext.NotifyFieldChanged(new FieldIdentifier(Model, nameof(Model.Blocks)));
         EditContext.NotifyFieldChanged(new FieldIdentifier(Model, nameof(Model.EstimatedDuration)));
+    }
+
+    private string BlockTitle(WorkoutBlockAssignmentPutDTO assignment)
+    {
+        var name = assignment.Block?.Name;
+        if (assignment.Block is null)
+        {
+            name = ExistingBlocks.FirstOrDefault(block => block.Id == assignment.WorkoutBlockId).Name;
+        }
+
+        return string.IsNullOrWhiteSpace(name) ? assignment.Block is null ? "Existing block" : "New block" : name;
     }
 
     private void AddExistingBlock(Guid? id)

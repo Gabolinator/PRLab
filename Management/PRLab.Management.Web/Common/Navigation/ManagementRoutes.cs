@@ -92,5 +92,8 @@ public static class ManagementRoutes
         public static string GetDetails(Guid id) => BuildDetails(List, id);
         public static string GetEdit(Guid id) => BuildEdit(List, id);
         public static string WithOrigin(string detailsRoute, Guid id) => $"{detailsRoute}?{OriginQuery}={id}";
+
+        public static string GetDetailsBackRoute(string? originWorkout, string fallback) =>
+            Guid.TryParse(originWorkout, out var id) && id != Guid.Empty ? GetDetails(id) : fallback;
     }
 }

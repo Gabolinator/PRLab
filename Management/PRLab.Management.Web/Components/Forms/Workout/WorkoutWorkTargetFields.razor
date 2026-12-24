@@ -1,6 +1,6 @@
 @inherits WorkoutEditorComponent
 
-<WorkoutOptional T="WorkTarget" Label="Work target" Value="Value" ValueChanged="ValueChanged" Create="NewTarget" Context="target">
+<WorkoutOptional T="WorkTarget" Label="@Label" Value="Value" ValueChanged="ValueChanged" Create="NewTarget" Context="target">
     <WorkoutEnum T="WorkTargetType" Label="Target type" @bind-Value="target.TargetType" Options="Types" />
     <MudNumericField T="double" Label="Target value" @bind-Value="target.Value" @bind-Value:after="Notify" Immediate="true"
                      Disabled="Disabled" Variant="Variant.Outlined" />

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using PRLab.Management.Web.Models.Presentation.Workout;
 
 namespace PRLab.Management.Web.Components.Forms.Workout;
 
@@ -8,11 +9,16 @@ public partial class WorkoutCollection<T> where T : class
     [Parameter, EditorRequired] public ICollection<T> Items { get; set; } = default!;
     [Parameter, EditorRequired] public Func<T> Create { get; set; } = default!;
     [Parameter, EditorRequired] public RenderFragment<T> ChildContent { get; set; } = default!;
+    [CascadingParameter] private WorkoutSectionExpansion? SectionExpansion { get; set; }
+    [Parameter] public Func<T, string>? PanelTitle { get; set; }
     [Parameter] public bool Reorderable { get; set; } = true;
+    [Parameter] public bool AddDisabled { get; set; }
 
     private void Add()
     {
-        Items.Add(Create());
+        var item = Create();
+        Items.Add(item);
+        if (PanelTitle is not null) SectionExpansion?.SetExpanded(item, true);
         Notify();
     }
 

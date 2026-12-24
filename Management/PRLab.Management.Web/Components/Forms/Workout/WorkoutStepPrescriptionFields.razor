@@ -1,9 +1,18 @@
 @inherits WorkoutEditorComponent
+@using PRLab.Management.Web.Common.Formatting
 
 <MudStack Spacing="2">
-    <WorkoutWorkTargetFields @bind-Value="Prescription.WorkTarget" />
-    <WorkoutLoadEditor @bind-Value="Prescription.LoadTarget" />
-    <WorkoutRestEditor Label="Rest after step" @bind-Value="Prescription.RestAfterStep" />
+    <MudText Typo="Typo.body2">Turn an override off to clear it. Remove an equipment, execution or assistance override to use the Exercise configuration for that scope.</MudText>
+    <WorkoutWorkTargetFields Label="Override work target" @bind-Value="Prescription.WorkTarget"
+                             Inherited="InheritedStep?.Target" AllowedTypes="ReferencedMovement?.AllowedWorkTargetTypes" />
+    <WorkoutLoadEditor Label="Override load target" @bind-Value="Prescription.LoadTarget"
+                       Inherited="InheritedStep?.LoadTarget" AllowedTypes="ReferencedMovement?.AllowedLoadTargetTypes" />
+    <WorkoutRestEditor Label="Override rest after step" @bind-Value="Prescription.RestAfterStep"
+                       Inherited="InheritedStep?.TransitionAfterBlock" />
+    @if (SegmentRest is { } rest)
+    {
+        <MudText Typo="Typo.body2">The segment applies its default rest when no step rest is set: @WorkoutPrescriptionText.Rest(rest).</MudText>
+    }
     <WorkoutTimeConstraintFields @bind-Value="Prescription.TimeConstraint" />
     <WorkoutDurationFields Label="Estimated step duration" @bind-Value="Prescription.EstimatedStepDuration" />
     <WorkoutOptional T="WorkIntentPrescription" Label="Work intent override" @bind-Value="Prescription.IntentOverride"
@@ -11,7 +20,7 @@
         <WorkoutIntentFields Intent="intent" />
     </WorkoutOptional>
     <WorkoutEnum T="LateralityExecution?" Label="Side execution" @bind-Value="Prescription.SideExecution" Options="SideOptions" Clearable="true" />
-    <MudTextField T="string" Label="Prescription notes" @bind-Value="Prescription.Notes" @bind-Value:after="Notify"
+    <MudTextField T="string" Label="Prescription notes" Clearable="true" @bind-Value="Prescription.Notes" @bind-Value:after="Notify"
                   Immediate="true" Lines="2" Disabled="Disabled" Variant="Variant.Outlined" />
     <WorkoutOptional T="WorkPartitionPrescription" Label="Work partition" @bind-Value="Prescription.Partition" Create="NewPartition" Context="partition">
         <WorkoutEnum T="WorkPartitionStrategy" Label="Partition strategy" Value="partition.Strategy" ValueChanged="@(strategy => ChangePartition(partition, strategy))" />
@@ -27,8 +36,8 @@
         @if (partition.Strategy == WorkPartitionStrategy.VariableRepeats)
         {
             <WorkoutCollection T="WorkRepeatPrescription" Label="Repeat" Items="RepeatDetails(partition)" Create="@(() => new())" Context="repeat">
-                <WorkoutWorkTargetFields @bind-Value="repeat.WorkTarget" />
-                <WorkoutLoadEditor @bind-Value="repeat.LoadTarget" />
+                <WorkoutWorkTargetFields @bind-Value="repeat.WorkTarget" AllowedTypes="ReferencedMovement?.AllowedWorkTargetTypes" />
+                <WorkoutLoadEditor @bind-Value="repeat.LoadTarget" AllowedTypes="ReferencedMovement?.AllowedLoadTargetTypes" />
                 <WorkoutIntensityFields @bind-Value="repeat.TargetIntensity" />
                 <WorkoutRestEditor Label="Rest after repeat" @bind-Value="repeat.RestAfterRepeat" />
                 <MudTextField T="string" Label="Repeat notes" @bind-Value="repeat.Notes" @bind-Value:after="Notify"

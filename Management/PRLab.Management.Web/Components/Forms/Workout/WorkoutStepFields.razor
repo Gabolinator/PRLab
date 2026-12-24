@@ -1,14 +1,16 @@
 @inherits WorkoutEditorComponent
+@using PRLab.Management.Web.Components.Pages.Workout
 
 <WorkoutEnum T="WorkoutStepKind" Label="Step kind" Value="Step.StepKind" ValueChanged="ChangeKind" Options="SupportedKinds" />
 @if (Step.StepKind == WorkoutStepKind.Exercise)
 {
     <WorkoutReferenceSelect Label="Exercise" Value="Step.ExerciseId" ValueChanged="ChangeExercise" Options="ExerciseOptions" />
+    <WorkoutInheritedPrescription Exercise="SelectedExercise" Movements="Editor.Movements" Equipment="Editor.Equipment" Exercises="Editor.Exercises" />
     <MudExpansionPanels>
-        <MudExpansionPanel Text="Step prescription">
+        <MudExpansionPanel Text="Workout prescription overrides">
             @if (Step.Prescription is { } prescription)
             {
-                <WorkoutStepPrescriptionFields Prescription="prescription" Exercise="SelectedExercise" />
+                <WorkoutStepPrescriptionFields Prescription="prescription" Exercise="SelectedExercise" SegmentRest="SegmentRest" />
             }
         </MudExpansionPanel>
     </MudExpansionPanels>
