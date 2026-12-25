@@ -42,13 +42,13 @@ public partial class PRLabDataGrid<T>
     public LoadingState? LoadingState { get; set; }
 
     [Parameter]
-    public string EmptyMessage { get; set; } = ManagementLabels.Messages.Empty;
+    public string EmptyMessage { get; set; } = ManagementTexts.Messages.Empty;
 
     [Parameter]
-    public string NoMatchingResultsMessage { get; set; } = ManagementLabels.Messages.NoMatchingResults;
+    public string NoMatchingResultsMessage { get; set; } = ManagementTexts.Messages.NoMatchingResults;
 
     [Parameter]
-    public string LoadingMessage { get; set; } = ManagementLabels.Messages.Loading;
+    public string LoadingMessage { get; set; } = ManagementTexts.Messages.Loading;
 
     [Parameter]
     public bool Filterable { get; set; } = true;
@@ -66,7 +66,7 @@ public partial class PRLabDataGrid<T>
     public IReadOnlyList<GridSearchField<T>> SearchFields { get; set; } = [];
 
     [Parameter]
-    public string SearchPlaceholder { get; set; } = ManagementLabels.Messages.SearchPlaceholder;
+    public string SearchPlaceholder { get; set; } = ManagementTexts.Messages.SearchPlaceholder;
 
     [Parameter]
     public int SearchDebounceInterval { get; set; } = 300;
@@ -120,8 +120,8 @@ public partial class PRLabDataGrid<T>
     private bool HasExport => Selectable && OnExport.HasDelegate;
     private bool CanExport => HasExport && HasSelection && !IsBusy && !isExporting;
     private string ExportLabel => HasSelection
-        ? $"{ManagementLabels.Actions.Export} ({selectedItems.Count})"
-        : ManagementLabels.Actions.Export;
+        ? $"{ManagementTexts.Actions.Export} ({selectedItems.Count})"
+        : ManagementTexts.Actions.Export;
     private string? DisplayError => EffectiveLoadingState.ErrorMessage;
 
     private Func<T, bool>? QuickFilter => !IsServerMode && HasSearchFields && normalizedSearchText is { } text
@@ -401,7 +401,7 @@ public partial class PRLabDataGrid<T>
                 Logger.LogError(exception, "Unable to load grid data.");
                 serverLoadingState = Failure(
                     requestId,
-                    ManagementLabels.Messages.LoadingFailed,
+                    ManagementTexts.Messages.LoadingFailed,
                     serverLoadingState.IsLoaded);
             }
         }

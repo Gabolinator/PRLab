@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using MudBlazor;
+using PRLab.Management.Web.Common.Icons;
 using PRLab.Management.Web.Common.Localization;
 using PRLab.Management.Web.Config;
 using PRLab.Management.Web.Models.Navigation;

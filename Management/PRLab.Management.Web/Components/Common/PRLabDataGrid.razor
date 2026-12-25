@@ -1,5 +1,6 @@
 @typeparam T
 @attribute [CascadingTypeParameter(nameof(T))]
+@using PRLab.Management.Web.Common.Icons
 @using PRLab.Management.Web.Config
 @implements IDisposable
 
@@ -31,7 +32,7 @@
                        StartIcon="@PRLabIcons.Actions.Refresh"
                        Disabled="IsBusy"
                        OnClick="RefreshAsync">
-                @ManagementLabels.Actions.Refresh
+                @ManagementTexts.Actions.Refresh
             </MudButton>
         }
         @if (HasExport)
@@ -49,7 +50,7 @@
         {
             <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@PRLabIcons.Actions.Import"
                        Disabled="IsBusy" OnClick="@(() => OnImport.InvokeAsync())" Class="ml-2">
-                @ManagementLabels.Actions.Import
+                @ManagementTexts.Actions.Import
             </MudButton>
         }
         @if (OnCreate.HasDelegate)
@@ -60,7 +61,7 @@
                        Disabled="IsBusy"
                        OnClick="@(() => OnCreate.InvokeAsync())"
                        Class="ml-2">
-                @ManagementLabels.Actions.Create
+                @ManagementTexts.Actions.Create
             </MudButton>
         }
     </MudToolBar>
@@ -110,7 +111,7 @@
                                                   Items="GetApplicableSelectionItems()"
                                                   SelectedItems="selectedItems"
                                                   Disabled="IsBusy"
-                                                  AriaLabel="@(IsServerMode ? ManagementLabels.Actions.SelectCurrentPage : ManagementLabels.Actions.SelectAllMatchingRows)"
+                                                  AriaLabel="@(IsServerMode ? ManagementTexts.Actions.SelectCurrentPage : ManagementTexts.Actions.SelectAllMatchingRows)"
                                                   OnToggle="ToggleApplicableSelectionAsync"
                                                   OnRendered="ObserveClientFiltersAsync" />
                     </HeaderTemplate>
@@ -119,7 +120,7 @@
                             <MudCheckBox T="bool" Value="@(selectedItems.Contains(cell.Item))"
                                          ValueChanged="cell.Actions.SetSelectedItemAsync"
                                          Disabled="IsBusy" Size="Size.Small" Color="Color.Primary"
-                                         aria-label="@ManagementLabels.Actions.SelectRow" />
+                                         aria-label="@ManagementTexts.Actions.SelectRow" />
                         </PRLabGridInteractiveCell>
                     </CellTemplate>
                 </TemplateColumn>
@@ -127,39 +128,39 @@
             @Columns
             @if (HasRowActions)
             {
-                <TemplateColumn T="T" Title="@ManagementLabels.Columns.Actions" Tag="@("actions-column")" Filterable="false" Sortable="false" Groupable="false" Hideable="false" ShowColumnOptions="false">
+                <TemplateColumn T="T" Title="@ManagementTexts.Columns.Actions" Tag="@("actions-column")" Filterable="false" Sortable="false" Groupable="false" Hideable="false" ShowColumnOptions="false">
                     <CellTemplate Context="cell">
                         <PRLabGridInteractiveCell>
                             <MudStack Row="true" Spacing="1">
                                 @if (OnView.HasDelegate)
                                 {
-                                    <MudTooltip Text="@ManagementLabels.Actions.View">
+                                    <MudTooltip Text="@ManagementTexts.Actions.View">
                                         <MudIconButton Icon="@PRLabIcons.Actions.Visibility"
                                                        Size="Size.Small"
                                                        Disabled="IsBusy"
-                                                       aria-label="@ManagementLabels.Actions.View"
+                                                       aria-label="@ManagementTexts.Actions.View"
                                                        OnClick="@(() => OnView.InvokeAsync(cell.Item))" />
                                     </MudTooltip>
                                 }
                                 @if (OnEdit.HasDelegate)
                                 {
-                                    <MudTooltip Text="@ManagementLabels.Actions.Edit">
+                                    <MudTooltip Text="@ManagementTexts.Actions.Edit">
                                         <MudIconButton Icon="@PRLabIcons.Actions.Edit"
                                                        Size="Size.Small"
                                                        Color="Color.Primary"
                                                        Disabled="IsBusy"
-                                                       aria-label="@ManagementLabels.Actions.Edit"
+                                                       aria-label="@ManagementTexts.Actions.Edit"
                                                        OnClick="@(() => OnEdit.InvokeAsync(cell.Item))" />
                                     </MudTooltip>
                                 }
                                 @if (OnDelete.HasDelegate)
                                 {
-                                    <MudTooltip Text="@ManagementLabels.Actions.Delete">
+                                    <MudTooltip Text="@ManagementTexts.Actions.Delete">
                                         <MudIconButton Icon="@PRLabIcons.Actions.Delete"
                                                        Size="Size.Small"
                                                        Color="Color.Error"
                                                        Disabled="IsBusy"
-                                                       aria-label="@ManagementLabels.Actions.Delete"
+                                                       aria-label="@ManagementTexts.Actions.Delete"
                                                        OnClick="@(() => OnDelete.InvokeAsync(cell.Item))" />
                                     </MudTooltip>
                                 }

@@ -19,6 +19,36 @@ namespace PRLab.API.Controllers.Management;
 [Route("api/management/muscles")]
 public sealed class MuscleController(ISender sender) : ControllerBase
 {
+    [HttpPost("import/preview")]
+    [ProducesResponseType<MuscleImportPreviewResultDTO>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
+    public async Task<ActionResult<MuscleImportPreviewResultDTO>> PreviewMuscleImport(
+        [FromBody] MuscleImportPreviewDTO payload, CancellationToken ct = default)
+    {
+        var result = await sender.Send(MuscleImportMapper.ToPreviewQuery(payload), ct);
+        return result.TryGetValue(out var preview)
+            ? Ok(MuscleImportMapper.ToPreviewResult(preview))
+            : this.ToHttpFailure(result);
+    }
+
+    [HttpPost("import/execute")]
+    [ProducesResponseType<MuscleImportBatchResultDTO>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
+    public async Task<ActionResult<MuscleImportBatchResultDTO>> ExecuteMuscleImport(
+        [FromBody] MuscleImportExecuteDTO payload, CancellationToken ct = default)
+    {
+        var result = await sender.Send(MuscleImportMapper.ToExecuteCommand(payload), ct);
+        return result.TryGetValue(out var batch)
+            ? Ok(MuscleImportMapper.ToBatchResult(batch))
+            : this.ToHttpFailure(result);
+    }
+
     [HttpPost("export-seed")]
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, "application/json")]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]

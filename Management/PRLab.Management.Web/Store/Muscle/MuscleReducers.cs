@@ -8,6 +8,10 @@ namespace PRLab.Management.Web.Store.Muscle;
 public static class MuscleReducers
 {
     [ReducerMethod]
+    public static MuscleState InvalidateAfterImport(MuscleState state, MuscleImportCommittedAction action) =>
+        state with { ListLoadingState = LoadingState.Initial(), DetailsLoadingState = LoadingState.Initial(), DetailsId = null, Details = null };
+
+    [ReducerMethod]
     public static MuscleState ReduceLoadMuscle(MuscleState state, LoadMuscleAction action)
     {
         var loadingState = state.ListLoadingState;

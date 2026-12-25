@@ -1,8 +1,9 @@
+@using PRLab.Management.Web.Common.Icons
 @using PRLab.Management.Web.Config
 <MudStack Row="true" Justify="Justify.FlexEnd">
-    <MudButton Href="@BackHref">@ManagementLabels.Actions.Back</MudButton>
+    <MudButton Href="@BackHref">@ManagementTexts.Actions.Back</MudButton>
     <MudButton OnClick="@(() => OnEdit.InvokeAsync())" Disabled="IsBusy" Color="Color.Primary" Variant="Variant.Filled"
-               StartIcon="@PRLabIcons.Actions.Edit">@ManagementLabels.Actions.Edit</MudButton>
+               StartIcon="@PRLabIcons.Actions.Edit">@ManagementTexts.Actions.Edit</MudButton>
     <MudButton OnClick="@(() => OnDelete.InvokeAsync())" Disabled="@(IsBusy || DeleteDisabled)" Color="Color.Error" Variant="Variant.Outlined"
-               StartIcon="@PRLabIcons.Actions.Delete">@ManagementLabels.Actions.Delete</MudButton>
+               StartIcon="@PRLabIcons.Actions.Delete">@ManagementTexts.Actions.Delete</MudButton>
 </MudStack>

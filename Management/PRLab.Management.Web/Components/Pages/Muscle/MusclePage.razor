@@ -26,6 +26,7 @@
                OnRowClick="ViewMuscle"
                OnEdit="EditMuscle"
                OnExport="ExportMuscleAsync"
+               OnImport="ImportMuscle"
                OnDelete="DeleteMuscleAsync">
     <Columns>
         <PropertyColumn Property="muscle => muscle.Name" Title="@ManagementTexts.Columns.Name" Tag="@("name")" Hideable="false" />

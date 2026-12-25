@@ -8,68 +8,68 @@
         <MudText Typo="Typo.h6">Step @Step.Sequence</MudText>
         @if (LinkReferences)
         {
-            <MudText><strong>@ManagementLabels.Columns.Movement</strong> <MudLink Href="@MovementHref(Step.Movement.Id)">@Step.Movement.Name</MudLink></MudText>
+            <MudText><strong>@ManagementTexts.Columns.Movement</strong> <MudLink Href="@MovementHref(Step.Movement.Id)">@Step.Movement.Name</MudLink></MudText>
         }
         else
         {
-            <PRLabDetailValue Label="@ManagementLabels.Columns.Movement" Value="@Step.Movement.Name" />
+            <PRLabDetailValue Label="@ManagementTexts.Columns.Movement" Value="@Step.Movement.Name" />
         }
-        <PRLabDetailValue Label="@ManagementLabels.Columns.WorkTarget" Value="@($"{Step.Target.Value} {Step.Target.TargetType}")" />
-        <PRLabDetailValue Label="@ManagementLabels.Columns.WorkTargetScope" Value="@Step.Target.Scope.ToString()" />
-        <PRLabDetailValue Label="@ManagementLabels.Columns.LoadTarget" Value="@LoadText(Step.LoadTarget)" />
+        <PRLabDetailValue Label="@ManagementTexts.Columns.WorkTarget" Value="@($"{Step.Target.Value} {Step.Target.TargetType}")" />
+        <PRLabDetailValue Label="@ManagementTexts.Columns.WorkTargetScope" Value="@Step.Target.Scope.ToString()" />
+        <PRLabDetailValue Label="@ManagementTexts.Columns.LoadTarget" Value="@LoadText(Step.LoadTarget)" />
         @if (Step.LoadTarget?.LoadReference is { } reference)
         {
             @if (LinkReferences && reference.Kind == LoadReferenceKind.Movement && reference.MovementId is { } movementId)
             {
-                <MudText><strong>@ManagementLabels.Columns.LoadReference</strong> <MudLink Href="@MovementHref(movementId)">@MovementName(movementId)</MudLink></MudText>
+                <MudText><strong>@ManagementTexts.Columns.LoadReference</strong> <MudLink Href="@MovementHref(movementId)">@MovementName(movementId)</MudLink></MudText>
             }
             else
             {
-                <PRLabDetailValue Label="@ManagementLabels.Columns.LoadReference" Value="@ReferenceText(reference)" />
+                <PRLabDetailValue Label="@ManagementTexts.Columns.LoadReference" Value="@ReferenceText(reference)" />
             }
         }
         <PRLabDetailValue Label="Reference rep max" Value="@Step.LoadTarget?.ReferenceRepMax?.ToString()" />
-        <PRLabDetailValue Label="@ManagementLabels.Columns.RestBetweenReps" Value="@RestText(Step.RestBetweenReps)" />
-        <PRLabDetailValue Label="@ManagementLabels.Columns.TransitionAfterStep" Value="@RestText(Step.TransitionAfterBlock)" />
-        <MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.ExecutionInstructions</MudText>
-        <PRLabDetailValue Label="@ManagementLabels.Columns.Intent" Value="@Step.ExecutionDetails?.Intent" />
+        <PRLabDetailValue Label="@ManagementTexts.Columns.RestBetweenReps" Value="@RestText(Step.RestBetweenReps)" />
+        <PRLabDetailValue Label="@ManagementTexts.Columns.TransitionAfterStep" Value="@RestText(Step.TransitionAfterBlock)" />
+        <MudText Typo="Typo.subtitle1">@ManagementTexts.Columns.ExecutionInstructions</MudText>
+        <PRLabDetailValue Label="@ManagementTexts.Columns.Intent" Value="@Step.ExecutionDetails?.Intent" />
         <PRLabDetailValue Label="Eccentric" Value="@PhaseText(Step.ExecutionDetails?.Eccentric)" />
         <PRLabDetailValue Label="Concentric" Value="@PhaseText(Step.ExecutionDetails?.Concentric)" />
-        <MudText Typo="Typo.subtitle2">@ManagementLabels.Columns.PositionInstructions</MudText>
+        <MudText Typo="Typo.subtitle2">@ManagementTexts.Columns.PositionInstructions</MudText>
         @if (Step.ExecutionDetails?.PositionExecutions is not { Count: > 0 })
         {
-            <MudText>@ManagementLabels.Columns.None</MudText>
+            <MudText>@ManagementTexts.Columns.None</MudText>
         }
         @foreach (var position in Step.ExecutionDetails?.PositionExecutions ?? [])
         {
             <MudText>@PositionName(position.PositionId) — @position.Intent @Seconds(position.DurationSeconds)</MudText>
         }
-        <MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.EquipmentConfigurations</MudText>
+        <MudText Typo="Typo.subtitle1">@ManagementTexts.Columns.EquipmentConfigurations</MudText>
         @if (Step.EquipmentConfigurations is not { Count: > 0 })
         {
-            <MudText>@ManagementLabels.Columns.None</MudText>
+            <MudText>@ManagementTexts.Columns.None</MudText>
         }
         @foreach (var item in Step.EquipmentConfigurations ?? [])
         {
             <MudPaper Outlined="true" Class="pa-3">
-                <PRLabDetailValue Label="@ManagementLabels.Columns.Equipment" Value="@EquipmentName(item.EquipmentId)" />
+                <PRLabDetailValue Label="@ManagementTexts.Columns.Equipment" Value="@EquipmentName(item.EquipmentId)" />
                 <PRLabDetailValue Label="Quantity" Value="@item.Quantity?.ToString()" />
-                <PRLabDetailValue Label="Fixed quantity" Value="@(item.IsQuantityFixed ? ManagementLabels.Columns.Yes : ManagementLabels.Columns.No)" />
+                <PRLabDetailValue Label="Fixed quantity" Value="@(item.IsQuantityFixed ? ManagementTexts.Columns.Yes : ManagementTexts.Columns.No)" />
                 <PRLabDetailValue Label="Usage" Value="@item.Usage?.ToString()" />
                 <PRLabDetailValue Label="Measurement" Value="@(item.Measurement is { } measurement ? $"{measurement.Type}: {measurement.Value} {measurement.Unit}" : null)" />
             </MudPaper>
         }
-        <MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.AssistanceConfigurations</MudText>
+        <MudText Typo="Typo.subtitle1">@ManagementTexts.Columns.AssistanceConfigurations</MudText>
         @if (Step.AssistanceConfigurations is not { Count: > 0 })
         {
-            <MudText>@ManagementLabels.Columns.None</MudText>
+            <MudText>@ManagementTexts.Columns.None</MudText>
         }
         @foreach (var item in Step.AssistanceConfigurations ?? [])
         {
             <MudPaper Outlined="true" Class="pa-3">
                 <PRLabDetailValue Label="Mechanism" Value="@item.Mechanism.ToString()" />
                 <PRLabDetailValue Label="Effect" Value="@item.Effect.ToString()" />
-                <PRLabDetailValue Label="@ManagementLabels.Columns.Equipment" Value="@(item.EquipmentId is { } id ? EquipmentName(id) : null)" />
+                <PRLabDetailValue Label="@ManagementTexts.Columns.Equipment" Value="@(item.EquipmentId is { } id ? EquipmentName(id) : null)" />
                 <PRLabDetailValue Label="Instructions" Value="@item.Instructions" />
             </MudPaper>
         }

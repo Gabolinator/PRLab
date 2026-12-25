@@ -147,7 +147,8 @@ public static class SeedingModularityExtensions
 
     public static IServiceCollection AddInteractiveEntitiesImport(this IServiceCollection services) =>
         services.AddEquipmentInteractiveImport()
-            .AddMovementCategoryInteractiveImport();
+            .AddMovementCategoryInteractiveImport()
+            .AddScoped<MuscleInteractiveImport>().AddScoped<PRLab.Application.Features.Muscle.IMuscleImportService, MuscleImportService>();
 
 
     public static IServiceCollection AddEquipmentInteractiveImport(this IServiceCollection services) =>

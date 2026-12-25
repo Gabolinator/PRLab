@@ -20,6 +20,7 @@ namespace PRLab.Management.Web.Tests.Components.Pages;
 
 public sealed class ImportPageTests : BunitContext, IAsyncLifetime
 {
+    private readonly MuscleImportHttpHandler muscleHandler = new();
     private readonly ImportHttpHandler handler = new();
     private readonly CategoryImportHttpHandler categoryHandler = new();
 
@@ -30,7 +31,7 @@ public sealed class ImportPageTests : BunitContext, IAsyncLifetime
         Services.AddExerciseAndWorkoutTestClients();
         Services.AddSingleton<IManagementEquipmentClient>(new ManagementEquipmentClient(new HttpClient(handler) { BaseAddress = new Uri("http://localhost") }));
         Services.AddSingleton<IManagementMovementsClient>(new ManagementMovementsClient(new HttpClient()));
-        Services.AddSingleton<IManagementMusclesClient>(new ManagementMusclesClient(new HttpClient()));
+        Services.AddSingleton<IManagementMusclesClient>(new ManagementMusclesClient(new HttpClient(muscleHandler) { BaseAddress = new Uri("http://localhost") }));
         Services.AddSingleton<IManagementMovementCategoriesClient>(new ManagementMovementCategoriesClient(new HttpClient(categoryHandler) { BaseAddress = new Uri("http://localhost") }));
         Services.AddSingleton<IManagementVisibilityClient>(new ManagementVisibilityClient(new HttpClient()));
         Services.AddSingleton<IAppLogger>(new PRLabLogger("Import page tests"));
@@ -140,6 +141,73 @@ public sealed class ImportPageTests : BunitContext, IAsyncLifetime
             {
                 Refreshed.TrySetResult();
                 result = Array.Empty<MovementCategoryGetDTO>();
+            }
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(result), Encoding.UTF8, "application/json") };
+        }
+    }
+
+    [Fact]
+    public async Task MuscleUsesSharedPageSelectionExecutionRefreshAndExport()
+    {
+        await Services.GetRequiredService<IStore>().InitializeAsync();
+        Render<MudPopoverProvider>();
+        var dialogs = Render<MudDialogProvider>();
+        var page = Render<ImportPage>();
+        await page.InvokeAsync(() => page.FindComponent<MudSelect<EntityType?>>().Instance.ValueChanged.InvokeAsync(EntityType.Muscle));
+        page.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromText("[]", "muscles.seed.json"));
+        page.WaitForAssertion(() => page.Markup.Should().Contain("muscles.seed.json"));
+        await page.FindAll("button").Single(button => button.TextContent.Trim() == "Preview").ClickAsync();
+        page.WaitForAssertion(() => page.Find("tbody").TextContent.Should().Contain("Strength").And.Contain("Mobility"));
+        var state = Services.GetRequiredService<IState<SeedImportState>>();
+        state.Value.SelectedIds.Should().Equal("strength");
+        state.Value.Preview!.Items[0].Resolved.Should().Contain(property => property.Name == "Antagonists" && property.Value == "Antagonist");
+        var confirming = page.FindAll("button").Single(button => button.TextContent.Trim() == "Import (1)").ClickAsync();
+        dialogs.WaitForAssertion(() => dialogs.Find(".mud-dialog").TextContent.Should().Contain("Import 1 selected entries?"));
+        await dialogs.FindAll("button").Single(button => button.TextContent.Trim() == "Import").ClickAsync();
+        await confirming;
+        page.WaitForAssertion(() => page.Markup.Should().Contain("Import completed.").And.Contain("Export (1)"));
+        muscleHandler.Executed!.SelectedItemIds.Should().Equal("strength");
+        state.Value.Batch!.ExportableIds.Should().Equal(muscleHandler.Id);
+        await muscleHandler.Refreshed.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var exporting = page.FindAll("button").Single(button => button.TextContent.Trim() == "Export (1)").ClickAsync();
+        dialogs.WaitForAssertion(() => dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("muscles.seed.json"));
+        await dialogs.FindAll(".mud-dialog button").Single(button => button.TextContent.Trim() == "Cancel").ClickAsync();
+        await exporting;
+    }
+
+    private sealed class MuscleImportHttpHandler : HttpMessageHandler
+    {
+        public Guid Id { get; } = Guid.NewGuid();
+        public MuscleImportExecuteDTO? Executed { get; private set; }
+        public TaskCompletionSource Refreshed { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var valid = new MuscleImportEntryDTO
+            {
+                ItemId = "strength", SourceJson = "{}", Status = ImportItemStatus.Create, ChangedFields = [], Errors = [],
+                Resolved = new MuscleImportValuesDTO { Id = Id, Name = "Strength", NameKey = "strength", LatinName = "Latin", Aliases = [], Functions = [], Antagonists = ["Antagonist"], Translations = [] }
+            };
+            var invalid = new MuscleImportEntryDTO
+            {
+                ItemId = "mobility", SourceJson = "{}", Status = ImportItemStatus.Invalid, ChangedFields = [], Errors = ["Invalid category"],
+                Input = new MuscleImportValuesDTO { Name = "Mobility", NameKey = "mobility", Aliases = [], Functions = [], Antagonists = [], Translations = [] }
+            };
+            object result;
+            if (request.RequestUri!.AbsolutePath.EndsWith("/preview"))
+            {
+                result = new MuscleImportPreviewResultDTO { Items = [valid, invalid], Errors = [] };
+            }
+            else if (request.RequestUri.AbsolutePath.EndsWith("/execute"))
+            {
+                Executed = JsonSerializer.Deserialize<MuscleImportExecuteDTO>(await request.Content!.ReadAsStringAsync(cancellationToken));
+                invalid.Status = ImportItemStatus.NotSelected;
+                result = new MuscleImportBatchResultDTO { Items = [valid, invalid], Committed = true, Errors = [] };
+            }
+            else
+            {
+                Refreshed.TrySetResult();
+                result = Array.Empty<MuscleGetDTO>();
             }
             return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(result), Encoding.UTF8, "application/json") };
         }

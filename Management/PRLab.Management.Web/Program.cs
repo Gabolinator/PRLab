@@ -5,7 +5,7 @@ var logger = new PRLabLogger("Management");
 logger.ToggleDecoration(false);
 
 var builder = WebApplication.CreateBuilder(args);
-builder.ConfigureServices(logger);
+builder.Services.AddManagementServices(builder.Configuration, logger);
 
 var app = builder.Build();
 app.ConfigureRequestPipeline();

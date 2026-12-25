@@ -37,3 +37,5 @@ public sealed record DeleteMuscleAction(Guid MuscleId)
 public sealed record DeleteMuscleSuccessAction(Guid RequestId, Guid MuscleId);
 public sealed record DeleteMuscleFailureAction(Guid RequestId, Guid MuscleId, ApiErrorResult Error);
 
+
+public sealed record MuscleImportCommittedAction;

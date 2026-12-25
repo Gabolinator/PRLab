@@ -3,31 +3,32 @@
 @using PRLab.Management.Web.Models.Forms
 @using PRLab.Management.Web.Models.Forms.Muscle
 @using Microsoft.AspNetCore.Components.Forms
+@using PRLab.Management.Web.Common.Icons
 @using PRLab.Management.Web.Config
 
 <PRLabEntityForm EditContext="EditContext" LoadingState="LoadingState"
-                 SubmitLabel="@(Mode == EntityFormMode.Create ? ManagementLabels.Actions.Create : ManagementLabels.Actions.SaveChanges)"
+                 SubmitLabel="@(Mode == EntityFormMode.Create ? ManagementTexts.Actions.Create : ManagementTexts.Actions.SaveChanges)"
                  OnSubmit="OnSubmit" OnCancel="OnCancel" OnReset="OnReset">
-    <MudTextField T="string" Label="@ManagementLabels.Columns.Name" @bind-Value="Model.Name" For="@(() => Model.Name)"
+    <MudTextField T="string" Label="@ManagementTexts.Columns.Name" @bind-Value="Model.Name" For="@(() => Model.Name)"
                   Immediate="true" Disabled="LoadingState.IsLoading" Required="true" Variant="Variant.Outlined" />
-    <MudTextField T="string" Label="@ManagementLabels.Columns.LatinName" @bind-Value="Model.LatinName" For="@(() => Model.LatinName)"
+    <MudTextField T="string" Label="@ManagementTexts.Columns.LatinName" @bind-Value="Model.LatinName" For="@(() => Model.LatinName)"
                   Immediate="true" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined" />
-    <MudSelect T="BodySection?" Label="@ManagementLabels.Columns.BodySection" @bind-Value="Model.BodySection"
+    <MudSelect T="BodySection?" Label="@ManagementTexts.Columns.BodySection" @bind-Value="Model.BodySection"
                For="@(() => Model.BodySection)" Required="true" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined">
         @foreach (var bodySection in Enum.GetValues<BodySection>())
         {
             <MudSelectItem T="BodySection?" Value="@((BodySection?)bodySection)">@bodySection</MudSelectItem>
         }
     </MudSelect>
-    <MudTextField T="string" Label="@ManagementLabels.Columns.Description" @bind-Value="Model.Description" For="@(() => Model.Description)"
+    <MudTextField T="string" Label="@ManagementTexts.Columns.Description" @bind-Value="Model.Description" For="@(() => Model.Description)"
                   Immediate="true" Disabled="LoadingState.IsLoading" Required="Model.RequiresDescription" Lines="5" Variant="Variant.Outlined" />
 
-    <MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.Functions</MudText>
+    <MudText Typo="Typo.subtitle1">@ManagementTexts.Columns.Functions</MudText>
     @foreach (var assignment in Model.Functions)
     {
         <MudStack @key="assignment.Function" Row="true" AlignItems="AlignItems.Center" Spacing="2">
             <MudText Class="flex-grow-1">@assignment.Function</MudText>
-            <MudSelect T="MuscleFunctionRole" Label="@ManagementLabels.Columns.Role" Value="assignment.Role"
+            <MudSelect T="MuscleFunctionRole" Label="@ManagementTexts.Columns.Role" Value="assignment.Role"
                        ValueChanged="@(role => ChangeRole(assignment.Function, role))"
                        Disabled="LoadingState.IsLoading" Dense="true" Variant="Variant.Outlined">
                 @foreach (var role in Enum.GetValues<MuscleFunctionRole>())
@@ -35,12 +36,12 @@
                     <MudSelectItem T="MuscleFunctionRole" Value="role">@role</MudSelectItem>
                 }
             </MudSelect>
-            <MudIconButton Icon="@PRLabIcons.Actions.Close" aria-label="@($"{ManagementLabels.Actions.Delete} {assignment.Function}")"
+            <MudIconButton Icon="@PRLabIcons.Actions.Close" aria-label="@($"{ManagementTexts.Actions.Delete} {assignment.Function}")"
                            Disabled="LoadingState.IsLoading" OnClick="@(() => RemoveFunction(assignment.Function))" />
         </MudStack>
     }
     <MudStack Row="true" AlignItems="AlignItems.Center">
-        <MudSelect T="MuscleFunction?" Label="@ManagementLabels.Columns.Function" @bind-Value="selectedFunction"
+        <MudSelect T="MuscleFunction?" Label="@ManagementTexts.Columns.Function" @bind-Value="selectedFunction"
                    Disabled="@(LoadingState.IsLoading || !AvailableFunctions.Any())" Variant="Variant.Outlined">
             @foreach (var function in AvailableFunctions)
             {
@@ -49,15 +50,15 @@
         </MudSelect>
         <MudButton ButtonType="ButtonType.Button" Color="Color.Primary" Variant="Variant.Outlined"
                    OnClick="AddFunction" Disabled="@(LoadingState.IsLoading || selectedFunction is null)">
-            @ManagementLabels.Actions.Add
+            @ManagementTexts.Actions.Add
         </MudButton>
     </MudStack>
     <ValidationMessage For="@(() => Model.Functions)" />
 
     <MudStack Spacing="1">
-        <MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.Antagonists</MudText>
+        <MudText Typo="Typo.subtitle1">@ManagementTexts.Columns.Antagonists</MudText>
         <MudAutocomplete @key="antagonistPickerVersion" T="MuscleAntagonistFormModel"
-                         Label="@ManagementLabels.Columns.Antagonists"
+                         Label="@ManagementTexts.Columns.Antagonists"
                          SearchFunc="SearchAntagonistsAsync" ToStringFunc="AntagonistName"
                          ValueChanged="AddAntagonist" Clearable="true" ResetValueOnEmptyText="true"
                          Disabled="@(LoadingState.IsLoading || AntagonistLoadingState.IsLoading)"
@@ -69,7 +70,7 @@
         else if (AntagonistLoadingState.ErrorMessage is { } error)
         {
             <MudAlert Severity="Severity.Error">@error</MudAlert>
-            <MudButton OnClick="@(() => OnRefreshAntagonists.InvokeAsync())" Disabled="LoadingState.IsLoading">@ManagementLabels.Actions.Refresh</MudButton>
+            <MudButton OnClick="@(() => OnRefreshAntagonists.InvokeAsync())" Disabled="LoadingState.IsLoading">@ManagementTexts.Actions.Refresh</MudButton>
         }
         @if (Model.Antagonists.Count > 0)
         {
@@ -79,7 +80,7 @@
                     <MudChip @key="antagonist.Id" T="string" Text="@antagonist.Name"
                              OnClose="@(_ => RemoveAntagonist(antagonist.Id))" Disabled="LoadingState.IsLoading" />
                 }
-                <MudButton ButtonType="ButtonType.Button" OnClick="ClearAntagonists" Disabled="LoadingState.IsLoading">@ManagementLabels.Actions.ClearAll</MudButton>
+                <MudButton ButtonType="ButtonType.Button" OnClick="ClearAntagonists" Disabled="LoadingState.IsLoading">@ManagementTexts.Actions.ClearAll</MudButton>
             </MudStack>
         }
         <ValidationMessage For="@(() => Model.Antagonists)" />

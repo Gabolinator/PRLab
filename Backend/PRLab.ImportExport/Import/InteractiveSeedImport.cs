@@ -35,6 +35,8 @@ internal abstract class InteractiveSeedImport<TEntity, TDto>(
     protected abstract SeedImportStatus DetermineAndApply(SeedItem<TEntity> item, TEntity? existing, Func<User> seedUser);
     protected abstract Task<SeedImportStatus> ApplyAsync(PRLabPgDBContext db, SeedItem<TEntity> item, TEntity? existing, Func<User> seedUser, CancellationToken ct);
     protected abstract IReadOnlyList<string> FindEntityChangedFields(TDto before, TDto after);
+    protected virtual Task<IReadOnlyList<string>> ResolveRelationsAsync(PRLabPgDBContext db, IReadOnlyList<PreparedItem> items, SeedExecutionOptions options, HashSet<string>? selection, CancellationToken ct) => Task.FromResult<IReadOnlyList<string>>([]);
+    protected virtual bool MatchesOperation(SeedImportStatus actual, SeedImportItem<TDto> preview) => actual == preview.Status;
     protected ISystemUserProvider UserService => userService;
 
     public async Task<SeedImportPreview<TDto>> PreviewAsync(string json, SeedExecutionOptions options, CancellationToken ct = default)
@@ -95,19 +97,27 @@ internal abstract class InteractiveSeedImport<TEntity, TDto>(
                     var existing = await FindExistingAsync(db, seed.Entity, track: true, ct);
                     var before = existing is null ? null : Snapshot(existing);
                     var actual = await ApplyAsync(db, seed, existing, SeedUser, ct);
-                    if (actual != item.Preview.Status || SnapshotId(before) != SnapshotId(item.Preview.Existing))
+                    if (!MatchesOperation(actual, item.Preview) || SnapshotId(before) != SnapshotId(item.Preview.Existing))
                     {
                         return Rejected(preparation, selection, [$"The {EntityName.ToLowerInvariant()} catalog changed during import. Preview and retry."]);
                     }
 
                     results.Add(item.Preview with
                     {
-                        Status = actual,
+                        Status = item.Preview.Status,
                         Existing = before,
                         Resolved = Snapshot(existing ?? seed.Entity)
                     });
                 }
 
+                var relationErrors = await ResolveRelationsAsync(db, preparation.Items, options, selection, ct);
+                if (relationErrors.Count > 0)
+                {
+                    return Rejected(preparation, selection, relationErrors);
+                }
+                results = results.Select(result => selection.Contains(result.ItemId)
+                    ? result with { Resolved = preparation.Items.Single(item => item.Preview.ItemId == result.ItemId).Preview.Resolved }
+                    : result).ToList();
                 await db.SaveChangesAsync(ct);
                 try
                 {
@@ -177,7 +187,8 @@ internal abstract class InteractiveSeedImport<TEntity, TDto>(
                 await ResolveAsync(db, item, options, ct);
             }
 
-            return new Preparation(items, []);
+            var relationErrors = await ResolveRelationsAsync(db, items, options, null, ct);
+            return new Preparation(items, relationErrors);
         }
     }
 
@@ -303,10 +314,11 @@ internal abstract class InteractiveSeedImport<TEntity, TDto>(
         var id = existing.Description.Id;
         var equipment = existing is Equipment currentEquipment
             ? db.Equipments.Where(entity => entity.Id != currentEquipment.Id) : db.Equipments;
+        var muscles = existing is Muscle currentMuscle ? db.Muscles.Where(entity => entity.Id != currentMuscle.Id) : db.Muscles;
         var categories = existing is MovementCategory currentCategory
             ? db.MovementCategories.Where(entity => entity.Id != currentCategory.Id) : db.MovementCategories;
         return await equipment.AnyAsync(entity => entity.Description.Id == id, ct)
-            || await db.Muscles.AnyAsync(entity => entity.Description.Id == id, ct)
+            || await muscles.AnyAsync(entity => entity.Description.Id == id, ct)
             || await categories.AnyAsync(entity => entity.Description.Id == id, ct)
             || await db.Movements.AnyAsync(entity => entity.Description.Id == id, ct)
             || await db.Exercises.AnyAsync(entity => entity.Description.Id == id, ct)
@@ -396,7 +408,7 @@ internal abstract class InteractiveSeedImport<TEntity, TDto>(
         public string ReadJson(EntityType entity) => Content;
     }
 
-    private sealed class PreparedItem(SeedImportItem<TDto> preview, SeedItem<TEntity>? seed)
+    protected sealed class PreparedItem(SeedImportItem<TDto> preview, SeedItem<TEntity>? seed)
     {
         public SeedImportItem<TDto> Preview { get; set; } = preview;
         public SeedItem<TEntity>? Seed { get; } = seed;

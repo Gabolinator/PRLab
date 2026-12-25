@@ -4,39 +4,40 @@
 @using PRLab.Management.Web.Models.Forms
 @using PRLab.Management.Web.Models.Forms.Movement
 @using Microsoft.AspNetCore.Components.Forms
+@using PRLab.Management.Web.Common.Icons
 @using PRLab.Management.Web.Config
 @inherits FluxorComponent
 
 <PRLabEntityForm EditContext="EditContext" LoadingState="LoadingState"
-                 SubmitLabel="@(Mode == EntityFormMode.Create ? ManagementLabels.Actions.Create : ManagementLabels.Actions.SaveChanges)"
+                 SubmitLabel="@(Mode == EntityFormMode.Create ? ManagementTexts.Actions.Create : ManagementTexts.Actions.SaveChanges)"
                  OnSubmit="OnSubmit" OnCancel="OnCancel" OnReset="OnReset">
-    <MudTextField T="string" Label="@ManagementLabels.Columns.Name" @bind-Value="Model.Name" For="@(() => Model.Name)"
+    <MudTextField T="string" Label="@ManagementTexts.Columns.Name" @bind-Value="Model.Name" For="@(() => Model.Name)"
                   Immediate="true" Disabled="LoadingState.IsLoading" Required="true" Variant="Variant.Outlined" />
-    <MudTextField T="string" Label="@ManagementLabels.Columns.Description" @bind-Value="Model.Description" For="@(() => Model.Description)"
+    <MudTextField T="string" Label="@ManagementTexts.Columns.Description" @bind-Value="Model.Description" For="@(() => Model.Description)"
                   Immediate="true" Disabled="LoadingState.IsLoading" Required="Model.RequiresDescription" Lines="5" Variant="Variant.Outlined" />
-    <MudAutocomplete T="MovementReference" Label="@ManagementLabels.Columns.Category" Value="Model.Category"
+    <MudAutocomplete T="MovementReference" Label="@ManagementTexts.Columns.Category" Value="Model.Category"
                      ValueChanged="ChangeCategory" For="@(() => Model.Category)" SearchFunc="SearchCategoriesAsync" ToStringFunc="ReferenceName"
                      Clearable="true" ResetValueOnEmptyText="true" Required="true"
                      Disabled="@(LoadingState.IsLoading || CategoryState.Value.ListLoadingState.IsLoading)" Variant="Variant.Outlined" />
-    <MudAutocomplete T="MovementReference" Label="@ManagementLabels.Columns.VariantOf" Value="Model.VariantOfMovement"
+    <MudAutocomplete T="MovementReference" Label="@ManagementTexts.Columns.VariantOf" Value="Model.VariantOfMovement"
                      ValueChanged="ChangeVariant" For="@(() => Model.VariantOfMovement)" SearchFunc="SearchVariantsAsync" ToStringFunc="ReferenceName"
                      Clearable="true" ResetValueOnEmptyText="true"
                      Disabled="@(LoadingState.IsLoading || MovementState.Value.ListLoadingState.IsLoading)" Variant="Variant.Outlined" />
-    <MudSelect T="VisibilityScope" Label="@ManagementLabels.Columns.Visibility" @bind-Value="Model.Visibility"
+    <MudSelect T="VisibilityScope" Label="@ManagementTexts.Columns.Visibility" @bind-Value="Model.Visibility"
                For="@(() => Model.Visibility)" Disabled="@(LoadingState.IsLoading || Mode == EntityFormMode.Edit)" Variant="Variant.Outlined">
         @foreach (var value in Enum.GetValues<VisibilityScope>())
         {
             <MudSelectItem T="VisibilityScope" Value="value">@value</MudSelectItem>
         }
     </MudSelect>
-    <MudSelect T="WorkTargetType" Label="@ManagementLabels.Columns.DefaultWorkTarget" Value="Model.DefaultWorkTargetType" ValueChanged="ChangeDefaultTarget"
+    <MudSelect T="WorkTargetType" Label="@ManagementTexts.Columns.DefaultWorkTarget" Value="Model.DefaultWorkTargetType" ValueChanged="ChangeDefaultTarget"
                For="@(() => Model.DefaultWorkTargetType)" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined">
         @foreach (var value in Enum.GetValues<WorkTargetType>())
         {
             <MudSelectItem T="WorkTargetType" Value="value">@value</MudSelectItem>
         }
     </MudSelect>
-    <MudSelect T="WorkTargetType" Label="@ManagementLabels.Columns.AllowedWorkTargets" MultiSelection="true"
+    <MudSelect T="WorkTargetType" Label="@ManagementTexts.Columns.AllowedWorkTargets" MultiSelection="true"
                SelectedValues="Model.AllowedWorkTargetTypes" SelectedValuesChanged="ChangeWorkTargets" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined">
         @foreach (var value in Enum.GetValues<WorkTargetType>())
         {
@@ -44,7 +45,7 @@
         }
     </MudSelect>
     <ValidationMessage For="@(() => Model.AllowedWorkTargetTypes)" />
-    <MudSelect T="LoadTargetType" Label="@ManagementLabels.Columns.AllowedLoadTargets" MultiSelection="true"
+    <MudSelect T="LoadTargetType" Label="@ManagementTexts.Columns.AllowedLoadTargets" MultiSelection="true"
                SelectedValues="Model.AllowedLoadTargetTypes" SelectedValuesChanged="ChangeLoadTargets" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined">
         @foreach (var value in Enum.GetValues<LoadTargetType>())
         {
@@ -52,21 +53,21 @@
         }
     </MudSelect>
     <ValidationMessage For="@(() => Model.AllowedLoadTargetTypes)" />
-    <MudSelect T="MovementLaterality" Label="@ManagementLabels.Columns.Laterality" @bind-Value="Model.Laterality"
+    <MudSelect T="MovementLaterality" Label="@ManagementTexts.Columns.Laterality" @bind-Value="Model.Laterality"
                For="@(() => Model.Laterality)" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined">
         @foreach (var value in Enum.GetValues<MovementLaterality>())
         {
             <MudSelectItem T="MovementLaterality" Value="value">@value</MudSelectItem>
         }
     </MudSelect>
-    <MudSelect T="MovementTechnique?" Label="@ManagementLabels.Columns.Technique" @bind-Value="Model.Technique" Clearable="true"
+    <MudSelect T="MovementTechnique?" Label="@ManagementTexts.Columns.Technique" @bind-Value="Model.Technique" Clearable="true"
                For="@(() => Model.Technique)" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined">
         @foreach (var value in Enum.GetValues<MovementTechnique>())
         {
             <MudSelectItem T="MovementTechnique?" Value="@((MovementTechnique?)value)">@value</MudSelectItem>
         }
     </MudSelect>
-    <MudSelect T="MovementPattern?" Label="@ManagementLabels.Columns.PrimaryPattern" Value="Model.PrimaryPattern" ValueChanged="ChangePrimaryPattern" Clearable="true"
+    <MudSelect T="MovementPattern?" Label="@ManagementTexts.Columns.PrimaryPattern" Value="Model.PrimaryPattern" ValueChanged="ChangePrimaryPattern" Clearable="true"
                HelperText="@(Mode == EntityFormMode.Create ? "Leave empty to derive the primary pattern from the selected patterns." : null)"
                For="@(() => Model.PrimaryPattern)" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined">
         @foreach (var value in Enum.GetValues<MovementPattern>())
@@ -74,7 +75,7 @@
             <MudSelectItem T="MovementPattern?" Value="@((MovementPattern?)value)">@value</MudSelectItem>
         }
     </MudSelect>
-    <MudSelect T="MovementPattern" Label="@ManagementLabels.Columns.Patterns" MultiSelection="true"
+    <MudSelect T="MovementPattern" Label="@ManagementTexts.Columns.Patterns" MultiSelection="true"
                SelectedValues="Model.Patterns" SelectedValuesChanged="ChangePatterns" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined">
         @foreach (var value in Enum.GetValues<MovementPattern>().Where(value => value != MovementPattern.Complex))
         {
@@ -83,11 +84,11 @@
     </MudSelect>
     <ValidationMessage For="@(() => Model.Patterns)" />
 
-    <MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.Aliases</MudText>
+    <MudText Typo="Typo.subtitle1">@ManagementTexts.Columns.Aliases</MudText>
     <MudStack Row="true" AlignItems="AlignItems.Center">
-        <MudTextField T="string" Label="@ManagementLabels.Columns.Alias" @bind-Value="aliasText" Immediate="true"
+        <MudTextField T="string" Label="@ManagementTexts.Columns.Alias" @bind-Value="aliasText" Immediate="true"
                       Error="@(aliasError is not null)" ErrorText="@aliasError" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined" />
-        <MudButton ButtonType="ButtonType.Button" OnClick="AddAlias" Disabled="LoadingState.IsLoading">@ManagementLabels.Actions.Add</MudButton>
+        <MudButton ButtonType="ButtonType.Button" OnClick="AddAlias" Disabled="LoadingState.IsLoading">@ManagementTexts.Actions.Add</MudButton>
     </MudStack>
     <MudStack Row="true" Wrap="Wrap.Wrap">
         @foreach (var alias in Model.Aliases)
@@ -102,7 +103,7 @@
     {
         <MudStack Row="true" AlignItems="AlignItems.Center" @key="muscle.MuscleId">
             <MudText Class="flex-grow-1">@muscle.Name</MudText>
-            <MudSelect T="MuscleRole" Label="@ManagementLabels.Columns.Role" Value="muscle.Role"
+            <MudSelect T="MuscleRole" Label="@ManagementTexts.Columns.Role" Value="muscle.Role"
                        ValueChanged="@(role => ChangeMuscleRole(muscle.MuscleId, role))" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined">
                 @foreach (var role in Enum.GetValues<MuscleRole>())
                 {
@@ -118,21 +119,21 @@
                      Disabled="@(LoadingState.IsLoading || MuscleState.Value.ListLoadingState.IsLoading)" Variant="Variant.Outlined" />
     <ValidationMessage For="@(() => Model.Muscles)" />
 
-    <MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.EquipmentRequirements</MudText>
+    <MudText Typo="Typo.subtitle1">@ManagementTexts.Columns.EquipmentRequirements</MudText>
     @foreach (var requirement in Model.EquipmentRequirements)
     {
         <MudPaper Outlined="true" Class="pa-3" @key="requirement.Key">
             <MudStack Spacing="2">
-                <MudTextField T="string" Label="@ManagementLabels.Columns.GroupKey" @bind-Value="requirement.GroupKey"
+                <MudTextField T="string" Label="@ManagementTexts.Columns.GroupKey" @bind-Value="requirement.GroupKey"
                               @bind-Value:after="NotifyEquipment" Immediate="true" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined" />
-                <MudSelect T="EquipmentRequirementKind" Label="@ManagementLabels.Columns.RequirementKind" @bind-Value="requirement.Kind"
+                <MudSelect T="EquipmentRequirementKind" Label="@ManagementTexts.Columns.RequirementKind" @bind-Value="requirement.Kind"
                            @bind-Value:after="NotifyEquipment" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined">
                     @foreach (var value in Enum.GetValues<EquipmentRequirementKind>())
                     {
                         <MudSelectItem T="EquipmentRequirementKind" Value="value">@value</MudSelectItem>
                     }
                 </MudSelect>
-                <MudSelect T="MovementReference" Label="@ManagementLabels.Columns.Equipment" MultiSelection="true" ToStringFunc="ReferenceName"
+                <MudSelect T="MovementReference" Label="@ManagementTexts.Columns.Equipment" MultiSelection="true" ToStringFunc="ReferenceName"
                            SelectedValues="requirement.Equipment" SelectedValuesChanged="@(values => ChangeEquipment(requirement, values))"
                            Disabled="@(LoadingState.IsLoading || EquipmentState.Value.ListLoadingState.IsLoading)" Variant="Variant.Outlined">
                     @foreach (var equipment in EquipmentOptions(requirement))
@@ -141,26 +142,26 @@
                     }
                 </MudSelect>
                 <MudButton ButtonType="ButtonType.Button" OnClick="@(() => RemoveRequirement(requirement.Key))"
-                           Disabled="LoadingState.IsLoading" Color="Color.Error">@ManagementLabels.Actions.Delete</MudButton>
+                           Disabled="LoadingState.IsLoading" Color="Color.Error">@ManagementTexts.Actions.Delete</MudButton>
             </MudStack>
         </MudPaper>
     }
-    <MudButton ButtonType="ButtonType.Button" OnClick="AddRequirement" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined">@ManagementLabels.Actions.Add</MudButton>
+    <MudButton ButtonType="ButtonType.Button" OnClick="AddRequirement" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined">@ManagementTexts.Actions.Add</MudButton>
     <ValidationMessage For="@(() => Model.EquipmentRequirements)" />
 
     @if (Mode == EntityFormMode.Create)
     {
-        <MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.ExecutionPositions</MudText>
+        <MudText Typo="Typo.subtitle1">@ManagementTexts.Columns.ExecutionPositions</MudText>
         @foreach (var position in Model.ExecutionPositions)
         {
             <MudPaper Outlined="true" Class="pa-3" @key="position.Key">
                 <MovementPositionFields Model="position" Disabled="LoadingState.IsLoading" OnChanged="NotifyPositions" />
                 <MudButton ButtonType="ButtonType.Button" OnClick="@(() => RemovePosition(position.Key))" Disabled="LoadingState.IsLoading" Color="Color.Error">
-                    @ManagementLabels.Actions.Delete
+                    @ManagementTexts.Actions.Delete
                 </MudButton>
             </MudPaper>
         }
-        <MudButton ButtonType="ButtonType.Button" OnClick="AddPosition" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined">@ManagementLabels.Actions.Add</MudButton>
+        <MudButton ButtonType="ButtonType.Button" OnClick="AddPosition" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined">@ManagementTexts.Actions.Add</MudButton>
         <ValidationMessage For="@(() => Model.ExecutionPositions)" />
         @foreach (var intent in Enum.GetValues<RepPositionExecutionIntent>())
         {
@@ -186,6 +187,6 @@
     }
     @if (LookupStates.Any(state => state.ErrorMessage is not null))
     {
-        <MudButton ButtonType="ButtonType.Button" OnClick="LoadLookups" Disabled="LoadingState.IsLoading">@ManagementLabels.Actions.Refresh</MudButton>
+        <MudButton ButtonType="ButtonType.Button" OnClick="LoadLookups" Disabled="LoadingState.IsLoading">@ManagementTexts.Actions.Refresh</MudButton>
     }
 </PRLabEntityForm>
