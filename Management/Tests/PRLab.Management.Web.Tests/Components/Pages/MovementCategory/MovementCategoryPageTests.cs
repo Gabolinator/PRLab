@@ -65,7 +65,7 @@ public sealed class MovementCategoryPageTests : BunitContext, IAsyncLifetime
 
         cut.Find(".mud-toolbar").QuerySelectorAll("button")
             .Select(button => button.TextContent.Trim()).Where(label => label.Length > 0)
-            .Should().Equal(ManagementLabels.Actions.Columns, ManagementLabels.Actions.Refresh, ManagementLabels.Actions.Export, ManagementLabels.Actions.Import, ManagementLabels.Actions.Create);
+            .Should().Equal(ManagementTexts.Actions.Columns, ManagementTexts.Actions.Refresh, ManagementTexts.Actions.Export, ManagementTexts.Actions.Import, ManagementTexts.Actions.Create);
         cut.FindAll("button").Single(button => button.TextContent.Trim() == "Export")
             .HasAttribute("disabled").Should().BeTrue();
 
@@ -81,7 +81,7 @@ public sealed class MovementCategoryPageTests : BunitContext, IAsyncLifetime
             dialogs.Find(".mud-dialog-content").TextContent.Should().Contain("2 selected");
             dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("movement-categories.seed.json");
         });
-        await Button(dialogs, ManagementLabels.Actions.Cancel).ClickAsync();
+        await Button(dialogs, ManagementTexts.Actions.Cancel).ClickAsync();
         await exporting.WaitAsync(TimeSpan.FromSeconds(5));
 
         cut.FindAll("button").Single(button => button.TextContent.Trim() == "Export (2)")
@@ -220,7 +220,7 @@ public sealed class MovementCategoryPageTests : BunitContext, IAsyncLifetime
     {
         var page = Render<MovementCategoryPage>();
         page.WaitForAssertion(() => page.Find("tbody").TextContent.Should().Contain("Resistance category"));
-        await page.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Import).ClickAsync();
+        await page.FindAll("button").Single(button => button.TextContent.Trim() == ManagementTexts.Actions.Import).ClickAsync();
         Services.GetRequiredService<NavigationManager>().Uri.Should().EndWith(
             ManagementRoutes.Import.ForEntity(nameof(EntityType.MovementCategory), ManagementRoutes.MovementCategory.List));
     }

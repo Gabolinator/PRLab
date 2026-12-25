@@ -28,6 +28,7 @@ public sealed class ImportPageTests : BunitContext, IAsyncLifetime
     {
         Services.AddMudServices();
         Services.AddManagementStore();
+        Services.AddManagementImport();
         Services.AddExerciseAndWorkoutTestClients();
         Services.AddSingleton<IManagementEquipmentClient>(new ManagementEquipmentClient(new HttpClient(handler) { BaseAddress = new Uri("http://localhost") }));
         Services.AddSingleton<IManagementMovementsClient>(new ManagementMovementsClient(new HttpClient()));

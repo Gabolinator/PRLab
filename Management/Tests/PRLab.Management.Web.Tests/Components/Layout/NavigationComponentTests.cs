@@ -51,8 +51,8 @@ public sealed class NavigationComponentTests : BunitContext, IAsyncLifetime
         var home = Render<Home>();
 
         head.WaitForAssertion(() => head.Markup.Should().Contain($"<title>{ManagementPages.Home.BrowserTitle}</title>"));
-        home.Find("h1").TextContent.Should().Be(ManagementLabels.ApplicationName);
+        home.Find("h1").TextContent.Should().Be(ManagementTexts.ApplicationName);
         home.FindAll("a").Select(link => link.GetAttribute("href")).Should().Equal(ManagementPages.EntityNavigationPages.Select(page => page.Route));
-        home.FindAll("a").Select(link => link.TextContent.Trim()).Should().Equal(ManagementPages.EntityNavigationPages.Select(page => $"{ManagementLabels.Actions.View} {page.Name}"));
+        home.FindAll("a").Select(link => link.TextContent.Trim()).Should().Equal(ManagementPages.EntityNavigationPages.Select(page => $"{ManagementTexts.Actions.View} {page.Name}"));
     }
 }

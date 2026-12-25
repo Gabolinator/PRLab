@@ -66,18 +66,18 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         grid.Selectable.Should().BeTrue();
         cut.Find("thead input[type='checkbox']").Should().NotBeNull();
         cut.Find("tbody input[type='checkbox']").Should().NotBeNull();
-        cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Export)
+        cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementTexts.Actions.Export)
             .HasAttribute("disabled").Should().BeTrue();
         cut.FindAll("th").Select(header => header.TextContent.Trim()).Should().ContainInOrder(
-            ManagementLabels.Columns.Name,
-            ManagementLabels.Columns.Visibility,
-            ManagementLabels.Columns.Description,
-            ManagementLabels.Columns.Aliases,
-            ManagementLabels.Columns.Actions);
-        cut.FindAll("th").Select(header => header.TextContent.Trim()).Should().NotContain(ManagementLabels.Columns.Id);
-        cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Create)
+            ManagementTexts.Columns.Name,
+            ManagementTexts.Columns.Visibility,
+            ManagementTexts.Columns.Description,
+            ManagementTexts.Columns.Aliases,
+            ManagementTexts.Columns.Actions);
+        cut.FindAll("th").Select(header => header.TextContent.Trim()).Should().NotContain(ManagementTexts.Columns.Id);
+        cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementTexts.Actions.Create)
             .HasAttribute("disabled").Should().BeFalse();
-        cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Refresh)
+        cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementTexts.Actions.Refresh)
             .HasAttribute("disabled").Should().BeFalse();
         cut.Find("button[aria-label='Edit']").HasAttribute("disabled").Should().BeFalse();
         cut.Find("button[aria-label='Delete']").HasAttribute("disabled").Should().BeFalse();
@@ -152,7 +152,7 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
             new Dictionary<string, IEnumerable<string>>(), null));
         dialogs.WaitForAssertion(() =>
         {
-            dialogs.Find(".mud-alert").TextContent.Should().Contain(string.Format(ManagementLabels.Export.Failed, "equipment"));
+            dialogs.Find(".mud-alert").TextContent.Should().Contain(string.Format(ManagementTexts.Export.Failed, "equipment"));
             dialogs.Markup.Should().NotContain("Internal technical detail");
             dialogs.FindAll(".mud-dialog button").Single(button => button.TextContent.Trim() == "Export")
                 .HasAttribute("disabled").Should().BeFalse();
@@ -171,7 +171,7 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         cut.WaitForAssertion(() => cut.Find("tbody").TextContent.Should().Contain("Barbell"));
         var navigation = Services.GetRequiredService<NavigationManager>();
 
-        await cut.InvokeAsync(() => cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Create).Click());
+        await cut.InvokeAsync(() => cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementTexts.Actions.Create).Click());
         new Uri(navigation.Uri).AbsolutePath.Should().Be(ManagementRoutes.Equipment.Create);
 
         navigation.NavigateTo(ManagementRoutes.Equipment.List);
@@ -205,7 +205,7 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
             .And.Contain(equipment.Id.ToString()));
         cut.FindAll("input, textarea, form").Should().BeEmpty();
         cut.FindAll("a").Select(link => link.GetAttribute("href")).Should().Contain(ManagementRoutes.Equipment.List);
-        await cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Edit).ClickAsync();
+        await cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementTexts.Actions.Edit).ClickAsync();
         Services.GetRequiredService<NavigationManager>().Uri.Should().EndWith(ManagementRoutes.Equipment.GetEdit(equipment.Id));
     }
 
@@ -221,30 +221,30 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         (await client.Details.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5))).Completion.SetResult(equipment);
         cut.WaitForAssertion(() => cut.Markup.Should().Contain(equipment.Name));
 
-        var deleting = cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Delete).ClickAsync();
+        var deleting = cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementTexts.Actions.Delete).ClickAsync();
         dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain(equipment.Name));
-        await dialogs.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Cancel).ClickAsync();
+        await dialogs.FindAll("button").Single(button => button.TextContent.Trim() == ManagementTexts.Actions.Cancel).ClickAsync();
         await deleting;
         client.Deletions.Reader.TryRead(out _).Should().BeFalse();
         navigation.Uri.Should().EndWith(ManagementRoutes.Equipment.GetDetails(equipment.Id));
 
-        deleting = cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Delete).ClickAsync();
-        dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain(ManagementLabels.Messages.ConfirmDeleteTitle));
-        await dialogs.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Delete).ClickAsync();
+        deleting = cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementTexts.Actions.Delete).ClickAsync();
+        dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain(ManagementTexts.Messages.ConfirmDeleteTitle));
+        await dialogs.FindAll("button").Single(button => button.TextContent.Trim() == ManagementTexts.Actions.Delete).ClickAsync();
         await deleting;
         var failed = await client.Deletions.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5));
         failed.Id.Should().Be(equipment.Id);
-        cut.WaitForAssertion(() => cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Delete)
+        cut.WaitForAssertion(() => cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementTexts.Actions.Delete)
             .HasAttribute("disabled").Should().BeTrue());
         failed.Completion.SetException(new InvalidOperationException("Test failure"));
-        cut.WaitForAssertion(() => cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Delete)
+        cut.WaitForAssertion(() => cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementTexts.Actions.Delete)
             .HasAttribute("disabled").Should().BeFalse());
         navigation.Uri.Should().EndWith(ManagementRoutes.Equipment.GetDetails(equipment.Id));
         cut.Markup.Should().Contain(equipment.Name);
 
-        deleting = cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Delete).ClickAsync();
-        dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain(ManagementLabels.Messages.ConfirmDeleteTitle));
-        await dialogs.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Delete).ClickAsync();
+        deleting = cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementTexts.Actions.Delete).ClickAsync();
+        dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain(ManagementTexts.Messages.ConfirmDeleteTitle));
+        await dialogs.FindAll("button").Single(button => button.TextContent.Trim() == ManagementTexts.Actions.Delete).ClickAsync();
         await deleting;
         var confirmed = await client.Deletions.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5));
         confirmed.Completion.SetResult();
@@ -260,7 +260,7 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         var request = await client.Details.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5));
         request.Completion.SetException(new InvalidOperationException("Database details"));
         cut.WaitForAssertion(() => cut.Find(".mud-alert").TextContent.Should().Contain(ManagementPages.Equipment.LoadingFailedMessage));
-        var retry = cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Refresh).ClickAsync();
+        var retry = cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementTexts.Actions.Refresh).ClickAsync();
         var retried = await client.Details.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5));
         retried.Id.Should().Be(equipment.Id);
         retried.Completion.SetResult(equipment);
@@ -275,8 +275,8 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         (await client.NextAsync()).Completion.SetResult([CreateEquipment("Barbell")]);
         cut.WaitForAssertion(() => cut.Find("tbody").TextContent.Should().Contain("Barbell"));
 
-        cut.WaitForAssertion(() => cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Refresh).HasAttribute("disabled").Should().BeFalse());
-        var refreshing = cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Refresh).ClickAsync();
+        cut.WaitForAssertion(() => cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementTexts.Actions.Refresh).HasAttribute("disabled").Should().BeFalse());
+        var refreshing = cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementTexts.Actions.Refresh).ClickAsync();
         (await client.NextAsync()).Completion.SetResult([CreateEquipment("Dumbbell")]);
         await refreshing;
 
@@ -329,7 +329,7 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         (await client.NextAsync()).Completion.SetResult([CreateEquipment("Barbell")]);
         cut.WaitForAssertion(() => cut.Find("tbody").TextContent.Should().Contain("Barbell"));
 
-        cut.WaitForAssertion(() => cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Refresh).HasAttribute("disabled").Should().BeFalse());
+        cut.WaitForAssertion(() => cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementTexts.Actions.Refresh).HasAttribute("disabled").Should().BeFalse());
         var refresh = cut.FindAll("button").Single(button => button.TextContent.Trim() == "Refresh").ClickAsync();
         var request = await client.NextAsync();
         cut.Find("tbody").TextContent.Should().Contain("Barbell");
@@ -432,7 +432,7 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         });
         request.Completion.SetResult();
         cut.WaitForAssertion(() => cut.FindComponent<PRLabVisibilitySelector>().Instance.Value.Should().Be(VisibilityScope.Private));
-        snackbars.WaitForAssertion(() => snackbars.Markup.Should().Contain(ManagementLabels.Messages.EquipmentVisibilityUpdated));
+        snackbars.WaitForAssertion(() => snackbars.Markup.Should().Contain(ManagementTexts.Messages.EquipmentVisibilityUpdated));
 
         await cut.InvokeAsync(() => cut.FindComponent<MudSelect<VisibilityScope?>>().Instance.ValueChanged.InvokeAsync(VisibilityScope.Shared));
         (await visibilityClient.NextAsync()).Completion.SetException(new InvalidOperationException("Unexpected error"));

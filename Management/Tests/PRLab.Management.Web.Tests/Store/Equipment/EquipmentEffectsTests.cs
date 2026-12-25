@@ -74,7 +74,7 @@ public sealed class EquipmentEffectsTests
 
         var failure = actions.Should().ContainSingle().Which.Should().BeOfType<EquipmentSubmissionFailureAction>().Subject;
         failure.RequestId.Should().Be(requestId);
-        failure.Error.Message.Should().Be(ManagementLabels.Messages.ValidationFailed);
+        failure.Error.Message.Should().Be(ManagementTexts.Messages.ValidationFailed);
         failure.Error.StatusCode.Should().Be(422);
         failure.Error.ValidationErrors["Aliases[0]"].Should().Equal("Invalid alias.", "Another validation error.");
     }

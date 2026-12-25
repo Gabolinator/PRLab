@@ -54,8 +54,8 @@ public sealed class MusclePageTests : BunitContext, IAsyncLifetime
 
         cut.Find(".mud-toolbar").QuerySelectorAll("button")
             .Select(button => button.TextContent.Trim()).Where(label => label.Length > 0)
-            .Should().Equal(ManagementLabels.Actions.Columns, ManagementLabels.Actions.Refresh, ManagementLabels.Actions.Export, ManagementLabels.Actions.Create);
-        Button(cut, ManagementLabels.Actions.Export).HasAttribute("disabled").Should().BeTrue();
+            .Should().Equal(ManagementTexts.Actions.Columns, ManagementTexts.Actions.Refresh, ManagementTexts.Actions.Export, ManagementTexts.Actions.Import, ManagementTexts.Actions.Create);
+        Button(cut, ManagementTexts.Actions.Export).HasAttribute("disabled").Should().BeTrue();
 
         await cut.FindAll("tbody input[type='checkbox']")[0].ChangeAsync(new ChangeEventArgs { Value = true });
         Button(cut, "Export (1)").HasAttribute("disabled").Should().BeFalse();
@@ -68,12 +68,12 @@ public sealed class MusclePageTests : BunitContext, IAsyncLifetime
             dialogs.Find(".mud-dialog-content").TextContent.Should().Contain("2 selected");
             dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("muscles.seed.json");
         });
-        await Button(dialogs, ManagementLabels.Actions.Cancel).ClickAsync();
+        await Button(dialogs, ManagementTexts.Actions.Cancel).ClickAsync();
         await exporting.WaitAsync(TimeSpan.FromSeconds(5));
 
         Button(cut, "Export (2)").HasAttribute("disabled").Should().BeFalse();
         await cut.Find("thead input[type='checkbox']").ChangeAsync(new ChangeEventArgs { Value = false });
-        Button(cut, ManagementLabels.Actions.Export).HasAttribute("disabled").Should().BeTrue();
+        Button(cut, ManagementTexts.Actions.Export).HasAttribute("disabled").Should().BeTrue();
     }
 
     [Fact]

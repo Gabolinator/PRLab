@@ -77,21 +77,21 @@ public sealed class ApiErrorHandlerTests
         missing.Message.Should().Be("Context validation.");
         missing.StatusCode.Should().Be(statusCode);
 
-        ApiErrorHandler.Handle(ValidationException(statusCode, null)).Message.Should().Be(ManagementLabels.Messages.InvalidRequest);
-        ApiErrorHandler.Handle(ProblemException(statusCode, new ProblemDetails { Detail = "   " })).Message.Should().Be(ManagementLabels.Messages.InvalidRequest);
+        ApiErrorHandler.Handle(ValidationException(statusCode, null)).Message.Should().Be(ManagementTexts.Messages.InvalidRequest);
+        ApiErrorHandler.Handle(ProblemException(statusCode, new ProblemDetails { Detail = "   " })).Message.Should().Be(ManagementTexts.Messages.InvalidRequest);
     }
 
     [Theory]
-    [InlineData(400, ManagementLabels.Messages.InvalidRequest)]
-    [InlineData(401, ManagementLabels.Messages.AuthenticationRequired)]
-    [InlineData(403, ManagementLabels.Messages.AuthorizationFailed)]
-    [InlineData(404, ManagementLabels.Messages.ResourceNotFound)]
-    [InlineData(409, ManagementLabels.Messages.Conflict)]
-    [InlineData(422, ManagementLabels.Messages.InvalidRequest)]
-    [InlineData(429, ManagementLabels.Messages.TooManyRequests)]
-    [InlineData(500, ManagementLabels.Messages.OperationFailed)]
-    [InlineData(503, ManagementLabels.Messages.OperationFailed)]
-    [InlineData(418, ManagementLabels.Messages.OperationFailed)]
+    [InlineData(400, ManagementTexts.Messages.InvalidRequest)]
+    [InlineData(401, ManagementTexts.Messages.AuthenticationRequired)]
+    [InlineData(403, ManagementTexts.Messages.AuthorizationFailed)]
+    [InlineData(404, ManagementTexts.Messages.ResourceNotFound)]
+    [InlineData(409, ManagementTexts.Messages.Conflict)]
+    [InlineData(422, ManagementTexts.Messages.InvalidRequest)]
+    [InlineData(429, ManagementTexts.Messages.TooManyRequests)]
+    [InlineData(500, ManagementTexts.Messages.OperationFailed)]
+    [InlineData(503, ManagementTexts.Messages.OperationFailed)]
+    [InlineData(418, ManagementTexts.Messages.OperationFailed)]
     public void Handle_ApiExceptionWithoutStructuredPayload_ShouldUseCentralizedStatusMessage(int statusCode, string expected)
     {
         var result = ApiErrorHandler.Handle(new ApiException("Private exception message", statusCode, "Private response body", Headers, null));
@@ -108,7 +108,7 @@ public sealed class ApiErrorHandlerTests
     [InlineData(404, "Not found override")]
     [InlineData(409, "Conflict override")]
     [InlineData(422, "Validation override")]
-    [InlineData(429, ManagementLabels.Messages.TooManyRequests)]
+    [InlineData(429, ManagementTexts.Messages.TooManyRequests)]
     [InlineData(500, "Operation override")]
     [InlineData(502, "Operation override")]
     public void Handle_ConfiguredContext_ShouldOverrideApplicableStatusMessage(int statusCode, string expected)
@@ -133,18 +133,18 @@ public sealed class ApiErrorHandlerTests
     public void Handle_WhitespaceOverride_ShouldUseStatusDefault()
     {
         var result = ApiErrorHandler.Handle(ProblemException(404, null), new ApiErrorContext { NotFoundMessage = "  " });
-        result.Message.Should().Be(ManagementLabels.Messages.ResourceNotFound);
+        result.Message.Should().Be(ManagementTexts.Messages.ResourceNotFound);
         result.ValidationErrors.Should().BeEmpty();
     }
 
     [Theory]
-    [InlineData(401, ManagementLabels.Messages.AuthenticationRequired)]
-    [InlineData(403, ManagementLabels.Messages.AuthorizationFailed)]
-    [InlineData(404, ManagementLabels.Messages.ResourceNotFound)]
-    [InlineData(409, ManagementLabels.Messages.Conflict)]
-    [InlineData(429, ManagementLabels.Messages.TooManyRequests)]
-    [InlineData(500, ManagementLabels.Messages.OperationFailed)]
-    [InlineData(503, ManagementLabels.Messages.OperationFailed)]
+    [InlineData(401, ManagementTexts.Messages.AuthenticationRequired)]
+    [InlineData(403, ManagementTexts.Messages.AuthorizationFailed)]
+    [InlineData(404, ManagementTexts.Messages.ResourceNotFound)]
+    [InlineData(409, ManagementTexts.Messages.Conflict)]
+    [InlineData(429, ManagementTexts.Messages.TooManyRequests)]
+    [InlineData(500, ManagementTexts.Messages.OperationFailed)]
+    [InlineData(503, ManagementTexts.Messages.OperationFailed)]
     public void Handle_NonValidationProblem_ShouldNotExposeInternalDetails(int statusCode, string expected)
     {
         var result = ApiErrorHandler.Handle(ProblemException(statusCode, new ProblemDetails
@@ -169,7 +169,7 @@ public sealed class ApiErrorHandlerTests
             Errors = new Dictionary<string, ICollection<string>> { ["Internal"] = new[] { "Sensitive details." } }
         }));
 
-        result.Message.Should().Be(ManagementLabels.Messages.OperationFailed);
+        result.Message.Should().Be(ManagementTexts.Messages.OperationFailed);
         result.ValidationErrors.Should().BeEmpty();
         result.StatusCode.Should().Be(500);
     }
@@ -184,7 +184,7 @@ public sealed class ApiErrorHandlerTests
             Errors = new Dictionary<string, ICollection<string>> { ["Internal"] = new[] { "Sensitive details." } }
         }));
 
-        result.Message.Should().Be(ManagementLabels.Messages.InvalidRequest);
+        result.Message.Should().Be(ManagementTexts.Messages.InvalidRequest);
         result.ValidationErrors.Should().BeEmpty();
         result.StatusCode.Should().Be(400);
     }
@@ -197,7 +197,7 @@ public sealed class ApiErrorHandlerTests
         result.Message.Should().Be("Unable to save equipment.");
         result.StatusCode.Should().BeNull();
         result.ValidationErrors.Should().BeEmpty();
-        ApiErrorHandler.Handle(exception).Message.Should().Be(ManagementLabels.Messages.OperationFailed);
+        ApiErrorHandler.Handle(exception).Message.Should().Be(ManagementTexts.Messages.OperationFailed);
     }
 
     [Fact]

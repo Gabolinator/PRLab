@@ -20,7 +20,7 @@ public sealed partial class PRLabDataGridTests
 
         cut.FindComponents<PRLabGridSelectionHeader<GridRow>>().Should().BeEmpty();
         cut.FindAll("input[type='checkbox']").Should().BeEmpty();
-        cut.FindAll("button").Should().NotContain(button => button.TextContent.Trim() == ManagementLabels.Actions.Export);
+        cut.FindAll("button").Should().NotContain(button => button.TextContent.Trim() == ManagementTexts.Actions.Export);
         cut.Find(".mud-toolbar").TextContent.Trim().Should().Be("Columns");
     }
 
@@ -33,9 +33,9 @@ public sealed partial class PRLabDataGridTests
 
         cut.FindComponents<PRLabGridSelectionHeader<GridRow>>().Should().ContainSingle();
         cut.Find("th").QuerySelector("input[type='checkbox']").Should().NotBeNull();
-        cut.FindAll("th").Last().TextContent.Trim().Should().Be(ManagementLabels.Columns.Actions);
+        cut.FindAll("th").Last().TextContent.Trim().Should().Be(ManagementTexts.Columns.Actions);
         cut.Find("tbody tr td:first-child input[type='checkbox']").Should().NotBeNull();
-        cut.FindAll("button").Should().NotContain(button => button.TextContent.Trim() == ManagementLabels.Actions.Export);
+        cut.FindAll("button").Should().NotContain(button => button.TextContent.Trim() == ManagementTexts.Actions.Export);
         cut.Find(".mud-toolbar").TextContent.Trim().Should().Be("Columns");
     }
 
@@ -55,7 +55,7 @@ public sealed partial class PRLabDataGridTests
 
         cut.Find(".mud-toolbar").QuerySelectorAll("button")
             .Select(button => button.TextContent.Trim()).Where(label => label.Length > 0)
-            .Should().Equal(ManagementLabels.Actions.Columns, ManagementLabels.Actions.Refresh, ManagementLabels.Actions.Export, ManagementLabels.Actions.Create);
+            .Should().Equal(ManagementTexts.Actions.Columns, ManagementTexts.Actions.Refresh, ManagementTexts.Actions.Export, ManagementTexts.Actions.Create);
         cut.Find(".mud-toolbar input").Should().NotBeNull();
         await cut.Find("button[aria-label='Edit']").ClickAsync();
         await cut.Find("button[aria-label='Delete']").ClickAsync();
@@ -191,7 +191,7 @@ public sealed partial class PRLabDataGridTests
             .Add(component => component.OnRefresh, () => refreshCount++));
         await ToggleRowAsync(cut, 0, true);
 
-        await cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Refresh).ClickAsync();
+        await cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementTexts.Actions.Refresh).ClickAsync();
 
         refreshCount.Should().Be(1);
         changes.Should().HaveCount(2);
@@ -312,7 +312,7 @@ public sealed partial class PRLabDataGridTests
         cut.FindAll("tbody tr td:nth-child(2)").Select(cell => cell.TextContent.Trim()).ToArray();
 
     private static AngleSharp.Dom.IElement ExportButton(IRenderedComponent<PRLabDataGrid<GridRow>> cut) =>
-        cut.FindAll("button").Single(button => button.TextContent.Trim().StartsWith(ManagementLabels.Actions.Export, StringComparison.Ordinal));
+        cut.FindAll("button").Single(button => button.TextContent.Trim().StartsWith(ManagementTexts.Actions.Export, StringComparison.Ordinal));
 
     private IRenderedComponent<PRLabDataGrid<GridRow>> RenderSelectableGrid(
         IEnumerable<GridRow> items,
