@@ -10,12 +10,12 @@
     <MudStack Row="true" AlignItems="AlignItems.Center">
         <MudText Typo="Typo.h4" HtmlTag="h1">@ManagementPages.Import.Name</MudText>
         <MudSpacer />
-        <MudButton StartIcon="@PRLabIcons.Actions.Back" Disabled="State.ExecutionLoading.IsLoading" OnClick="Back">@ManagementLabels.Actions.Back</MudButton>
+        <MudButton StartIcon="@PRLabIcons.Actions.Back" Disabled="State.ExecutionLoading.IsLoading" OnClick="Back">@ManagementTexts.Actions.Back</MudButton>
     </MudStack>
     <MudPaper Class="pa-4" Outlined="true">
         <MudGrid>
             <MudItem xs="12" md="4">
-                <MudSelect T="EntityType?" Label="@ManagementLabels.Import.EntityType" Value="State.EntityType" ValueChanged="SetEntity"
+                <MudSelect T="EntityType?" Label="@ManagementTexts.Import.EntityType" Value="State.EntityType" ValueChanged="SetEntity"
                            Disabled="State.ExecutionLoading.IsLoading" Variant="Variant.Outlined">
                     @foreach (var target in ImportTargets.All)
                     {
@@ -32,7 +32,7 @@
         </MudGrid>
         <MudStack Row="true" Justify="Justify.FlexEnd" Class="mt-4">
             <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="@(!State.CanPreview || confirming)" OnClick="Preview">
-                @ManagementLabels.Import.Preview
+                @ManagementTexts.Import.Preview
             </MudButton>
         </MudStack>
     </MudPaper>
@@ -40,10 +40,10 @@
     {
         <MudProgressLinear Indeterminate="true" />
         <MudStack Row="true" AlignItems="AlignItems.Center">
-            <MudText>@(State.ExecutionLoading.IsLoading ? ManagementLabels.Import.Executing : ManagementLabels.Import.Previewing)</MudText>
+            <MudText>@(State.ExecutionLoading.IsLoading ? ManagementTexts.Import.Executing : ManagementTexts.Import.Previewing)</MudText>
             @if (State.PreviewLoading.IsLoading)
             {
-                <MudButton OnClick="CancelPreviewRequest">@ManagementLabels.Actions.Cancel</MudButton>
+                <MudButton OnClick="CancelPreviewRequest">@ManagementTexts.Actions.Cancel</MudButton>
             }
         </MudStack>
     }
@@ -55,7 +55,7 @@
     {
         <MudPaper Class="pa-4" Outlined="true">
             <MudStack Spacing="3">
-                <MudText Typo="Typo.h5">@ManagementLabels.Import.PreviewTitle</MudText>
+                <MudText Typo="Typo.h5">@ManagementTexts.Import.PreviewTitle</MudText>
                 @foreach (var error in preview.Errors)
                 {
                     <MudAlert Severity="Severity.Error">@error</MudAlert>
@@ -66,7 +66,7 @@
                 <MudStack Row="true" Justify="Justify.FlexEnd">
                     <MudButton StartIcon="@PRLabIcons.Actions.Import" Variant="Variant.Filled" Color="Color.Primary"
                                Disabled="@(!State.CanExecute || confirming)" OnClick="ConfirmAndExecuteAsync">
-                        @($"{ManagementLabels.Actions.Import} ({State.SelectedIds.Count})")
+                        @($"{ManagementTexts.Actions.Import} ({State.SelectedIds.Count})")
                     </MudButton>
                 </MudStack>
             </MudStack>
@@ -76,9 +76,9 @@
     {
         <MudPaper Class="pa-4" Outlined="true">
             <MudStack Spacing="3">
-                <MudText Typo="Typo.h5">@ManagementLabels.Import.ResultsTitle</MudText>
+                <MudText Typo="Typo.h5">@ManagementTexts.Import.ResultsTitle</MudText>
                 <MudAlert Severity="@(batch.Committed ? Severity.Success : Severity.Error)">
-                    @(batch.Committed ? ManagementLabels.Import.Completed : ManagementLabels.Import.RunPreviewAgain)
+                    @(batch.Committed ? ManagementTexts.Import.Completed : ManagementTexts.Import.RunPreviewAgain)
                 </MudAlert>
                 @foreach (var error in batch.Errors)
                 {
@@ -89,7 +89,7 @@
                 @if (batch.ExportableIds.Count > 0)
                 {
                     <MudButton Variant="Variant.Outlined" StartIcon="@PRLabIcons.Actions.Export" OnClick="ExportImportedAsync">
-                        @($"{ManagementLabels.Actions.Export} ({batch.ExportableIds.Count})")
+                        @($"{ManagementTexts.Actions.Export} ({batch.ExportableIds.Count})")
                     </MudButton>
                 }
             </MudStack>

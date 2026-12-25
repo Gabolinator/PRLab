@@ -5,20 +5,20 @@
 @inherits FluxorComponent
 
 <PRLabEntityForm EditContext="EditContext" LoadingState="LoadingState"
-                 SubmitLabel="@(Mode == EntityFormMode.Create ? ManagementLabels.Actions.Create : ManagementLabels.Actions.SaveChanges)"
+                 SubmitLabel="@(Mode == EntityFormMode.Create ? ManagementTexts.Actions.Create : ManagementTexts.Actions.SaveChanges)"
                  OnSubmit="OnSubmit" OnCancel="OnCancel" OnReset="OnReset">
     <CascadingValue Value="EditorContext">
-        <MudTextField T="string" Label="@ManagementLabels.Columns.Name" @bind-Value="Model.Name" For="@(() => Model.Name)"
+        <MudTextField T="string" Label="@ManagementTexts.Columns.Name" @bind-Value="Model.Name" For="@(() => Model.Name)"
                       Immediate="true" Required="true" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined" />
-        <MudTextField T="string" Label="@ManagementLabels.Columns.Description" @bind-Value="Model.Description" For="@(() => Model.Description)"
+        <MudTextField T="string" Label="@ManagementTexts.Columns.Description" @bind-Value="Model.Description" For="@(() => Model.Description)"
                       Immediate="true" Lines="4" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined" />
         @if (Mode == EntityFormMode.Create)
         {
-            <WorkoutEnum T="VisibilityScope" Label="@ManagementLabels.Columns.Visibility" @bind-Value="Model.Visibility" />
+            <WorkoutEnum T="VisibilityScope" Label="@ManagementTexts.Columns.Visibility" @bind-Value="Model.Visibility" />
         }
         else
         {
-            <PRLabDetailValue Label="@ManagementLabels.Columns.Visibility" Value="@Model.Visibility.ToString()" />
+            <PRLabDetailValue Label="@ManagementTexts.Columns.Visibility" Value="@Model.Visibility.ToString()" />
         }
         <WorkoutDurationFields Label="Estimated workout duration" @bind-Value="Model.EstimatedDuration" />
         <ValidationMessage For="@(() => Model.EstimatedDuration)" />
@@ -44,7 +44,7 @@
         }
         @if (LookupStates.Any(state => state.ErrorMessage is not null))
         {
-            <MudButton ButtonType="ButtonType.Button" OnClick="LoadLookups" Disabled="LoadingState.IsLoading">@ManagementLabels.Actions.Refresh</MudButton>
+            <MudButton ButtonType="ButtonType.Button" OnClick="LoadLookups" Disabled="LoadingState.IsLoading">@ManagementTexts.Actions.Refresh</MudButton>
         }
     </CascadingValue>
 </PRLabEntityForm>

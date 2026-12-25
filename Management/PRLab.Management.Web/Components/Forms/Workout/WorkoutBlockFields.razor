@@ -6,7 +6,7 @@
     <MudTextField T="string" Label="Block name" @bind-Value="block.Name" @bind-Value:after="Notify" Immediate="true"
                   Required="true" Disabled="Disabled" Variant="Variant.Outlined" />
     <WorkoutEnum T="WorkoutBlockType" Label="Block type" @bind-Value="block.BlockType" />
-    <WorkoutEnum T="VisibilityScope?" Label="@ManagementLabels.Columns.Visibility" @bind-Value="block.Visibility" Clearable="true" />
+    <WorkoutEnum T="VisibilityScope?" Label="@ManagementTexts.Columns.Visibility" @bind-Value="block.Visibility" Clearable="true" />
     <MudExpansionPanels>
         <PRLabSectionPanel Text="Block repeat prescription" ExpandedByDefault="Editor.ExpansionDefaults.BlockRepeatPrescriptionExpandedByDefault">
             <MudStack Spacing="2">

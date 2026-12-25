@@ -84,16 +84,16 @@ public partial class ImportPage
         confirming = true;
         try
         {
-            var confirmed = await PRLabConfirmationDialog.ShowAsync(DialogService, ManagementLabels.Import.ConfirmTitle,
-                $"Import {ids.Length} selected entries?", ManagementLabels.Actions.Import);
+            var confirmed = await PRLabConfirmationDialog.ShowAsync(DialogService, ManagementTexts.Import.ConfirmTitle,
+                $"Import {ids.Length} selected entries?", ManagementTexts.Actions.Import);
             if (!confirmed || !IsCurrent(previewId, ids, mode))
             {
                 return;
             }
 
             if (mode == SeedImportMode.FullReseed &&
-                !await PRLabConfirmationDialog.ShowAsync(DialogService, ManagementLabels.Import.ConfirmFullTitle,
-                    ManagementLabels.Import.ConfirmFullMessage, ManagementLabels.Import.ConfirmFull, confirmationColor: Color.Error))
+                !await PRLabConfirmationDialog.ShowAsync(DialogService, ManagementTexts.Import.ConfirmFullTitle,
+                    ManagementTexts.Import.ConfirmFullMessage, ManagementTexts.Import.ConfirmFull, confirmationColor: Color.Error))
             {
                 return;
             }

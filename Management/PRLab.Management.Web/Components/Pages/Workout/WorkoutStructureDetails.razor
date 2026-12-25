@@ -11,12 +11,12 @@
 @if (LookupStates.Any(state => state.ErrorMessage is not null))
 {
     <MudAlert Severity="Severity.Warning">Some prescription references could not be loaded.</MudAlert>
-    <MudButton OnClick="LoadLookups">@ManagementLabels.Actions.Refresh</MudButton>
+    <MudButton OnClick="LoadLookups">@ManagementTexts.Actions.Refresh</MudButton>
 }
 <MudText Typo="Typo.h6">Blocks</MudText>
 @if (Workout.Blocks.Count == 0)
 {
-    <MudText>@ManagementLabels.Columns.None</MudText>
+    <MudText>@ManagementTexts.Columns.None</MudText>
 }
 <MudExpansionPanels MultiExpansion="true">
     @foreach (var assignment in Workout.Blocks.OrderBy(item => item.Sequence))
@@ -27,7 +27,7 @@
                            ExpandedChanged="@(expanded => sectionExpansion.SetExpanded(assignment, expanded))">
             <MudStack Spacing="2">
                 <PRLabDetailValue Label="Block type" Value="@block.BlockType.ToString()" />
-                <PRLabDetailValue Label="@ManagementLabels.Columns.Visibility" Value="@block.Visibility.ToString()" />
+                <PRLabDetailValue Label="@ManagementTexts.Columns.Visibility" Value="@block.Visibility.ToString()" />
                 @if (block.RepeatPrescription is { } repeat)
                 {
                     <PRLabDetailValue Label="Repeat count" Value="@repeat.RepeatCount.ToString()" />

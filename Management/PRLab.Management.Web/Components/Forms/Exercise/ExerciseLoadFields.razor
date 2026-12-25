@@ -1,7 +1,7 @@
 @using PRLab.ApiClient.Management
 @using PRLab.Management.Web.Models.Forms.Exercise
 
-<MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.LoadTarget</MudText>
+<MudText Typo="Typo.subtitle1">@ManagementTexts.Columns.LoadTarget</MudText>
 <MudSelect T="LoadTargetType" Label="Load type" Value="Model.Type" ValueChanged="ChangeType" Variant="Variant.Outlined" Disabled="Disabled">
     @foreach (var type in AllowedTypes)
     {

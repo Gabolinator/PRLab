@@ -1,9 +1,7 @@
 namespace PRLab.Management.Web.Common.Localization;
 
-public static class ManagementLabels
+public static partial class ManagementTexts
 {
-    public const string ApplicationName = "PRLab Management";
-
     public static class Columns
     {
         public const string Id = "ID";
@@ -66,7 +64,10 @@ public static class ManagementLabels
         public const string CreatedAt = "Created at";
         public const string UpdatedAt = "Updated at";
     }
+}
 
+public static partial class ManagementTexts
+{
     public static class Actions
     {
         public const string ExpandAll = "Expand All";
@@ -94,8 +95,11 @@ public static class ManagementLabels
         public const string Back = "Back";
         public const string ToggleNavigation = "Toggle navigation";
     }
+}
 
-    public static class Import
+public static partial class ManagementTexts
+{
+        public static class Import
     {
         public const string EntityType = "Entity type";
         public const string ChooseFile = "Choose seed JSON file";
@@ -135,7 +139,10 @@ public static class ManagementLabels
         public const string Validation = "Validation";
         public const string Details = "Details";
     }
+}
 
+public static partial class ManagementTexts
+{
     public static class Export
     {
         public const string SeedJson = "Seed JSON";
@@ -148,6 +155,10 @@ public static class ManagementLabels
         public const string Failed = "Unable to export {0}. Try again.";
     }
 
+}
+
+public static partial class ManagementTexts
+{
     public static class Messages
     {
         public const string SearchPlaceholder = "Search...";
@@ -176,44 +187,7 @@ public static class ManagementLabels
     }
 }
 
-
-public sealed record EntityMessages
+public static partial class ManagementTexts
 {
-    public EntityMessages(string entityName)
-    {
-        NotFound = $"{entityName} was not found.";
-
-        Deleted = $"{entityName} deleted.";
-        DeleteFailed = $"Unable to delete {entityName}. Try again.";
-        DeleteConflict = $"{entityName} is referenced by other entities and cannot be deleted.";
-
-        SubmissionConflict = $"{entityName} with this name already exists.";
-        SubmissionAuthorizationFailed = $"You are not authorized to save {entityName}.";
-
-        VisibilityUpdated = $"{entityName} visibility updated.";
-        VisibilityFailed = $"Unable to change {entityName} visibility. Try again.";
-        VisibilityAuthorizationFailed = $"You are not authorized to change this {entityName}'s visibility.";
-
-        ConfirmDelete = $"Delete {entityName} '{{0}}'?";
-    }
-
-    public string NotFound { get; init; }
-
-    public string Deleted { get; init; }
-    public string DeleteFailed { get; init; }
-    public string DeleteConflict { get; init; }
-
-    public string SubmissionConflict { get; init; }
-    public string SubmissionAuthorizationFailed { get; init; }
-
-    public string VisibilityUpdated { get; init; }
-    public string VisibilityFailed { get; init; }
-    public string VisibilityAuthorizationFailed { get; init; }
-
-    public string ConfirmDelete { get; init; }
-
-    public string GetConfirmDeleteMessage(string name) =>
-        string.Format(ConfirmDelete, name);
+    public const string ApplicationName = "PRLab Management";
 }
-
-

@@ -11,9 +11,9 @@ public static class ManagementDialogExtensions
 {
     public static Task ShowNotImplementedDialogAsync(this IDialogService dialogService, string methodName) =>
         dialogService.ShowMessageBox(
-            ManagementLabels.Messages.NotImplementedTitle,
-            string.Format(ManagementLabels.Messages.NotImplementedMessage, methodName),
-            yesText: ManagementLabels.Actions.Close);
+            ManagementTexts.Messages.NotImplementedTitle,
+            string.Format(ManagementTexts.Messages.NotImplementedMessage, methodName),
+            yesText: ManagementTexts.Actions.Close);
 
     public static async Task ShowSeedExportAsync(this IDialogService dialogService, EntityPageDefinition pageDefinition, EntityType entityType, IEnumerable<Guid> selectedIds, string defaultFileName)
     {
@@ -31,7 +31,7 @@ public static class ManagementDialogExtensions
                 new ExportSeedAction(requestId, entityType, ids, pageDefinition.Name, pageDefinition.SearchSubject, ct) }
         };
         var reference = await dialogService.ShowAsync<PRLabExportDialog>(
-            $"{ManagementLabels.Actions.Export} {pageDefinition.Name}", parameters,
+            $"{ManagementTexts.Actions.Export} {pageDefinition.Name}", parameters,
             new DialogOptions { CloseOnEscapeKey = true, BackdropClick = false });
         await reference.Result;
     }

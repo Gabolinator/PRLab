@@ -125,6 +125,14 @@ public sealed record Description
         );
     }
 
+    public bool WouldChangeContent(string? content, LocalizationHelper.Language? language)
+    {
+        var languageCode = LocalizationHelper.ToLanguageCodeOrDefault(language);
+        var normalizedContent = FormatingUtilities.NormalizeDescriptionContent(content);
+        var translation = translations.FirstOrDefault(translation => translation.LanguageCode == languageCode);
+        return translation is null || translation.Content != normalizedContent;
+    }
+
     public Description RemoveContent(string? languageCode = null)
     {
         var normalizedLanguageCode = LocalizationHelper.ToLanguageCode(languageCode);

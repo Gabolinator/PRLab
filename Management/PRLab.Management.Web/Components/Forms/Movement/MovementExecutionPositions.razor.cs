@@ -104,8 +104,8 @@ public partial class MovementExecutionPositions
         }
         var id = Movement.Id;
         var currentEditor = editor;
-        if (positionId.HasValue && !await ConfirmAsync(ManagementLabels.Messages.ConfirmUpdateTitle,
-            string.Format(ManagementLabels.Messages.ConfirmUpdateMessage, editor.Name), ManagementLabels.Actions.SaveChanges)) return;
+        if (positionId.HasValue && !await ConfirmAsync(ManagementTexts.Messages.ConfirmUpdateTitle,
+            string.Format(ManagementTexts.Messages.ConfirmUpdateMessage, editor.Name), ManagementTexts.Actions.SaveChanges)) return;
         if (id != Movement.Id || currentEditor != editor || IsBusy) return;
         var action = new SaveMovementPositionAction(id, positionId, MovementMapper.ToPositionDto(editor));
         Dispatch(action, action.RequestId);
@@ -115,8 +115,8 @@ public partial class MovementExecutionPositions
     {
         if (IsBusy) return;
         var id = Movement.Id;
-        if (!await ConfirmAsync(ManagementLabels.Messages.ConfirmDeleteTitle, $"Delete execution position '{position.Name}'?",
-                ManagementLabels.Actions.Delete, Color.Error) || id != Movement.Id || IsBusy) return;
+        if (!await ConfirmAsync(ManagementTexts.Messages.ConfirmDeleteTitle, $"Delete execution position '{position.Name}'?",
+                ManagementTexts.Actions.Delete, Color.Error) || id != Movement.Id || IsBusy) return;
         var action = new DeleteMovementPositionAction(id, position.Id);
         Dispatch(action, action.RequestId);
     }
@@ -131,8 +131,8 @@ public partial class MovementExecutionPositions
     {
         if (IsBusy || position == GetDefaultPosition(intent)) return;
         var id = Movement.Id;
-        if (!await ConfirmAsync(ManagementLabels.Messages.ConfirmUpdateTitle, $"Change the default {intent} position?",
-                ManagementLabels.Actions.SaveChanges) || id != Movement.Id || IsBusy) return;
+        if (!await ConfirmAsync(ManagementTexts.Messages.ConfirmUpdateTitle, $"Change the default {intent} position?",
+                ManagementTexts.Actions.SaveChanges) || id != Movement.Id || IsBusy) return;
         var action = new ChangeMovementDefaultPositionAction(id, intent, position);
         Dispatch(action, action.RequestId);
     }

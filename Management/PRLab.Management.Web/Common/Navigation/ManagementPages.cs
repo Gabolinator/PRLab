@@ -11,7 +11,7 @@ public static class ManagementPages
     public static class Home
     {
         public const string Name = "Home";
-        public const string BrowserTitle = Name + " | " + ManagementLabels.ApplicationName;
+        public const string BrowserTitle = Name + " | " + ManagementTexts.ApplicationName;
         public const string Route = ManagementRoutes.Home;
         public static readonly string Icon = PRLabIcons.Pages.Home;
     }
@@ -19,7 +19,7 @@ public static class ManagementPages
     public static class Import
     {
         public const string Name = "Import";
-        public const string BrowserTitle = Name + " | " + ManagementLabels.ApplicationName;
+        public const string BrowserTitle = Name + " | " + ManagementTexts.ApplicationName;
         public const string Route = ManagementRoutes.Import.Page;
         public static readonly string Icon = PRLabIcons.Pages.Import;
     }

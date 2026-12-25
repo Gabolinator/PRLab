@@ -1,9 +1,9 @@
 using Fluxor;
 using PRLab.ApiClient.Management;
-using PRLab.Management.Web.Models.Import;
+using PRLab.Management.Web.Common.Import;
 using PRLab.Management.Web.Store.Equipment;
 
-namespace PRLab.Management.Web.Common.Import;
+namespace PRLab.Management.Web.Models.Import.Adapters;
 
 public sealed class EquipmentImportAdapter(IManagementEquipmentClient client) : ISeedImportAdapter
 {

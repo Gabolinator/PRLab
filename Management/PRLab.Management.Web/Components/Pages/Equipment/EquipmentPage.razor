@@ -31,8 +31,8 @@
                OnImport="ImportEquipment"
                OnDelete="DeleteEquipmentAsync">
     <Columns>
-        <PropertyColumn Property="equipment => equipment.Name" Title="@ManagementLabels.Columns.Name" Tag="@("name")" Hideable="false" />
-        <PropertyColumn Property="equipment => equipment.Visibility" Title="@ManagementLabels.Columns.Visibility" Tag="@("visibility")">
+        <PropertyColumn Property="equipment => equipment.Name" Title="@ManagementTexts.Columns.Name" Tag="@("name")" Hideable="false" />
+        <PropertyColumn Property="equipment => equipment.Visibility" Title="@ManagementTexts.Columns.Visibility" Tag="@("visibility")">
             <CellTemplate>
                 <PRLabGridInteractiveCell>
                     <PRLabVisibilitySelector Value="context.Item.Visibility" Label="" Dense="true"
@@ -42,10 +42,10 @@
                 </PRLabGridInteractiveCell>
             </CellTemplate>
         </PropertyColumn>
-        <PropertyColumn Property="equipment => equipment.Descriptor.Content" Title="@ManagementLabels.Columns.Description" Tag="@("description")" />
-        <TemplateColumn Title="@ManagementLabels.Columns.Aliases" Tag="@("aliases")" Filterable="false" Sortable="false">
+        <PropertyColumn Property="equipment => equipment.Descriptor.Content" Title="@ManagementTexts.Columns.Description" Tag="@("description")" />
+        <TemplateColumn Title="@ManagementTexts.Columns.Aliases" Tag="@("aliases")" Filterable="false" Sortable="false">
             <CellTemplate>@string.Join(", ", context.Item.Aliases)</CellTemplate>
         </TemplateColumn>
-        <PropertyColumn Property="equipment => equipment.Id" Title="@ManagementLabels.Columns.Id" Tag="@("id")" Hidden="true" />
+        <PropertyColumn Property="equipment => equipment.Id" Title="@ManagementTexts.Columns.Id" Tag="@("id")" Hidden="true" />
     </Columns>
 </PRLabDataGrid>

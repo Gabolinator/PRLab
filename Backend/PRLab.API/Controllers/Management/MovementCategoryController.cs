@@ -16,6 +16,36 @@ namespace PRLab.API.Controllers.Management;
 [Route("api/management/movement-categories")]
 public sealed class MovementCategoryController(ISender sender) : ControllerBase
 {
+    [HttpPost("import/preview")]
+    [ProducesResponseType<MovementCategoryImportPreviewResultDTO>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
+    public async Task<ActionResult<MovementCategoryImportPreviewResultDTO>> PreviewMovementCategoryImport(
+        [FromBody] MovementCategoryImportPreviewDTO payload, CancellationToken ct = default)
+    {
+        var result = await sender.Send(MovementCategoryImportMapper.ToPreviewQuery(payload), ct);
+        return result.TryGetValue(out var preview)
+            ? Ok(MovementCategoryImportMapper.ToPreviewResult(preview))
+            : this.ToHttpFailure(result);
+    }
+
+    [HttpPost("import/execute")]
+    [ProducesResponseType<MovementCategoryImportBatchResultDTO>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
+    public async Task<ActionResult<MovementCategoryImportBatchResultDTO>> ExecuteMovementCategoryImport(
+        [FromBody] MovementCategoryImportExecuteDTO payload, CancellationToken ct = default)
+    {
+        var result = await sender.Send(MovementCategoryImportMapper.ToExecuteCommand(payload), ct);
+        return result.TryGetValue(out var batch)
+            ? Ok(MovementCategoryImportMapper.ToBatchResult(batch))
+            : this.ToHttpFailure(result);
+    }
+
     [HttpPost("export-seed")]
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, "application/json")]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]

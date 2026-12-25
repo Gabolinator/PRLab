@@ -8,7 +8,7 @@
         <PRLabSectionPanel Text="Inherited Exercise prescription" ExpandedByDefault="ExpandedByDefault">
             @if (exercise.Blocks is not { Count: > 0 })
             {
-                <MudText>@ManagementLabels.Columns.None</MudText>
+                <MudText>@ManagementTexts.Columns.None</MudText>
             }
             @foreach (var step in (exercise.Blocks ?? []).OrderBy(step => step.Sequence))
             {

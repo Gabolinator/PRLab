@@ -2,13 +2,13 @@
 
 <PageTitle>@ManagementPages.Home.BrowserTitle</PageTitle>
 
-<MudText Typo="Typo.h4" HtmlTag="h1" GutterBottom="true">@ManagementLabels.ApplicationName</MudText>
+<MudText Typo="Typo.h4" HtmlTag="h1" GutterBottom="true">@ManagementTexts.ApplicationName</MudText>
 <MudText Class="mb-4">Inspect PRLab data through the Management API.</MudText>
 <MudStack Row="true" Wrap="Wrap.Wrap">
     @foreach (var definition in ManagementPages.EntityNavigationPages)
     {
         <MudButton Href="@definition.Route" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@definition.Icon">
-            @ManagementLabels.Actions.View @definition.Name
+            @ManagementTexts.Actions.View @definition.Name
         </MudButton>
     }
 </MudStack>

@@ -19,19 +19,19 @@ public static class ApiErrorHandler
 
         if (status is HttpStatusCode.BadRequest or HttpStatusCode.UnprocessableEntity)
         {
-            var validationMessage = ResolveMessage(context.ValidationFailedMessage, ManagementLabels.Messages.InvalidRequest);
+            var validationMessage = ResolveMessage(context.ValidationFailedMessage, ManagementTexts.Messages.InvalidRequest);
             var message = ResolveMessage(GetValidationDetail(exception), validationMessage);
             return new ApiErrorResult(message, GetValidationErrors(exception), statusCode);
         }
 
         var generalMessage = status switch
         {
-            HttpStatusCode.Unauthorized => ResolveMessage(context.AuthenticationRequiredMessage, ManagementLabels.Messages.AuthenticationRequired),
-            HttpStatusCode.Forbidden => ResolveMessage(context.AuthorizationFailedMessage, ManagementLabels.Messages.AuthorizationFailed),
-            HttpStatusCode.NotFound => ResolveMessage(context.NotFoundMessage, ManagementLabels.Messages.ResourceNotFound),
-            HttpStatusCode.Conflict => ResolveMessage(context.ConflictMessage, ManagementLabels.Messages.Conflict),
-            HttpStatusCode.TooManyRequests => ManagementLabels.Messages.TooManyRequests,
-            _ => ResolveMessage(context.UnexpectedFailureMessage, ManagementLabels.Messages.OperationFailed)
+            HttpStatusCode.Unauthorized => ResolveMessage(context.AuthenticationRequiredMessage, ManagementTexts.Messages.AuthenticationRequired),
+            HttpStatusCode.Forbidden => ResolveMessage(context.AuthorizationFailedMessage, ManagementTexts.Messages.AuthorizationFailed),
+            HttpStatusCode.NotFound => ResolveMessage(context.NotFoundMessage, ManagementTexts.Messages.ResourceNotFound),
+            HttpStatusCode.Conflict => ResolveMessage(context.ConflictMessage, ManagementTexts.Messages.Conflict),
+            HttpStatusCode.TooManyRequests => ManagementTexts.Messages.TooManyRequests,
+            _ => ResolveMessage(context.UnexpectedFailureMessage, ManagementTexts.Messages.OperationFailed)
         };
 
         return new ApiErrorResult(generalMessage, statusCode);

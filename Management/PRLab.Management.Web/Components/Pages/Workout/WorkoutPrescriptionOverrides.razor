@@ -32,7 +32,7 @@
         <MudText Typo="Typo.subtitle2">Execution override · @WorkoutPrescriptionText.ExerciseStep(Exercise, item.ExerciseStepId)</MudText>
         @if (!string.IsNullOrWhiteSpace(details.Intent))
         {
-            <PRLabDetailValue Label="@ManagementLabels.Columns.Intent" Value="@details.Intent" />
+            <PRLabDetailValue Label="@ManagementTexts.Columns.Intent" Value="@details.Intent" />
         }
         @if (details.Eccentric is { } eccentric)
         {
@@ -67,7 +67,7 @@
             <PRLabDetailValue Label="Effect" Value="@configuration.Effect.ToString()" />
             @if (configuration.EquipmentId is { } equipmentId)
             {
-                <MudText><strong>@ManagementLabels.Columns.Equipment</strong> <MudLink Href="@EquipmentHref(equipmentId)">@EquipmentName(equipmentId)</MudLink></MudText>
+                <MudText><strong>@ManagementTexts.Columns.Equipment</strong> <MudLink Href="@EquipmentHref(equipmentId)">@EquipmentName(equipmentId)</MudLink></MudText>
             }
             @if (!string.IsNullOrWhiteSpace(configuration.Instructions))
             {

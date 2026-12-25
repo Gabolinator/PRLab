@@ -6,7 +6,7 @@
             <WorkoutCollection T="EquipmentConfigurationOverride" Label="Equipment override" Items="EquipmentOverrides"
                                Reorderable="false" AddDisabled="@(Exercise is null)" Create="NewEquipment" Context="item">
                 <WorkoutReferenceSelect Label="Exercise step (leave empty for whole exercise)" @bind-Value="item.ExerciseStepId" Options="ExerciseSteps" />
-                <WorkoutReferenceSelect Label="@ManagementLabels.Columns.Equipment" Value="AsNullable(item.Configuration.EquipmentId)"
+                <WorkoutReferenceSelect Label="@ManagementTexts.Columns.Equipment" Value="AsNullable(item.Configuration.EquipmentId)"
                                         ValueChanged="@(id => ChangeEquipment(item.Configuration, id))" Options="EquipmentOptions" />
                 <MudNumericField T="int?" Label="Quantity" @bind-Value="item.Configuration.Quantity" @bind-Value:after="Notify"
                                  Min="1" Immediate="true" Disabled="Disabled" Variant="Variant.Outlined" />

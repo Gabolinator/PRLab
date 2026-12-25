@@ -13,16 +13,16 @@ public partial class PRLabConfirmationDialog
     public string Message { get; set; } = string.Empty;
 
     [Parameter]
-    public string ConfirmationLabel { get; set; } = ManagementLabels.Actions.Save;
+    public string ConfirmationLabel { get; set; } = ManagementTexts.Actions.Save;
 
     [Parameter]
-    public string CancellationLabel { get; set; } = ManagementLabels.Actions.Cancel;
+    public string CancellationLabel { get; set; } = ManagementTexts.Actions.Cancel;
 
     [Parameter]
     public Color ConfirmationColor { get; set; } = Color.Primary;
 
     public static async Task<bool> ShowAsync(IDialogService service, string title, string message, string confirmationLabel,
-        string cancellationLabel = ManagementLabels.Actions.Cancel, Color confirmationColor = Color.Primary)
+        string cancellationLabel = ManagementTexts.Actions.Cancel, Color confirmationColor = Color.Primary)
     {
         var parameters = new DialogParameters<PRLabConfirmationDialog>
         {

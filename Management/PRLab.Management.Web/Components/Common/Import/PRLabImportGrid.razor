@@ -8,11 +8,11 @@
     <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
         @if (!Actual)
         {
-            <MudButton Disabled="@(Disabled || !Rows.Any(row => row.CanSelect))" OnClick="@(() => SelectAll.InvokeAsync(true))">@ManagementLabels.Import.SelectAll</MudButton>
-            <MudButton Disabled="@(Disabled || SelectedIds.Count == 0)" OnClick="@(() => SelectAll.InvokeAsync(false))">@ManagementLabels.Import.DeselectAll</MudButton>
+            <MudButton Disabled="@(Disabled || !Rows.Any(row => row.CanSelect))" OnClick="@(() => SelectAll.InvokeAsync(true))">@ManagementTexts.Import.SelectAll</MudButton>
+            <MudButton Disabled="@(Disabled || SelectedIds.Count == 0)" OnClick="@(() => SelectAll.InvokeAsync(false))">@ManagementTexts.Import.DeselectAll</MudButton>
         }
-        <MudSelect T="ImportItemStatus?" Label="@ManagementLabels.Import.FilterStatus" @bind-Value="filter" Dense="true" Clearable="true" Style="max-width:240px">
-            <MudSelectItem T="ImportItemStatus?" Value="@((ImportItemStatus?)null)">@ManagementLabels.Import.AllStatuses</MudSelectItem>
+        <MudSelect T="ImportItemStatus?" Label="@ManagementTexts.Import.FilterStatus" @bind-Value="filter" Dense="true" Clearable="true" Style="max-width:240px">
+            <MudSelectItem T="ImportItemStatus?" Value="@((ImportItemStatus?)null)">@ManagementTexts.Import.AllStatuses</MudSelectItem>
             @foreach (var status in Rows.Select(row => row.Status).Distinct().Order())
             {
                 <MudSelectItem T="ImportItemStatus?" Value="@((ImportItemStatus?)status)">@status</MudSelectItem>
@@ -24,7 +24,7 @@
         <Columns>
             @if (!Actual)
             {
-                <TemplateColumn T="ImportRow" Title="@ManagementLabels.Import.Selected" Sortable="false" Filterable="false" Hideable="false">
+                <TemplateColumn T="ImportRow" Title="@ManagementTexts.Import.Selected" Sortable="false" Filterable="false" Hideable="false">
                     <CellTemplate>
                         <PRLabGridInteractiveCell>
                             <MudCheckBox T="bool" Value="@SelectedIds.Contains(context.Item.ItemId)"
@@ -34,13 +34,13 @@
                     </CellTemplate>
                 </TemplateColumn>
             }
-            <PropertyColumn Property="row => row.Name" Title="@ManagementLabels.Columns.Name" Hideable="false" />
-            <PropertyColumn Property="row => row.NameKey" Title="@ManagementLabels.Import.NameKey" />
-            <PropertyColumn Property="row => row.EffectiveAction" Title="@ManagementLabels.Import.SeedAction" />
-            <TemplateColumn Title="@ManagementLabels.Import.Operation" Sortable="false" Filterable="false">
+            <PropertyColumn Property="row => row.Name" Title="@ManagementTexts.Columns.Name" Hideable="false" />
+            <PropertyColumn Property="row => row.NameKey" Title="@ManagementTexts.Import.NameKey" />
+            <PropertyColumn Property="row => row.EffectiveAction" Title="@ManagementTexts.Import.SeedAction" />
+            <TemplateColumn Title="@ManagementTexts.Import.Operation" Sortable="false" Filterable="false">
                 <CellTemplate><PRLabImportStatus Status="context.Item.Status" Actual="Actual" /></CellTemplate>
             </TemplateColumn>
-            <TemplateColumn Title="@ManagementLabels.Import.Validation" Sortable="false" Filterable="false">
+            <TemplateColumn Title="@ManagementTexts.Import.Validation" Sortable="false" Filterable="false">
                 <CellTemplate>
                     @if (context.Item.Errors.Count == 0)
                     {

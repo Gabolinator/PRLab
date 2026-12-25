@@ -33,7 +33,7 @@ public partial class PRLabVisibilitySelector
     public bool Dense { get; set; }
 
     [Parameter]
-    public string? Label { get; set; } = ManagementLabels.Columns.Visibility;
+    public string? Label { get; set; } = ManagementTexts.Columns.Visibility;
 
     private Task ChangeValueAsync(VisibilityScope? value) =>
         Disabled || LoadingState?.IsLoading == true || value == Value || (value is null ? !Clearable : !Options.Contains(value.Value))

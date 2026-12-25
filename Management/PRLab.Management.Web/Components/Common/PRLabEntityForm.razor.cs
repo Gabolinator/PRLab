@@ -16,7 +16,7 @@ public partial class PRLabEntityForm
     public RenderFragment ChildContent { get; set; } = default!;
 
     [Parameter]
-    public string SubmitLabel { get; set; } = ManagementLabels.Actions.Save;
+    public string SubmitLabel { get; set; } = ManagementTexts.Actions.Save;
 
     [Parameter]
     public LoadingState LoadingState { get; set; } = LoadingState.Initial();

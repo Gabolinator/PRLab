@@ -4,6 +4,8 @@ using PRLab.Management.Web.Models.ErrorHandling;
 
 namespace PRLab.Management.Web.Store.MovementCategory;
 
+public sealed record MovementCategoryImportCommittedAction;
+
 public sealed record LoadMovementCategoryAction
 {
     public Guid RequestId { get; } = Guid.NewGuid();

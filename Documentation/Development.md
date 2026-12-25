@@ -87,6 +87,12 @@ Muscle uses that lifecycle for name, Latin name, body section, description, func
 - [x] Equipment deletion.
 - [x] Equipment seed JSON file export.
 
+## Movement Category seed JSON import limitations
+
+Seed JSON export for Movement Category currently leaves `Origin` at its default `BuiltIn` value and `OwnerUserId` at `null`. The JSON therefore cannot faithfully round-trip ownership or origin for user-created, imported, or coach-created categories. Depending on visibility and fixed-ID settings, importing such an export into another catalog may fail validation or create a built-in category. Updates to matching existing categories retain their existing origin, ownership, and visibility.
+
+The existing factory accepts supplied fixed IDs only for built-in categories when IDs are respected. Full reseed ignores supplied top-level IDs and uses the existing ownership and visibility validation. Built-in category exports remain compatible with the seed pipeline. Exported entries use `Ignore` by default. Select Force create or update to apply an exported record. These limitations remain pending the dedicated seed identity and ownership review.
+
 ## PRTool
 
 Run PRTool without arguments to display usage. Import without the persist option to preview an import. Preview still reads the database for catalogs. Imports with `--persist` also check for duplicates before saving. Relative workout input paths and explicit export output paths are relative to the shell's working directory.

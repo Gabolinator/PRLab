@@ -244,10 +244,7 @@ public sealed record Equipment : IAudited, IDescribed, IOwnedData, IVisibilitySc
 
         if (update.DescriptionUpdate is { } descriptionUpdate)
         {
-            var languageCode = LocalizationHelper.ToLanguageCodeOrDefault(descriptionUpdate.Language);
-            var content = FormatingUtilities.NormalizeDescriptionContent(descriptionUpdate.Content);
-            var translation = Description.Translations.FirstOrDefault(translation => translation.LanguageCode == languageCode);
-            if (translation is null || translation.Content != content)
+            if (Description.WouldChangeContent(descriptionUpdate.Content, descriptionUpdate.Language))
             {
                 Description = Description.ChangeContent(descriptionUpdate.Content, descriptionUpdate.Language);
                 hasChanged = true;

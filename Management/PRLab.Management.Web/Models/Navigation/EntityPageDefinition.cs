@@ -18,8 +18,8 @@ public sealed record EntityPageDefinition
     public string CreateTitle { get; init; }
     public string EditTitle { get; init; }
     public EntityMessages Messages { get; init; }
-    public string CreateBrowserTitle => $"{CreateTitle} | {ManagementLabels.ApplicationName}";
-    public string EditBrowserTitle => $"{EditTitle} | {ManagementLabels.ApplicationName}";
+    public string CreateBrowserTitle => $"{CreateTitle} | {ManagementTexts.ApplicationName}";
+    public string EditBrowserTitle => $"{EditTitle} | {ManagementTexts.ApplicationName}";
     public string CreatedMessage => $"Successfully created {Name}.";
     public string UpdatedMessage => $"Successfully updated {Name}.";
 
@@ -36,13 +36,13 @@ public sealed record EntityPageDefinition
         Route = route;
         Icon = icon;
         Messages = new EntityMessages(name);
-        BrowserTitle = $"{collectionName} | {ManagementLabels.ApplicationName}";
+        BrowserTitle = $"{collectionName} | {ManagementTexts.ApplicationName}";
         SearchPlaceholder = $"Search {searchSubject}...";
         LoadingMessage = $"Loading {searchSubject}…";
         EmptyMessage = $"No {searchSubject} found.";
         NoMatchingResultsMessage = $"No matching {searchSubject} found.";
         LoadingFailedMessage = $"Unable to load {searchSubject}. Try again.";
-        CreateTitle = $"{ManagementLabels.Actions.Create} {name}";
-        EditTitle = $"{ManagementLabels.Actions.Edit} {name}";
+        CreateTitle = $"{ManagementTexts.Actions.Create} {name}";
+        EditTitle = $"{ManagementTexts.Actions.Edit} {name}";
     }
 }

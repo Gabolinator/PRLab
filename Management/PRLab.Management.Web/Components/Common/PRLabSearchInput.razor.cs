@@ -12,7 +12,7 @@ public partial class PRLabSearchInput
     public EventCallback<string?> ValueChanged { get; set; }
 
     [Parameter]
-    public string Placeholder { get; set; } = ManagementLabels.Messages.SearchPlaceholder;
+    public string Placeholder { get; set; } = ManagementTexts.Messages.SearchPlaceholder;
 
     [Parameter]
     public int DebounceInterval { get; set; } = 300;

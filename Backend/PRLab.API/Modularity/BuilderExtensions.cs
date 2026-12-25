@@ -25,7 +25,6 @@ public static class BuilderExtensions
      
     }
     
-    
    public static void ConfigureServices(this WebApplicationBuilder builder, IAppLogger logger, IClock clock)
    {
        IServiceCollection services = builder.Services;
@@ -34,7 +33,8 @@ public static class BuilderExtensions
        services.AddUtilities(clock, logger)
            .AddInfrastructure(configuration, builder.Environment.IsDevelopment() ,logger)
            .AddDataSeeding(configuration, logger)
-           .AddSelectedSeedExports().AddEquipmentInteractiveImport()
+           .AddSelectedSeedExports()
+           .AddInteractiveEntitiesImport()
            .AddPRLabApplication()
            .AddSwagger()
            .AddPRLabControllers();

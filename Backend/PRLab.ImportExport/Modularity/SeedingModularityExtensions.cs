@@ -1,4 +1,5 @@
 using PRLab.Application.Features.Equipment;
+using PRLab.Application.Features.MovementCategory;
 using PRLab.ImportExport.Import;
 using PRLab.ImportExport.FromJson;
 using Microsoft.Extensions.Configuration;
@@ -144,8 +145,16 @@ public static class SeedingModularityExtensions
         return services;
     }
 
+    public static IServiceCollection AddInteractiveEntitiesImport(this IServiceCollection services) =>
+        services.AddEquipmentInteractiveImport()
+            .AddMovementCategoryInteractiveImport();
+
+
     public static IServiceCollection AddEquipmentInteractiveImport(this IServiceCollection services) =>
         services.AddScoped<EquipmentInteractiveImport>().AddScoped<IEquipmentImportService, EquipmentImportService>();
+
+    private static IServiceCollection AddMovementCategoryInteractiveImport(this IServiceCollection services) =>
+        services.AddScoped<MovementCategoryInteractiveImport>().AddScoped<IMovementCategoryImportService, MovementCategoryImportService>();
 
     public static IServiceCollection AddSelectedSeedExports(this IServiceCollection services) =>
         services

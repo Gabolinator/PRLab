@@ -44,7 +44,7 @@ public sealed class EquipmentImportApiTests
         builder.Services.AddPRLabControllers();
         builder.Services.AddSwagger();
         builder.Services.AddPRLabApplication();
-        builder.Services.AddEquipmentInteractiveImport();
+        builder.Services.AddInteractiveEntitiesImport();
         builder.Services.AddSelectedSeedExports();
         builder.Services.AddDbContext<PRLabPgDBContext>(options => options.UseSqlite(database.Db.Database.GetDbConnection()));
         builder.Services.AddEntitiesRepositories();

@@ -10,7 +10,8 @@ public sealed record ImportTarget(EntityType EntityType, EntityPageDefinition Pa
 public static class ImportTargets
 {
     public static IReadOnlyList<ImportTarget> All { get; } =
-        [new(EntityType.Equipment, ManagementPages.Equipment, SeedExportFileNames.Equipment)];
+        [new(EntityType.Equipment, ManagementPages.Equipment, SeedExportFileNames.Equipment),
+         new(EntityType.MovementCategory, ManagementPages.MovementCategory, SeedExportFileNames.MovementCategory)];
 
     public static ImportTarget? Find(EntityType? entity) => All.FirstOrDefault(target => target.EntityType == entity);
 }

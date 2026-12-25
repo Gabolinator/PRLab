@@ -53,9 +53,9 @@ public abstract class EntityDeletionPageBase<TState> : FluxorComponent
         {
             var confirmed = await PRLabConfirmationDialog.ShowAsync(
                 DialogService,
-                ManagementLabels.Messages.ConfirmDeleteTitle,
+                ManagementTexts.Messages.ConfirmDeleteTitle,
                 PageDefinition.Messages.GetConfirmDeleteMessage(name),
-                ManagementLabels.Actions.Delete,
+                ManagementTexts.Actions.Delete,
                 confirmationColor: Color.Error);
 
             if (!confirmed || Navigation.Uri != originatingUri || !isAvailable() ||

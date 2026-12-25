@@ -1,28 +1,28 @@
 <MudDialog>
     <DialogContent>
         <MudStack Spacing="3">
-            <MudText>@string.Format(ManagementLabels.Export.SelectedCount, SelectedCount)</MudText>
+            <MudText>@string.Format(ManagementTexts.Export.SelectedCount, SelectedCount)</MudText>
             <MudText Typo="Typo.body2">@FormatName</MudText>
-            <MudTextField T="string" Label="@ManagementLabels.Export.FileName" @bind-Value="fileName" Immediate="true" Disabled="isLoading" Error="@(!IsValidFileName)" ErrorText="@ManagementLabels.Export.InvalidFileName" />
+            <MudTextField T="string" Label="@ManagementTexts.Export.FileName" @bind-Value="fileName" Immediate="true" Disabled="isLoading" Error="@(!IsValidFileName)" ErrorText="@ManagementTexts.Export.InvalidFileName" />
             @if (error is not null)
             {
                 <MudAlert Severity="Severity.Error">@error</MudAlert>
             }
             @if (isLoading)
             {
-                <MudProgressLinear Indeterminate="true" Color="Color.Primary" aria-label="@ManagementLabels.Export.Exporting" />
+                <MudProgressLinear Indeterminate="true" Color="Color.Primary" aria-label="@ManagementTexts.Export.Exporting" />
             }
         </MudStack>
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="Cancel">@ManagementLabels.Actions.Cancel</MudButton>
+        <MudButton OnClick="Cancel">@ManagementTexts.Actions.Cancel</MudButton>
         @if (content is null)
         {
-            <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="@(isLoading || !IsValidFileName)" OnClick="Export">@ManagementLabels.Actions.Export</MudButton>
+            <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="@(isLoading || !IsValidFileName)" OnClick="Export">@ManagementTexts.Actions.Export</MudButton>
         }
         else
         {
-            <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="@(isLoading || !IsValidFileName)" OnClick="SaveAsync">@ManagementLabels.Actions.Save</MudButton>
+            <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="@(isLoading || !IsValidFileName)" OnClick="SaveAsync">@ManagementTexts.Actions.Save</MudButton>
         }
     </DialogActions>
 </MudDialog>

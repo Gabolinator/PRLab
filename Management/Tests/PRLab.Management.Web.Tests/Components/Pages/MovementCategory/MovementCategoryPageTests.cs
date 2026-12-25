@@ -65,7 +65,7 @@ public sealed class MovementCategoryPageTests : BunitContext, IAsyncLifetime
 
         cut.Find(".mud-toolbar").QuerySelectorAll("button")
             .Select(button => button.TextContent.Trim()).Where(label => label.Length > 0)
-            .Should().Equal(ManagementLabels.Actions.Columns, ManagementLabels.Actions.Refresh, ManagementLabels.Actions.Export, ManagementLabels.Actions.Create);
+            .Should().Equal(ManagementLabels.Actions.Columns, ManagementLabels.Actions.Refresh, ManagementLabels.Actions.Export, ManagementLabels.Actions.Import, ManagementLabels.Actions.Create);
         cut.FindAll("button").Single(button => button.TextContent.Trim() == "Export")
             .HasAttribute("disabled").Should().BeTrue();
 
@@ -215,8 +215,21 @@ public sealed class MovementCategoryPageTests : BunitContext, IAsyncLifetime
         client.DeleteCount.Should().Be(1);
     }
 
+    [Fact]
+    public async Task ImportToolbarNavigatesToCentralImportPageWithMovementCategorySelected()
+    {
+        var page = Render<MovementCategoryPage>();
+        page.WaitForAssertion(() => page.Find("tbody").TextContent.Should().Contain("Resistance category"));
+        await page.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Import).ClickAsync();
+        Services.GetRequiredService<NavigationManager>().Uri.Should().EndWith(
+            ManagementRoutes.Import.ForEntity(nameof(EntityType.MovementCategory), ManagementRoutes.MovementCategory.List));
+    }
+
     private sealed class CategoryClient : IManagementMovementCategoriesClient
     {
+        public Task<MovementCategoryImportPreviewResultDTO> PreviewMovementCategoryImportAsync(MovementCategoryImportPreviewDTO? body = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<MovementCategoryImportBatchResultDTO> ExecuteMovementCategoryImportAsync(MovementCategoryImportExecuteDTO? body = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
         public Task<FileResponse> ExportMovementCategorySeedAsync(EntitySeedExportDTO? body = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public MovementCategoryGetDTO Category { get; } = new()

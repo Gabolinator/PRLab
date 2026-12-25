@@ -39,8 +39,8 @@ public sealed class SeedExportEffects(
             onFailure: exception => dispatcher.Dispatch(new ExportFileFailureAction(action.RequestId,
                 ApiErrorHandler.Handle(exception, new ApiErrorContext
                 {
-                    NotFoundMessage = string.Format(ManagementLabels.Export.Unavailable, action.EntityName),
-                    UnexpectedFailureMessage = string.Format(ManagementLabels.Export.Failed, action.SearchSubject)
+                    NotFoundMessage = string.Format(ManagementTexts.Export.Unavailable, action.EntityName),
+                    UnexpectedFailureMessage = string.Format(ManagementTexts.Export.Failed, action.SearchSubject)
                 }))));
 
     private Task<FileResponse> RequestFileAsync(ExportSeedAction action, CancellationToken ct)

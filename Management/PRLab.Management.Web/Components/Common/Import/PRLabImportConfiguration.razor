@@ -1,16 +1,16 @@
 @using PRLab.ApiClient.Management
 
 <MudStack Spacing="2">
-    <MudSelect T="SeedImportMode" Label="@ManagementLabels.Import.Mode" Value="Mode" ValueChanged="ModeChanged" Disabled="Disabled" Variant="Variant.Outlined">
-        <MudSelectItem T="SeedImportMode" Value="SeedImportMode.RespectSeedActions">@ManagementLabels.Import.Respect</MudSelectItem>
-        <MudSelectItem T="SeedImportMode" Value="SeedImportMode.CreateOrUpdate">@ManagementLabels.Import.Force</MudSelectItem>
-        <MudSelectItem T="SeedImportMode" Value="SeedImportMode.FullReseed">@ManagementLabels.Import.FullReseed</MudSelectItem>
+    <MudSelect T="SeedImportMode" Label="@ManagementTexts.Import.Mode" Value="Mode" ValueChanged="ModeChanged" Disabled="Disabled" Variant="Variant.Outlined">
+        <MudSelectItem T="SeedImportMode" Value="SeedImportMode.RespectSeedActions">@ManagementTexts.Import.Respect</MudSelectItem>
+        <MudSelectItem T="SeedImportMode" Value="SeedImportMode.CreateOrUpdate">@ManagementTexts.Import.Force</MudSelectItem>
+        <MudSelectItem T="SeedImportMode" Value="SeedImportMode.FullReseed">@ManagementTexts.Import.FullReseed</MudSelectItem>
     </MudSelect>
     <MudText Typo="Typo.body2">@Description</MudText>
     @if (Mode != SeedImportMode.RespectSeedActions)
     {
         <MudAlert Severity="@(Mode == SeedImportMode.FullReseed ? Severity.Error : Severity.Warning)">
-            @(Mode == SeedImportMode.FullReseed ? ManagementLabels.Import.FullWarning : ManagementLabels.Import.ForceWarning)
+            @(Mode == SeedImportMode.FullReseed ? ManagementTexts.Import.FullWarning : ManagementTexts.Import.ForceWarning)
         </MudAlert>
     }
 </MudStack>
@@ -22,8 +22,8 @@
 
     private string Description => Mode switch
     {
-        SeedImportMode.CreateOrUpdate => ManagementLabels.Import.ForceDescription,
-        SeedImportMode.FullReseed => ManagementLabels.Import.FullReseedDescription,
-        _ => ManagementLabels.Import.RespectDescription
+        SeedImportMode.CreateOrUpdate => ManagementTexts.Import.ForceDescription,
+        SeedImportMode.FullReseed => ManagementTexts.Import.FullReseedDescription,
+        _ => ManagementTexts.Import.RespectDescription
     };
 }

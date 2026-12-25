@@ -1,7 +1,7 @@
 @using PRLab.ApiClient.Management
 @using PRLab.Management.Web.Models.Forms.Exercise
 
-<MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.ExecutionInstructions</MudText>
+<MudText Typo="Typo.subtitle1">@ManagementTexts.Columns.ExecutionInstructions</MudText>
 <MudTextField T="string" Label="Execution intent" @bind-Value="Model.ExecutionIntent" @bind-Value:after="Notify"
               Immediate="true" Variant="Variant.Outlined" Disabled="Disabled" />
 @foreach (var phase in Phases)
@@ -18,7 +18,7 @@
                          @bind-Value:after="Notify" Immediate="true" Variant="Variant.Outlined" Disabled="Disabled" />
     </MudStack>
 }
-<MudText Typo="Typo.subtitle2">@ManagementLabels.Columns.PositionInstructions</MudText>
+<MudText Typo="Typo.subtitle2">@ManagementTexts.Columns.PositionInstructions</MudText>
 @foreach (var position in Model.Positions)
 {
     <MudPaper Outlined="true" Class="pa-3" @key="position.Key">

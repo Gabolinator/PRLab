@@ -30,6 +30,8 @@ public class MovementCategorySeedJsonDto
     {
         ArgumentNullException.ThrowIfNull(category);
 
+        // Existing seed export defaults Origin to BuiltIn and leaves OwnerUserId null.
+        // See the Movement Category seed JSON import limitations in Documentation/Development.md.
         return new MovementCategorySeedJsonDto
         {
             Id = category.Id.Value,

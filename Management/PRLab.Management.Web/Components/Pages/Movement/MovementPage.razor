@@ -28,13 +28,13 @@
                OnExport="ExportMovementAsync"
                OnDelete="DeleteMovementAsync">
     <Columns>
-        <PropertyColumn Property="movement => movement.Name" Title="@ManagementLabels.Columns.Name" Tag="@("name")" Hideable="false" />
-        <PropertyColumn Property="movement => movement.Category!.Name" Title="@ManagementLabels.Columns.Category" Tag="@("category")" />
-        <PropertyColumn Property="movement => movement.PrimaryPattern" Title="@ManagementLabels.Columns.PrimaryPattern" Tag="@("primaryPattern")" />
-        <PropertyColumn Property="movement => movement.Technique" Title="@ManagementLabels.Columns.Technique" Tag="@("technique")" />
-        <PropertyColumn Property="movement => movement.Laterality" Title="@ManagementLabels.Columns.Laterality" Tag="@("laterality")" />
-        <PropertyColumn Property="movement => movement.DefaultWorkTargetType" Title="@ManagementLabels.Columns.DefaultWorkTarget" Tag="@("defaultWorkTarget")" />
-        <PropertyColumn Property="movement => movement.Visibility" Title="@ManagementLabels.Columns.Visibility" Tag="@("visibility")">
+        <PropertyColumn Property="movement => movement.Name" Title="@ManagementTexts.Columns.Name" Tag="@("name")" Hideable="false" />
+        <PropertyColumn Property="movement => movement.Category!.Name" Title="@ManagementTexts.Columns.Category" Tag="@("category")" />
+        <PropertyColumn Property="movement => movement.PrimaryPattern" Title="@ManagementTexts.Columns.PrimaryPattern" Tag="@("primaryPattern")" />
+        <PropertyColumn Property="movement => movement.Technique" Title="@ManagementTexts.Columns.Technique" Tag="@("technique")" />
+        <PropertyColumn Property="movement => movement.Laterality" Title="@ManagementTexts.Columns.Laterality" Tag="@("laterality")" />
+        <PropertyColumn Property="movement => movement.DefaultWorkTargetType" Title="@ManagementTexts.Columns.DefaultWorkTarget" Tag="@("defaultWorkTarget")" />
+        <PropertyColumn Property="movement => movement.Visibility" Title="@ManagementTexts.Columns.Visibility" Tag="@("visibility")">
             <CellTemplate>
                 <PRLabGridInteractiveCell>
                     <PRLabVisibilitySelector Value="context.Item.Visibility" Label="" Dense="true"
@@ -44,10 +44,10 @@
                 </PRLabGridInteractiveCell>
             </CellTemplate>
         </PropertyColumn>
-        <PropertyColumn Property="movement => movement.Description.Content" Title="@ManagementLabels.Columns.Description" Tag="@("description")" />
-        <TemplateColumn Title="@ManagementLabels.Columns.Aliases" Tag="@("aliases")" Filterable="false" Sortable="false">
+        <PropertyColumn Property="movement => movement.Description.Content" Title="@ManagementTexts.Columns.Description" Tag="@("description")" />
+        <TemplateColumn Title="@ManagementTexts.Columns.Aliases" Tag="@("aliases")" Filterable="false" Sortable="false">
             <CellTemplate>@string.Join(", ", context.Item.Aliases ?? [])</CellTemplate>
         </TemplateColumn>
-        <PropertyColumn Property="movement => movement.Id" Title="@ManagementLabels.Columns.Id" Tag="@("id")" Hidden="true" />
+        <PropertyColumn Property="movement => movement.Id" Title="@ManagementTexts.Columns.Id" Tag="@("id")" Hidden="true" />
     </Columns>
 </PRLabDataGrid>

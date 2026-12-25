@@ -27,11 +27,12 @@
                OnRowClick="ViewMovementCategory"
                OnEdit="EditMovementCategory"
                OnExport="ExportMovementCategoryAsync"
+               OnImport="ImportMovementCategory"
                OnDelete="DeleteMovementCategoryAsync">
     <Columns>
-        <PropertyColumn Property="category => category.Name" Title="@ManagementLabels.Columns.Name" Tag="@("name")" Hideable="false" />
-        <PropertyColumn Property="category => category.BaseCategory" Title="@ManagementLabels.Columns.BaseCategory" Tag="@("baseCategory")" />
-        <PropertyColumn Property="category => category.Visibility" Title="@ManagementLabels.Columns.Visibility" Tag="@("visibility")">
+        <PropertyColumn Property="category => category.Name" Title="@ManagementTexts.Columns.Name" Tag="@("name")" Hideable="false" />
+        <PropertyColumn Property="category => category.BaseCategory" Title="@ManagementTexts.Columns.BaseCategory" Tag="@("baseCategory")" />
+        <PropertyColumn Property="category => category.Visibility" Title="@ManagementTexts.Columns.Visibility" Tag="@("visibility")">
             <CellTemplate>
                 <PRLabGridInteractiveCell>
                     <PRLabVisibilitySelector Value="context.Item.Visibility" Label="" Dense="true"
@@ -41,7 +42,7 @@
                 </PRLabGridInteractiveCell>
             </CellTemplate>
         </PropertyColumn>
-        <PropertyColumn Property="category => category.Description.Content" Title="@ManagementLabels.Columns.Description" Tag="@("description")" />
-        <PropertyColumn Property="category => category.Id" Title="@ManagementLabels.Columns.Id" Tag="@("id")" Hidden="true" />
+        <PropertyColumn Property="category => category.Description.Content" Title="@ManagementTexts.Columns.Description" Tag="@("description")" />
+        <PropertyColumn Property="category => category.Id" Title="@ManagementTexts.Columns.Id" Tag="@("id")" Hidden="true" />
     </Columns>
 </PRLabDataGrid>

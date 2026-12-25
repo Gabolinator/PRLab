@@ -1,8 +1,8 @@
 <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="1">
     <MudButton ButtonType="ButtonType.Button" OnClick="@(() => ExpandedChanged.InvokeAsync(true))" Disabled="Disabled">
-        @ManagementLabels.Actions.ExpandAll
+        @ManagementTexts.Actions.ExpandAll
     </MudButton>
     <MudButton ButtonType="ButtonType.Button" OnClick="@(() => ExpandedChanged.InvokeAsync(false))" Disabled="Disabled">
-        @ManagementLabels.Actions.CollapseAll
+        @ManagementTexts.Actions.CollapseAll
     </MudButton>
 </MudStack>

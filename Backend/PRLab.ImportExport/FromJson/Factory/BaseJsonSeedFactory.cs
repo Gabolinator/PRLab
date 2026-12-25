@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using PRLab.Application.Interface.DB;
 using PRLab.Application.Interface.DB.Seeding;
 using PRLab.Application.Interface.DB.Seeding.Factory;
@@ -25,11 +26,22 @@ public abstract class BaseJsonSeedFactory<TEntity, TJsonDto>(
         PropertyNameCaseInsensitive = true,
         ReadCommentHandling = JsonCommentHandling.Skip,
         AllowTrailingCommas = true,
+        TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
         Converters =
         {
             new JsonStringEnumConverter()
         }
     };
+
+    private static readonly Lazy<HashSet<string>> JsonPropertyNames = new(() =>
+    {
+        var contract = JsonOptions.GetTypeInfo(typeof(TJsonDto));
+        var comparer = JsonOptions.PropertyNameCaseInsensitive ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+        return contract.Properties
+            .Where(property => property.Get is not null || property.Set is not null)
+            .Select(property => property.Name)
+            .ToHashSet(comparer);
+    });
     
     protected abstract EntityType Entity { get; }
 
@@ -61,6 +73,20 @@ public abstract class BaseJsonSeedFactory<TEntity, TJsonDto>(
 
     public static TJsonDto? DeserializeItem(JsonElement element) =>
         element.Deserialize<TJsonDto>(JsonOptions);
+
+    internal static IReadOnlyList<string> FindUnexpectedProperties(JsonElement element)
+    {
+        if (element.ValueKind != JsonValueKind.Object)
+        {
+            return [];
+        }
+
+        return element.EnumerateObject()
+            .Select(property => property.Name)
+            .Where(name => !JsonPropertyNames.Value.Contains(name))
+            .Distinct(JsonPropertyNames.Value.Comparer)
+            .ToArray();
+    }
 
     public IReadOnlyList<SeedItem<TEntity>> CreateSeedItems(SeedExecutionOptions options)
     {

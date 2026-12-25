@@ -103,8 +103,8 @@ public abstract class EntityFormPageBase<TModel, TState> : ComponentBase, IDispo
             isConfirming = true;
             try
             {
-                if (!await PRLabConfirmationDialog.ShowAsync(DialogService, ManagementLabels.Messages.ConfirmUpdateTitle,
-                        string.Format(ManagementLabels.Messages.ConfirmUpdateMessage, GetModelName(FormModel)), ManagementLabels.Actions.SaveChanges) ||
+                if (!await PRLabConfirmationDialog.ShowAsync(DialogService, ManagementTexts.Messages.ConfirmUpdateTitle,
+                        string.Format(ManagementTexts.Messages.ConfirmUpdateMessage, GetModelName(FormModel)), ManagementTexts.Actions.SaveChanges) ||
                     disposed || context != FormEditContext || IsSubmitting)
                     return;
             }
@@ -130,10 +130,10 @@ public abstract class EntityFormPageBase<TModel, TState> : ComponentBase, IDispo
         if (context?.IsModified() == true)
         {
             var confirmed = await DialogService.ShowMessageBox(
-                ManagementLabels.Messages.UnsavedChangesTitle,
-                ManagementLabels.Messages.UnsavedChanges,
-                yesText: ManagementLabels.Actions.Discard,
-                cancelText: ManagementLabels.Actions.Cancel);
+                ManagementTexts.Messages.UnsavedChangesTitle,
+                ManagementTexts.Messages.UnsavedChanges,
+                yesText: ManagementTexts.Actions.Discard,
+                cancelText: ManagementTexts.Actions.Cancel);
             if (confirmed != true || disposed || context != FormEditContext || IsSubmitting)
             {
                 return;

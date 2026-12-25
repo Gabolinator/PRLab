@@ -3,15 +3,15 @@
 @using PRLab.Management.Web.Config
 
 <MudStack Spacing="1">
-    <MudText Typo="Typo.subtitle2">@(FileName is null ? ManagementLabels.Import.ChooseFile : ManagementLabels.Import.ReplaceFile)</MudText>
+    <MudText Typo="Typo.subtitle2">@(FileName is null ? ManagementTexts.Import.ChooseFile : ManagementTexts.Import.ReplaceFile)</MudText>
     <InputFile @key="revision" OnChange="ReadAsync" accept=".json,application/json" disabled="@(Disabled || reading)" />
-    <MudText Typo="Typo.caption">@ManagementLabels.Import.FileLimit</MudText>
+    <MudText Typo="Typo.caption">@ManagementTexts.Import.FileLimit</MudText>
     @if (FileName is not null)
     {
         <MudStack Row="true" AlignItems="AlignItems.Center">
             <MudText>@FileName</MudText>
             <MudButton StartIcon="@PRLabIcons.Actions.Close" Disabled="@(Disabled || reading)" OnClick="RemoveAsync">
-                @ManagementLabels.Import.RemoveFile
+                @ManagementTexts.Import.RemoveFile
             </MudButton>
         </MudStack>
     }
@@ -50,7 +50,7 @@
             var file = args.File;
             if (!file.Name.EndsWith(".json", StringComparison.OrdinalIgnoreCase) || file.Size > MaxFileSize)
             {
-                error = ManagementLabels.Import.FileLimit;
+                error = ManagementTexts.Import.FileLimit;
                 return;
             }
 
@@ -61,7 +61,7 @@
         }
         catch (Exception exception) when (exception is IOException or InvalidOperationException or ArgumentException)
         {
-            error = ManagementLabels.Import.FileError;
+            error = ManagementTexts.Import.FileError;
         }
         finally
         {

@@ -12,9 +12,9 @@
         <CascadingValue Value="sectionExpansion">
             <MudStack Spacing="3">
                 <MudText Typo="Typo.h5">@workout.Name</MudText>
-                <PRLabDetailValue Label="@ManagementLabels.Columns.Description" Value="@workout.Description?.Content" />
-                <PRLabDetailValue Label="@ManagementLabels.Columns.Id" Value="@workout.Id.ToString()" />
-                <PRLabDetailValue Label="@ManagementLabels.Columns.Visibility" Value="@workout.Visibility.ToString()" />
+                <PRLabDetailValue Label="@ManagementTexts.Columns.Description" Value="@workout.Description?.Content" />
+                <PRLabDetailValue Label="@ManagementTexts.Columns.Id" Value="@workout.Id.ToString()" />
+                <PRLabDetailValue Label="@ManagementTexts.Columns.Visibility" Value="@workout.Visibility.ToString()" />
                 <PRLabDetailValue Label="Estimated duration" Value="@WorkoutPrescriptionText.Duration(workout.EstimatedDuration)" />
                 <PRLabExpansionControls ExpandedChanged="sectionExpansion.SetAll" Disabled="@(workout.Blocks.Count == 0 && workout.Provenance is null)" />
                 @if (workout.Provenance is { } provenance)
@@ -43,8 +43,8 @@
 else if (DetailsError is { } error)
 {
     <MudAlert Severity="Severity.Error">@error</MudAlert>
-    <MudButton OnClick="LoadDetails">@ManagementLabels.Actions.Refresh</MudButton>
-    <MudButton Href="@ManagementRoutes.Workout.List">@ManagementLabels.Actions.Back</MudButton>
+    <MudButton OnClick="LoadDetails">@ManagementTexts.Actions.Refresh</MudButton>
+    <MudButton Href="@ManagementRoutes.Workout.List">@ManagementTexts.Actions.Back</MudButton>
 }
 else
 {

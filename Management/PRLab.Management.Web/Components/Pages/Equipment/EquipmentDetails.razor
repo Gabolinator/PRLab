@@ -10,10 +10,10 @@
     <MudPaper Class="pa-4" Outlined="true" Elevation="0">
         <MudStack Spacing="3">
             <MudText Typo="Typo.h5">@equipment.Name</MudText>
-            <MudText><strong>@ManagementLabels.Columns.Visibility</strong> @equipment.Visibility</MudText>
-            <PRLabDetailValue Label="@ManagementLabels.Columns.Description" Value="@equipment.Descriptor?.Content" />
-            <PRLabDetailValue Label="@ManagementLabels.Columns.Aliases" Value="@string.Join(", ", equipment.Aliases ?? [])" />
-            <MudText><strong>@ManagementLabels.Columns.Id</strong> @equipment.Id</MudText>
+            <MudText><strong>@ManagementTexts.Columns.Visibility</strong> @equipment.Visibility</MudText>
+            <PRLabDetailValue Label="@ManagementTexts.Columns.Description" Value="@equipment.Descriptor?.Content" />
+            <PRLabDetailValue Label="@ManagementTexts.Columns.Aliases" Value="@string.Join(", ", equipment.Aliases ?? [])" />
+            <MudText><strong>@ManagementTexts.Columns.Id</strong> @equipment.Id</MudText>
             <PRLabDetailActions BackHref="@BackHref"
                                  OnEdit="@(() => EditEntity(equipment.Id))"
                                  IsBusy="@IsDeletionBusy(equipment.Id)"
@@ -25,8 +25,8 @@
 else if (DetailsError is not null)
 {
     <MudAlert Severity="Severity.Error">@DetailsError</MudAlert>
-    <MudButton OnClick="LoadDetails">@ManagementLabels.Actions.Refresh</MudButton>
-    <MudButton Href="@BackHref">@ManagementLabels.Actions.Back</MudButton>
+    <MudButton OnClick="LoadDetails">@ManagementTexts.Actions.Refresh</MudButton>
+    <MudButton Href="@BackHref">@ManagementTexts.Actions.Back</MudButton>
 }
 else
 {

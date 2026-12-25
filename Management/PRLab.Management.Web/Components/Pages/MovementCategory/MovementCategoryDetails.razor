@@ -2,7 +2,7 @@
 @inherits MovementCategoryActionPageBase
 @using PRLab.Management.Web.Components.Common
 
-<PageTitle>@ManagementPages.MovementCategory.CollectionName | @ManagementLabels.ApplicationName</PageTitle>
+<PageTitle>@ManagementPages.MovementCategory.CollectionName | @ManagementTexts.ApplicationName</PageTitle>
 <MudText Typo="Typo.h4" HtmlTag="h1" Class="mb-4">@ManagementPages.MovementCategory.CollectionName</MudText>
 
 @if (Category is { } category)
@@ -10,10 +10,10 @@
     <MudPaper Class="pa-4" Outlined="true" Elevation="0">
         <MudStack Spacing="3">
             <MudText Typo="Typo.h5">@category.Name</MudText>
-            <MudText><strong>@ManagementLabels.Columns.BaseCategory</strong> @category.BaseCategory</MudText>
-            <MudText><strong>@ManagementLabels.Columns.Visibility</strong> @category.Visibility</MudText>
-            <PRLabDetailValue Label="@ManagementLabels.Columns.Description" Value="@category.Description?.Content" />
-            <MudText><strong>@ManagementLabels.Columns.Id</strong> @category.Id</MudText>
+            <MudText><strong>@ManagementTexts.Columns.BaseCategory</strong> @category.BaseCategory</MudText>
+            <MudText><strong>@ManagementTexts.Columns.Visibility</strong> @category.Visibility</MudText>
+            <PRLabDetailValue Label="@ManagementTexts.Columns.Description" Value="@category.Description?.Content" />
+            <MudText><strong>@ManagementTexts.Columns.Id</strong> @category.Id</MudText>
             <PRLabDetailActions BackHref="@BackHref"
                                  OnEdit="@(() => EditEntity(category.Id))"
                                  IsBusy="@IsDeletionBusy(category.Id)"
@@ -25,8 +25,8 @@
 else if (DetailsError is not null)
 {
     <MudAlert Severity="Severity.Error">@DetailsError</MudAlert>
-    <MudButton OnClick="LoadDetails">@ManagementLabels.Actions.Refresh</MudButton>
-    <MudButton Href="@BackHref">@ManagementLabels.Actions.Back</MudButton>
+    <MudButton OnClick="LoadDetails">@ManagementTexts.Actions.Refresh</MudButton>
+    <MudButton Href="@BackHref">@ManagementTexts.Actions.Back</MudButton>
 }
 else
 {

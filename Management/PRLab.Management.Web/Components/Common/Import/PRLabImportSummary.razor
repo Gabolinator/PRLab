@@ -1,7 +1,7 @@
 @using PRLab.ApiClient.Management
 @using PRLab.Management.Web.Models.Import
 <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Spacing="2">
-    <MudText><strong>@ManagementLabels.Import.Total:</strong> @Rows.Count</MudText>
+    <MudText><strong>@ManagementTexts.Import.Total:</strong> @Rows.Count</MudText>
     @foreach (var group in Rows.GroupBy(row => row.Status).OrderBy(group => group.Key))
     {
         <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
@@ -11,7 +11,7 @@
     }
     @if (!Actual)
     {
-        <MudText><strong>@ManagementLabels.Import.Selected:</strong> @SelectedCount</MudText>
+        <MudText><strong>@ManagementTexts.Import.Selected:</strong> @SelectedCount</MudText>
     }
 </MudStack>
 

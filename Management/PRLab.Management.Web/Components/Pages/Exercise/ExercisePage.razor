@@ -29,11 +29,11 @@
                OnExport="ExportExerciseAsync"
                OnDelete="DeleteExerciseAsync">
     <Columns>
-        <PropertyColumn Property="exercise => exercise.Name" Title="@ManagementLabels.Columns.Name" Tag="@("name")" Hideable="false" />
-        <PropertyColumn Property="exercise => exercise.Blocks.Count" Title="@ManagementLabels.Columns.Steps" Tag="@("steps")" />
-        <TemplateColumn Title="@ManagementLabels.Columns.Movements" Tag="@("movements")" Sortable="false" Filterable="false"><CellTemplate>@string.Join(", ", context.Item.Blocks.Select(step => step.Movement.Name))</CellTemplate></TemplateColumn>
-        <TemplateColumn Title="@ManagementLabels.Columns.Aliases" Tag="@("aliases")" Sortable="false" Filterable="false"><CellTemplate>@string.Join(", ", context.Item.Aliases ?? [])</CellTemplate></TemplateColumn>
-        <PropertyColumn Property="exercise => exercise.Visibility" Title="@ManagementLabels.Columns.Visibility" Tag="@("visibility")">
+        <PropertyColumn Property="exercise => exercise.Name" Title="@ManagementTexts.Columns.Name" Tag="@("name")" Hideable="false" />
+        <PropertyColumn Property="exercise => exercise.Blocks.Count" Title="@ManagementTexts.Columns.Steps" Tag="@("steps")" />
+        <TemplateColumn Title="@ManagementTexts.Columns.Movements" Tag="@("movements")" Sortable="false" Filterable="false"><CellTemplate>@string.Join(", ", context.Item.Blocks.Select(step => step.Movement.Name))</CellTemplate></TemplateColumn>
+        <TemplateColumn Title="@ManagementTexts.Columns.Aliases" Tag="@("aliases")" Sortable="false" Filterable="false"><CellTemplate>@string.Join(", ", context.Item.Aliases ?? [])</CellTemplate></TemplateColumn>
+        <PropertyColumn Property="exercise => exercise.Visibility" Title="@ManagementTexts.Columns.Visibility" Tag="@("visibility")">
             <CellTemplate>
                 <PRLabGridInteractiveCell>
                     <PRLabVisibilitySelector Value="context.Item.Visibility" Label="" Dense="true"
@@ -43,8 +43,8 @@
                 </PRLabGridInteractiveCell>
             </CellTemplate>
         </PropertyColumn>
-        <PropertyColumn Property="exercise => exercise.Description.Content" Title="@ManagementLabels.Columns.Description" Tag="@("description")" />
-        <PropertyColumn Property="exercise => exercise.Id" Title="@ManagementLabels.Columns.Id" Tag="@("id")" Hidden="true" />
+        <PropertyColumn Property="exercise => exercise.Description.Content" Title="@ManagementTexts.Columns.Description" Tag="@("description")" />
+        <PropertyColumn Property="exercise => exercise.Id" Title="@ManagementTexts.Columns.Id" Tag="@("id")" Hidden="true" />
     </Columns>
 </PRLabDataGrid>
 

@@ -29,7 +29,7 @@ public sealed class ApiErrorsTests
         builder.WebHost.UseUrls("http://127.0.0.1:0");
         builder.Services.AddPRLabControllers();
         builder.Services.AddPRLabApplication();
-        builder.Services.AddSelectedSeedExports().AddEquipmentInteractiveImport();
+        builder.Services.AddSelectedSeedExports().AddInteractiveEntitiesImport();
         builder.Services.AddSingleton<ISystemUserProvider, DevSystemUserProvider>();
         builder.Services.AddSingleton<PRLab.Common.Logging.IAppLogger, PRLab.Common.Logging.PRLabLogger>();
         builder.Services.AddSwagger();

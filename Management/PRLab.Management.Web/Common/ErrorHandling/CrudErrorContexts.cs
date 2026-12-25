@@ -34,8 +34,8 @@ public sealed class CrudErrorContexts
             NotFoundMessage = messages.NotFound,
             AuthorizationFailedMessage = messages.SubmissionAuthorizationFailed,
             ConflictMessage = messages.SubmissionConflict,
-            ValidationFailedMessage = ManagementLabels.Messages.ValidationFailed,
-            UnexpectedFailureMessage = ManagementLabels.Messages.SubmissionFailed
+            ValidationFailedMessage = ManagementTexts.Messages.ValidationFailed,
+            UnexpectedFailureMessage = ManagementTexts.Messages.SubmissionFailed
         };
 
         Visibility = new()

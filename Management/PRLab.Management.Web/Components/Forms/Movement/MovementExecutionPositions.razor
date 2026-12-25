@@ -4,23 +4,23 @@
 @inherits FluxorComponent
 
 <MudDivider />
-<MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.ExecutionPositions</MudText>
-<MudText><strong>@ManagementLabels.Columns.SupportsPause</strong> @Movement.SupportsPause</MudText>
-<MudText><strong>@ManagementLabels.Columns.SupportsIsometricHold</strong> @Movement.SupportsIsometricHold</MudText>
+<MudText Typo="Typo.subtitle1">@ManagementTexts.Columns.ExecutionPositions</MudText>
+<MudText><strong>@ManagementTexts.Columns.SupportsPause</strong> @Movement.SupportsPause</MudText>
+<MudText><strong>@ManagementTexts.Columns.SupportsIsometricHold</strong> @Movement.SupportsIsometricHold</MudText>
 @if (Movement.ExecutionPositions is null or { Count: 0 })
 {
-    <MudText>@ManagementLabels.Columns.None</MudText>
+    <MudText>@ManagementTexts.Columns.None</MudText>
 }
 else
 {
     <MudSimpleTable Dense="true">
         <thead>
             <tr>
-                <th>@ManagementLabels.Columns.Name</th>
-                <th>@ManagementLabels.Columns.PositionType</th>
-                <th>@ManagementLabels.Columns.SupportsPause</th>
-                <th>@ManagementLabels.Columns.SupportsIsometricHold</th>
-                <th>@ManagementLabels.Columns.Actions</th>
+                <th>@ManagementTexts.Columns.Name</th>
+                <th>@ManagementTexts.Columns.PositionType</th>
+                <th>@ManagementTexts.Columns.SupportsPause</th>
+                <th>@ManagementTexts.Columns.SupportsIsometricHold</th>
+                <th>@ManagementTexts.Columns.Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -49,13 +49,13 @@ else
         <MudStack>
             <MovementPositionFields Model="editor" Disabled="IsBusy" OnChanged="ClearError" />
             <MudStack Row="true" Justify="Justify.FlexEnd">
-                <MudButton OnClick="CloseEditor" Disabled="IsBusy">@ManagementLabels.Actions.Cancel</MudButton>
-                <MudButton OnClick="SaveAsync" Disabled="IsBusy" Color="Color.Primary" Variant="Variant.Filled">@ManagementLabels.Actions.Save</MudButton>
+                <MudButton OnClick="CloseEditor" Disabled="IsBusy">@ManagementTexts.Actions.Cancel</MudButton>
+                <MudButton OnClick="SaveAsync" Disabled="IsBusy" Color="Color.Primary" Variant="Variant.Filled">@ManagementTexts.Actions.Save</MudButton>
             </MudStack>
         </MudStack>
     </MudPaper>
 }
-<MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.DefaultExecutionPositions</MudText>
+<MudText Typo="Typo.subtitle1">@ManagementTexts.Columns.DefaultExecutionPositions</MudText>
 @foreach (var intent in Enum.GetValues<RepPositionExecutionIntent>())
 {
     <MudSelect T="Guid?" Label="@intent.ToString()" Value="GetDefaultPosition(intent)"

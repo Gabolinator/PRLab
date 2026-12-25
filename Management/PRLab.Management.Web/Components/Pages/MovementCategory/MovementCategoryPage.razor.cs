@@ -50,6 +50,8 @@ public partial class MovementCategoryPage
     private Task ExportMovementCategoryAsync(IReadOnlyCollection<MovementCategoryGetDTO> selection) =>
         DialogService.ShowSeedExportAsync(PageDefinition, EntityType.MovementCategory, selection.Select(entity => entity.Id), PRLab.Common.Formatting.SeedExportFileNames.MovementCategory);
 
+    private void ImportMovementCategory() => Navigation.NavigateTo(ManagementRoutes.Import.ForEntity(nameof(EntityType.MovementCategory), ManagementRoutes.MovementCategory.List));
+
     private void LoadMovementCategory() => Dispatcher.Dispatch(new LoadMovementCategoryAction());
 
     private void ChangeVisibility(MovementCategoryGetDTO category, VisibilityScope? visibility)

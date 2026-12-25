@@ -4,7 +4,7 @@
 <div class="position-relative">
     <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@PRLabIcons.Actions.Column"
                OnClick="Toggle" aria-expanded="@isOpen">
-        @ManagementLabels.Actions.Columns
+        @ManagementTexts.Actions.Columns
     </MudButton>
     <MudPopover Open="isOpen" AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft"
                 Paper="true" Class="pa-3 mt-1">
@@ -18,8 +18,8 @@
                 }
             </MudChipSet>
             <MudStack Row="true" Justify="Justify.FlexEnd">
-                <MudButton OnClick="RestoreAsync">@ManagementLabels.Actions.RestoreDefaults</MudButton>
-                <MudButton OnClick="Close">@ManagementLabels.Actions.Close</MudButton>
+                <MudButton OnClick="RestoreAsync">@ManagementTexts.Actions.RestoreDefaults</MudButton>
+                <MudButton OnClick="Close">@ManagementTexts.Actions.Close</MudButton>
             </MudStack>
         </MudStack>
     </MudPopover>

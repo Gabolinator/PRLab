@@ -20,7 +20,7 @@
         else if (DetailsError is not null)
         {
             <MudAlert Severity="Severity.Error">@DetailsError</MudAlert>
-            <MudButton OnClick="RefreshPositionDetails">@ManagementLabels.Actions.Refresh</MudButton>
+            <MudButton OnClick="RefreshPositionDetails">@ManagementTexts.Actions.Refresh</MudButton>
         }
         else
         {
@@ -31,8 +31,8 @@
 else if (DetailsError is not null)
 {
     <MudAlert Severity="Severity.Error">@DetailsError</MudAlert>
-    <MudButton OnClick="LoadDetails" Class="mt-2">@ManagementLabels.Actions.Refresh</MudButton>
-    <MudButton OnClick="CancelAsync">@ManagementLabels.Actions.Back</MudButton>
+    <MudButton OnClick="LoadDetails" Class="mt-2">@ManagementTexts.Actions.Refresh</MudButton>
+    <MudButton OnClick="CancelAsync">@ManagementTexts.Actions.Back</MudButton>
 }
 else
 {

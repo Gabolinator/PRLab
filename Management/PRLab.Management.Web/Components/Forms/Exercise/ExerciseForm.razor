@@ -8,24 +8,24 @@
 @inherits FluxorComponent
 
 <PRLabEntityForm EditContext="EditContext" LoadingState="LoadingState"
-                 SubmitLabel="@(Mode == EntityFormMode.Create ? ManagementLabels.Actions.Create : ManagementLabels.Actions.SaveChanges)"
+                 SubmitLabel="@(Mode == EntityFormMode.Create ? ManagementTexts.Actions.Create : ManagementTexts.Actions.SaveChanges)"
                  OnSubmit="SubmitAsync" OnCancel="OnCancel" OnReset="OnReset">
-    <MudTextField T="string" Label="@ManagementLabels.Columns.Name" @bind-Value="Model.Name" For="@(() => Model.Name)"
+    <MudTextField T="string" Label="@ManagementTexts.Columns.Name" @bind-Value="Model.Name" For="@(() => Model.Name)"
                   Immediate="true" Disabled="LoadingState.IsLoading" Required="true" Variant="Variant.Outlined" />
-    <MudTextField T="string" Label="@ManagementLabels.Columns.Description" @bind-Value="Model.Description" For="@(() => Model.Description)"
+    <MudTextField T="string" Label="@ManagementTexts.Columns.Description" @bind-Value="Model.Description" For="@(() => Model.Description)"
                   Immediate="true" Disabled="LoadingState.IsLoading" Required="Model.RequiresDescription" Lines="5" Variant="Variant.Outlined" />
-    <MudSelect T="VisibilityScope" Label="@ManagementLabels.Columns.Visibility" @bind-Value="Model.Visibility"
+    <MudSelect T="VisibilityScope" Label="@ManagementTexts.Columns.Visibility" @bind-Value="Model.Visibility"
                For="@(() => Model.Visibility)" Disabled="@(LoadingState.IsLoading || Mode == EntityFormMode.Edit)" Variant="Variant.Outlined">
         @foreach (var value in Enum.GetValues<VisibilityScope>())
         {
             <MudSelectItem T="VisibilityScope" Value="value">@value</MudSelectItem>
         }
     </MudSelect>
-    <MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.Aliases</MudText>
+    <MudText Typo="Typo.subtitle1">@ManagementTexts.Columns.Aliases</MudText>
     <MudStack Row="true" AlignItems="AlignItems.Center">
-        <MudTextField T="string" Label="@ManagementLabels.Columns.Alias" @bind-Value="aliasText" Immediate="true"
+        <MudTextField T="string" Label="@ManagementTexts.Columns.Alias" @bind-Value="aliasText" Immediate="true"
                       Error="@(aliasError is not null)" ErrorText="@aliasError" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined" />
-        <MudButton ButtonType="ButtonType.Button" OnClick="AddAlias" Disabled="LoadingState.IsLoading">@ManagementLabels.Actions.Add</MudButton>
+        <MudButton ButtonType="ButtonType.Button" OnClick="AddAlias" Disabled="LoadingState.IsLoading">@ManagementTexts.Actions.Add</MudButton>
     </MudStack>
     <MudStack Row="true" Wrap="Wrap.Wrap">
         @foreach (var alias in Model.Aliases)
@@ -36,7 +36,7 @@
     <ValidationMessage For="@(() => Model.Aliases)" />
 
     <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap">
-        <MudText Typo="Typo.h6">@ManagementLabels.Columns.ExerciseSteps</MudText>
+        <MudText Typo="Typo.h6">@ManagementTexts.Columns.ExerciseSteps</MudText>
         <PRLabExpansionControls ExpandedChanged="sectionExpansion.SetAll" Disabled="@(Model.Steps.Count == 0)" />
     </MudStack>
     <MudExpansionPanels MultiExpansion="true">
@@ -75,7 +75,7 @@
     }
     @if (LookupStates.Any(state => state.ErrorMessage is not null))
     {
-        <MudButton ButtonType="ButtonType.Button" OnClick="LoadLookups" Disabled="LoadingState.IsLoading">@ManagementLabels.Actions.Refresh</MudButton>
+        <MudButton ButtonType="ButtonType.Button" OnClick="LoadLookups" Disabled="LoadingState.IsLoading">@ManagementTexts.Actions.Refresh</MudButton>
     }
 </PRLabEntityForm>
 

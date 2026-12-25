@@ -8,6 +8,7 @@ namespace PRLab.Application.Modularity;
 public static class ApplicationServiceCollectionExtensions
 {
     public static IServiceCollection AddPRLabApplication(this IServiceCollection services) =>
-        services.AddMediatR(configuration => configuration.RegisterServicesFromAssemblyContaining<EquipmentRequestHandler>())
+        services
+            .AddMediatR(configuration => configuration.RegisterServicesFromAssemblyContaining<EquipmentRequestHandler>())
             .AddScoped<IEntityVisibilityService, EntityVisibilityService>();
 }

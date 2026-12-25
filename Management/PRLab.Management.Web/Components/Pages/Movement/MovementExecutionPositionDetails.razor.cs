@@ -10,7 +10,7 @@ public partial class MovementExecutionPositionDetails
     public MovementGetDTO Movement { get; set; } = default!;
 
     private static string FormatSupport(bool supports) =>
-        supports ? ManagementLabels.Columns.Yes : ManagementLabels.Columns.No;
+        supports ? ManagementTexts.Columns.Yes : ManagementTexts.Columns.No;
 
     private string? GetDefaultPositionName(RepPositionExecutionIntent intent)
     {

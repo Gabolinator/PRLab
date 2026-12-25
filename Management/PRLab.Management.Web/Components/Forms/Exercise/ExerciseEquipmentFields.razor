@@ -1,7 +1,7 @@
 @using PRLab.ApiClient.Management
 @using PRLab.Management.Web.Models.Forms.Exercise
 
-<MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.EquipmentConfigurations</MudText>
+<MudText Typo="Typo.subtitle1">@ManagementTexts.Columns.EquipmentConfigurations</MudText>
 @foreach (var item in Model.Equipment)
 {
     <MudPaper Outlined="true" Class="pa-3" @key="item.Key">
@@ -50,7 +50,7 @@
 }
 <MudButton ButtonType="ButtonType.Button" OnClick="AddEquipment" Variant="Variant.Outlined" Disabled="Disabled">Add equipment configuration</MudButton>
 
-<MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.AssistanceConfigurations</MudText>
+<MudText Typo="Typo.subtitle1">@ManagementTexts.Columns.AssistanceConfigurations</MudText>
 @foreach (var item in Model.Assistance)
 {
     <MudPaper Outlined="true" Class="pa-3" @key="item.Key">

@@ -29,7 +29,7 @@ public partial class EquipmentPage
         {
             if (CompleteVisibilityRequest(action.EquipmentId, action.RequestId))
             {
-                Snackbar.Add(ManagementLabels.Messages.EquipmentVisibilityUpdated, Severity.Success);
+                Snackbar.Add(ManagementTexts.Messages.EquipmentVisibilityUpdated, Severity.Success);
             }
         });
         SubscribeToAction<ChangeEquipmentVisibilityFailureAction>(action =>

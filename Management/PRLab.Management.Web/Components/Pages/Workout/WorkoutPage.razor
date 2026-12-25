@@ -29,10 +29,10 @@
                OnExport="ExportWorkoutAsync"
                OnDelete="DeleteWorkoutAsync">
     <Columns>
-        <PropertyColumn Property="workout => workout.Name" Title="@ManagementLabels.Columns.Name" Tag="@("name")" Hideable="false" />
+        <PropertyColumn Property="workout => workout.Name" Title="@ManagementTexts.Columns.Name" Tag="@("name")" Hideable="false" />
         <PropertyColumn Property="workout => workout.Blocks.Count" Title="Blocks" Tag="@("blocks")" />
         <TemplateColumn Title="Exercises" Tag="@("exercises")" Sortable="false" Filterable="false"><CellTemplate>@string.Join(", ", ExerciseNames(context.Item))</CellTemplate></TemplateColumn>
-        <PropertyColumn Property="workout => workout.Visibility" Title="@ManagementLabels.Columns.Visibility" Tag="@("visibility")">
+        <PropertyColumn Property="workout => workout.Visibility" Title="@ManagementTexts.Columns.Visibility" Tag="@("visibility")">
             <CellTemplate>
                 <PRLabGridInteractiveCell>
                     <PRLabVisibilitySelector Value="context.Item.Visibility" Label="" Dense="true"
@@ -42,8 +42,8 @@
                 </PRLabGridInteractiveCell>
             </CellTemplate>
         </PropertyColumn>
-        <PropertyColumn Property="workout => workout.Description.Content" Title="@ManagementLabels.Columns.Description" Tag="@("description")" />
+        <PropertyColumn Property="workout => workout.Description.Content" Title="@ManagementTexts.Columns.Description" Tag="@("description")" />
         <PropertyColumn Property="workout => workout.EstimatedDuration == null ? null : workout.EstimatedDuration.Expected" Title="Expected duration" Tag="@("duration")" />
-        <PropertyColumn Property="workout => workout.Id" Title="@ManagementLabels.Columns.Id" Tag="@("id")" Hidden="true" />
+        <PropertyColumn Property="workout => workout.Id" Title="@ManagementTexts.Columns.Id" Tag="@("id")" Hidden="true" />
     </Columns>
 </PRLabDataGrid>

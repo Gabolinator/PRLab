@@ -4,7 +4,7 @@
     <MudSelect @key="LoadingState" T="VisibilityScope?" Value="Value" ValueChanged="ChangeValueAsync" For="For"
                Label="@Label" Disabled="@(Disabled || LoadingState?.IsLoading == true)"
                Clearable="Clearable" Dense="Dense" Variant="Variant.Outlined" FullWidth="true"
-               aria-label="@ManagementLabels.Columns.Visibility">
+               aria-label="@ManagementTexts.Columns.Visibility">
         @foreach (var visibility in Options)
         {
             <MudSelectItem T="VisibilityScope?" Value="@((VisibilityScope?)visibility)">@visibility</MudSelectItem>

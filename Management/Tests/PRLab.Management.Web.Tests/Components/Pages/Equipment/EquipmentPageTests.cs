@@ -171,20 +171,20 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         cut.WaitForAssertion(() => cut.Find("tbody").TextContent.Should().Contain("Barbell"));
         var navigation = Services.GetRequiredService<NavigationManager>();
 
-        await cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Create).ClickAsync();
+        await cut.InvokeAsync(() => cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Create).Click());
         new Uri(navigation.Uri).AbsolutePath.Should().Be(ManagementRoutes.Equipment.Create);
 
         navigation.NavigateTo(ManagementRoutes.Equipment.List);
-        await cut.FindComponent<MudSelect<VisibilityScope?>>().Find(".mud-input-control").MouseDownAsync();
+        await cut.InvokeAsync(() => cut.FindComponent<MudSelect<VisibilityScope?>>().Find(".mud-input-control").MouseDown());
         new Uri(navigation.Uri).AbsolutePath.Should().Be(ManagementRoutes.Equipment.List);
 
-        await cut.Find("tbody tr").ClickAsync();
+        await cut.InvokeAsync(() => cut.Find("tbody tr").Click());
         new Uri(navigation.Uri).AbsolutePath.Should().Be(ManagementRoutes.Equipment.GetDetails(equipment.Id));
         navigation.NavigateTo(ManagementRoutes.Equipment.List);
-        await cut.Find("button[aria-label='View']").ClickAsync();
+        await cut.InvokeAsync(() => cut.Find("button[aria-label='View']").Click());
         new Uri(navigation.Uri).AbsolutePath.Should().Be(ManagementRoutes.Equipment.GetDetails(equipment.Id));
 
-        await cut.Find("button[aria-label='Edit']").ClickAsync();
+        await cut.InvokeAsync(() => cut.Find("button[aria-label='Edit']").Click());
         new Uri(navigation.Uri).AbsolutePath.Should().Be(ManagementRoutes.Equipment.GetEdit(equipment.Id));
         client.RequestCount.Should().Be(1);
     }

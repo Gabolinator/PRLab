@@ -10,19 +10,19 @@
     <MudPaper Class="pa-4" Outlined="true" Elevation="0">
         <MudStack Spacing="3">
             <MudText Typo="Typo.h5">@muscle.Name</MudText>
-            <PRLabDetailValue Label="@ManagementLabels.Columns.LatinName" Value="@muscle.LatinName" />
-            <MudText><strong>@ManagementLabels.Columns.BodySection</strong> @muscle.BodySection</MudText>
-            <PRLabDetailValue Label="@ManagementLabels.Columns.Description" Value="@muscle.Description?.Content" />
-            <PRLabDetailValue Label="@ManagementLabels.Columns.Aliases" Value="@string.Join(", ", muscle.Aliases ?? [])" />
-            <MudText Typo="Typo.subtitle1">@ManagementLabels.Columns.Functions</MudText>
+            <PRLabDetailValue Label="@ManagementTexts.Columns.LatinName" Value="@muscle.LatinName" />
+            <MudText><strong>@ManagementTexts.Columns.BodySection</strong> @muscle.BodySection</MudText>
+            <PRLabDetailValue Label="@ManagementTexts.Columns.Description" Value="@muscle.Description?.Content" />
+            <PRLabDetailValue Label="@ManagementTexts.Columns.Aliases" Value="@string.Join(", ", muscle.Aliases ?? [])" />
+            <MudText Typo="Typo.subtitle1">@ManagementTexts.Columns.Functions</MudText>
             @if (muscle.Functions is null or { Count: 0 })
             {
-                <MudText>@ManagementLabels.Columns.None</MudText>
+                <MudText>@ManagementTexts.Columns.None</MudText>
             }
             else
             {
                 <MudSimpleTable Dense="true">
-                    <thead><tr><th>@ManagementLabels.Columns.Function</th><th>@ManagementLabels.Columns.Role</th></tr></thead>
+                    <thead><tr><th>@ManagementTexts.Columns.Function</th><th>@ManagementTexts.Columns.Role</th></tr></thead>
                     <tbody>
                         @foreach (var assignment in muscle.Functions)
                         {
@@ -32,10 +32,10 @@
                 </MudSimpleTable>
             }
             <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Spacing="1">
-                <MudText><strong>@ManagementLabels.Columns.Antagonists</strong></MudText>
+                <MudText><strong>@ManagementTexts.Columns.Antagonists</strong></MudText>
                 @if (muscle.Antagonists is null or { Count: 0 })
                 {
-                    <MudText>@ManagementLabels.Columns.None</MudText>
+                    <MudText>@ManagementTexts.Columns.None</MudText>
                 }
                 else
                 {
@@ -45,7 +45,7 @@
                     }
                 }
             </MudStack>
-            <MudText><strong>@ManagementLabels.Columns.Id</strong> @muscle.Id</MudText>
+            <MudText><strong>@ManagementTexts.Columns.Id</strong> @muscle.Id</MudText>
             <PRLabDetailActions BackHref="@BackHref"
                                  OnEdit="@(() => EditEntity(muscle.Id))"
                                  IsBusy="@IsDeletionBusy(muscle.Id)"
@@ -57,8 +57,8 @@
 else if (DetailsError is not null)
 {
     <MudAlert Severity="Severity.Error">@DetailsError</MudAlert>
-    <MudButton OnClick="LoadDetails">@ManagementLabels.Actions.Refresh</MudButton>
-    <MudButton Href="@BackHref">@ManagementLabels.Actions.Back</MudButton>
+    <MudButton OnClick="LoadDetails">@ManagementTexts.Actions.Refresh</MudButton>
+    <MudButton Href="@BackHref">@ManagementTexts.Actions.Back</MudButton>
 }
 else
 {
