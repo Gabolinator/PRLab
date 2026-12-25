@@ -275,6 +275,7 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         (await client.NextAsync()).Completion.SetResult([CreateEquipment("Barbell")]);
         cut.WaitForAssertion(() => cut.Find("tbody").TextContent.Should().Contain("Barbell"));
 
+        cut.WaitForAssertion(() => cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Refresh).HasAttribute("disabled").Should().BeFalse());
         var refreshing = cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Refresh).ClickAsync();
         (await client.NextAsync()).Completion.SetResult([CreateEquipment("Dumbbell")]);
         await refreshing;
@@ -328,6 +329,7 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         (await client.NextAsync()).Completion.SetResult([CreateEquipment("Barbell")]);
         cut.WaitForAssertion(() => cut.Find("tbody").TextContent.Should().Contain("Barbell"));
 
+        cut.WaitForAssertion(() => cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementLabels.Actions.Refresh).HasAttribute("disabled").Should().BeFalse());
         var refresh = cut.FindAll("button").Single(button => button.TextContent.Trim() == "Refresh").ClickAsync();
         var request = await client.NextAsync();
         cut.Find("tbody").TextContent.Should().Contain("Barbell");
@@ -490,6 +492,9 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
 
     private sealed class EquipmentClientProbe : IManagementEquipmentClient
     {
+        public Task<EquipmentImportPreviewResultDTO> PreviewEquipmentImportAsync(EquipmentImportPreviewDTO? body = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<EquipmentImportBatchResultDTO> ExecuteEquipmentImportAsync(EquipmentImportExecuteDTO? body = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
         public Channel<(IReadOnlyCollection<Guid> Ids, CancellationToken Token, TaskCompletionSource<FileResponse> Completion)> Exports { get; } =
             Channel.CreateUnbounded<(IReadOnlyCollection<Guid>, CancellationToken, TaskCompletionSource<FileResponse>)>();
 

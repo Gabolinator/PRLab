@@ -1,0 +1,78 @@
+@using Microsoft.AspNetCore.Components.Forms
+@using PRLab.Management.Web.Models.Import
+@using PRLab.Management.Web.Config
+
+<MudStack Spacing="1">
+    <MudText Typo="Typo.subtitle2">@(FileName is null ? ManagementLabels.Import.ChooseFile : ManagementLabels.Import.ReplaceFile)</MudText>
+    <InputFile @key="revision" OnChange="ReadAsync" accept=".json,application/json" disabled="@(Disabled || reading)" />
+    <MudText Typo="Typo.caption">@ManagementLabels.Import.FileLimit</MudText>
+    @if (FileName is not null)
+    {
+        <MudStack Row="true" AlignItems="AlignItems.Center">
+            <MudText>@FileName</MudText>
+            <MudButton StartIcon="@PRLabIcons.Actions.Close" Disabled="@(Disabled || reading)" OnClick="RemoveAsync">
+                @ManagementLabels.Import.RemoveFile
+            </MudButton>
+        </MudStack>
+    }
+    @if (reading)
+    {
+        <MudProgressLinear Indeterminate="true" />
+    }
+    @if (error is not null)
+    {
+        <MudAlert Severity="Severity.Error">@error</MudAlert>
+    }
+</MudStack>
+
+@code {
+    [Parameter] public string? FileName { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback<SeedImportFile?> FileChanged { get; set; }
+
+    private const long MaxFileSize = 5 * 1024 * 1024;
+    private bool reading;
+    private int revision;
+    private string? error;
+
+    private async Task ReadAsync(InputFileChangeEventArgs args)
+    {
+        if (Disabled || reading)
+        {
+            return;
+        }
+
+        reading = true;
+        error = null;
+        await FileChanged.InvokeAsync(null);
+        try
+        {
+            var file = args.File;
+            if (!file.Name.EndsWith(".json", StringComparison.OrdinalIgnoreCase) || file.Size > MaxFileSize)
+            {
+                error = ManagementLabels.Import.FileLimit;
+                return;
+            }
+
+            await using var stream = file.OpenReadStream(MaxFileSize);
+            using var reader = new StreamReader(stream);
+            var json = await reader.ReadToEndAsync();
+            await FileChanged.InvokeAsync(new SeedImportFile(file.Name, json));
+        }
+        catch (Exception exception) when (exception is IOException or InvalidOperationException or ArgumentException)
+        {
+            error = ManagementLabels.Import.FileError;
+        }
+        finally
+        {
+            reading = false;
+        }
+    }
+
+    private async Task RemoveAsync()
+    {
+        revision++;
+        error = null;
+        await FileChanged.InvokeAsync(null);
+    }
+}

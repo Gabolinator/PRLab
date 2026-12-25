@@ -1,0 +1,51 @@
+@using PRLab.Management.Web.Models.Import
+<MudDialog>
+    <DialogContent>
+        <MudStack Spacing="2">
+            <PRLabImportStatus Status="Row.Status" Actual="Actual" />
+            @if (Row.Errors.Count > 0)
+            {
+                <MudAlert Severity="Severity.Error">
+                    @foreach (var error in Row.Errors)
+                    {
+                        <MudText>@error</MudText>
+                    }
+                </MudAlert>
+            }
+            @if (Row.ChangedFields.Count > 0)
+            {
+                <MudText Typo="Typo.subtitle2">Detected changes</MudText>
+                <MudText>@string.Join(", ", Row.ChangedFields)</MudText>
+            }
+            @foreach (var detail in Sections.Where(detail => detail.Values.Count > 0))
+            {
+                <MudText Typo="Typo.subtitle1">@detail.Title</MudText>
+                <MudSimpleTable Dense="true" Hover="true">
+                    <tbody>
+                        @foreach (var property in detail.Values)
+                        {
+                            <tr><td>@property.Name</td><td style="white-space: pre-wrap; overflow-wrap: anywhere">@property.Value</td></tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+            }
+            @if (Row.Input.Count == 0)
+            {
+                <MudText Typo="Typo.subtitle2">Source entry</MudText>
+                <pre style="white-space: pre-wrap; overflow-wrap: anywhere">@Row.SourceJson</pre>
+            }
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Close">@ManagementLabels.Actions.Close</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+    [Parameter, EditorRequired] public ImportRow Row { get; set; } = default!;
+    [Parameter] public bool Actual { get; set; }
+    private (string Title, IReadOnlyList<ImportProperty> Values)[] Sections =>
+        [("Imported values", Row.Input), ("Existing values", Row.Existing), ("Resolved values", Row.Resolved)];
+    private void Close() => Dialog.Close();
+}

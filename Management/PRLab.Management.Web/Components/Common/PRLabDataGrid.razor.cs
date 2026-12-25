@@ -93,6 +93,9 @@ public partial class PRLabDataGrid<T>
     public EventCallback OnCreate { get; set; }
 
     [Parameter]
+    public EventCallback OnImport { get; set; }
+
+    [Parameter]
     public bool Selectable { get; set; }
 
     [Parameter]
@@ -111,7 +114,7 @@ public partial class PRLabDataGrid<T>
     private bool ShouldRenderGrid => IsServerMode || HasLoaded;
     private IEnumerable<T>? GridItems => IsServerMode ? null : Items ?? [];
     private bool HasSearchFields => SearchFields.Count > 0;
-    private bool HasToolbarActions => OnRefresh.HasDelegate || HasExport || OnCreate.HasDelegate || columnOptions.Length > 0;
+    private bool HasToolbarActions => OnRefresh.HasDelegate || HasExport || OnImport.HasDelegate || OnCreate.HasDelegate || columnOptions.Length > 0;
     private bool HasRowActions => OnView.HasDelegate || OnEdit.HasDelegate || OnDelete.HasDelegate;
     private bool HasSelection => selectedItems.Count > 0;
     private bool HasExport => Selectable && OnExport.HasDelegate;

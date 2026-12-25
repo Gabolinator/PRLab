@@ -16,6 +16,14 @@ public static class ManagementPages
         public static readonly string Icon = PRLabIcons.Pages.Home;
     }
 
+    public static class Import
+    {
+        public const string Name = "Import";
+        public const string BrowserTitle = Name + " | " + ManagementLabels.ApplicationName;
+        public const string Route = ManagementRoutes.Import.Page;
+        public static readonly string Icon = PRLabIcons.Pages.Import;
+    }
+
     public static readonly EntityPageDefinition Equipment = new(
         name: "equipment",
         collectionName: "Equipment",

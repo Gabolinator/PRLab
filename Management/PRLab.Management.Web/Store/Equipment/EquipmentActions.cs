@@ -45,3 +45,5 @@ public sealed record DeleteEquipmentAction(Guid EquipmentId)
 }
 public sealed record DeleteEquipmentSuccessAction(Guid RequestId, Guid EquipmentId);
 public sealed record DeleteEquipmentFailureAction(Guid RequestId, Guid EquipmentId, ApiErrorResult Error);
+
+public sealed record EquipmentImportCommittedAction;

@@ -1,0 +1,28 @@
+@using PRLab.ApiClient.Management
+<MudChip T="string" Size="Size.Small" Color="ChipColor" Variant="Variant.Filled" Text="@Label" />
+
+@code {
+    [Parameter] public ImportItemStatus Status { get; set; }
+    [Parameter] public bool Actual { get; set; }
+
+    private string Label => (Status, Actual) switch
+    {
+        (ImportItemStatus.Create, true) => "Created",
+        (ImportItemStatus.Update, true) => "Updated",
+        (ImportItemStatus.NotSelected, _) => "Not selected",
+        (ImportItemStatus.NotExecuted, _) => "Not executed",
+        (ImportItemStatus.OutcomeUnknown, _) => "Outcome unknown",
+        _ => Status.ToString()
+    };
+
+    private Color ChipColor => Status switch
+    {
+        ImportItemStatus.Create => Color.Success,
+        ImportItemStatus.Update => Color.Info,
+        ImportItemStatus.Unchanged => Color.Default,
+        ImportItemStatus.Ignored or ImportItemStatus.NotSelected => Color.Secondary,
+        ImportItemStatus.Conflict or ImportItemStatus.OutcomeUnknown => Color.Warning,
+        ImportItemStatus.Invalid or ImportItemStatus.NotExecuted => Color.Error,
+        _ => Color.Default
+    };
+}

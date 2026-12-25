@@ -1,0 +1,86 @@
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Models.Import
+@using PRLab.Management.Web.Models.DataGrid
+@using PRLab.Management.Web.Components.Common
+@inject IDialogService DialogService
+
+<MudStack Spacing="2">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+        @if (!Actual)
+        {
+            <MudButton Disabled="@(Disabled || !Rows.Any(row => row.CanSelect))" OnClick="@(() => SelectAll.InvokeAsync(true))">@ManagementLabels.Import.SelectAll</MudButton>
+            <MudButton Disabled="@(Disabled || SelectedIds.Count == 0)" OnClick="@(() => SelectAll.InvokeAsync(false))">@ManagementLabels.Import.DeselectAll</MudButton>
+        }
+        <MudSelect T="ImportItemStatus?" Label="@ManagementLabels.Import.FilterStatus" @bind-Value="filter" Dense="true" Clearable="true" Style="max-width:240px">
+            <MudSelectItem T="ImportItemStatus?" Value="@((ImportItemStatus?)null)">@ManagementLabels.Import.AllStatuses</MudSelectItem>
+            @foreach (var status in Rows.Select(row => row.Status).Distinct().Order())
+            {
+                <MudSelectItem T="ImportItemStatus?" Value="@((ImportItemStatus?)status)">@status</MudSelectItem>
+            }
+        </MudSelect>
+    </MudStack>
+    <PRLabDataGrid T="ImportRow" Items="Filtered" SearchFields="SearchFields" Dense="true"
+                   OnView="ViewAsync" OnRowClick="ViewAsync">
+        <Columns>
+            @if (!Actual)
+            {
+                <TemplateColumn T="ImportRow" Title="@ManagementLabels.Import.Selected" Sortable="false" Filterable="false" Hideable="false">
+                    <CellTemplate>
+                        <PRLabGridInteractiveCell>
+                            <MudCheckBox T="bool" Value="@SelectedIds.Contains(context.Item.ItemId)"
+                                         ValueChanged="@(value => SelectionChanged.InvokeAsync((context.Item.ItemId, value)))"
+                                         Disabled="@(Disabled || !context.Item.CanSelect)" aria-label="@($"Select {context.Item.Name}")" Size="Size.Small" />
+                        </PRLabGridInteractiveCell>
+                    </CellTemplate>
+                </TemplateColumn>
+            }
+            <PropertyColumn Property="row => row.Name" Title="@ManagementLabels.Columns.Name" Hideable="false" />
+            <PropertyColumn Property="row => row.NameKey" Title="@ManagementLabels.Import.NameKey" />
+            <PropertyColumn Property="row => row.EffectiveAction" Title="@ManagementLabels.Import.SeedAction" />
+            <TemplateColumn Title="@ManagementLabels.Import.Operation" Sortable="false" Filterable="false">
+                <CellTemplate><PRLabImportStatus Status="context.Item.Status" Actual="Actual" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn Title="@ManagementLabels.Import.Validation" Sortable="false" Filterable="false">
+                <CellTemplate>
+                    @if (context.Item.Errors.Count == 0)
+                    {
+                        <MudText Typo="Typo.body2">Valid</MudText>
+                    }
+                    else
+                    {
+                        @foreach (var error in context.Item.Errors)
+                        {
+                            <MudText Typo="Typo.body2" Color="Color.Error">@error</MudText>
+                        }
+                    }
+                </CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </PRLabDataGrid>
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<ImportRow> Rows { get; set; } = [];
+    [Parameter] public IReadOnlySet<string> SelectedIds { get; set; } = new HashSet<string>();
+    [Parameter] public bool Actual { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback<(string ItemId, bool Selected)> SelectionChanged { get; set; }
+    [Parameter] public EventCallback<bool> SelectAll { get; set; }
+
+    private ImportItemStatus? filter;
+    private IEnumerable<ImportRow> Filtered => filter is null ? Rows : Rows.Where(row => row.Status == filter);
+    private static readonly IReadOnlyList<GridSearchField<ImportRow>> SearchFields =
+        [new("name", row => [row.Name]), new("nameKey", row => [row.NameKey]), new("action", row => [row.EffectiveAction]),
+         new("errors", row => row.Errors)];
+
+    private async Task ViewAsync(ImportRow row)
+    {
+        var parameters = new DialogParameters<PRLabImportDetailsDialog>
+        {
+            { dialog => dialog.Row, row }, { dialog => dialog.Actual, Actual }
+        };
+        var reference = await DialogService.ShowAsync<PRLabImportDetailsDialog>(row.Name, parameters,
+            new DialogOptions { CloseButton = true, FullWidth = true, MaxWidth = MaxWidth.Medium });
+        await reference.Result;
+    }
+}

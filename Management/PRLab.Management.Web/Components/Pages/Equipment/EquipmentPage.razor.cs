@@ -50,6 +50,8 @@ public partial class EquipmentPage
     private Task ExportEquipmentAsync(IReadOnlyCollection<EquipmentGetDTO> selection) =>
         DialogService.ShowSeedExportAsync(PageDefinition, EntityType.Equipment, selection.Select(entity => entity.Id), PRLab.Common.Formatting.SeedExportFileNames.Equipment);
 
+    private void ImportEquipment() => Navigation.NavigateTo(ManagementRoutes.Import.ForEntity(nameof(EntityType.Equipment), ManagementRoutes.Equipment.List));
+
     private void LoadEquipment() => Dispatcher.Dispatch(new LoadEquipmentAction());
 
     private void ChangeVisibility(EquipmentGetDTO equipment, VisibilityScope? visibility)

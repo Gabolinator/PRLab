@@ -1,0 +1,109 @@
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using Bunit;
+using FluentAssertions;
+using Fluxor;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Components.Forms;
+using MudBlazor;
+using MudBlazor.Services;
+using PRLab.ApiClient.Management;
+using PRLab.Common.Logging;
+using PRLab.Management.Web.Components.Common.Import;
+using PRLab.Management.Web.Components.Pages.Import;
+using PRLab.Management.Web.Models.Import;
+using PRLab.Management.Web.Modularity;
+using PRLab.Management.Web.Store.Import;
+
+namespace PRLab.Management.Web.Tests.Components.Pages;
+
+public sealed class ImportPageTests : BunitContext, IAsyncLifetime
+{
+    private readonly ImportHttpHandler handler = new();
+
+    public ImportPageTests()
+    {
+        Services.AddMudServices();
+        Services.AddManagementStore();
+        Services.AddExerciseAndWorkoutTestClients();
+        Services.AddSingleton<IManagementEquipmentClient>(new ManagementEquipmentClient(new HttpClient(handler) { BaseAddress = new Uri("http://localhost") }));
+        Services.AddSingleton<IManagementMovementsClient>(new ManagementMovementsClient(new HttpClient()));
+        Services.AddSingleton<IManagementMusclesClient>(new ManagementMusclesClient(new HttpClient()));
+        Services.AddSingleton<IManagementMovementCategoriesClient>(new ManagementMovementCategoriesClient(new HttpClient()));
+        Services.AddSingleton<IManagementVisibilityClient>(new ManagementVisibilityClient(new HttpClient()));
+        Services.AddSingleton<IAppLogger>(new PRLabLogger("Import page tests"));
+        JSInterop.Mode = JSRuntimeMode.Loose;
+    }
+
+    Task IAsyncLifetime.InitializeAsync() => Task.CompletedTask;
+    Task IAsyncLifetime.DisposeAsync() => DisposeAsync().AsTask();
+
+    [Theory]
+    [InlineData(SeedImportMode.RespectSeedActions)]
+    [InlineData(SeedImportMode.FullReseed)]
+    public async Task PreviewAndConfirmSelectedEquipmentThroughGeneratedClient(SeedImportMode mode)
+    {
+        await Services.GetRequiredService<IStore>().InitializeAsync();
+        Render<MudPopoverProvider>();
+        var dialogs = Render<MudDialogProvider>();
+        var page = Render<ImportPage>();
+        await page.InvokeAsync(() => page.FindComponent<PRLabImportConfiguration>().Instance.ModeChanged.InvokeAsync(mode));
+        const string json = "[]";
+        page.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromText(json, "equipment.seed.json"));
+        page.WaitForAssertion(() => page.Markup.Should().Contain("equipment.seed.json"));
+        await page.FindAll("button").Single(button => button.TextContent.Trim() == "Preview").ClickAsync();
+        page.WaitForAssertion(() => page.Find("tbody").TextContent.Should().Contain("Barbell").And.Contain("Bench"));
+        var state = Services.GetRequiredService<IState<SeedImportState>>();
+        state.Value.SelectedIds.Should().Equal("barbell");
+        var confirming = page.FindAll("button").Single(button => button.TextContent.Trim() == "Import (1)").ClickAsync();
+        dialogs.WaitForAssertion(() => dialogs.Find(".mud-dialog").TextContent.Should().Contain("Import 1 selected entries?"));
+        await dialogs.FindAll("button").Single(button => button.TextContent.Trim() == "Import").ClickAsync();
+        if (mode == SeedImportMode.FullReseed)
+        {
+            dialogs.WaitForAssertion(() => dialogs.Find(".mud-dialog").TextContent.Should().Contain("Full reseed ignores supplied identifiers"));
+            handler.Executed.Should().BeNull();
+            await dialogs.FindAll("button").Single(button => button.TextContent.Trim() == "Confirm full reseed").ClickAsync();
+        }
+        await confirming;
+        page.WaitForAssertion(() => page.Markup.Should().Contain("Import completed.").And.Contain("Export (1)"));
+        handler.Executed!.SelectedItemIds.Should().Equal("barbell");
+        handler.Executed.Json.Should().Be(json);
+        handler.Executed.Mode.Should().Be(mode);
+        state.Value.Batch!.ExportableIds.Should().Equal(handler.Id);
+        var exporting = page.FindAll("button").Single(button => button.TextContent.Trim() == "Export (1)").ClickAsync();
+        dialogs.WaitForAssertion(() => dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("equipment.seed.json"));
+        await dialogs.FindAll(".mud-dialog button").Single(button => button.TextContent.Trim() == "Cancel").ClickAsync();
+        await exporting;
+    }
+
+    private sealed class ImportHttpHandler : HttpMessageHandler
+    {
+        public Guid Id { get; } = Guid.NewGuid();
+        public EquipmentImportExecuteDTO? Executed { get; private set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var valid = new EquipmentImportEntryDTO { ItemId = "barbell", SourceJson = "{}", Status = ImportItemStatus.Create,
+                ChangedFields = [], Errors = [], Resolved = new EquipmentImportValuesDTO { Id = Id, Name = "Barbell", NameKey = "barbell", Aliases = [], SupportedConfigurationTypes = [], Translations = [] } };
+            var invalid = new EquipmentImportEntryDTO { ItemId = "bench", SourceJson = "{}", Status = ImportItemStatus.Invalid,
+                ChangedFields = [], Errors = ["Invalid Equipment"], Input = new EquipmentImportValuesDTO { Name = "Bench", NameKey = "bench", Aliases = [], SupportedConfigurationTypes = [], Translations = [] } };
+            object result;
+            if (request.RequestUri!.AbsolutePath.EndsWith("/preview"))
+            {
+                result = new EquipmentImportPreviewResultDTO { Items = [valid, invalid], Errors = [] };
+            }
+            else if (request.RequestUri.AbsolutePath.EndsWith("/execute"))
+            {
+                Executed = JsonSerializer.Deserialize<EquipmentImportExecuteDTO>(await request.Content!.ReadAsStringAsync(cancellationToken));
+                invalid.Status = ImportItemStatus.NotSelected;
+                result = new EquipmentImportBatchResultDTO { Items = [valid, invalid], Committed = true, Errors = [] };
+            }
+            else
+            {
+                result = Array.Empty<EquipmentGetDTO>();
+            }
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(result), Encoding.UTF8, "application/json") };
+        }
+    }
+}

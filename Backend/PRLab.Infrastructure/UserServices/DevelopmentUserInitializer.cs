@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Options;
 using PRLab.Application.Interface.DB.Repositories;
-using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value;
+using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Infrastructure.UserServices.Authentication;
 
@@ -17,14 +17,22 @@ public sealed class DevelopmentUserInitializer(
         var userId = UserId.FromGuid(
             options.Value.UserId ?? PredefinedUsers.Development.Id);
 
-        if (await userRepository.ExistsAsync(userId, ct))
+        var existingUser = await userRepository.GetForUpdateAsync(userId, ct);
+        if (existingUser is not null)
         {
+            if (existingUser.Role != UserRole.Admin)
+            {
+                existingUser.ChangeRole(UserRole.Admin);
+                await userRepository.UpdateAsync(existingUser, ct);
+            }
+
             return;
         }
 
         var user = PredefinedUsers.Development.Create(
             options.Value.UserId,
-            options.Value.UserName);
+            options.Value.UserName,
+            UserRole.Admin);
 
         await userRepository.CreateAsync(user, ct);
     }

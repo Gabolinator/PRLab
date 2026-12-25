@@ -30,8 +30,8 @@ public sealed class NavigationComponentTests : BunitContext, IAsyncLifetime
         var menu = Render<NavMenu>();
 
         var links = menu.FindAll("a");
-        links.Select(link => link.GetAttribute("href")).Should().Equal(ManagementRoutes.Home, ManagementRoutes.Equipment.List, ManagementRoutes.MovementCategory.List, ManagementRoutes.Muscle.List, ManagementRoutes.Movement.List, ManagementRoutes.Exercise.List, ManagementRoutes.Workout.List);
-        links.Select(link => link.TextContent.Trim()).Should().Equal(ManagementPages.Home.Name, ManagementPages.Equipment.CollectionName, ManagementPages.MovementCategory.CollectionName, ManagementPages.Muscle.CollectionName, ManagementPages.Movement.CollectionName, ManagementPages.Exercise.CollectionName, ManagementPages.Workout.CollectionName);
+        links.Select(link => link.GetAttribute("href")).Should().Equal(ManagementRoutes.Home, ManagementRoutes.Equipment.List, ManagementRoutes.MovementCategory.List, ManagementRoutes.Muscle.List, ManagementRoutes.Movement.List, ManagementRoutes.Exercise.List, ManagementRoutes.Workout.List, ManagementRoutes.Import.Page);
+        links.Select(link => link.TextContent.Trim()).Should().Equal(ManagementPages.Home.Name, ManagementPages.Equipment.CollectionName, ManagementPages.MovementCategory.CollectionName, ManagementPages.Muscle.CollectionName, ManagementPages.Movement.CollectionName, ManagementPages.Exercise.CollectionName, ManagementPages.Workout.CollectionName, ManagementPages.Import.Name);
         links[0].ClassList.Should().Contain("active");
         links[1].ClassList.Should().NotContain("active");
 

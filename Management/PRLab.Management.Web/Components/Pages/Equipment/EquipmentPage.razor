@@ -28,6 +28,7 @@
                OnRowClick="ViewEquipment"
                OnEdit="EditEquipment"
                OnExport="ExportEquipmentAsync"
+               OnImport="ImportEquipment"
                OnDelete="DeleteEquipmentAsync">
     <Columns>
         <PropertyColumn Property="equipment => equipment.Name" Title="@ManagementLabels.Columns.Name" Tag="@("name")" Hideable="false" />

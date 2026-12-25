@@ -9,6 +9,10 @@ namespace PRLab.Management.Web.Store.Equipment;
 public static class EquipmentReducers
 {
     [ReducerMethod]
+    public static EquipmentState InvalidateAfterImport(EquipmentState state, EquipmentImportCommittedAction action) =>
+        state with { ListLoadingState = LoadingState.Initial(), DetailsLoadingState = LoadingState.Initial(), DetailsId = null, Details = null };
+
+    [ReducerMethod]
     public static EquipmentState ReduceLoadEquipment(EquipmentState state, LoadEquipmentAction action)
     {
         var loadingState = state.ListLoadingState;

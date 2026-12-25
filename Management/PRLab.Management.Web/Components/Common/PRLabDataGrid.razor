@@ -45,6 +45,13 @@
                 @ExportLabel
             </MudButton>
         }
+        @if (OnImport.HasDelegate)
+        {
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@PRLabIcons.Actions.Import"
+                       Disabled="IsBusy" OnClick="@(() => OnImport.InvokeAsync())" Class="ml-2">
+                @ManagementLabels.Actions.Import
+            </MudButton>
+        }
         @if (OnCreate.HasDelegate)
         {
             <MudButton Variant="Variant.Filled"

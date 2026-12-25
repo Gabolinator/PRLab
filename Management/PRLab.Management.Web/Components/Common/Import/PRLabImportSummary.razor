@@ -1,0 +1,22 @@
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Models.Import
+<MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Spacing="2">
+    <MudText><strong>@ManagementLabels.Import.Total:</strong> @Rows.Count</MudText>
+    @foreach (var group in Rows.GroupBy(row => row.Status).OrderBy(group => group.Key))
+    {
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+            <PRLabImportStatus Status="group.Key" Actual="Actual" />
+            <MudText>@group.Count()</MudText>
+        </MudStack>
+    }
+    @if (!Actual)
+    {
+        <MudText><strong>@ManagementLabels.Import.Selected:</strong> @SelectedCount</MudText>
+    }
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<ImportRow> Rows { get; set; } = [];
+    [Parameter] public int SelectedCount { get; set; }
+    [Parameter] public bool Actual { get; set; }
+}

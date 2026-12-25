@@ -4,6 +4,16 @@ public static class ManagementRoutes
 {
     public const string Home = "/";
 
+    public static class Import
+    {
+        public const string Page = "/import";
+        public static string ForEntity(string entity, string origin) =>
+            $"{Page}?entity={Uri.EscapeDataString(entity)}&from={Uri.EscapeDataString(origin)}";
+
+        public static string GetBackRoute(string? origin) =>
+            ManagementPages.EntityNavigationPages.Any(page => page.Route == origin) ? origin! : Home;
+    }
+
     public sealed class Movement : EntityRoutes
     {
         public const string List = "/movements";

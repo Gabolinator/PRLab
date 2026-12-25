@@ -13,6 +13,36 @@ namespace PRLab.API.Controllers.Management;
 [Route("api/management/equipment")]
 public sealed class EquipmentManagementController(ISender sender) : ControllerBase
 {
+    [HttpPost("import/preview")]
+    [ProducesResponseType<EquipmentImportPreviewResultDTO>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
+    public async Task<ActionResult<EquipmentImportPreviewResultDTO>> PreviewEquipmentImport(
+        [FromBody] EquipmentImportPreviewDTO payload, CancellationToken ct = default)
+    {
+        var result = await sender.Send(EquipmentImportMapper.ToPreviewQuery(payload), ct);
+        return result.TryGetValue(out var preview)
+            ? Ok(EquipmentImportMapper.ToPreviewResult(preview))
+            : this.ToHttpFailure(result);
+    }
+
+    [HttpPost("import/execute")]
+    [ProducesResponseType<EquipmentImportBatchResultDTO>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
+    public async Task<ActionResult<EquipmentImportBatchResultDTO>> ExecuteEquipmentImport(
+        [FromBody] EquipmentImportExecuteDTO payload, CancellationToken ct = default)
+    {
+        var result = await sender.Send(EquipmentImportMapper.ToExecuteCommand(payload), ct);
+        return result.TryGetValue(out var batch)
+            ? Ok(EquipmentImportMapper.ToBatchResult(batch))
+            : this.ToHttpFailure(result);
+    }
+
     [HttpPost("export-seed")]
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, "application/json")]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]

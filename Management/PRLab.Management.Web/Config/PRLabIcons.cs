@@ -1,4 +1,4 @@
-﻿using MudBlazor;
+using MudBlazor;
 
 namespace PRLab.Management.Web.Config;
 
@@ -7,6 +7,7 @@ public static class PRLabIcons
     public static class Pages
     {
         public static string Home => Icons.Material.Filled.Home;
+        public static string Import => Icons.Material.Filled.Upload;
         public static string Equipment => Icons.Material.Filled.FitnessCenter;
         public static string MovementCategory => Icons.Material.Filled.Category;
     
@@ -23,6 +24,8 @@ public static class PRLabIcons
     public static class Actions
     {
         public static string Export => Icons.Material.Filled.Download;
+        public static string Import => Icons.Material.Filled.Upload;
+        public static string Back => Icons.Material.Filled.ArrowBack;
         public static string Create => Icons.Material.Filled.Add;
         public static string Add => Icons.Material.Filled.Add;
         public static string Refresh => Icons.Material.Filled.Refresh;

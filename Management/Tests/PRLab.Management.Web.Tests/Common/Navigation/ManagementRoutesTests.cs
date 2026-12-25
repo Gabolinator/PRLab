@@ -40,9 +40,9 @@ public sealed class ManagementRoutesTests
     [Fact]
     public void RegisteredNavigation_WhenComparedWithPageRoutes_ShouldContainUniqueImplementedRoutes()
     {
-        var registeredRoutes = new[] { ManagementPages.Home.Route }
+        var registeredRoutes = new[] { ManagementPages.Home.Route, ManagementPages.Import.Route }
             .Concat(ManagementPages.EntityNavigationPages.Select(page => page.Route));
-        var implementedRoutes = new[] { typeof(Home), typeof(EquipmentPage), typeof(MovementCategoryPage), typeof(MusclePage), typeof(MovementPage), typeof(ExercisePage), typeof(WorkoutPage) }
+        var implementedRoutes = new[] { typeof(Home), typeof(EquipmentPage), typeof(MovementCategoryPage), typeof(MusclePage), typeof(MovementPage), typeof(ExercisePage), typeof(WorkoutPage), typeof(PRLab.Management.Web.Components.Pages.Import.ImportPage) }
             .SelectMany(pageType => pageType.GetCustomAttributes<RouteAttribute>())
             .Select(attribute => attribute.Template);
 
