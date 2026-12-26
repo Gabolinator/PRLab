@@ -72,7 +72,7 @@ public static class WorkoutStructureFactory
 
         var segment = WorkoutBlockSegment.NewWithId(
             existing is not null && !clone ? existing.Id : WorkoutBlockSegmentId.New(),
-            blockId, input.Name, input.Sequence, input.WorkMode, CopyIntent(input.Intent)!, input.ScoreType,
+            blockId, input.Name, input.Sequence, input.WorkMode, WorkoutStructureCopy.CopyIntent(input.Intent)!, input.ScoreType,
             input.TimeConstraint is { } time ? time with { } : null,
             input.IntervalPrescription is { } interval ? new(interval.Duration, interval.Scope, interval.StartsOnClock) : null,
             input.EstimatedSegmentDuration is { } duration ? duration with { } : null,
@@ -107,7 +107,7 @@ public static class WorkoutStructureFactory
         {
             case WorkoutStepKind.Exercise when input.ExerciseId is { } id && id.Value != Guid.Empty &&
                 input.Prescription is not null && input.Rest is null:
-                var prescription = CopyPrescription(input.Prescription,
+                var prescription = WorkoutStructureCopy.CopyPrescription(input.Prescription,
                     input.PreserveEquipmentOverrides ? existing?.Prescription?.EquipmentConfigurationOverrides : null,
                     input.PreserveExecutionOverrides ? existing?.Prescription?.ExecutionOverrides : null,
                     input.PreserveAssistanceOverrides ? existing?.Prescription?.AssistanceOverrides : null);
@@ -179,47 +179,4 @@ public static class WorkoutStructureFactory
         if (requested.Distinct().Count() != requested.Length || requested.Any(id => !available.Contains(id)))
             throw new ArgumentException($"Workout {entity} identifiers must be unique and belong to their existing parent.");
     }
-
-    private static WorkIntentPrescription? CopyIntent(WorkIntentPrescription? intent) => intent is null ? null : intent with
-    {
-        TargetIntensity = CopyIntensity(intent.TargetIntensity)
-    };
-
-    private static TargetIntensity? CopyIntensity(TargetIntensity? intensity) => intensity is null ? null : intensity with
-    {
-        Range = intensity.Range is { } range ? range with { } : null,
-        PaceTarget = intensity.PaceTarget is { } pace ? pace with { } : null
-    };
-
-    private static LoadTarget? CopyLoad(LoadTarget? load) => load is null ? null :
-        LoadTarget.New(load.Value, load.Type, load.Unit, load.LoadReference is { } reference ? reference with { } : null, load.ReferenceRepMax);
-
-    private static WorkoutStepPrescription CopyPrescription(WorkoutStepPrescription source,
-        IReadOnlyList<EquipmentConfigurationOverride>? equipment = null, IReadOnlyList<RepExecutionOverride>? execution = null,
-        IReadOnlyList<WorkoutAssistanceOverride>? assistance = null) =>
-        WorkoutStepPrescription.New(
-            source.WorkTarget is { } work ? work with { } : null, CopyLoad(source.LoadTarget),
-            source.RestAfterStep is { } rest ? rest with { } : null,
-            source.TimeConstraint is { } time ? time with { } : null,
-            source.EstimatedStepDuration is { } duration ? duration with { } : null,
-            source.Partition is { } partition ? partition with
-            {
-                RestBetweenRepeats = partition.RestBetweenRepeats is { } between ? between with { } : null,
-                RepeatDetails = partition.RepeatDetails.Select(repeat => repeat with
-                {
-                    WorkTarget = repeat.WorkTarget is { } target ? target with { } : null,
-                    LoadTarget = CopyLoad(repeat.LoadTarget),
-                    TargetIntensity = CopyIntensity(repeat.TargetIntensity),
-                    RestAfterRepeat = repeat.RestAfterRepeat is { } repeatRest ? repeatRest with { } : null
-                }).ToArray()
-            } : null,
-            CopyIntent(source.IntentOverride), source.SideExecution, source.Notes,
-            (equipment ?? source.EquipmentConfigurationOverrides).Select(item => new EquipmentConfigurationOverride(
-                EquipmentConfiguration.New(item.Configuration.EquipmentId, item.Configuration.Quantity,
-                    item.Configuration.Measurement is { } measurement ? measurement with { } : null,
-                    item.Configuration.Usage, item.Configuration.IsQuantityFixed), item.ExerciseStepId)).ToArray(),
-            execution ?? source.ExecutionOverrides, assistance ?? source.AssistanceOverrides);
 }
-
-
-

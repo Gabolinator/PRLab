@@ -145,7 +145,7 @@ public class WorkoutRepository(PRLabPgDBContext db) : IWorkoutRepository
         return workout;
     }
 
-    private async Task SaveOrderedAggregateAsync(CancellationToken ct)
+    public async Task SaveOrderedAggregateAsync(CancellationToken ct)
     {
         db.ChangeTracker.DetectChanges();
         var assignments = db.ChangeTracker.Entries<WorkoutBlockAssignment>().ToArray();

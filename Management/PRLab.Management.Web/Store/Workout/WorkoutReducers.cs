@@ -9,6 +9,10 @@ namespace PRLab.Management.Web.Store.Workout;
 public static class WorkoutReducers
 {
     [ReducerMethod]
+    public static WorkoutState InvalidateAfterImport(WorkoutState state, WorkoutImportCommittedAction action) =>
+        state with { ListLoadingState = LoadingState.Initial(), DetailsLoadingState = LoadingState.Initial(), DetailsId = null, Details = null };
+
+    [ReducerMethod]
     public static WorkoutState ReduceLoadWorkout(WorkoutState state, LoadWorkoutAction action)
     {
         var loadingState = state.ListLoadingState;

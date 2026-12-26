@@ -89,6 +89,8 @@ public partial class WorkoutPage
         return pendingVisibilityRequests.Remove(workoutId);
     }
 
+    private void ImportWorkout() => Navigation.NavigateTo(ManagementRoutes.Import.ForEntity(nameof(EntityType.Workout), ManagementRoutes.Workout.List));
+
     private void CreateWorkout() => Navigation.NavigateTo(ManagementRoutes.Workout.Create);
 
     private void EditWorkout(WorkoutGetDTO workout) => EditEntity(workout.Id);

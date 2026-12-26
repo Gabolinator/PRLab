@@ -28,6 +28,14 @@ Exercise imports use the shared Management preview and selective execution workf
 
 The existing factory supports BuiltIn seed entries only. Updates retain the matched exercise's ownership and visibility. New exercises accept supplied step IDs unless FullReseed ignores them; updates use the seeder's movement/sequence matching rules and preserve matching persisted step identities. Omitted or null equipment and assistance collections preserve existing configurations, while empty collections clear them. Omitted execution details, load and rest prescriptions retain their existing clearing semantics. FullReseed requires Named load references rather than ID-based load references; execution position IDs are not remapped.
 
+### Workout seed JSON imports
+
+Workout imports use the shared Management preview, confirmation, selection and result/export workflow. Exercise, equipment, execution position and ID-based load dependencies must already exist. Preview materializes and validates an independent aggregate without saving; execution repeats validation in the import transaction. Only selected workouts are saved, and effective Ignore/CreateIfMissing actions gate the entire hierarchy.
+
+Management imports preserve matching assignment, block, segment and step identities. Supplied nested IDs must be unique and retain their existing parent; foreign persisted identities are conflicts. Omitted identities match existing children by sequence (blocks can also match by block ID). FullReseed ignores supplied identities and matches the existing hierarchy by sequence. New nested entities receive new identities when IDs are ignored. Ordering and complete nested prescription content participate in change detection; decimal scale differences do not count as changes. Updates retain workout and block ownership and visibility. Editing a shared block clones its complete hierarchy with new identities, retaining its ownership and visibility, so other assignments remain unchanged.
+
+Omitted or null equipment, execution and assistance override collections preserve matching step overrides; empty collections clear them. The existing BuiltIn-only seed factory and export action defaults remain unchanged. Non-BuiltIn exports therefore retain the existing seed factory limitations, and FullReseed still requires Named load references. PRTool retains its existing seeder, identity and block replacement behavior.
+
 ### Application request handling
 
 Equipment Management is the reference feature for the mediator pattern. `PRLab.Application` pins [MediatR 12.5.0](https://www.nuget.org/packages/MediatR/12.5.0), which supports .NET 9 and uses the [Apache 2.0 license](https://github.com/LuckyPennySoftware/MediatR/blob/v12.5.0/LICENSE). Version 13 introduced a [different licensing model and license key](https://github.com/LuckyPennySoftware/MediatR/releases/tag/v13.0.0). Review licensing and compatibility before upgrading.

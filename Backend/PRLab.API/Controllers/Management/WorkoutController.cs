@@ -20,6 +20,36 @@ namespace PRLab.API.Controllers.Management;
 [Route("api/management/workouts")]
 public sealed class WorkoutController(ISender sender) : ControllerBase
 {
+    [HttpPost("import/preview")]
+    [ProducesResponseType<WorkoutImportPreviewResultDTO>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
+    public async Task<ActionResult<WorkoutImportPreviewResultDTO>> PreviewWorkoutImport(
+        [FromBody] WorkoutImportPreviewDTO payload, CancellationToken ct = default)
+    {
+        var result = await sender.Send(WorkoutImportMapper.ToPreviewQuery(payload), ct);
+        return result.TryGetValue(out var preview)
+            ? Ok(WorkoutImportMapper.ToPreviewResult(preview))
+            : this.ToHttpFailure(result);
+    }
+
+    [HttpPost("import/execute")]
+    [ProducesResponseType<WorkoutImportBatchResultDTO>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
+    public async Task<ActionResult<WorkoutImportBatchResultDTO>> ExecuteWorkoutImport(
+        [FromBody] WorkoutImportExecuteDTO payload, CancellationToken ct = default)
+    {
+        var result = await sender.Send(WorkoutImportMapper.ToExecuteCommand(payload), ct);
+        return result.TryGetValue(out var batch)
+            ? Ok(WorkoutImportMapper.ToBatchResult(batch))
+            : this.ToHttpFailure(result);
+    }
+
     [HttpPost("export-seed")]
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, "application/json")]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]

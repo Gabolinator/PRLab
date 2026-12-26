@@ -14,7 +14,8 @@ public static class ImportTargets
          new(EntityType.MovementCategory, ManagementPages.MovementCategory, SeedExportFileNames.MovementCategory),
          new(EntityType.Muscle, ManagementPages.Muscle, SeedExportFileNames.Muscle),
          new(EntityType.Movement, ManagementPages.Movement, SeedExportFileNames.Movement),
-         new(EntityType.Exercise, ManagementPages.Exercise, SeedExportFileNames.Exercise)];
+         new(EntityType.Exercise, ManagementPages.Exercise, SeedExportFileNames.Exercise),
+         new(EntityType.Workout, ManagementPages.Workout, SeedExportFileNames.Workout)];
 
     public static ImportTarget? Find(EntityType? entity) => All.FirstOrDefault(target => target.EntityType == entity);
 }

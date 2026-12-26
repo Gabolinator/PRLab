@@ -45,3 +45,5 @@ public sealed record DeleteWorkoutAction(Guid WorkoutId)
 }
 public sealed record DeleteWorkoutSuccessAction(Guid RequestId, Guid WorkoutId);
 public sealed record DeleteWorkoutFailureAction(Guid RequestId, Guid WorkoutId, ApiErrorResult Error);
+
+public sealed record WorkoutImportCommittedAction;

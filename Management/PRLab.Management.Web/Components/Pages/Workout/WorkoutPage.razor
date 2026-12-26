@@ -27,6 +27,7 @@
                OnRowClick="ViewWorkout"
                OnEdit="EditWorkout"
                OnExport="ExportWorkoutAsync"
+               OnImport="ImportWorkout"
                OnDelete="DeleteWorkoutAsync">
     <Columns>
         <PropertyColumn Property="workout => workout.Name" Title="@ManagementTexts.Columns.Name" Tag="@("name")" Hideable="false" />

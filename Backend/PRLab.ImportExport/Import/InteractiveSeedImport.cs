@@ -39,6 +39,8 @@ internal abstract class InteractiveSeedImport<TEntity, TDto>(
     protected virtual bool MatchesOperation(SeedImportStatus actual, SeedImportItem<TDto> preview) => actual == preview.Status;
     protected virtual Task<BaseJsonSeedFactory<TEntity, TDto>> CreateFactoryAsync(PRLabPgDBContext db, ISeedJsonSource source, CancellationToken ct) => Task.FromResult(CreateFactory(source));
     protected virtual SeedImportSnapshot<TDto>? ExecutionSnapshot(SeedImportItem<TDto> actual, SeedImportItem<TDto> prepared) => prepared.Resolved;
+    protected virtual SeedItem<TEntity> CreateSeedItem(BaseJsonSeedFactory<TEntity, TDto> factory, SeedExecutionOptions options, TDto dto) => factory.ToSeedItem(options, dto);
+    protected virtual Task SaveChangesAsync(PRLabPgDBContext db, CancellationToken ct) => db.SaveChangesAsync(ct);
     protected ISystemUserProvider UserService => userService;
 
     public async Task<SeedImportPreview<TDto>> PreviewAsync(string json, SeedExecutionOptions options, CancellationToken ct = default)
@@ -120,7 +122,7 @@ internal abstract class InteractiveSeedImport<TEntity, TDto>(
                 results = results.Select(result => selection.Contains(result.ItemId)
                     ? result with { Resolved = ExecutionSnapshot(result, preparation.Items.Single(item => item.Preview.ItemId == result.ItemId).Preview) }
                     : result).ToList();
-                await db.SaveChangesAsync(ct);
+                await SaveChangesAsync(db, ct);
                 try
                 {
                     await transaction.CommitAsync(ct);
@@ -136,7 +138,7 @@ internal abstract class InteractiveSeedImport<TEntity, TDto>(
                 return new SeedImportExecutionResult<TDto>(true, results, []);
             }, ct);
         }
-        catch (Exception exception) when (exception is DbUpdateException or DbException or RetryLimitExceededException)
+        catch (Exception exception) when (exception is DbUpdateException or DbException or RetryLimitExceededException or InvalidOperationException or ArgumentException)
         {
             logger.LogError(GetType().Name, exception.ToString());
             return Rejected(preparation, selection, ["The import could not be saved. The batch was rejected."]);
@@ -236,7 +238,7 @@ internal abstract class InteractiveSeedImport<TEntity, TDto>(
                 throw new InvalidOperationException("Unknown effective seed action.");
             }
 
-            var seed = factory.ToSeedItem(options, dto);
+            var seed = CreateSeedItem(factory, options, dto);
             var identity = Identity(ToDto(seed.Entity));
             if (identity.Name.Length > 150 || identity.NameKey.Length > 150)
             {
@@ -328,12 +330,13 @@ internal abstract class InteractiveSeedImport<TEntity, TDto>(
         var exercises = existing is Exercise currentExercise ? db.Exercises.Where(entity => entity.Id != currentExercise.Id) : db.Exercises;
         var categories = existing is MovementCategory currentCategory
             ? db.MovementCategories.Where(entity => entity.Id != currentCategory.Id) : db.MovementCategories;
+        var workouts = existing is Workout currentWorkout ? db.Workouts.Where(entity => entity.Id != currentWorkout.Id) : db.Workouts;
         return await equipment.AnyAsync(entity => entity.Description.Id == id, ct)
             || await muscles.AnyAsync(entity => entity.Description.Id == id, ct)
             || await categories.AnyAsync(entity => entity.Description.Id == id, ct)
             || await movements.AnyAsync(entity => entity.Description.Id == id, ct)
             || await exercises.AnyAsync(entity => entity.Description.Id == id, ct)
-            || await db.Workouts.AnyAsync(entity => entity.Description.Id == id, ct);
+            || await workouts.AnyAsync(entity => entity.Description.Id == id, ct);
     }
 
     private SeedImportSnapshot<TDto> Snapshot(TEntity entity) => new(

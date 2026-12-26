@@ -8,6 +8,23 @@ namespace PRLab.Management.Web.Tests.Store.Import;
 public sealed class SeedImportReducersTests
 {
     [Fact]
+    public void WorkoutImportInvalidatesPendingListAndDetailRequests()
+    {
+        var id = Guid.NewGuid();
+        var listRequest = new PRLab.Management.Web.Store.Workout.LoadWorkoutAction();
+        var detailRequest = new PRLab.Management.Web.Store.Workout.LoadWorkoutDetailsAction(id);
+        var state = PRLab.Management.Web.Store.Workout.WorkoutReducers.ReduceLoadWorkout(new(), listRequest);
+        state = PRLab.Management.Web.Store.Workout.WorkoutReducers.ReduceLoadWorkoutDetails(state, detailRequest);
+        state = PRLab.Management.Web.Store.Workout.WorkoutReducers.InvalidateAfterImport(state, new());
+        state.DetailsId.Should().BeNull();
+        state.Details.Should().BeNull();
+        state.ListLoadingState.IsLoading.Should().BeFalse();
+        state.DetailsLoadingState.IsLoading.Should().BeFalse();
+        PRLab.Management.Web.Store.Workout.WorkoutReducers.ReduceLoadWorkoutSuccess(state, new(listRequest.RequestId, [])).Should().BeSameAs(state);
+        PRLab.Management.Web.Store.Workout.WorkoutReducers.ReduceLoadWorkoutDetailsSuccess(state, new(detailRequest.RequestId, new() { Id = id })).Should().BeSameAs(state);
+    }
+
+    [Fact]
     public void PreviewSelectsOnlyImportableRowsAndChangingModeInvalidatesSelection()
     {
         var state = WithPreview(out var requestId);

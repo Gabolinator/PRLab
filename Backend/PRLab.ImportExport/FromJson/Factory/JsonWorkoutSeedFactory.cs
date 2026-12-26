@@ -17,13 +17,19 @@ namespace PRLab.ImportExport.FromJson.Factory;
 public sealed class JsonWorkoutSeedFactory(
     ISystemUserProvider userService,
     ISeedJsonSource source,
-    IWorkoutSeedRelationResolver relationResolver)
+    IWorkoutSeedRelationResolver relationResolver,
+    ExerciseSeedCatalog? exerciseCatalog = null,
+    EquipmentSeedCatalog? equipmentCatalog = null)
     : BaseJsonSeedFactory<Workout, WorkoutSeedJsonDto>(userService, source), IWorkoutSeedFactory
 {
     protected override EntityType Entity => EntityType.Workout;
 
     public override SeedItem<Workout> ToSeedItem(SeedExecutionOptions options, WorkoutSeedJsonDto seedDto)
     {
+        if (exerciseCatalog is not null)
+        {
+            return ToSeedItem(options, seedDto, exerciseCatalog, equipmentCatalog);
+        }
         throw new NotSupportedException(
             "Workout seeds require an exercise catalog. Use CreateInitialData(...catalog).");
     }
