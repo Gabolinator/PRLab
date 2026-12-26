@@ -46,19 +46,19 @@ public sealed class MovementCategoryController(ISender sender) : ControllerBase
             : this.ToHttpFailure(result);
     }
 
-    [HttpPost("export-seed")]
+    [HttpPost("export")]
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, "application/json")]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, PRLabApiConventions.ProblemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, PRLabApiConventions.ProblemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
-    public async Task<ActionResult> ExportMovementCategorySeed(
-        [FromBody] EntitySeedExportDTO payload,
+    public async Task<ActionResult> ExportMovementCategory(
+        [FromBody] EntityExportDTO payload,
         CancellationToken ct = default)
     {
-        var result = await sender.Send(new ExportMovementCategorySeedQuery(
+        var result = await sender.Send(new ExportMovementCategoryQuery(
             (payload.EntityIds ?? []).Select(IdentifierMapper.ToMovementCategoryId).ToArray()), ct);
-        return this.ToSeedExportResponse(result);
+        return this.ToEntityExportResponse(result);
     }
 
     [HttpGet("{id:guid}")]

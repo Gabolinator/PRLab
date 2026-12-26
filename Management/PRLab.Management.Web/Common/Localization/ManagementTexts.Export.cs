@@ -4,7 +4,7 @@ public static partial class ManagementTexts
 {
     public static class Export
     {
-        public const string SeedJson = "Seed JSON";
+        public const string ImportJson = "Import JSON";
         public const string FileName = "Filename";
         public const string SelectedCount = "{0} selected";
         public const string InvalidFileName = "Enter a valid filename.";

@@ -156,20 +156,22 @@ public sealed record Equipment : IAudited, IDescribed, IOwnedData, IVisibilitySc
         string? description,
         User owner,
         VisibilityScope? visibilityScope = null,
-        IReadOnlyCollection<EquipmentConfigurationType>? supportedConfigurationTypes = null) =>
+        IReadOnlyCollection<EquipmentConfigurationType>? supportedConfigurationTypes = null,
+        User? createdBy = null) =>
         NewUserCreated(
             name,
             Description.New(description),
             owner,
             visibilityScope,
-            supportedConfigurationTypes);
+            supportedConfigurationTypes, createdBy: createdBy);
 
     public static Equipment NewUserCreated(
         string name,
         Description description,
         User owner,
         VisibilityScope? visibilityScope = null,
-        IReadOnlyCollection<EquipmentConfigurationType>? supportedConfigurationTypes = null)
+        IReadOnlyCollection<EquipmentConfigurationType>? supportedConfigurationTypes = null,
+        User? createdBy = null)
     {
         ArgumentNullException.ThrowIfNull(owner);
 
@@ -179,7 +181,7 @@ public sealed record Equipment : IAudited, IDescribed, IOwnedData, IVisibilitySc
             EquipmentId.New(),
             name,
             description,
-            AuditInfo.New(owner),
+            AuditInfo.New(createdBy ?? owner),
             ownership,
             VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope),
             supportedConfigurationTypes);
@@ -190,7 +192,8 @@ public sealed record Equipment : IAudited, IDescribed, IOwnedData, IVisibilitySc
         Description description,
         User coach,
         VisibilityScope? visibilityScope = null,
-        IReadOnlyCollection<EquipmentConfigurationType>? supportedConfigurationTypes = null)
+        IReadOnlyCollection<EquipmentConfigurationType>? supportedConfigurationTypes = null,
+        User? createdBy = null)
     {
         ArgumentNullException.ThrowIfNull(coach);
 
@@ -200,7 +203,7 @@ public sealed record Equipment : IAudited, IDescribed, IOwnedData, IVisibilitySc
             EquipmentId.New(),
             name,
             description,
-            AuditInfo.New(coach),
+            AuditInfo.New(createdBy ?? coach),
             ownership,
             VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope),
             supportedConfigurationTypes);
@@ -211,7 +214,8 @@ public sealed record Equipment : IAudited, IDescribed, IOwnedData, IVisibilitySc
         Description description,
         User owner,
         VisibilityScope? visibilityScope = null,
-        IReadOnlyCollection<EquipmentConfigurationType>? supportedConfigurationTypes = null)
+        IReadOnlyCollection<EquipmentConfigurationType>? supportedConfigurationTypes = null,
+        User? createdBy = null)
     {
         ArgumentNullException.ThrowIfNull(owner);
 
@@ -221,7 +225,7 @@ public sealed record Equipment : IAudited, IDescribed, IOwnedData, IVisibilitySc
             EquipmentId.New(),
             name,
             description,
-            AuditInfo.New(owner),
+            AuditInfo.New(createdBy ?? owner),
             ownership,
             VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope),
             supportedConfigurationTypes);

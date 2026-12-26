@@ -1,3 +1,4 @@
+using PRLab.Application.Models.Import;
 using Microsoft.EntityFrameworkCore;
 using PRLab.Application.Interface.UserService;
 using PRLab.Application.Models.DB.Seeding;
@@ -10,48 +11,55 @@ using PRLab.ImportExport.FromJson.Dtos;
 using PRLab.ImportExport.FromJson.Factory;
 using PRLab.Infrastructure.DB.Context;
 
+using PRLab.Infrastructure.DB.Query;
+
 namespace PRLab.ImportExport.Import;
 
 public sealed class MovementCategoryInteractiveImport(DbContextOptions<PRLabPgDBContext> dbOptions, ISystemUserProvider userService, IAppLogger logger)
 {
-    private readonly MovementCategoryImportPipeline pipeline = new(dbOptions, userService, logger);
+    public Task<EntityImportPreview<MovementCategoryImportJsonDto>> PreviewAsync(string json, ImportExecutionOptions options, CancellationToken ct = default) =>
+        new MovementCategoryImportPipeline(dbOptions, userService, logger).PreviewAsync(json, options, ct);
 
-    public Task<SeedImportPreview<MovementCategorySeedJsonDto>> PreviewAsync(string json, SeedExecutionOptions options, CancellationToken ct = default) =>
-        pipeline.PreviewAsync(json, options, ct);
+    public Task<EntityImportExecutionResult<MovementCategoryImportJsonDto>> ExecuteAsync(string json, ImportExecutionOptions options, IReadOnlyCollection<string> selectedItemIds, CancellationToken ct = default) =>
+        new MovementCategoryImportPipeline(dbOptions, userService, logger).ExecuteAsync(json, options, selectedItemIds, ct);
 
-    public Task<SeedImportExecutionResult<MovementCategorySeedJsonDto>> ExecuteAsync(string json, SeedExecutionOptions options, IReadOnlyCollection<string> selectedItemIds, CancellationToken ct = default) =>
-        pipeline.ExecuteAsync(json, options, selectedItemIds, ct);
+    public Task<EntityImportPreview<MovementCategoryImportJsonDto>> PreviewAsync(EntityImportDocument<MovementCategoryImportJsonDto> document, ImportExecutionOptions options, CancellationToken ct = default) =>
+        new MovementCategoryImportPipeline(dbOptions, userService, logger).PreviewAsync(document, options, ct);
+
+    public Task<EntityImportExecutionResult<MovementCategoryImportJsonDto>> ExecuteAsync(EntityImportDocument<MovementCategoryImportJsonDto> document, ImportExecutionOptions options,
+        IReadOnlyCollection<string> selectedItemIds, CancellationToken ct = default) =>
+        new MovementCategoryImportPipeline(dbOptions, userService, logger).ExecuteAsync(document, options, selectedItemIds, ct);
 
     private sealed class MovementCategoryImportPipeline(DbContextOptions<PRLabPgDBContext> dbOptions, ISystemUserProvider userService, IAppLogger logger)
-        : InteractiveSeedImport<MovementCategory, MovementCategorySeedJsonDto>(dbOptions, userService, logger)
+        : InteractiveEntityImport<MovementCategory, MovementCategoryImportJsonDto>(dbOptions, userService, logger)
     {
         protected override string EntityName => "Movement category";
-        protected override BaseJsonSeedFactory<MovementCategory, MovementCategorySeedJsonDto> CreateFactory(ISeedJsonSource source) => new JsonMovementCategorySeedFactory(UserService, source);
-        protected override SeedImportIdentity Identity(MovementCategorySeedJsonDto dto) => new(dto.Id, dto.Name, dto.NameKey, dto.Action);
+        protected override BaseJsonImportFactory<MovementCategory, MovementCategoryImportJsonDto> CreateFactory() => new JsonMovementCategoryImportFactory(UserService, null);
+        protected override EntityImportIdentity Identity(MovementCategoryImportJsonDto dto) => new(dto.Id, dto.Name, dto.NameKey, dto.Action);
 
         // The legacy export DTO omits origin and ownership, so resolved previews supply the actual entity values.
-        protected override MovementCategorySeedJsonDto ToDto(MovementCategory entity) => new()
+        protected override MovementCategoryImportJsonDto ToDto(MovementCategory entity) => new()
         {
             Id = entity.Id.Value,
             Name = entity.Name,
             NameKey = entity.NameKey,
             BaseMovementCategory = entity.BaseMovementCategory,
-            Description = DescriptionSeedJsonDto.FromDescription(entity.Description),
+            Description = DescriptionImportJsonDto.FromDescription(entity.Description),
             Origin = entity.Ownership.Origin,
             OwnerUserId = entity.Ownership.OwnerUserId?.Value,
             VisibilityScope = entity.Visibility.Scope
         };
 
-        protected override Task<MovementCategory?> FindExistingAsync(PRLabPgDBContext db, MovementCategory entity, bool track, CancellationToken ct) =>
-            MovementCategorySeedUpsert.FindExistingAsync(db, entity, track, ct);
-        protected override Task<bool> IdExistsAsync(PRLabPgDBContext db, Guid id, CancellationToken ct) =>
-            db.MovementCategories.AnyAsync(entity => entity.Id == MovementCategoryId.FromGuid(id), ct);
-        protected override SeedImportStatus DetermineAndApply(SeedItem<MovementCategory> item, MovementCategory? existing, Func<User> seedUser) =>
-            MovementCategorySeedUpsert.DetermineAndApply(item, existing, seedUser, compareDescription: true);
-        protected override Task<SeedImportStatus> ApplyAsync(PRLabPgDBContext db, SeedItem<MovementCategory> item, MovementCategory? existing, Func<User> seedUser, CancellationToken ct) =>
-            MovementCategorySeedUpsert.ApplyAsync(db, item, existing, seedUser, compareDescription: true, ct);
+        protected override Task<MovementCategory?> FindByNameAsync(PRLabPgDBContext db, string nameKey, bool track, CancellationToken ct) =>
+            (track ? db.MovementCategories.ForFullWrite() : db.MovementCategories.ForFullRead()).SingleOrDefaultAsync(entity => entity.NameKey == nameKey, ct);
+        protected override Task<MovementCategory?> FindByIdAsync(PRLabPgDBContext db, Guid id, bool track, CancellationToken ct) =>
+            (track ? db.MovementCategories.ForFullWrite() : db.MovementCategories.ForFullRead()).SingleOrDefaultAsync(entity => entity.Id == MovementCategoryId.FromGuid(id), ct);
+        protected override EntityImportStatus DetermineAndApply(EntityImportCandidate<MovementCategory> item, MovementCategory? existing, Func<User> seedUser) =>
+            MovementCategoryImportUpsert.DetermineAndApply(item, existing, seedUser, compareDescription: true);
+        protected override Task<EntityImportStatus> ApplyAsync(PRLabPgDBContext db, EntityImportCandidate<MovementCategory> item, MovementCategory? existing, Func<User> seedUser, CancellationToken ct) =>
+            MovementCategoryImportUpsert.ApplyAsync(db, item, existing, seedUser, compareDescription: true, ct);
 
-        protected override IReadOnlyList<string> FindEntityChangedFields(MovementCategorySeedJsonDto before, MovementCategorySeedJsonDto after) =>
+        protected override IReadOnlyList<string> FindEntityChangedFields(MovementCategoryImportJsonDto before, MovementCategoryImportJsonDto after) =>
             before.BaseMovementCategory == after.BaseMovementCategory ? [] : [nameof(MovementCategory.BaseMovementCategory)];
     }
 }

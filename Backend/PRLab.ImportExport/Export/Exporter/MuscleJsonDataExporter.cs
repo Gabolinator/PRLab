@@ -7,7 +7,7 @@ using PRLab.ImportExport.FromJson.Dtos.Muscle;
 namespace PRLab.ImportExport.Export.Exporter;
 
 public sealed class MuscleJsonDataExporter(PRLabPgDBContext db)
-    : BaseJsonSeedDataExporter<Muscle, MuscleSeedJsonDto>
+    : BaseJsonEntityDataExporter<Muscle, MuscleImportJsonDto>
 {
     public override EntityType Entity => EntityType.Muscle;
 
@@ -17,9 +17,9 @@ public sealed class MuscleJsonDataExporter(PRLabPgDBContext db)
         return catalog.GetAll();
     }
 
-    protected override Task<IReadOnlyList<MuscleSeedJsonDto>> CreateSeedDtosAsync(IReadOnlyCollection<Muscle> entities, CancellationToken ct) =>
-        Task.FromResult<IReadOnlyList<MuscleSeedJsonDto>>(entities
+    protected override Task<IReadOnlyList<MuscleImportJsonDto>> CreateImportDtosAsync(IReadOnlyCollection<Muscle> entities, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<MuscleImportJsonDto>>(entities
             .OrderBy(entity => entity.Name)
-            .Select(MuscleSeedJsonDto.FromMuscle)
+            .Select(MuscleImportJsonDto.FromMuscle)
             .ToList());
 }

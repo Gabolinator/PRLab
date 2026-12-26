@@ -20,7 +20,7 @@ public partial class PRLabExportDialog : IDisposable
     [Parameter, EditorRequired] public string DefaultFileName { get; set; } = string.Empty;
     [Parameter, EditorRequired] public Func<Guid, CancellationToken, object> CreateExportAction { get; set; } = default!;
 
-    [Parameter] public string FormatName { get; set; } = ManagementTexts.Export.SeedJson;
+    [Parameter] public string FormatName { get; set; } = ManagementTexts.Export.ImportJson;
     [Parameter] public string FileExtension { get; set; } = ".json";
     [Parameter] public string ContentType { get; set; } = "application/json";
 

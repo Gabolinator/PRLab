@@ -103,7 +103,7 @@ public sealed class EquipmentApiTests
         Assert.Contains("GET /api/management/users/me", routes);
         Assert.Contains("GET /api/management/users/{id:guid}", routes);
         Assert.Contains("POST /api/management/equipment", routes);
-        Assert.Contains("POST /api/management/equipment/export-seed", routes);
+        Assert.Contains("POST /api/management/equipment/export", routes);
         Assert.Contains("PUT /api/management/equipment/{id:guid}", routes);
         Assert.Contains("DELETE /api/management/movement-categories/{id:guid}", routes);
         Assert.Contains("DELETE /api/management/movements/{id:guid}", routes);

@@ -49,12 +49,12 @@ public sealed class ExerciseReseedingPrescriptionTests
                 RestTarget.Range(10, 30), RestTarget.AsNeeded());
         }
 
-        var seed = JsonSerializer.Deserialize<ExerciseSeedJsonDto>(
-            JsonSerializer.Serialize(ExerciseSeedJsonDto.FromExercise(original)))!;
+        var seed = JsonSerializer.Deserialize<ExerciseImportJsonDto>(
+            JsonSerializer.Serialize(ExerciseImportJsonDto.FromExercise(original)))!;
         var catalog = new MovementSeedCatalog(new EntityCatalog<MovementId, Movement>(
             [movement], item => item.Id, item => item.NameKey));
         var restored = Exercise.NewBuiltIn("Restored", "Fixture");
-        new ExerciseSeedRelationResolver().ApplyRelations(restored, seed, catalog, SeedExecutionOptions.Default, User.Admin());
+        new ExerciseImportRelationResolver().ApplyRelations(restored, seed, catalog, SeedExecutionOptions.Default, User.Admin());
 
         restored.Steps.Select(step => step.LoadTarget).Should().Equal(targets);
         restored.Steps.Should().OnlyContain(step => step.Target == WorkTarget.ForRepsPerSide(5)

@@ -57,23 +57,23 @@ public static class SeedingModularityExtensions
     public static IServiceCollection AddJsonSeedFactories(this IServiceCollection services)
     {
         return services.AddSeedRelationResolver()
-                .AddScoped<IEquipmentSeedFactory, JsonEquipmentSeedFactory>()
-                .AddScoped<IMovementCategorySeedFactory, JsonMovementCategorySeedFactory>()
-                .AddScoped<IMuscleSeedFactory, JsonMuscleSeedFactory>()
-                .AddScoped<IMuscleAntagonistSeedFactory, JsonMuscleSeedFactory>()
-                .AddScoped<IMovementSeedFactory, JsonMovementSeedFactory>()
-                .AddScoped<IExerciseSeedFactory, JsonExerciseSeedFactory>()
-                .AddScoped<IWorkoutSeedFactory, JsonWorkoutSeedFactory>();
+                .AddScoped<IEquipmentSeedFactory, JsonEquipmentImportFactory>()
+                .AddScoped<IMovementCategorySeedFactory, JsonMovementCategoryImportFactory>()
+                .AddScoped<IMuscleSeedFactory, JsonMuscleImportFactory>()
+                .AddScoped<IMuscleAntagonistSeedFactory, JsonMuscleImportFactory>()
+                .AddScoped<IMovementSeedFactory, JsonMovementImportFactory>()
+                .AddScoped<IExerciseSeedFactory, JsonExerciseImportFactory>()
+                .AddScoped<IWorkoutSeedFactory, JsonWorkoutImportFactory>();
     }
 
     private static IServiceCollection AddSeedRelationResolver(
         this IServiceCollection services)
     {
         return services
-            .AddScoped<IMuscleAntagonistSeedRelationResolver, MuscleAntagonistSeedRelationResolver>()
-            .AddScoped<IMovementSeedRelationResolver, MovementSeedRelationResolver>()
-            .AddScoped<IExerciseSeedRelationResolver, ExerciseSeedRelationResolver>()
-            .AddScoped<IWorkoutSeedRelationResolver, WorkoutSeedRelationResolver>();
+            .AddScoped<IMuscleAntagonistImportRelationResolver, MuscleAntagonistImportRelationResolver>()
+            .AddScoped<IMovementImportRelationResolver, MovementImportRelationResolver>()
+            .AddScoped<IExerciseImportRelationResolver, ExerciseImportRelationResolver>()
+            .AddScoped<IWorkoutImportRelationResolver, WorkoutImportRelationResolver>();
 
     }
 
@@ -144,30 +144,6 @@ public static class SeedingModularityExtensions
 
         return services;
     }
-
-    public static IServiceCollection AddInteractiveEntitiesImport(this IServiceCollection services) =>
-        services.AddEquipmentInteractiveImport()
-            .AddMovementCategoryInteractiveImport()
-            .AddScoped<WorkoutInteractiveImport>().AddScoped<PRLab.Application.Features.Workout.IWorkoutImportService, WorkoutImportService>()
-            .AddScoped<ExerciseInteractiveImport>().AddScoped<PRLab.Application.Features.Exercise.IExerciseImportService, ExerciseImportService>()
-            .AddScoped<MovementInteractiveImport>().AddScoped<PRLab.Application.Features.Movement.IMovementImportService, MovementImportService>()
-            .AddScoped<MuscleInteractiveImport>().AddScoped<PRLab.Application.Features.Muscle.IMuscleImportService, MuscleImportService>();
-
-
-    public static IServiceCollection AddEquipmentInteractiveImport(this IServiceCollection services) =>
-        services.AddScoped<EquipmentInteractiveImport>().AddScoped<IEquipmentImportService, EquipmentImportService>();
-
-    private static IServiceCollection AddMovementCategoryInteractiveImport(this IServiceCollection services) =>
-        services.AddScoped<MovementCategoryInteractiveImport>().AddScoped<IMovementCategoryImportService, MovementCategoryImportService>();
-
-    public static IServiceCollection AddSelectedSeedExports(this IServiceCollection services) =>
-        services
-            .AddScoped<ISelectedSeedExporter<PRLab.Domain.Model.Entity.Equipment>, EquipmentJsonDataExporter>()
-            .AddScoped<ISelectedSeedExporter<PRLab.Domain.Model.Entity.MovementCategory>, MovementCategoryJsonDataExporter>()
-            .AddScoped<ISelectedSeedExporter<PRLab.Domain.Model.Entity.Muscle>, MuscleJsonDataExporter>()
-            .AddScoped<ISelectedSeedExporter<PRLab.Domain.Model.Entity.Movement>, MovementJsonDataExporter>()
-            .AddScoped<ISelectedSeedExporter<PRLab.Domain.Model.Entity.Exercise>, ExerciseJsonDataExporter>()
-            .AddScoped<ISelectedSeedExporter<PRLab.Domain.Model.Entity.Workout>, WorkoutJsonDataExporter>();
 
     public static IServiceCollection AddSeedExporters(this IServiceCollection services)
     {

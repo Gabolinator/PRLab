@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PRLab.Application.Models.Import;
 using PRLab.Application.Interface.DB.Seeding;
 using PRLab.Application.Models.DB.Seeding;
 using PRLab.Domain;
@@ -22,6 +23,14 @@ public abstract class EntitySeederBase(
     public abstract string Version { get; }
 
     public abstract User SeedUser { get; }
+
+    protected static void ValidateSeedOperation(ImportOperation operation, bool existing, string key)
+    {
+        if (operation == ImportOperation.Create && existing)
+            throw new InvalidOperationException($"Cannot create seed entity '{key}' because it already exists.");
+        if (operation == ImportOperation.Update && !existing)
+            throw new InvalidOperationException($"Cannot update seed entity '{key}' because it does not exist.");
+    }
 
     public async Task<SeedResult> SeedAsync(
         SeedExecutionOptions options,
@@ -56,8 +65,9 @@ public abstract class EntitySeederBase(
 
         try
         {
+            var owners = await db.Users.AsNoTracking().Where(user => !user.Audit.IsDeleted).ToDictionaryAsync(user => user.Id, ct);
             var changes = await SeedEntityAsync(
-                options,
+                options with { DestinationOwners = owners },
                 ct);
 
             if (!options.IgnoreSeedHistory)

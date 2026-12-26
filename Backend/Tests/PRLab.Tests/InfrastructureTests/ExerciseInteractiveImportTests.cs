@@ -1,3 +1,4 @@
+using PRLab.Application.Models.Import;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using FluentAssertions;
@@ -23,6 +24,7 @@ using PRLab.Domain.Model.Value.WorkoutValue;
 using PRLab.ImportExport.FromJson.Dtos;
 using PRLab.ImportExport.FromJson.Dtos.Exercise;
 using PRLab.ImportExport.Import;
+using PRLab.ImportExport.FromJson;
 using PRLab.Infrastructure.DB.Context;
 using PRLab.Infrastructure.DB.Query;
 using PRLab.Infrastructure.UserServices;
@@ -59,22 +61,22 @@ public sealed class ExerciseInteractiveImportTests
         var json = Serialize(seed);
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
         preview.Items.Single().Errors.Should().BeEmpty();
-        preview.Items.Single().Status.Should().Be(SeedImportStatus.Create);
+        preview.Items.Single().Status.Should().Be(EntityImportStatus.Create);
         (await database.Db.Exercises.CountAsync()).Should().Be(0);
         var result = await importer.ExecuteAsync(json, SeedExecutionOptions.Default, Ids(preview));
         result.Committed.Should().BeTrue();
         database.Db.ChangeTracker.Clear();
         var saved = await database.Db.Exercises.ForFullRead().WithAliases().SingleAsync();
         var audit = saved.Audit;
-        ((Guid?)saved.Steps.Single().Id.Value).Should().Be(seed.Steps.Single().Id);
+        saved.Steps.Single().Id.Value.Should().NotBe(seed.Steps.Single().Id!.Value);
         saved.Steps.Single().ExecutionDetails.Intent.Should().Be("Stay balanced");
         saved.Steps.Single().EquipmentConfigurations.Should().ContainSingle();
         saved.Steps.Single().AssistanceConfigurations.Should().ContainSingle();
         var catalog = new EquipmentSeedCatalog(new EntityCatalog<EquipmentId, Equipment>([equipment], item => item.Id, item => item.NameKey));
-        var exported = ExerciseSeedJsonDto.FromExercise(saved, catalog) with { Action = SeedAction.CreateOrUpdate };
+        var exported = ExerciseImportJsonDto.FromExercise(saved, catalog) with { Action = ImportOperation.CreateOrUpdate };
         var roundTripJson = Serialize(exported);
         var same = await importer.PreviewAsync(roundTripJson, SeedExecutionOptions.Default);
-        same.Items.Single().Status.Should().Be(SeedImportStatus.Unchanged);
+        same.Items.Single().Status.Should().Be(EntityImportStatus.Unchanged);
         same.Items.Single().ChangedFields.Should().BeEmpty();
         (await importer.ExecuteAsync(roundTripJson, SeedExecutionOptions.Default, Ids(same))).Committed.Should().BeTrue();
         database.Db.ChangeTracker.Clear();
@@ -100,7 +102,7 @@ public sealed class ExerciseInteractiveImportTests
         preview.Items[0].ChangedFields.Should().Contain("Steps");
         var result = await importer.ExecuteAsync(json, SeedExecutionOptions.Default, [preview.Items[0].ItemId]);
         result.Committed.Should().BeTrue();
-        result.Items[1].Status.Should().Be(SeedImportStatus.NotSelected);
+        result.Items[1].Status.Should().Be(EntityImportStatus.NotSelected);
         database.Db.ChangeTracker.Clear();
         var saved = await database.Db.Exercises.ForFullRead().SingleAsync(entity => entity.Name == "Selected");
         saved.Steps.OrderBy(step => step.Sequence).First().Id.Should().Be(originalId);
@@ -110,9 +112,9 @@ public sealed class ExerciseInteractiveImportTests
     }
 
     [Theory]
-    [InlineData(SeedAction.Ignore)]
-    [InlineData(SeedAction.CreateIfMissing)]
-    public async Task EffectiveActionsGateNestedChangesAndModesPreserveIdentity(SeedAction action)
+    [InlineData(ImportOperation.Ignore)]
+    [InlineData(ImportOperation.CreateIfMissing)]
+    public async Task EffectiveActionsGateNestedChangesAndModesPreserveIdentity(ImportOperation action)
     {
         await using var database = await RepositoryTestDatabase.CreateAsync();
         await AddDependenciesAsync(database);
@@ -122,17 +124,17 @@ public sealed class ExerciseInteractiveImportTests
         var changed = Seed("Existing") with { Action = action, Steps = [Step() with { Target = new() { Value = 25, TargetType = WorkTargetType.Repetitions } }] };
         var json = Serialize(changed);
         var respect = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
-        respect.Items.Single().Status.Should().Be(SeedImportStatus.Ignored);
+        respect.Items.Single().Status.Should().Be(EntityImportStatus.Ignored);
         (await importer.ExecuteAsync(json, SeedExecutionOptions.Default, Ids(respect))).Committed.Should().BeTrue();
         (await database.Db.Exercises.ForFullRead().SingleAsync()).Steps.Single().Target.Value.Should().Be(5);
-        var forced = new SeedExecutionOptions { ActionOverride = SeedAction.CreateOrUpdate };
+        var forced = new SeedExecutionOptions { ActionOverride = ImportOperation.CreateOrUpdate };
         var preview = await importer.PreviewAsync(json, forced);
-        preview.Items.Single().Status.Should().Be(SeedImportStatus.Update);
+        preview.Items.Single().Status.Should().Be(EntityImportStatus.Update);
         (await importer.ExecuteAsync(json, forced, Ids(preview))).Committed.Should().BeTrue();
         var fullJson = Serialize(changed with { Id = Guid.NewGuid() });
-        (await importer.PreviewAsync(fullJson, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(SeedImportStatus.Conflict);
+        (await importer.PreviewAsync(fullJson, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(EntityImportStatus.Ignored);
         var full = await importer.PreviewAsync(fullJson, SeedExecutionOptions.FullReseed);
-        full.Items.Single().Status.Should().Be(SeedImportStatus.Unchanged);
+        full.Items.Single().Status.Should().Be(EntityImportStatus.Unchanged);
         (await importer.ExecuteAsync(fullJson, SeedExecutionOptions.FullReseed, Ids(full))).Committed.Should().BeTrue();
     }
 
@@ -146,7 +148,7 @@ public sealed class ExerciseInteractiveImportTests
             Seed("Invalid") with { Steps = [Step() with { Target = new() { TargetType = WorkTargetType.Repetitions, Value = -1 } }] },
             Seed("Invalid position") with { Steps = [Step() with { ExecutionDetails = new() { PositionExecutions = [new(Guid.NewGuid(), RepPositionExecutionIntent.Pause, 2)] } }] }, Seed("Valid"));
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
-        preview.Items.Take(3).Should().OnlyContain(item => item.Status == SeedImportStatus.Invalid);
+        preview.Items.Take(3).Should().OnlyContain(item => item.Status == EntityImportStatus.Invalid);
         (await importer.ExecuteAsync(json, SeedExecutionOptions.Default, Ids(preview))).Committed.Should().BeFalse();
         (await importer.ExecuteAsync(json, SeedExecutionOptions.Default, [preview.Items[3].ItemId])).Committed.Should().BeTrue();
         var later = Serialize(Seed("Later"));
@@ -170,10 +172,10 @@ public sealed class ExerciseInteractiveImportTests
         }] });
         (await importer.ExecuteAsync(initial, SeedExecutionOptions.Default, Ids(await importer.PreviewAsync(initial, SeedExecutionOptions.Default)))).Committed.Should().BeTrue();
         var omitted = Serialize(Seed("Configured"));
-        (await importer.PreviewAsync(omitted, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(SeedImportStatus.Unchanged);
+        (await importer.PreviewAsync(omitted, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(EntityImportStatus.Unchanged);
         var cleared = Serialize(Seed("Configured") with { Steps = [Step() with { EquipmentConfigurations = [], AssistanceConfigurations = [] }] });
         var preview = await importer.PreviewAsync(cleared, SeedExecutionOptions.Default);
-        preview.Items.Single().Status.Should().Be(SeedImportStatus.Update);
+        preview.Items.Single().Status.Should().Be(EntityImportStatus.Update);
         (await importer.ExecuteAsync(cleared, SeedExecutionOptions.Default, Ids(preview))).Committed.Should().BeTrue();
         database.Db.ChangeTracker.Clear();
         var step = (await database.Db.Exercises.ForFullRead().SingleAsync()).Steps.Single();
@@ -200,7 +202,7 @@ public sealed class ExerciseInteractiveImportTests
         await database.Db.SaveChangesAsync();
         var reduced = Serialize(Seed("Compound"));
         var preview = await importer.PreviewAsync(reduced, SeedExecutionOptions.Default);
-        preview.Items.Single().Status.Should().Be(SeedImportStatus.Conflict);
+        preview.Items.Single().Status.Should().Be(EntityImportStatus.Conflict);
         (await importer.ExecuteAsync(reduced, SeedExecutionOptions.Default, Ids(preview))).Committed.Should().BeFalse();
         (await database.Db.Exercises.ForFullRead().SingleAsync()).Steps.Should().HaveCount(2);
     }
@@ -213,11 +215,11 @@ public sealed class ExerciseInteractiveImportTests
     {
         await using var database = await RepositoryTestDatabase.CreateAsync();
         await AddDependenciesAsync(database);
-        (await CreateImporter(database).PreviewAsync(json, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(SeedImportStatus.Invalid);
+        (await CreateImporter(database).PreviewAsync(ImportDocumentFixture.WrapDataEntries<ExerciseImportJsonDto>(json), SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(EntityImportStatus.Invalid);
     }
 
     [Fact]
-    public async Task NewStepIdsCannotCollideAndFullReseedRegeneratesThem()
+    public async Task NewStepSourceIdsAreRegeneratedForGeneralImportsAndFullReseed()
     {
         await using var database = await RepositoryTestDatabase.CreateAsync();
         await AddDependenciesAsync(database);
@@ -225,13 +227,13 @@ public sealed class ExerciseInteractiveImportTests
         var id = Guid.NewGuid();
         var first = Seed("First") with { Steps = [Step() with { Id = id }] };
         var second = Seed("Second") with { Steps = [Step() with { Id = id }] };
-        (await importer.PreviewAsync(Serialize(first, second), SeedExecutionOptions.Default)).Items.Should().OnlyContain(item => item.Status == SeedImportStatus.Conflict);
+        (await importer.PreviewAsync(Serialize(first, second), SeedExecutionOptions.Default)).Items.Should().OnlyContain(item => item.Status == EntityImportStatus.Create);
         var initial = Serialize(first);
         (await importer.ExecuteAsync(initial, SeedExecutionOptions.Default, Ids(await importer.PreviewAsync(initial, SeedExecutionOptions.Default)))).Committed.Should().BeTrue();
         var json = Serialize(second);
-        (await importer.PreviewAsync(json, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(SeedImportStatus.Conflict);
+        (await importer.PreviewAsync(json, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(EntityImportStatus.Create);
         var full = await importer.PreviewAsync(json, SeedExecutionOptions.FullReseed);
-        full.Items.Single().Status.Should().Be(SeedImportStatus.Create);
+        full.Items.Single().Status.Should().Be(EntityImportStatus.Create);
         (await importer.ExecuteAsync(json, SeedExecutionOptions.FullReseed, Ids(full))).Committed.Should().BeTrue();
         database.Db.ChangeTracker.Clear();
         (await database.Db.Exercises.ForFullRead().SingleAsync(entity => entity.Name == "Second")).Steps.Single().Id.Value.Should().NotBe(id);
@@ -250,15 +252,15 @@ public sealed class ExerciseInteractiveImportTests
         var importer = CreateImporter(database);
         var json = Serialize(Seed("Owned") with { Id = existing.Id.Value, Description = new() { Content = "Changed" } });
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
-        preview.Items.Single().Status.Should().Be(SeedImportStatus.Update);
+        preview.Items.Single().Status.Should().Be(EntityImportStatus.Update);
         (await importer.ExecuteAsync(json, SeedExecutionOptions.Default, Ids(preview))).Committed.Should().BeTrue();
         database.Db.ChangeTracker.Clear();
         var saved = await database.Db.Exercises.ForFullRead().SingleAsync();
         saved.Ownership.Should().Be(existing.Ownership);
         saved.Visibility.Should().Be(existing.Visibility);
         var badId = Serialize(Seed("Reference") with { Steps = [Step() with { Movement = new() { Id = Guid.NewGuid(), Name = "Squat" } }] });
-        (await importer.PreviewAsync(badId, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(SeedImportStatus.Invalid);
-        (await importer.PreviewAsync(badId, SeedExecutionOptions.FullReseed)).Items.Single().Status.Should().Be(SeedImportStatus.Create);
+        (await importer.PreviewAsync(badId, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(EntityImportStatus.Create);
+        (await importer.PreviewAsync(badId, SeedExecutionOptions.FullReseed)).Items.Single().Status.Should().Be(EntityImportStatus.Create);
     }
 
     private static async Task<(Movement Movement, Equipment Equipment)> AddDependenciesAsync(RepositoryTestDatabase database)
@@ -274,8 +276,8 @@ public sealed class ExerciseInteractiveImportTests
 
     private static ExerciseInteractiveImport CreateImporter(RepositoryTestDatabase database) =>
         new(new DbContextOptionsBuilder<PRLabPgDBContext>().UseSqlite(database.Db.Database.GetDbConnection()).Options, new DevSystemUserProvider(), new PRLabLogger());
-    private static ExerciseSeedJsonDto Seed(string name) => new() { Name = name, Action = SeedAction.CreateOrUpdate, Steps = [Step()] };
-    private static ExerciseStepsSeedJsonDto Step() => new() { Sequence = 1, Movement = new() { Name = "Squat" }, Target = new() { Value = 5, TargetType = WorkTargetType.Repetitions } };
-    private static string Serialize(params ExerciseSeedJsonDto[] items) => JsonSerializer.Serialize(items, new JsonSerializerOptions { Converters = { new JsonStringEnumConverter() } });
-    private static string[] Ids(SeedImportPreview<ExerciseSeedJsonDto> preview) => preview.Items.Select(item => item.ItemId).ToArray();
+    private static ExerciseImportJsonDto Seed(string name) => new() { Name = name, Action = ImportOperation.CreateOrUpdate, Steps = [Step()] };
+    private static ExerciseStepsImportJsonDto Step() => new() { Sequence = 1, Movement = new() { Name = "Squat" }, Target = new() { Value = 5, TargetType = WorkTargetType.Repetitions } };
+    private static string Serialize(params ExerciseImportJsonDto[] items) => ImportDocumentFixture.Serialize(items);
+    private static string[] Ids(EntityImportPreview<ExerciseImportJsonDto> preview) => preview.Items.Select(item => item.ItemId).ToArray();
 }

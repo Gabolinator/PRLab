@@ -342,7 +342,7 @@ public sealed class MusclePageTests : BunitContext, IAsyncLifetime
     {
         public Task<MuscleImportPreviewResultDTO> PreviewMuscleImportAsync(MuscleImportPreviewDTO? body = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<MuscleImportBatchResultDTO> ExecuteMuscleImportAsync(MuscleImportExecuteDTO? body = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<FileResponse> ExportMuscleSeedAsync(EntitySeedExportDTO? body = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<FileResponse> ExportMuscleAsync(EntityExportDTO? body = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public MuscleGetDTO Muscle { get; } = new()
         {

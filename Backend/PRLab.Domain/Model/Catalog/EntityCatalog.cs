@@ -4,7 +4,7 @@ public sealed class EntityCatalog<TId, TEntity>
 {
     private readonly IReadOnlyCollection<TEntity> entities;
     private readonly IReadOnlyDictionary<TId, TEntity> entitiesById;
-    private readonly IReadOnlyDictionary<string, TEntity> entitiesByNameKey;
+    private readonly IReadOnlyDictionary<string, TEntity[]> entitiesByNameKey;
 
     public EntityCatalog(
         IEnumerable<TEntity> entities,
@@ -21,9 +21,7 @@ public sealed class EntityCatalog<TId, TEntity>
 
         entitiesById = entityList.ToDictionary(idSelector);
 
-        entitiesByNameKey = entityList.ToDictionary(
-            nameKeySelector,
-            entity => entity);
+        entitiesByNameKey = entityList.GroupBy(nameKeySelector).ToDictionary(group => group.Key, group => group.ToArray());
     }
 
     public IReadOnlyCollection<TEntity> GetAll()
@@ -44,7 +42,15 @@ public sealed class EntityCatalog<TId, TEntity>
             return false;
         }
 
-        return entitiesByNameKey.TryGetValue(nameKey, out entity);
+        if (entitiesByNameKey.TryGetValue(nameKey, out var matches))
+        {
+            if (matches.Length > 1)
+                throw new InvalidOperationException($"Name key '{nameKey}' is ambiguous in the catalog.");
+            entity = matches[0];
+            return true;
+        }
+        entity = default;
+        return false;
     }
 
     public TEntity GetRequiredById(TId id)

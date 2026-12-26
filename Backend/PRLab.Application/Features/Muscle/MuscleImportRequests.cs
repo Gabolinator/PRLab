@@ -1,3 +1,5 @@
+using PRLab.Application.Features.EntityImport;
+using PRLab.Application.Models.Import;
 using MediatR;
 using PRLab.Application.Models.DB.Seeding;
 using PRLab.Application.Results;
@@ -17,20 +19,23 @@ public sealed record MuscleImportValues(
 
 public sealed record MuscleImportEntry(
     string ItemId, int Index, string SourceJson, MuscleImportValues? Input,
-    SeedAction? EffectiveAction, ImportItemStatus Status, MuscleImportValues? Existing,
-    MuscleImportValues? Resolved, IReadOnlyList<string> ChangedFields, IReadOnlyList<string> Errors);
+    ImportOperation? EffectiveAction, ImportItemStatus Status, MuscleImportValues? Existing,
+    MuscleImportValues? Resolved, IReadOnlyList<string> ChangedFields, IReadOnlyList<string> Errors)
+{
+    public IReadOnlyList<string> Warnings { get; init; } = [];
+}
 
 public sealed record MuscleImportPreviewResult(IReadOnlyList<MuscleImportEntry> Items, IReadOnlyList<string> Errors);
 public sealed record MuscleImportBatchResult(bool Committed, IReadOnlyList<MuscleImportEntry> Items, IReadOnlyList<string> Errors);
 
-public sealed record PreviewMuscleImportQuery(string Json, SeedImportMode Mode)
+public sealed record PreviewMuscleImportQuery(string Json, EntityImportMode Mode)
     : IRequest<Result<MuscleImportPreviewResult>>;
 
-public sealed record ExecuteMuscleImportCommand(string Json, SeedImportMode Mode, IReadOnlyCollection<string> SelectedItemIds)
+public sealed record ExecuteMuscleImportCommand(string Json, EntityImportMode Mode, IReadOnlyCollection<string> SelectedItemIds)
     : IRequest<Result<MuscleImportBatchResult>>;
 
 public interface IMuscleImportService
 {
-    Task<MuscleImportPreviewResult> PreviewAsync(string json, SeedExecutionOptions options, CancellationToken ct);
-    Task<MuscleImportBatchResult> ExecuteAsync(string json, SeedExecutionOptions options, IReadOnlyCollection<string> ids, CancellationToken ct);
+    Task<MuscleImportPreviewResult> PreviewAsync(string json, ImportExecutionOptions options, CancellationToken ct);
+    Task<MuscleImportBatchResult> ExecuteAsync(string json, ImportExecutionOptions options, IReadOnlyCollection<string> ids, CancellationToken ct);
 }

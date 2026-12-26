@@ -51,7 +51,7 @@ public partial class ExercisePage
     private void ImportExercise() => Navigation.NavigateTo(ManagementRoutes.Import.ForEntity(nameof(EntityType.Exercise), ManagementRoutes.Exercise.List));
 
     private Task ExportExerciseAsync(IReadOnlyCollection<ExerciseGetDTO> selection) =>
-        DialogService.ShowSeedExportAsync(PageDefinition, EntityType.Exercise, selection.Select(entity => entity.Id), PRLab.Common.Formatting.SeedExportFileNames.Exercise);
+        DialogService.ShowEntityExportAsync(PageDefinition, EntityType.Exercise, selection.Select(entity => entity.Id), PRLab.Common.Formatting.EntityExportFileNames.Exercise);
 
     private void LoadExercise() => Dispatcher.Dispatch(new LoadExerciseAction());
 

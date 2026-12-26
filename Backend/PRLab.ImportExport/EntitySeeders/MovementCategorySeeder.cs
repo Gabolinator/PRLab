@@ -1,3 +1,4 @@
+using PRLab.Application.Models.Import;
 using PRLab.Application.Interface.DB;
 using PRLab.Application.Interface.DB.Seeding;
 using PRLab.Application.Interface.DB.Seeding.Factory.Entity;
@@ -31,25 +32,26 @@ public sealed class MovementCategorySeeder(
         var changes = new List<SeedChange>();
         foreach (var item in seedItems)
         {
-            if (item.Action == SeedAction.Ignore)
+            if (item.Action == ImportOperation.Ignore)
             {
                 continue;
             }
 
-            var existing = await MovementCategorySeedUpsert.FindExistingAsync(db, item.Entity, track: true, ct);
-            if (existing is not null && item.Action != SeedAction.CreateIfMissing)
+            var existing = await MovementCategoryImportUpsert.FindExistingAsync(db, item.Entity, track: true, ct);
+            ValidateSeedOperation(item.Action, existing is not null, item.Key);
+            if (existing is not null && item.Action != ImportOperation.CreateIfMissing)
             {
                 logger.Log($"Seeder Updating - {EntityType} : {item.Entity.NameKey}");
             }
 
             // Configured seeding retains its historical description update and audit behavior.
-            var operation = await MovementCategorySeedUpsert.ApplyAsync(db, item, existing, () => SeedUser, compareDescription: false, ct);
-            if (operation == SeedImportStatus.Create)
+            var operation = await MovementCategoryImportUpsert.ApplyAsync(db, item, existing, () => SeedUser, compareDescription: false, ct);
+            if (operation == EntityImportStatus.Create)
             {
                 logger.Log($"Seeded - {EntityType} : {item.Entity.NameKey}");
                 changes.Add(new SeedChange(item.Entity.NameKey, SeedChangeType.Created));
             }
-            else if (operation == SeedImportStatus.Update)
+            else if (operation == EntityImportStatus.Update)
             {
                 changes.Add(new SeedChange(item.Entity.NameKey, SeedChangeType.Updated));
             }

@@ -1,3 +1,5 @@
+using PRLab.Application.Features.EntityImport;
+using PRLab.Application.Models.Import;
 using PRLab.Application.Features.Equipment;
 using PRLab.Application.Features.Movement;
 using PRLab.ImportExport.FromJson.Dtos;
@@ -7,24 +9,24 @@ namespace PRLab.ImportExport.Import;
 
 public sealed class MovementImportService(MovementInteractiveImport importer) : IMovementImportService
 {
-    public async Task<MovementImportPreviewResult> PreviewAsync(string json, SeedExecutionOptions options, CancellationToken ct)
+    public async Task<MovementImportPreviewResult> PreviewAsync(string json, ImportExecutionOptions options, CancellationToken ct)
     {
         var preview = await importer.PreviewAsync(json, options, ct);
         return new MovementImportPreviewResult(preview.Items.Select(Map).ToArray(), preview.Errors);
     }
 
-    public async Task<MovementImportBatchResult> ExecuteAsync(string json, SeedExecutionOptions options, IReadOnlyCollection<string> ids, CancellationToken ct)
+    public async Task<MovementImportBatchResult> ExecuteAsync(string json, ImportExecutionOptions options, IReadOnlyCollection<string> ids, CancellationToken ct)
     {
         var result = await importer.ExecuteAsync(json, options, ids, ct);
         return new MovementImportBatchResult(result.Committed, result.Items.Select(Map).ToArray(), result.Errors);
     }
 
-    private static MovementImportEntry Map(SeedImportItem<MovementSeedJsonDto> item) => new(
+    private static MovementImportEntry Map(EntityImportItem<MovementImportJsonDto> item) => new(
         item.ItemId, item.Index, item.SourceJson, MapValues(item.Input), item.EffectiveAction,
         Enum.Parse<ImportItemStatus>(item.Status.ToString()), MapValues(item.Existing?.Entity, item.Existing?.Translations),
-        MapValues(item.Resolved?.Entity, item.Resolved?.Translations), item.ChangedFields, item.Errors);
+        MapValues(item.Resolved?.Entity, item.Resolved?.Translations), item.ChangedFields, item.Errors) { Warnings = item.Warnings };
 
-    private static MovementImportValues? MapValues(MovementSeedJsonDto? item, IReadOnlyList<DescriptionTranslationSeedJsonDto>? translations = null) => item is null ? null : new(
+    private static MovementImportValues? MapValues(MovementImportJsonDto? item, IReadOnlyList<DescriptionTranslationImportJsonDto>? translations = null) => item is null ? null : new(
         item.Id, item.Name, item.NameKey, item.Description?.Content,
         Reference(item.Category), item.Aliases ?? [], item.DefaultWorkTargetType.ToString(),
         (item.AllowedWorkTargetTypes ?? []).Select(value => value.ToString()).ToArray(),
@@ -38,6 +40,6 @@ public sealed class MovementImportService(MovementInteractiveImport importer) : 
         item.Origin.ToString(), item.OwnerUserId, item.VisibilityScope?.ToString(),
         translations?.Select(translation => new MovementImportTranslation(translation.LanguageCode, translation.Content)).ToArray() ?? []);
 
-    private static string Reference(SeedEntityReferenceJsonDto? reference) =>
+    private static string Reference(EntityReferenceJsonDto? reference) =>
         reference?.Name ?? reference?.NameKey ?? reference?.Id?.ToString() ?? "Unresolved reference";
 }

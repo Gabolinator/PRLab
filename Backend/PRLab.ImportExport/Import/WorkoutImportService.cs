@@ -1,3 +1,5 @@
+using PRLab.Application.Features.EntityImport;
+using PRLab.Application.Models.Import;
 using PRLab.Application.Features.Equipment;
 using PRLab.Application.Features.Workout;
 using PRLab.ImportExport.FromJson.Dtos;
@@ -7,24 +9,24 @@ namespace PRLab.ImportExport.Import;
 
 public sealed class WorkoutImportService(WorkoutInteractiveImport importer) : IWorkoutImportService
 {
-    public async Task<WorkoutImportPreviewResult> PreviewAsync(string json, SeedExecutionOptions options, CancellationToken ct)
+    public async Task<WorkoutImportPreviewResult> PreviewAsync(string json, ImportExecutionOptions options, CancellationToken ct)
     {
         var preview = await importer.PreviewAsync(json, options, ct);
         return new WorkoutImportPreviewResult(preview.Items.Select(Map).ToArray(), preview.Errors);
     }
 
-    public async Task<WorkoutImportBatchResult> ExecuteAsync(string json, SeedExecutionOptions options, IReadOnlyCollection<string> ids, CancellationToken ct)
+    public async Task<WorkoutImportBatchResult> ExecuteAsync(string json, ImportExecutionOptions options, IReadOnlyCollection<string> ids, CancellationToken ct)
     {
         var result = await importer.ExecuteAsync(json, options, ids, ct);
         return new WorkoutImportBatchResult(result.Committed, result.Items.Select(Map).ToArray(), result.Errors);
     }
 
-    private static WorkoutImportEntry Map(SeedImportItem<WorkoutSeedJsonDto> item) => new(
+    private static WorkoutImportEntry Map(EntityImportItem<WorkoutImportJsonDto> item) => new(
         item.ItemId, item.Index, item.SourceJson, MapValues(item.Input), item.EffectiveAction,
         Enum.Parse<ImportItemStatus>(item.Status.ToString()), MapValues(item.Existing?.Entity, item.Existing?.Translations),
-        MapValues(item.Resolved?.Entity, item.Resolved?.Translations), item.ChangedFields, item.Errors);
+        MapValues(item.Resolved?.Entity, item.Resolved?.Translations), item.ChangedFields, item.Errors) { Warnings = item.Warnings };
 
-    private static WorkoutImportValues? MapValues(WorkoutSeedJsonDto? item, IReadOnlyList<DescriptionTranslationSeedJsonDto>? translations = null) => item is null ? null : new(
+    private static WorkoutImportValues? MapValues(WorkoutImportJsonDto? item, IReadOnlyList<DescriptionTranslationImportJsonDto>? translations = null) => item is null ? null : new(
         item.Id, item.Name, item.NameKey, item.Description?.Content,
         item.Origin.ToString(), item.OwnerUserId, item.VisibilityScope?.ToString(),
         Serialize(item.EstimatedDuration), Serialize(item.Blocks)!,

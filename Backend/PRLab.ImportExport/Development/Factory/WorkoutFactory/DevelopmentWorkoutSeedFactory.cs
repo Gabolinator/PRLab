@@ -1,3 +1,4 @@
+using PRLab.Application.Models.Import;
 using Microsoft.Extensions.Logging;
 using PRLab.Application.Interface.DB;
 using PRLab.Application.Interface.DB.Seeding.Factory.Entity.Workout;
@@ -28,7 +29,7 @@ public class DevelopmentWorkoutSeedFactory(
 {
     private User SeedUser => userService.GetSystemAdminUser("Seed");
 
-    public IReadOnlyList<SeedItem<Workout>> CreateInitialData(SeedExecutionOptions options, ExerciseSeedCatalog catalog, EquipmentSeedCatalog? equipment = null)
+    public IReadOnlyList<EntityImportCandidate<Workout>> CreateInitialData(SeedExecutionOptions options, ExerciseSeedCatalog catalog, EquipmentSeedCatalog? equipment = null)
     {
         //ingore options
         var run = catalog.GetRequiredByNameKey("running");
@@ -64,10 +65,10 @@ public class DevelopmentWorkoutSeedFactory(
         };
 
         return workouts
-            .Select(workout => new SeedItem<Workout>(
+            .Select(workout => new EntityImportCandidate<Workout>(
                 SeedKeyGenerator.GenerateWorkoutKey(workout),
                 workout,
-                SeedAction.CreateIfMissing))
+                ImportOperation.CreateIfMissing))
             .ToList();
     }
 

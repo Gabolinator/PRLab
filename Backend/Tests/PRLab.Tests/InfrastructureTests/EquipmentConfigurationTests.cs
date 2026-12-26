@@ -155,18 +155,18 @@ public sealed class EquipmentConfigurationTests
         var equipmentCatalog = new EquipmentSeedCatalog(new EntityCatalog<EquipmentId, Equipment>(
             [box, dumbbell, belt], item => item.Id, item => item.NameKey));
         var movementCatalog = CreateMovementCatalog(movement);
-        var exportedExercise = ThroughJson(ExerciseSeedJsonDto.FromExercise(storedExercise));
+        var exportedExercise = ThroughJson(ExerciseImportJsonDto.FromExercise(storedExercise));
         var importedExercise = Exercise.NewBuiltIn(storedExercise.Name, "Reimport fixture");
-        new ExerciseSeedRelationResolver().ApplyRelations(importedExercise, exportedExercise, movementCatalog,
+        new ExerciseImportRelationResolver().ApplyRelations(importedExercise, exportedExercise, movementCatalog,
             SeedExecutionOptions.Default with { IgnoreTopLevelIds = true }, user, equipmentCatalog);
         Assert.Equal(storedExercise.Steps.First().EquipmentConfigurations, importedExercise.Steps.First().EquipmentConfigurations);
         Assert.NotEqual(firstId, importedExercise.Steps.First().Id);
 
-        var exportedWorkout = ThroughJson(WorkoutSeedJsonDto.FromWorkout(stored));
+        var exportedWorkout = ThroughJson(WorkoutImportJsonDto.FromWorkout(stored));
         var importedWorkout = Workout.NewBuiltIn("Imported fixture", "Fixture");
         var exerciseCatalog = new ExerciseSeedCatalog(new EntityCatalog<ExerciseId, Exercise>(
             [importedExercise], item => item.Id, item => item.NameKey));
-        new WorkoutSeedRelationResolver().ApplyRelations(importedWorkout, exportedWorkout, exerciseCatalog,
+        new WorkoutImportRelationResolver().ApplyRelations(importedWorkout, exportedWorkout, exerciseCatalog,
             SeedExecutionOptions.Default with { IgnoreTopLevelIds = true, IgnoreReferenceIds = true },
             user, equipmentCatalog);
         var importedStep = Assert.Single(Assert.Single(Assert.Single(importedWorkout.Blocks).WorkoutBlock.Segments).Steps);

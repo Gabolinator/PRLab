@@ -1,3 +1,5 @@
+using PRLab.Application.Features.EntityImport;
+using PRLab.Application.Models.Import;
 using MediatR;
 using PRLab.Application.Models.DB.Seeding;
 using PRLab.Application.Results;
@@ -15,20 +17,23 @@ public sealed record WorkoutImportValues(
 
 public sealed record WorkoutImportEntry(
     string ItemId, int Index, string SourceJson, WorkoutImportValues? Input,
-    SeedAction? EffectiveAction, ImportItemStatus Status, WorkoutImportValues? Existing,
-    WorkoutImportValues? Resolved, IReadOnlyList<string> ChangedFields, IReadOnlyList<string> Errors);
+    ImportOperation? EffectiveAction, ImportItemStatus Status, WorkoutImportValues? Existing,
+    WorkoutImportValues? Resolved, IReadOnlyList<string> ChangedFields, IReadOnlyList<string> Errors)
+{
+    public IReadOnlyList<string> Warnings { get; init; } = [];
+}
 
 public sealed record WorkoutImportPreviewResult(IReadOnlyList<WorkoutImportEntry> Items, IReadOnlyList<string> Errors);
 public sealed record WorkoutImportBatchResult(bool Committed, IReadOnlyList<WorkoutImportEntry> Items, IReadOnlyList<string> Errors);
 
-public sealed record PreviewWorkoutImportQuery(string Json, SeedImportMode Mode)
+public sealed record PreviewWorkoutImportQuery(string Json, EntityImportMode Mode)
     : IRequest<Result<WorkoutImportPreviewResult>>;
 
-public sealed record ExecuteWorkoutImportCommand(string Json, SeedImportMode Mode, IReadOnlyCollection<string> SelectedItemIds)
+public sealed record ExecuteWorkoutImportCommand(string Json, EntityImportMode Mode, IReadOnlyCollection<string> SelectedItemIds)
     : IRequest<Result<WorkoutImportBatchResult>>;
 
 public interface IWorkoutImportService
 {
-    Task<WorkoutImportPreviewResult> PreviewAsync(string json, SeedExecutionOptions options, CancellationToken ct);
-    Task<WorkoutImportBatchResult> ExecuteAsync(string json, SeedExecutionOptions options, IReadOnlyCollection<string> ids, CancellationToken ct);
+    Task<WorkoutImportPreviewResult> PreviewAsync(string json, ImportExecutionOptions options, CancellationToken ct);
+    Task<WorkoutImportBatchResult> ExecuteAsync(string json, ImportExecutionOptions options, IReadOnlyCollection<string> ids, CancellationToken ct);
 }

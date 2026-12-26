@@ -1,3 +1,5 @@
+using PRLab.Application.Features.EntityImport;
+using PRLab.Application.Models.Import;
 using FluentAssertions;
 using PRLab.Application.Features.Equipment;
 using PRLab.Application.Features.Workout;
@@ -18,18 +20,18 @@ public sealed class WorkoutSeedImportRequestHandlerTests
     {
         var service = new ImportProbe();
         var handler = new WorkoutImportRequestHandler(service, new CurrentUserProbe(role is { } value ? User.New("Caller", value) : null));
-        var preview = await handler.Handle(new PreviewWorkoutImportQuery("[]", SeedImportMode.RespectSeedActions), default);
-        var execution = await handler.Handle(new ExecuteWorkoutImportCommand("[]", SeedImportMode.RespectSeedActions, ["selected"]), default);
+        var preview = await handler.Handle(new PreviewWorkoutImportQuery("[]", EntityImportMode.RespectDocumentOperations), default);
+        var execution = await handler.Handle(new ExecuteWorkoutImportCommand("[]", EntityImportMode.RespectDocumentOperations, ["selected"]), default);
         preview.Error!.Kind.Should().Be(expected);
         execution.Error!.Kind.Should().Be(expected);
         service.Calls.Should().Be(0);
     }
 
     [Theory]
-    [InlineData(SeedImportMode.RespectSeedActions)]
-    [InlineData(SeedImportMode.CreateOrUpdate)]
-    [InlineData(SeedImportMode.FullReseed)]
-    public async Task AdministratorRequestsPassContentSelectionModeAndCancellationToTheImporter(SeedImportMode mode)
+    [InlineData(EntityImportMode.RespectDocumentOperations)]
+    [InlineData(EntityImportMode.CreateOrUpdate)]
+    [InlineData(EntityImportMode.FullReseed)]
+    public async Task AdministratorRequestsPassContentSelectionModeAndCancellationToTheImporter(EntityImportMode mode)
     {
         var service = new ImportProbe();
         var handler = new WorkoutImportRequestHandler(service, new CurrentUserProbe(User.New("Admin", UserRole.Admin)));
@@ -40,9 +42,9 @@ public sealed class WorkoutSeedImportRequestHandlerTests
         service.Json.Should().Be("content");
         service.Selected.Should().Equal("selected");
         service.Token.Should().Be(cancellation.Token);
-        service.Options!.IgnoreTopLevelIds.Should().Be(mode == SeedImportMode.FullReseed);
-        service.Options.IgnoreReferenceIds.Should().Be(mode == SeedImportMode.FullReseed);
-        service.Options.ActionOverride.Should().Be(mode == SeedImportMode.RespectSeedActions ? null : PRLab.Application.Models.DB.Seeding.SeedAction.CreateOrUpdate);
+        service.Options!.IgnoreTopLevelIds.Should().Be(mode == EntityImportMode.FullReseed);
+        service.Options.IgnoreReferenceIds.Should().Be(mode == EntityImportMode.FullReseed);
+        service.Options.ActionOverride.Should().Be(mode == EntityImportMode.RespectDocumentOperations ? null : PRLab.Application.Models.Import.ImportOperation.CreateOrUpdate);
     }
 
     [Fact]
@@ -50,7 +52,7 @@ public sealed class WorkoutSeedImportRequestHandlerTests
     {
         var service = new ImportProbe();
         var handler = new WorkoutImportRequestHandler(service, new CurrentUserProbe(User.New("Admin", UserRole.Admin)));
-        var mode = (SeedImportMode)999;
+        var mode = (EntityImportMode)999;
         (await handler.Handle(new PreviewWorkoutImportQuery("[]", mode), default)).Error!.Kind.Should().Be(ApplicationErrorKind.Validation);
         (await handler.Handle(new ExecuteWorkoutImportCommand("[]", mode, []), default)).Error!.Kind.Should().Be(ApplicationErrorKind.Validation);
         service.Calls.Should().Be(0);
@@ -60,24 +62,24 @@ public sealed class WorkoutSeedImportRequestHandlerTests
     {
         public int Calls { get; private set; }
         public string? Json { get; private set; }
-        public SeedExecutionOptions? Options { get; private set; }
+        public ImportExecutionOptions? Options { get; private set; }
         public IReadOnlyCollection<string> Selected { get; private set; } = [];
         public CancellationToken Token { get; private set; }
 
-        public Task<WorkoutImportPreviewResult> PreviewAsync(string json, SeedExecutionOptions options, CancellationToken ct)
+        public Task<WorkoutImportPreviewResult> PreviewAsync(string json, ImportExecutionOptions options, CancellationToken ct)
         {
             Capture(json, options, ct);
             return Task.FromResult(new WorkoutImportPreviewResult([], []));
         }
 
-        public Task<WorkoutImportBatchResult> ExecuteAsync(string json, SeedExecutionOptions options, IReadOnlyCollection<string> ids, CancellationToken ct)
+        public Task<WorkoutImportBatchResult> ExecuteAsync(string json, ImportExecutionOptions options, IReadOnlyCollection<string> ids, CancellationToken ct)
         {
             Capture(json, options, ct);
             Selected = ids;
             return Task.FromResult(new WorkoutImportBatchResult(true, [], []));
         }
 
-        private void Capture(string json, SeedExecutionOptions options, CancellationToken ct)
+        private void Capture(string json, ImportExecutionOptions options, CancellationToken ct)
         {
             Calls++;
             Json = json;

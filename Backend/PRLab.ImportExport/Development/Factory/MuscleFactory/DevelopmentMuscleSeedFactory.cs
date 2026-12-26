@@ -1,3 +1,4 @@
+using PRLab.Application.Models.Import;
 using PRLab.Application.Interface.DB;
 using PRLab.Application.Interface.DB.Seeding.Factory.Entity.Muscle;
 using PRLab.Application.Interface.UserService;
@@ -11,7 +12,7 @@ public sealed class DevelopmentMuscleSeedFactory(ISystemUserProvider userService
 {
     private User SeedUser => userService.GetSystemAdminUser("Seed");
     
-  public IReadOnlyList<SeedItem<Domain.Model.Entity.Muscle>> CreateInitialData(SeedExecutionOptions options)
+  public IReadOnlyList<EntityImportCandidate<Domain.Model.Entity.Muscle>> CreateInitialData(SeedExecutionOptions options)
 {
     //ignore option here
     
@@ -148,10 +149,10 @@ public sealed class DevelopmentMuscleSeedFactory(ISystemUserProvider userService
 
     return muscles
         .Select(muscle =>
-            new SeedItem<Domain.Model.Entity.Muscle>(
+            new EntityImportCandidate<Domain.Model.Entity.Muscle>(
                 SeedKeyGenerator.GenerateMuscleKey(muscle),
                 muscle,
-                SeedAction.CreateIfMissing))
+                ImportOperation.CreateIfMissing))
         .ToList();
 }
 }

@@ -1,3 +1,4 @@
+using PRLab.Application.Models.Import;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using PRLab.Application.Models.DB.Seeding;
@@ -47,7 +48,7 @@ public sealed partial class WorkoutInteractiveImportTests
         await AddExerciseAsync(database);
         var importer = CreateImporter(database);
         await ImportAsync(importer, Seed("Nested"));
-        var original = WorkoutSeedJsonDto.FromWorkout(await ReadAsync(database, "Nested")) with { Action = SeedAction.CreateOrUpdate };
+        var original = WorkoutImportJsonDto.FromWorkout(await ReadAsync(database, "Nested")) with { Action = ImportOperation.CreateOrUpdate };
         var updated = field switch
         {
             "BlockType" => ChangeBlock(original, block => block with { BlockType = WorkoutBlockType.Conditioning }),
@@ -76,16 +77,16 @@ public sealed partial class WorkoutInteractiveImportTests
         var json = Serialize(updated);
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
         preview.Items.Single().Errors.Should().BeEmpty();
-        preview.Items.Single().Status.Should().Be(SeedImportStatus.Update);
+        preview.Items.Single().Status.Should().Be(EntityImportStatus.Update);
         preview.Items.Single().ChangedFields.Should().Contain(field == "WorkoutDuration" ? "EstimatedDuration" : "Blocks");
         var result = await importer.ExecuteAsync(json, SeedExecutionOptions.Default, Ids(preview));
         result.Errors.Should().BeEmpty();
         result.Committed.Should().BeTrue();
         var same = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
         same.Items.Single().Errors.Should().BeEmpty();
-        same.Items.Single().Status.Should().Be(SeedImportStatus.Unchanged);
-        var exported = WorkoutSeedJsonDto.FromWorkout(await ReadAsync(database, "Nested")) with { Action = SeedAction.CreateOrUpdate };
-        (await importer.PreviewAsync(Serialize(exported), SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(SeedImportStatus.Unchanged);
+        same.Items.Single().Status.Should().Be(EntityImportStatus.Unchanged);
+        var exported = WorkoutImportJsonDto.FromWorkout(await ReadAsync(database, "Nested")) with { Action = ImportOperation.CreateOrUpdate };
+        (await importer.PreviewAsync(Serialize(exported), SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(EntityImportStatus.Unchanged);
     }
 
     [Fact]
@@ -106,16 +107,16 @@ public sealed partial class WorkoutInteractiveImportTests
             AssistanceOverrides = [new(1, [new(AssistanceMechanism.Partner, AssistanceEffect.Stability)])]
         } });
         await ImportAsync(importer, seed);
-        var exported = WorkoutSeedJsonDto.FromWorkout(await ReadAsync(database, "Overrides")) with { Action = SeedAction.CreateOrUpdate };
-        (await importer.PreviewAsync(Serialize(exported), SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(SeedImportStatus.Unchanged);
+        var exported = WorkoutImportJsonDto.FromWorkout(await ReadAsync(database, "Overrides")) with { Action = ImportOperation.CreateOrUpdate };
+        (await importer.PreviewAsync(Serialize(exported), SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(EntityImportStatus.Unchanged);
         var omitted = ChangeStep(exported, step => step with { Prescription = step.Prescription! with
         { EquipmentConfigurationOverrides = null, ExecutionOverrides = null, AssistanceOverrides = null } });
-        (await importer.PreviewAsync(Serialize(omitted), SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(SeedImportStatus.Unchanged);
+        (await importer.PreviewAsync(Serialize(omitted), SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(EntityImportStatus.Unchanged);
         var cleared = ChangeStep(exported, step => step with { Prescription = step.Prescription! with
         { EquipmentConfigurationOverrides = [], ExecutionOverrides = [], AssistanceOverrides = [] } });
         var json = Serialize(cleared);
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
-        preview.Items.Single().Status.Should().Be(SeedImportStatus.Update);
+        preview.Items.Single().Status.Should().Be(EntityImportStatus.Update);
         var result = await importer.ExecuteAsync(json, SeedExecutionOptions.Default, Ids(preview));
         result.Errors.Should().BeEmpty();
         result.Committed.Should().BeTrue();
@@ -134,10 +135,10 @@ public sealed partial class WorkoutInteractiveImportTests
         var load = ChangeStep(Seed("Missing load"), step => step with { Prescription = step.Prescription! with
         { LoadTarget = new() { Type = LoadTargetType.PercentageOfOneRepMax, Value = 75, Unit = LoadUnit.Percent, LoadReference = new() { Kind = LoadReferenceKind.Exercise, ExerciseId = Guid.NewGuid() } } } });
         var preview = await importer.PreviewAsync(Serialize(load), SeedExecutionOptions.Default);
-        preview.Items.Single().Status.Should().Be(SeedImportStatus.Conflict);
+        preview.Items.Single().Status.Should().Be(EntityImportStatus.Conflict);
         var invalid = ChangeStep(Seed("Invalid override"), step => step with { Prescription = step.Prescription! with
         { ExecutionOverrides = [new(2, new() { PositionExecutions = [] })] } });
-        (await importer.PreviewAsync(Serialize(invalid), SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(SeedImportStatus.Invalid);
+        (await importer.PreviewAsync(Serialize(invalid), SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(EntityImportStatus.Invalid);
     }
 
     [Fact]
@@ -156,7 +157,7 @@ public sealed partial class WorkoutInteractiveImportTests
         seed = seed with { Blocks = [seed.Blocks.Single() with { Block = block with { Segments = [segment, extraSegment] } },
             new() { Id = Guid.NewGuid(), Sequence = 2, Block = extraBlock }] };
         await ImportAsync(importer, seed);
-        var exported = WorkoutSeedJsonDto.FromWorkout(await ReadAsync(database, "Ordering")) with { Action = SeedAction.CreateOrUpdate };
+        var exported = WorkoutImportJsonDto.FromWorkout(await ReadAsync(database, "Ordering")) with { Action = ImportOperation.CreateOrUpdate };
         var changed = exported with { Blocks = [exported.Blocks[1] with { Sequence = 1 },
             exported.Blocks[0] with { Sequence = 2, Block = exported.Blocks[0].Block with
             { Segments = [exported.Blocks[0].Block.Segments[1] with { Sequence = 1 }, exported.Blocks[0].Block.Segments[0] with { Sequence = 2 }] } }] };
@@ -166,10 +167,10 @@ public sealed partial class WorkoutInteractiveImportTests
         var result = await importer.ExecuteAsync(json, SeedExecutionOptions.Default, Ids(preview));
         result.Errors.Should().BeEmpty();
         result.Committed.Should().BeTrue();
-        var saved = WorkoutSeedJsonDto.FromWorkout(await ReadAsync(database, "Ordering"));
+        var saved = WorkoutImportJsonDto.FromWorkout(await ReadAsync(database, "Ordering"));
         saved.Blocks.Select(assignment => assignment.Id).Should().Equal(exported.Blocks.Reverse().Select(assignment => assignment.Id));
         saved.Blocks[1].Block.Segments.Select(entry => entry.Id).Should().Equal(exported.Blocks[0].Block.Segments.Reverse().Select(entry => entry.Id));
-        (await importer.PreviewAsync(json, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(SeedImportStatus.Unchanged);
+        (await importer.PreviewAsync(json, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(EntityImportStatus.Unchanged);
     }
 
     [Fact]
@@ -188,7 +189,7 @@ public sealed partial class WorkoutInteractiveImportTests
         workout.AddBlock(PRLab.Domain.Model.Join.WorkoutBlockAssignment.New(workout.Id, ownedBlock, 1));
         database.Db.AddRange(owner, workout);
         await database.Db.SaveChangesAsync();
-        var seed = Seed("Owned") with { Id = workout.Id.Value, Description = new() { Content = "Updated" } };
+        var seed = Seed("Owned") with { Id = workout.Id.Value, NameKey = workout.NameKey, Description = new() { Content = "Updated" } };
         // A seed without nested IDs matches the owned hierarchy by sequence.
         seed = ChangeBlock(seed, block => block with { Id = null, Name = "New block name", Segments = block.Segments.Select(segment => segment with
             { Id = null, Steps = segment.Steps.Select(step => step with { Id = null }).ToArray() }).ToArray() });
@@ -217,10 +218,10 @@ public sealed partial class WorkoutInteractiveImportTests
         var block = workout.Blocks.Single().WorkoutBlock;
         workout.AddBlock(PRLab.Domain.Model.Join.WorkoutBlockAssignment.New(workout.Id, block, 2));
         await database.Db.SaveChangesAsync();
-        var exported = WorkoutSeedJsonDto.FromWorkout(await ReadAsync(database, "Repeated")) with { Action = SeedAction.CreateOrUpdate };
+        var exported = WorkoutImportJsonDto.FromWorkout(await ReadAsync(database, "Repeated")) with { Action = ImportOperation.CreateOrUpdate };
         var same = await importer.PreviewAsync(Serialize(exported), SeedExecutionOptions.Default);
         same.Items.Single().Errors.Should().BeEmpty();
-        same.Items.Single().Status.Should().Be(SeedImportStatus.Unchanged);
+        same.Items.Single().Status.Should().Be(EntityImportStatus.Unchanged);
         var result = await importer.ExecuteAsync(Serialize(exported), SeedExecutionOptions.Default, Ids(same));
         result.Errors.Should().BeEmpty();
         result.Committed.Should().BeTrue();
@@ -236,7 +237,7 @@ public sealed partial class WorkoutInteractiveImportTests
         await AddExerciseAsync(database);
         var importer = CreateImporter(database);
         await ImportAsync(importer, Seed("Replacement"));
-        var exported = WorkoutSeedJsonDto.FromWorkout(await ReadAsync(database, "Replacement")) with { Action = SeedAction.CreateOrUpdate };
+        var exported = WorkoutImportJsonDto.FromWorkout(await ReadAsync(database, "Replacement")) with { Action = ImportOperation.CreateOrUpdate };
         var original = exported.Blocks.Single().Block.Segments.Single();
         var newStepId = Guid.NewGuid();
         var updated = ChangeSegment(exported, segment => segment with { Steps =
@@ -251,11 +252,11 @@ public sealed partial class WorkoutInteractiveImportTests
         var result = await importer.ExecuteAsync(json, SeedExecutionOptions.Default, Ids(preview));
         result.Errors.Should().BeEmpty();
         result.Committed.Should().BeTrue();
-        var saved = WorkoutSeedJsonDto.FromWorkout(await ReadAsync(database, "Replacement"));
+        var saved = WorkoutImportJsonDto.FromWorkout(await ReadAsync(database, "Replacement"));
         saved.Blocks.Should().HaveCount(2);
         saved.Blocks[0].Block.Segments.Single().Steps[1].Id.Should().Be(newStepId);
         result.Items.Single().Resolved!.Entity.Blocks.Should().BeEquivalentTo(saved.Blocks);
-        var removed = saved with { Action = SeedAction.CreateOrUpdate,
+        var removed = saved with { Action = ImportOperation.CreateOrUpdate,
             Blocks = [saved.Blocks[0] with { Block = saved.Blocks[0].Block with { Segments = [original with
             { Steps = [original.Steps.Single() with { Sequence = 1 }] }] } }] };
         json = Serialize(removed);
@@ -264,7 +265,7 @@ public sealed partial class WorkoutInteractiveImportTests
         var final = await ReadAsync(database, "Replacement");
         final.Blocks.Should().ContainSingle();
         final.Blocks.Single().WorkoutBlock.Segments.Single().Steps.Should().ContainSingle();
-        (await importer.PreviewAsync(json, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(SeedImportStatus.Unchanged);
+        (await importer.PreviewAsync(json, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(EntityImportStatus.Unchanged);
     }
 
     [Fact]
@@ -277,21 +278,21 @@ public sealed partial class WorkoutInteractiveImportTests
         var second = first with { Name = "Second" };
         var json = Serialize(first, second);
         var conflict = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
-        conflict.Items.Should().OnlyContain(item => item.Status == SeedImportStatus.Conflict);
+        conflict.Items.Should().OnlyContain(item => item.Status == EntityImportStatus.Create);
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.FullReseed);
-        preview.Items.Should().OnlyContain(item => item.Status == SeedImportStatus.Create);
+        preview.Items.Should().OnlyContain(item => item.Status == EntityImportStatus.Create);
         var result = await importer.ExecuteAsync(json, SeedExecutionOptions.FullReseed, Ids(preview));
         result.Errors.Should().BeEmpty();
         result.Committed.Should().BeTrue();
         result.Items.Select(item => item.Resolved!.Entity.Id).Distinct().Should().HaveCount(2);
     }
 
-    private static WorkoutSeedJsonDto ChangeBlock(WorkoutSeedJsonDto workout, Func<WorkoutBlockSeedJsonDto, WorkoutBlockSeedJsonDto> change) =>
+    private static WorkoutImportJsonDto ChangeBlock(WorkoutImportJsonDto workout, Func<WorkoutBlockImportJsonDto, WorkoutBlockImportJsonDto> change) =>
         workout with { Blocks = [workout.Blocks.Single() with { Block = change(workout.Blocks.Single().Block) }] };
 
-    private static WorkoutSeedJsonDto ChangeSegment(WorkoutSeedJsonDto workout, Func<WorkoutBlockSegmentSeedJsonDto, WorkoutBlockSegmentSeedJsonDto> change) =>
+    private static WorkoutImportJsonDto ChangeSegment(WorkoutImportJsonDto workout, Func<WorkoutBlockSegmentImportJsonDto, WorkoutBlockSegmentImportJsonDto> change) =>
         ChangeBlock(workout, block => block with { Segments = [change(block.Segments.Single())] });
 
-    private static WorkoutSeedJsonDto ChangeStep(WorkoutSeedJsonDto workout, Func<WorkoutBlockSegmentStepSeedJsonDto, WorkoutBlockSegmentStepSeedJsonDto> change) =>
+    private static WorkoutImportJsonDto ChangeStep(WorkoutImportJsonDto workout, Func<WorkoutBlockSegmentStepImportJsonDto, WorkoutBlockSegmentStepImportJsonDto> change) =>
         ChangeSegment(workout, segment => segment with { Steps = [change(segment.Steps.Single())] });
 }

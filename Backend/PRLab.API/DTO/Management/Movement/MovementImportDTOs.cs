@@ -1,3 +1,5 @@
+using PRLab.Application.Features.EntityImport;
+using PRLab.Application.Models.Import;
 using PRLab.Application.Features.Equipment;
 using PRLab.Application.Models.DB.Seeding;
 using PRLab.Domain.Model.Value.Access;
@@ -6,8 +8,8 @@ using PRLab.Domain.Model.Value.Enum.System;
 
 namespace PRLab.API.DTO.Management.Movement;
 
-public sealed record MovementImportPreviewDTO(string Json, SeedImportMode Mode);
-public sealed record MovementImportExecuteDTO(string Json, SeedImportMode Mode, IReadOnlyCollection<string> SelectedItemIds);
+public sealed record MovementImportPreviewDTO(string Json, EntityImportMode Mode);
+public sealed record MovementImportExecuteDTO(string Json, EntityImportMode Mode, IReadOnlyCollection<string> SelectedItemIds);
 
 public sealed record MovementImportTranslationDTO(string LanguageCode, string Content);
 
@@ -23,8 +25,11 @@ public sealed record MovementImportValuesDTO(
 
 public sealed record MovementImportEntryDTO(
     string ItemId, int Index, string SourceJson, MovementImportValuesDTO? Input,
-    SeedAction? EffectiveAction, ImportItemStatus Status, MovementImportValuesDTO? Existing,
-    MovementImportValuesDTO? Resolved, IReadOnlyList<string> ChangedFields, IReadOnlyList<string> Errors);
+    ImportOperation? EffectiveAction, ImportItemStatus Status, MovementImportValuesDTO? Existing,
+    MovementImportValuesDTO? Resolved, IReadOnlyList<string> ChangedFields, IReadOnlyList<string> Errors)
+{
+    public IReadOnlyList<string> Warnings { get; init; } = [];
+}
 
 public sealed record MovementImportPreviewResultDTO(IReadOnlyList<MovementImportEntryDTO> Items, IReadOnlyList<string> Errors);
 public sealed record MovementImportBatchResultDTO(bool Committed, IReadOnlyList<MovementImportEntryDTO> Items, IReadOnlyList<string> Errors);

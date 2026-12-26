@@ -1,3 +1,4 @@
+using PRLab.Application.Models.Import;
 using Microsoft.EntityFrameworkCore;
 using PRLab.Application.Interface.DB;
 using PRLab.Application.Interface.DB.Seeding;
@@ -92,7 +93,7 @@ public class MovementSeeder(
         MovementSeedCatalog movementCatalog,
         CancellationToken ct)
     {
-        if (movementVariantSeedItem.Action == SeedAction.Ignore)
+        if (movementVariantSeedItem.Action == ImportOperation.Ignore)
         {
             return null;
         }
@@ -126,10 +127,10 @@ public class MovementSeeder(
     }
 
     private async Task<(Movement? entity, SeedChange? change)> ApplyMovementSeedItem(
-        SeedItem<Movement> movementSeedItem,
+        EntityImportCandidate<Movement> movementSeedItem,
         CancellationToken ct)
     {
-        if (movementSeedItem.Action == SeedAction.Ignore)
+        if (movementSeedItem.Action == ImportOperation.Ignore)
         {
             return (null, null);
         }
@@ -142,6 +143,8 @@ public class MovementSeeder(
             .FirstOrDefaultAsync(
                 movement => movement.NameKey == seedMovement.NameKey,
                 ct);
+
+        ValidateSeedOperation(movementSeedItem.Action, existingMovement is not null, movementSeedItem.Key);
 
         if (existingMovement is null)
         {
@@ -156,7 +159,7 @@ public class MovementSeeder(
                     SeedChangeType.Created));
         }
 
-        if (movementSeedItem.Action == SeedAction.CreateIfMissing)
+        if (movementSeedItem.Action == ImportOperation.CreateIfMissing)
         {
             return (existingMovement, null);
         }

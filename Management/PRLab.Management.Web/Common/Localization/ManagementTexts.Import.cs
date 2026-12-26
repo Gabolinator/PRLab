@@ -1,4 +1,4 @@
-﻿namespace PRLab.Management.Web.Common.Localization;
+namespace PRLab.Management.Web.Common.Localization;
 
 public static partial class ManagementTexts
 {
@@ -102,13 +102,13 @@ public static partial class ManagementTexts
     public static class Import
     {
         public const string EntityType = "Entity type";
-        public const string ChooseFile = "Choose seed JSON file";
-        public const string ReplaceFile = "Replace seed JSON file";
+        public const string ChooseFile = "Choose import JSON file";
+        public const string ReplaceFile = "Replace import JSON file";
         public const string RemoveFile = "Remove file";
         public const string FileLimit = "JSON files up to 5 MB.";
         public const string FileError = "Unable to read the selected JSON file.";
         public const string Mode = "Execution options";
-        public const string Respect = "Respect seed actions";
+        public const string Respect = "Respect document operations";
         public const string Force = "Force create or update";
         public const string FullReseed = "Full reseed";
         public const string RespectDescription = "Use the action specified for each entry in the JSON.";
@@ -146,7 +146,7 @@ public static partial class ManagementTexts
         public const string FilterStatus = "Filter by status";
         public const string AllStatuses = "All statuses";
         public const string NameKey = "NameKey";
-        public const string SeedAction = "Seed action";
+        public const string ImportOperation = "Requested operation";
         public const string Operation = "Operation";
         public const string Validation = "Validation";
         public const string Details = "Details";

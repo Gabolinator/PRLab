@@ -906,7 +906,7 @@ public sealed class CoachExcelWorkoutImportTests
     {
         var json = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "SeedData", "equipment.seed.json"));
         var options = new JsonSerializerOptions { Converters = { new JsonStringEnumConverter() } };
-        var entries = JsonSerializer.Deserialize<EquipmentSeedJsonDto[]>(json, options)!;
+        var entries = PRLab.ImportExport.FromJson.Factory.JsonEquipmentImportFactory.Deserialize(json).ToArray();
 
         return entries
             .Select(entry => new WorkoutImportEquipmentReference

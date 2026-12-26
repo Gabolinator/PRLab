@@ -498,7 +498,7 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         public Channel<(IReadOnlyCollection<Guid> Ids, CancellationToken Token, TaskCompletionSource<FileResponse> Completion)> Exports { get; } =
             Channel.CreateUnbounded<(IReadOnlyCollection<Guid>, CancellationToken, TaskCompletionSource<FileResponse>)>();
 
-        public Task<FileResponse> ExportEquipmentSeedAsync(EquipmentSeedExportDTO? body = null, CancellationToken cancellationToken = default)
+        public Task<FileResponse> ExportEquipmentAsync(EquipmentExportDTO? body = null, CancellationToken cancellationToken = default)
         {
             var completion = new TaskCompletionSource<FileResponse>(TaskCreationOptions.RunContinuationsAsynchronously);
             Exports.Writer.TryWrite((body!.EquipmentIds.ToArray(), cancellationToken, completion));

@@ -49,19 +49,19 @@ public sealed class MuscleController(ISender sender) : ControllerBase
             : this.ToHttpFailure(result);
     }
 
-    [HttpPost("export-seed")]
+    [HttpPost("export")]
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, "application/json")]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, PRLabApiConventions.ProblemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, PRLabApiConventions.ProblemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
-    public async Task<ActionResult> ExportMuscleSeed(
-        [FromBody] EntitySeedExportDTO payload,
+    public async Task<ActionResult> ExportMuscle(
+        [FromBody] EntityExportDTO payload,
         CancellationToken ct = default)
     {
-        var result = await sender.Send(new ExportMuscleSeedQuery(
+        var result = await sender.Send(new ExportMuscleQuery(
             (payload.EntityIds ?? []).Select(IdentifierMapper.ToMuscleId).ToArray()), ct);
-        return this.ToSeedExportResponse(result);
+        return this.ToEntityExportResponse(result);
     }
 
     [HttpGet("{id:guid}")]

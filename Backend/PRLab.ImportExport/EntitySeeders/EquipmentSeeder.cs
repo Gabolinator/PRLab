@@ -1,3 +1,4 @@
+using PRLab.Application.Models.Import;
 using PRLab.Application.Interface.DB.Seeding;
 using PRLab.Application.Interface.DB.Seeding.Factory.Entity;
 using PRLab.Application.Interface.UserService;
@@ -28,24 +29,25 @@ public sealed class EquipmentSeeder(
 
         foreach (var item in seedItems)
         {
-            if (item.Action == SeedAction.Ignore)
+            if (item.Action == ImportOperation.Ignore)
             {
                 continue;
             }
 
-            var existing = await EquipmentSeedUpsert.FindExistingAsync(db, item.Entity, track: true, ct);
-            if (existing is not null && item.Action != SeedAction.CreateIfMissing)
+            var existing = await EquipmentImportUpsert.FindExistingAsync(db, item.Entity, track: true, ct);
+            ValidateSeedOperation(item.Action, existing is not null, item.Key);
+            if (existing is not null && item.Action != ImportOperation.CreateIfMissing)
             {
                 logger.Log($"Seeder Updating - {EntityType} : {item.Entity.NameKey}");
             }
 
-            var operation = await EquipmentSeedUpsert.ApplyAsync(db, item, existing, () => SeedUser, ct);
-            if (operation == SeedImportStatus.Create)
+            var operation = await EquipmentImportUpsert.ApplyAsync(db, item, existing, () => SeedUser, ct);
+            if (operation == EntityImportStatus.Create)
             {
                 logger.Log($"Seeded - {EntityType} : {item.Entity.NameKey}");
                 changes.Add(new SeedChange(item.Entity.NameKey, SeedChangeType.Created));
             }
-            else if (operation == SeedImportStatus.Update)
+            else if (operation == EntityImportStatus.Update)
             {
                 changes.Add(new SeedChange(item.Entity.NameKey, SeedChangeType.Updated));
             }

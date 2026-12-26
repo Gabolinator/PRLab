@@ -1,768 +1,909 @@
-[
-  {
-    "Id": "d44c29ed-e269-4c3f-bd32-7df22e6946c3",
-    "Name": "Abductors",
-    "Aliases": [
-      "Hip Abductors"
-    ],
-    "NameKey": "abductors",
-    "LatinName": "Musculi abductores coxae",
-    "BodySection": "LowerBody",
-    "Functions": [
-      {
-        "Function": "HipAbduction",
-        "Role": "Primary"
-      }
-    ],
-    "Description": {
-      "Content": "Outer hip muscle group involved in moving the leg away from the midline and stabilizing the pelvis during walking, running, squats, and single-leg movements."
-    },
-    "Antagonists": [
-      {
-        "Id": "5a05604e-4a78-4675-8067-71c34fdcc6d9",
-        "Name": "Adductors",
-        "NameKey": "adductors"
-      }
-    ],
-    "Action": "Ignore"
+{
+  "format": "prlab-import",
+  "version": 1,
+  "entityType": "Muscle",
+  "defaults": {
+    "creation": {
+      "origin": "BuiltIn",
+      "visibilityScope": "Public"
+    }
   },
-  {
-    "Id": "ac06083a-8ff2-4630-8d8f-eb2079c27f2b",
-    "Name": "Abs",
-    "Aliases": [
-      "Abdominals",
-      "Rectus Abdominis"
-    ],
-    "NameKey": "abs",
-    "LatinName": "Musculus rectus abdominis",
-    "BodySection": "MidSection",
-    "Functions": [
-      {
-        "Function": "SpinalFlexion",
-        "Role": "Primary"
-      }
-    ],
-    "Description": {
-      "Content": "Front core muscle involved in trunk flexion and abdominal bracing."
-    },
-    "Antagonists": [
-      {
-        "Id": "2d1e1afd-b9d3-43f4-990e-24b671cc416d",
-        "Name": "Spinal Erectors",
-        "NameKey": "spinalerectors"
-      }
-    ],
-    "Action": "Ignore"
-  },
-  {
-    "Id": "5a05604e-4a78-4675-8067-71c34fdcc6d9",
-    "Name": "Adductors",
-    "Aliases": [
-      "Hip Adductors",
-      "Thigh Adductors"
-    ],
-    "NameKey": "adductors",
-    "LatinName": "Musculi adductores femoris",
-    "BodySection": "LowerBody",
-    "Functions": [
-      {
-        "Function": "HipAdduction",
-        "Role": "Primary"
-      }
-    ],
-    "Description": {
-      "Content": "Inner thigh muscle group involved in bringing the leg toward the midline and stabilizing the hips during lower-body movements."
-    },
-    "Antagonists": [
-      {
-        "Id": "d44c29ed-e269-4c3f-bd32-7df22e6946c3",
+  "items": [
+    {
+      "source": {
+        "id": "d44c29ed-e269-4c3f-bd32-7df22e6946c3",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
         "Name": "Abductors",
-        "NameKey": "abductors"
+        "Aliases": [
+          "Hip Abductors"
+        ],
+        "LatinName": "Musculi abductores coxae",
+        "BodySection": "LowerBody",
+        "Functions": [
+          {
+            "Function": "HipAbduction",
+            "Role": "Primary"
+          }
+        ],
+        "Description": {
+          "Content": "Outer hip muscle group involved in moving the leg away from the midline and stabilizing the pelvis during walking, running, squats, and single-leg movements."
+        },
+        "Antagonists": [
+          {
+            "Id": "5a05604e-4a78-4675-8067-71c34fdcc6d9",
+            "Name": "Adductors",
+            "NameKey": "adductors"
+          }
+        ]
       }
-    ],
-    "Action": "Ignore"
-  },
-  {
-    "Id": "e691e48b-8e41-4282-9d73-fcb73f7fb446",
-    "Name": "Biceps",
-    "Aliases": [
-      "Biceps Brachii"
-    ],
-    "NameKey": "biceps",
-    "LatinName": "Musculus biceps brachii",
-    "BodySection": "UpperBody",
-    "Functions": [
-      {
-        "Function": "ElbowFlexion",
-        "Role": "Primary"
+    },
+    {
+      "source": {
+        "id": "ac06083a-8ff2-4630-8d8f-eb2079c27f2b",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
       },
-      {
-        "Function": "ShoulderFlexion",
-        "Role": "Secondary"
-      }
-    ],
-    "Description": {
-      "Content": "Upper arm muscle involved in elbow flexion and forearm supination."
-    },
-    "Antagonists": [
-      {
-        "Id": "4d3c3ed3-1a3d-45a8-90bd-804962949d4d",
-        "Name": "Triceps",
-        "NameKey": "triceps"
-      }
-    ],
-    "Action": "Ignore"
-  },
-  {
-    "Id": "2397c49c-48fe-48d6-a298-7ef875954603",
-    "Name": "Calves",
-    "Aliases": [
-      "Calf",
-      "Calf Muscles",
-      "Gastrocnemius"
-    ],
-    "NameKey": "calves",
-    "LatinName": "Musculus gastrocnemius",
-    "BodySection": "LowerBody",
-    "Functions": [
-      {
-        "Function": "AnklePlantarFlexion",
-        "Role": "Primary"
-      },
-      {
-        "Function": "KneeFlexion",
-        "Role": "Secondary"
-      }
-    ],
-    "Description": {
-      "Content": "Lower-leg muscle group involved in plantar flexion and jumping."
-    },
-    "Antagonists": [
-      {
-        "Id": "ec495028-a114-4d55-aa1c-c6c49881028f",
-        "Name": "Shins",
-        "NameKey": "shins"
-      }
-    ],
-    "Action": "Ignore"
-  },
-  {
-    "Id": "07493ef3-d065-4e21-87ed-b31baf83bf75",
-    "Name": "Chest",
-    "Aliases": [
-      "Pecs",
-      "Pectoralis Major",
-      "Pectorals"
-    ],
-    "NameKey": "chest",
-    "LatinName": "Musculus pectoralis major",
-    "BodySection": "UpperBody",
-    "Functions": [
-      {
-        "Function": "ShoulderAdduction",
-        "Role": "Primary"
-      },
-      {
-        "Function": "ShoulderInternalRotation",
-        "Role": "Primary"
-      },
-      {
-        "Function": "ShoulderFlexion",
-        "Role": "Secondary"
-      }
-    ],
-    "Description": {
-      "Content": "Main chest muscle involved in pushing and shoulder adduction."
-    },
-    "Antagonists": [
-      {
-        "Id": "92abbb0e-960f-4c4e-a84e-76de619156eb",
-        "Name": "Lats",
-        "NameKey": "lats"
-      }
-    ],
-    "Action": "Ignore"
-  },
-  {
-    "Id": "8456dcde-9af8-41be-b7fb-bb0507079e7e",
-    "Name": "Forearms Extensors",
-    "Aliases": [
-      "Forearm Extensor Group",
-      "Forearm Extensors"
-    ],
-    "NameKey": "forearmsextensors",
-    "LatinName": "Musculi extensores antebrachii",
-    "BodySection": "UpperBody",
-    "Functions": [
-      {
-        "Function": "Grip",
-        "Role": "Secondary"
-      }
-    ],
-    "Description": {
-      "Content": "Forearm muscle group involved in wrist extension, finger extension, grip stabilization, pressing support, and load control."
-    },
-    "Antagonists": [
-      {
-        "Id": "3eb2dba7-d892-4c7d-b696-f066496396fc",
-        "Name": "Forearms Flexors",
-        "NameKey": "forearmsflexors"
-      }
-    ],
-    "Action": "Ignore"
-  },
-  {
-    "Id": "3eb2dba7-d892-4c7d-b696-f066496396fc",
-    "Name": "Forearms Flexors",
-    "Aliases": [
-      "Forearm Flexor Group",
-      "Forearm Flexors"
-    ],
-    "NameKey": "forearmsflexors",
-    "LatinName": "Musculi flexores antebrachii",
-    "BodySection": "UpperBody",
-    "Functions": [
-      {
-        "Function": "Grip",
-        "Role": "Primary"
-      }
-    ],
-    "Description": {
-      "Content": "Forearm muscle group involved in wrist flexion, finger flexion, gripping, pulling movements, and load control."
-    },
-    "Antagonists": [
-      {
-        "Id": "8456dcde-9af8-41be-b7fb-bb0507079e7e",
-        "Name": "Forearms Extensors",
-        "NameKey": "forearmsextensors"
-      }
-    ],
-    "Action": "Ignore"
-  },
-  {
-    "Id": "3dafdfe7-ae8b-4c8b-a15d-3f3d68aef473",
-    "Name": "Front Delts",
-    "Aliases": [
-      "Anterior Deltoid",
-      "Anterior Deltoids",
-      "Anterior Delts",
-      "Front Deltoids"
-    ],
-    "NameKey": "frontdelts",
-    "LatinName": "Musculus deltoideus pars clavicularis",
-    "BodySection": "UpperBody",
-    "Functions": [
-      {
-        "Function": "ShoulderFlexion",
-        "Role": "Primary"
-      },
-      {
-        "Function": "ShoulderAbduction",
-        "Role": "Secondary"
-      },
-      {
-        "Function": "ShoulderInternalRotation",
-        "Role": "Secondary"
-      }
-    ],
-    "Description": {
-      "Content": "Front shoulder muscle involved in shoulder flexion and pressing movements."
-    },
-    "Antagonists": [
-      {
-        "Id": "7ab150ce-7324-4f03-a470-8bb50afb4e2c",
-        "Name": "Rear Delts",
-        "NameKey": "reardelts"
-      }
-    ],
-    "Action": "Ignore"
-  },
-  {
-    "Id": "a3bf61ab-66fe-46b9-a704-6a06736834b1",
-    "Name": "Glutes",
-    "Aliases": [
-      "Gluteal Muscles",
-      "Gluteals",
-      "Gluteus Maximus"
-    ],
-    "NameKey": "glutes",
-    "LatinName": "Musculus gluteus maximus",
-    "BodySection": "LowerBody",
-    "Functions": [
-      {
-        "Function": "HipExtension",
-        "Role": "Primary"
-      },
-      {
-        "Function": "HipExternalRotation",
-        "Role": "Primary"
-      },
-      {
-        "Function": "HipAbduction",
-        "Role": "Secondary"
-      }
-    ],
-    "Description": {
-      "Content": "Hip extensor muscle group involved in squats, hinges, running, and jumping."
-    },
-    "Antagonists": [
-      {
-        "Id": "a4d8f4cb-6359-4000-b5ad-ee01cc9afaff",
-        "Name": "Hip Flexors",
-        "NameKey": "hipflexors"
-      }
-    ],
-    "Action": "Ignore"
-  },
-  {
-    "Id": "8a7f90f7-ed88-4095-9125-089fa55f7c7a",
-    "Name": "Hamstrings",
-    "Aliases": [
-      "Hamstring",
-      "Hamstring Group"
-    ],
-    "NameKey": "hamstrings",
-    "LatinName": "Musculi ischiocrurales",
-    "BodySection": "LowerBody",
-    "Functions": [
-      {
-        "Function": "HipExtension",
-        "Role": "Primary"
-      },
-      {
-        "Function": "KneeFlexion",
-        "Role": "Primary"
-      }
-    ],
-    "Description": {
-      "Content": "Back thigh muscle group involved in knee flexion and hip extension."
-    },
-    "Antagonists": [
-      {
-        "Id": "41d98c0e-bf4c-4f34-9d44-72a2db91b537",
-        "Name": "Quads",
-        "NameKey": "quads"
-      }
-    ],
-    "Action": "Ignore"
-  },
-  {
-    "Id": "a4d8f4cb-6359-4000-b5ad-ee01cc9afaff",
-    "Name": "Hip Flexors",
-    "Aliases": [
-      "Hip Flexor",
-      "Iliopsoas"
-    ],
-    "NameKey": "hipflexors",
-    "LatinName": "Musculus iliopsoas",
-    "BodySection": "LowerBody",
-    "Functions": [
-      {
-        "Function": "HipFlexion",
-        "Role": "Primary"
-      }
-    ],
-    "Description": {
-      "Content": "Hip flexor muscle group involved in lifting the thigh and flexing the hip."
-    },
-    "Antagonists": [
-      {
-        "Id": "a3bf61ab-66fe-46b9-a704-6a06736834b1",
-        "Name": "Glutes",
-        "NameKey": "glutes"
-      }
-    ],
-    "Action": "Ignore"
-  },
-  {
-    "Id": "59cc9aae-fc6b-4091-92af-7f7c58ac93b2",
-    "Name": "Infraspinatus",
-    "Aliases": [],
-    "NameKey": "infraspinatus",
-    "LatinName": "Musculus infraspinatus",
-    "BodySection": "UpperBody",
-    "Functions": [
-      {
-        "Function": "ShoulderExternalRotation",
-        "Role": "Primary"
-      }
-    ],
-    "Description": {
-      "Content": "Rotator cuff muscle that externally rotates the arm and stabilizes the shoulder joint."
-    },
-    "Antagonists": [],
-    "Action": "Ignore"
-  },
-  {
-    "Id": "92abbb0e-960f-4c4e-a84e-76de619156eb",
-    "Name": "Lats",
-    "Aliases": [
-      "Lat",
-      "Latissimus",
-      "Latissimus Dorsi"
-    ],
-    "NameKey": "lats",
-    "LatinName": "Musculus latissimus dorsi",
-    "BodySection": "UpperBody",
-    "Functions": [
-      {
-        "Function": "ShoulderExtension",
-        "Role": "Primary"
-      },
-      {
-        "Function": "ShoulderAdduction",
-        "Role": "Primary"
-      },
-      {
-        "Function": "ShoulderInternalRotation",
-        "Role": "Secondary"
-      },
-      {
-        "Function": "ScapularDepression",
-        "Role": "Secondary"
-      }
-    ],
-    "Description": {
-      "Content": "Large back muscle involved in pulling, shoulder extension, and shoulder adduction."
-    },
-    "Antagonists": [
-      {
-        "Id": "07493ef3-d065-4e21-87ed-b31baf83bf75",
-        "Name": "Chest",
-        "NameKey": "chest"
-      }
-    ],
-    "Action": "Ignore"
-  },
-  {
-    "Id": "3f13ac3a-5f93-49f0-ad6b-9da112556852",
-    "Name": "Neck Flexors",
-    "Aliases": [
-      "Cervical Flexors",
-      "Neck Flexor Muscles"
-    ],
-    "NameKey": "neckflexors",
-    "LatinName": "Musculi flexores colli",
-    "BodySection": "UpperBody",
-    "Functions": [],
-    "Description": {
-      "Content": "Front neck muscle group involved in neck flexion, head control, posture, and counterbalancing neck extension."
-    },
-    "Antagonists": [
-      {
-        "Id": "75a45bb6-4941-4023-8199-0d2e138f5fae",
-        "Name": "Traps",
-        "NameKey": "traps"
-      }
-    ],
-    "Action": "Ignore"
-  },
-  {
-    "Id": "ecd58744-bf7a-4652-83a3-eb796532753b",
-    "Name": "Obliques",
-    "Aliases": [
-      "Abdominal Obliques",
-      "Oblique Abdominals"
-    ],
-    "NameKey": "obliques",
-    "LatinName": "Musculi obliqui abdominis",
-    "BodySection": "MidSection",
-    "Functions": [
-      {
-        "Function": "SpinalRotation",
-        "Role": "Primary"
-      }
-    ],
-    "Description": {
-      "Content": "Abdominal muscles that rotate and laterally flex the trunk and assist abdominal bracing."
-    },
-    "Antagonists": [],
-    "Action": "Ignore"
-  },
-  {
-    "Id": "41d98c0e-bf4c-4f34-9d44-72a2db91b537",
-    "Name": "Quads",
-    "Aliases": [
-      "Quadriceps",
-      "Quadriceps Femoris",
-      "Quadriceps Group"
-    ],
-    "NameKey": "quads",
-    "LatinName": "Musculus quadriceps femoris",
-    "BodySection": "LowerBody",
-    "Functions": [
-      {
-        "Function": "KneeExtension",
-        "Role": "Primary"
-      },
-      {
-        "Function": "HipFlexion",
-        "Role": "Secondary"
-      }
-    ],
-    "Description": {
-      "Content": "Front thigh muscle group involved mainly in knee extension."
-    },
-    "Antagonists": [
-      {
-        "Id": "8a7f90f7-ed88-4095-9125-089fa55f7c7a",
-        "Name": "Hamstrings",
-        "NameKey": "hamstrings"
-      }
-    ],
-    "Action": "Ignore"
-  },
-  {
-    "Id": "7ab150ce-7324-4f03-a470-8bb50afb4e2c",
-    "Name": "Rear Delts",
-    "Aliases": [
-      "Posterior Deltoid",
-      "Posterior Deltoids",
-      "Posterior Delts",
-      "Rear Deltoids"
-    ],
-    "NameKey": "reardelts",
-    "LatinName": "Musculus deltoideus pars spinalis",
-    "BodySection": "UpperBody",
-    "Functions": [
-      {
-        "Function": "ShoulderExtension",
-        "Role": "Primary"
-      },
-      {
-        "Function": "ShoulderAbduction",
-        "Role": "Secondary"
-      },
-      {
-        "Function": "ShoulderExternalRotation",
-        "Role": "Secondary"
-      }
-    ],
-    "Description": {
-      "Content": "Rear shoulder muscle involved in shoulder extension and horizontal abduction."
-    },
-    "Antagonists": [
-      {
-        "Id": "3dafdfe7-ae8b-4c8b-a15d-3f3d68aef473",
-        "Name": "Front Delts",
-        "NameKey": "frontdelts"
-      }
-    ],
-    "Action": "Ignore"
-  },
-  {
-    "Id": "03b75182-7055-4298-91dc-64fc4db5bf4d",
-    "Name": "Rhomboids",
-    "Aliases": [
-      "Rhomboid",
-      "Rhomboid Muscles"
-    ],
-    "NameKey": "rhomboids",
-    "LatinName": "Musculi rhomboidei",
-    "BodySection": "UpperBody",
-    "Functions": [
-      {
-        "Function": "ScapularRetraction",
-        "Role": "Primary"
-      }
-    ],
-    "Description": {
-      "Content": "Upper back muscles that retract and stabilize the shoulder blades."
-    },
-    "Antagonists": [],
-    "Action": "Ignore"
-  },
-  {
-    "Id": "dede233a-c224-40f3-9721-3b8021977513",
-    "Name": "Serratus Anterior",
-    "Aliases": [
-      "Serratus"
-    ],
-    "NameKey": "serratusanterior",
-    "LatinName": "Musculus serratus anterior",
-    "BodySection": "UpperBody",
-    "Functions": [
-      {
-        "Function": "ScapularProtraction",
-        "Role": "Primary"
-      }
-    ],
-    "Description": {
-      "Content": "Scapular muscle that protracts the shoulder blade and assists upward rotation during overhead reach."
-    },
-    "Antagonists": [],
-    "Action": "Ignore"
-  },
-  {
-    "Id": "ec495028-a114-4d55-aa1c-c6c49881028f",
-    "Name": "Shins",
-    "Aliases": [
-      "Anterior Tibialis",
-      "Tibialis Anterior"
-    ],
-    "NameKey": "shins",
-    "LatinName": "Musculus tibialis anterior",
-    "BodySection": "LowerBody",
-    "Functions": [
-      {
-        "Function": "AnkleDorsiflexion",
-        "Role": "Primary"
-      }
-    ],
-    "Description": {
-      "Content": "Front lower-leg muscle involved in dorsiflexion of the foot."
-    },
-    "Antagonists": [
-      {
-        "Id": "2397c49c-48fe-48d6-a298-7ef875954603",
-        "Name": "Calves",
-        "NameKey": "calves"
-      }
-    ],
-    "Action": "Ignore"
-  },
-  {
-    "Id": "e5f27c80-49f1-423b-9b38-dfa005f8b64c",
-    "Name": "Side Delts",
-    "Aliases": [
-      "Lateral Deltoid",
-      "Lateral Deltoids",
-      "Lateral Delts",
-      "Middle Deltoids",
-      "Middle Delts",
-      "Side Deltoids"
-    ],
-    "NameKey": "sidedelts",
-    "LatinName": "Musculus deltoideus pars acromialis",
-    "BodySection": "UpperBody",
-    "Functions": [
-      {
-        "Function": "ShoulderAbduction",
-        "Role": "Primary"
-      }
-    ],
-    "Description": {
-      "Content": "Lateral deltoid fibers that abduct the arm at the shoulder."
-    },
-    "Antagonists": [],
-    "Action": "Ignore"
-  },
-  {
-    "Id": "2d1e1afd-b9d3-43f4-990e-24b671cc416d",
-    "Name": "Spinal Erectors",
-    "Aliases": [
-      "Erector Spinae",
-      "Spinal Extensors"
-    ],
-    "NameKey": "spinalerectors",
-    "LatinName": "Musculus erector spinae",
-    "BodySection": "MidSection",
-    "Functions": [
-      {
-        "Function": "SpinalExtension",
-        "Role": "Primary"
-      },
-      {
-        "Function": "SpinalRotation",
-        "Role": "Secondary"
-      }
-    ],
-    "Description": {
-      "Content": "Back extensor muscle group involved in spinal extension and posture."
-    },
-    "Antagonists": [
-      {
-        "Id": "ac06083a-8ff2-4630-8d8f-eb2079c27f2b",
+      "operation": "Ignore",
+      "data": {
         "Name": "Abs",
-        "NameKey": "abs"
+        "Aliases": [
+          "Abdominals",
+          "Rectus Abdominis"
+        ],
+        "LatinName": "Musculus rectus abdominis",
+        "BodySection": "MidSection",
+        "Functions": [
+          {
+            "Function": "SpinalFlexion",
+            "Role": "Primary"
+          }
+        ],
+        "Description": {
+          "Content": "Front core muscle involved in trunk flexion and abdominal bracing."
+        },
+        "Antagonists": [
+          {
+            "Id": "2d1e1afd-b9d3-43f4-990e-24b671cc416d",
+            "Name": "Spinal Erectors",
+            "NameKey": "spinalerectors"
+          }
+        ]
       }
-    ],
-    "Action": "Ignore"
-  },
-  {
-    "Id": "0269eef0-cf25-45fd-8dda-a97592e1e2d0",
-    "Name": "Teres Minor",
-    "Aliases": [],
-    "NameKey": "teresminor",
-    "LatinName": "Musculus teres minor",
-    "BodySection": "UpperBody",
-    "Functions": [
-      {
-        "Function": "ShoulderExternalRotation",
-        "Role": "Primary"
-      }
-    ],
-    "Description": {
-      "Content": "Rotator cuff muscle that assists shoulder external rotation and stabilization."
     },
-    "Antagonists": [],
-    "Action": "Ignore"
-  },
-  {
-    "Id": "75a45bb6-4941-4023-8199-0d2e138f5fae",
-    "Name": "Traps",
-    "Aliases": [
-      "Trapezius",
-      "Trapezius Muscle"
-    ],
-    "NameKey": "traps",
-    "LatinName": "Musculus trapezius",
-    "BodySection": "UpperBody",
-    "Functions": [
-      {
-        "Function": "ScapularElevation",
-        "Role": "Primary"
+    {
+      "source": {
+        "id": "5a05604e-4a78-4675-8067-71c34fdcc6d9",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
       },
-      {
-        "Function": "ScapularRetraction",
-        "Role": "Primary"
-      },
-      {
-        "Function": "ScapularDepression",
-        "Role": "Secondary"
+      "operation": "Ignore",
+      "data": {
+        "Name": "Adductors",
+        "Aliases": [
+          "Hip Adductors",
+          "Thigh Adductors"
+        ],
+        "LatinName": "Musculi adductores femoris",
+        "BodySection": "LowerBody",
+        "Functions": [
+          {
+            "Function": "HipAdduction",
+            "Role": "Primary"
+          }
+        ],
+        "Description": {
+          "Content": "Inner thigh muscle group involved in bringing the leg toward the midline and stabilizing the hips during lower-body movements."
+        },
+        "Antagonists": [
+          {
+            "Id": "d44c29ed-e269-4c3f-bd32-7df22e6946c3",
+            "Name": "Abductors",
+            "NameKey": "abductors"
+          }
+        ]
       }
-    ],
-    "Description": {
-      "Content": "Upper back and neck muscle involved in scapular elevation, retraction, upward rotation, posture, and pulling movements."
     },
-    "Antagonists": [
-      {
-        "Id": "3f13ac3a-5f93-49f0-ad6b-9da112556852",
-        "Name": "Neck Flexors",
-        "NameKey": "neckflexors"
-      }
-    ],
-    "Action": "Ignore"
-  },
-  {
-    "Id": "4d3c3ed3-1a3d-45a8-90bd-804962949d4d",
-    "Name": "Triceps",
-    "Aliases": [
-      "Triceps Brachii"
-    ],
-    "NameKey": "triceps",
-    "LatinName": "Musculus triceps brachii",
-    "BodySection": "UpperBody",
-    "Functions": [
-      {
-        "Function": "ElbowExtension",
-        "Role": "Primary"
+    {
+      "source": {
+        "id": "e691e48b-8e41-4282-9d73-fcb73f7fb446",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
       },
-      {
-        "Function": "ShoulderExtension",
-        "Role": "Secondary"
-      }
-    ],
-    "Description": {
-      "Content": "Upper arm muscle responsible for elbow extension, pressing support, and stabilizing pushing movements."
-    },
-    "Antagonists": [
-      {
-        "Id": "e691e48b-8e41-4282-9d73-fcb73f7fb446",
+      "operation": "Ignore",
+      "data": {
         "Name": "Biceps",
-        "NameKey": "biceps"
+        "Aliases": [
+          "Biceps Brachii"
+        ],
+        "LatinName": "Musculus biceps brachii",
+        "BodySection": "UpperBody",
+        "Functions": [
+          {
+            "Function": "ElbowFlexion",
+            "Role": "Primary"
+          },
+          {
+            "Function": "ShoulderFlexion",
+            "Role": "Secondary"
+          }
+        ],
+        "Description": {
+          "Content": "Upper arm muscle involved in elbow flexion and forearm supination."
+        },
+        "Antagonists": [
+          {
+            "Id": "4d3c3ed3-1a3d-45a8-90bd-804962949d4d",
+            "Name": "Triceps",
+            "NameKey": "triceps"
+          }
+        ]
       }
-    ],
-    "Action": "Ignore"
-  }
-]
+    },
+    {
+      "source": {
+        "id": "2397c49c-48fe-48d6-a298-7ef875954603",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Calves",
+        "Aliases": [
+          "Calf",
+          "Calf Muscles",
+          "Gastrocnemius"
+        ],
+        "LatinName": "Musculus gastrocnemius",
+        "BodySection": "LowerBody",
+        "Functions": [
+          {
+            "Function": "AnklePlantarFlexion",
+            "Role": "Primary"
+          },
+          {
+            "Function": "KneeFlexion",
+            "Role": "Secondary"
+          }
+        ],
+        "Description": {
+          "Content": "Lower-leg muscle group involved in plantar flexion and jumping."
+        },
+        "Antagonists": [
+          {
+            "Id": "ec495028-a114-4d55-aa1c-c6c49881028f",
+            "Name": "Shins",
+            "NameKey": "shins"
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "07493ef3-d065-4e21-87ed-b31baf83bf75",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Chest",
+        "Aliases": [
+          "Pecs",
+          "Pectoralis Major",
+          "Pectorals"
+        ],
+        "LatinName": "Musculus pectoralis major",
+        "BodySection": "UpperBody",
+        "Functions": [
+          {
+            "Function": "ShoulderAdduction",
+            "Role": "Primary"
+          },
+          {
+            "Function": "ShoulderInternalRotation",
+            "Role": "Primary"
+          },
+          {
+            "Function": "ShoulderFlexion",
+            "Role": "Secondary"
+          }
+        ],
+        "Description": {
+          "Content": "Main chest muscle involved in pushing and shoulder adduction."
+        },
+        "Antagonists": [
+          {
+            "Id": "92abbb0e-960f-4c4e-a84e-76de619156eb",
+            "Name": "Lats",
+            "NameKey": "lats"
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "8456dcde-9af8-41be-b7fb-bb0507079e7e",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Forearms Extensors",
+        "Aliases": [
+          "Forearm Extensor Group",
+          "Forearm Extensors"
+        ],
+        "LatinName": "Musculi extensores antebrachii",
+        "BodySection": "UpperBody",
+        "Functions": [
+          {
+            "Function": "Grip",
+            "Role": "Secondary"
+          }
+        ],
+        "Description": {
+          "Content": "Forearm muscle group involved in wrist extension, finger extension, grip stabilization, pressing support, and load control."
+        },
+        "Antagonists": [
+          {
+            "Id": "3eb2dba7-d892-4c7d-b696-f066496396fc",
+            "Name": "Forearms Flexors",
+            "NameKey": "forearmsflexors"
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "3eb2dba7-d892-4c7d-b696-f066496396fc",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Forearms Flexors",
+        "Aliases": [
+          "Forearm Flexor Group",
+          "Forearm Flexors"
+        ],
+        "LatinName": "Musculi flexores antebrachii",
+        "BodySection": "UpperBody",
+        "Functions": [
+          {
+            "Function": "Grip",
+            "Role": "Primary"
+          }
+        ],
+        "Description": {
+          "Content": "Forearm muscle group involved in wrist flexion, finger flexion, gripping, pulling movements, and load control."
+        },
+        "Antagonists": [
+          {
+            "Id": "8456dcde-9af8-41be-b7fb-bb0507079e7e",
+            "Name": "Forearms Extensors",
+            "NameKey": "forearmsextensors"
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "3dafdfe7-ae8b-4c8b-a15d-3f3d68aef473",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Front Delts",
+        "Aliases": [
+          "Anterior Deltoid",
+          "Anterior Deltoids",
+          "Anterior Delts",
+          "Front Deltoids"
+        ],
+        "LatinName": "Musculus deltoideus pars clavicularis",
+        "BodySection": "UpperBody",
+        "Functions": [
+          {
+            "Function": "ShoulderFlexion",
+            "Role": "Primary"
+          },
+          {
+            "Function": "ShoulderAbduction",
+            "Role": "Secondary"
+          },
+          {
+            "Function": "ShoulderInternalRotation",
+            "Role": "Secondary"
+          }
+        ],
+        "Description": {
+          "Content": "Front shoulder muscle involved in shoulder flexion and pressing movements."
+        },
+        "Antagonists": [
+          {
+            "Id": "7ab150ce-7324-4f03-a470-8bb50afb4e2c",
+            "Name": "Rear Delts",
+            "NameKey": "reardelts"
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "a3bf61ab-66fe-46b9-a704-6a06736834b1",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Glutes",
+        "Aliases": [
+          "Gluteal Muscles",
+          "Gluteals",
+          "Gluteus Maximus"
+        ],
+        "LatinName": "Musculus gluteus maximus",
+        "BodySection": "LowerBody",
+        "Functions": [
+          {
+            "Function": "HipExtension",
+            "Role": "Primary"
+          },
+          {
+            "Function": "HipExternalRotation",
+            "Role": "Primary"
+          },
+          {
+            "Function": "HipAbduction",
+            "Role": "Secondary"
+          }
+        ],
+        "Description": {
+          "Content": "Hip extensor muscle group involved in squats, hinges, running, and jumping."
+        },
+        "Antagonists": [
+          {
+            "Id": "a4d8f4cb-6359-4000-b5ad-ee01cc9afaff",
+            "Name": "Hip Flexors",
+            "NameKey": "hipflexors"
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "8a7f90f7-ed88-4095-9125-089fa55f7c7a",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Hamstrings",
+        "Aliases": [
+          "Hamstring",
+          "Hamstring Group"
+        ],
+        "LatinName": "Musculi ischiocrurales",
+        "BodySection": "LowerBody",
+        "Functions": [
+          {
+            "Function": "HipExtension",
+            "Role": "Primary"
+          },
+          {
+            "Function": "KneeFlexion",
+            "Role": "Primary"
+          }
+        ],
+        "Description": {
+          "Content": "Back thigh muscle group involved in knee flexion and hip extension."
+        },
+        "Antagonists": [
+          {
+            "Id": "41d98c0e-bf4c-4f34-9d44-72a2db91b537",
+            "Name": "Quads",
+            "NameKey": "quads"
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "a4d8f4cb-6359-4000-b5ad-ee01cc9afaff",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Hip Flexors",
+        "Aliases": [
+          "Hip Flexor",
+          "Iliopsoas"
+        ],
+        "LatinName": "Musculus iliopsoas",
+        "BodySection": "LowerBody",
+        "Functions": [
+          {
+            "Function": "HipFlexion",
+            "Role": "Primary"
+          }
+        ],
+        "Description": {
+          "Content": "Hip flexor muscle group involved in lifting the thigh and flexing the hip."
+        },
+        "Antagonists": [
+          {
+            "Id": "a3bf61ab-66fe-46b9-a704-6a06736834b1",
+            "Name": "Glutes",
+            "NameKey": "glutes"
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "59cc9aae-fc6b-4091-92af-7f7c58ac93b2",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Infraspinatus",
+        "Aliases": [],
+        "LatinName": "Musculus infraspinatus",
+        "BodySection": "UpperBody",
+        "Functions": [
+          {
+            "Function": "ShoulderExternalRotation",
+            "Role": "Primary"
+          }
+        ],
+        "Description": {
+          "Content": "Rotator cuff muscle that externally rotates the arm and stabilizes the shoulder joint."
+        },
+        "Antagonists": []
+      }
+    },
+    {
+      "source": {
+        "id": "92abbb0e-960f-4c4e-a84e-76de619156eb",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Lats",
+        "Aliases": [
+          "Lat",
+          "Latissimus",
+          "Latissimus Dorsi"
+        ],
+        "LatinName": "Musculus latissimus dorsi",
+        "BodySection": "UpperBody",
+        "Functions": [
+          {
+            "Function": "ShoulderExtension",
+            "Role": "Primary"
+          },
+          {
+            "Function": "ShoulderAdduction",
+            "Role": "Primary"
+          },
+          {
+            "Function": "ShoulderInternalRotation",
+            "Role": "Secondary"
+          },
+          {
+            "Function": "ScapularDepression",
+            "Role": "Secondary"
+          }
+        ],
+        "Description": {
+          "Content": "Large back muscle involved in pulling, shoulder extension, and shoulder adduction."
+        },
+        "Antagonists": [
+          {
+            "Id": "07493ef3-d065-4e21-87ed-b31baf83bf75",
+            "Name": "Chest",
+            "NameKey": "chest"
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "3f13ac3a-5f93-49f0-ad6b-9da112556852",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Neck Flexors",
+        "Aliases": [
+          "Cervical Flexors",
+          "Neck Flexor Muscles"
+        ],
+        "LatinName": "Musculi flexores colli",
+        "BodySection": "UpperBody",
+        "Functions": [],
+        "Description": {
+          "Content": "Front neck muscle group involved in neck flexion, head control, posture, and counterbalancing neck extension."
+        },
+        "Antagonists": [
+          {
+            "Id": "75a45bb6-4941-4023-8199-0d2e138f5fae",
+            "Name": "Traps",
+            "NameKey": "traps"
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "ecd58744-bf7a-4652-83a3-eb796532753b",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Obliques",
+        "Aliases": [
+          "Abdominal Obliques",
+          "Oblique Abdominals"
+        ],
+        "LatinName": "Musculi obliqui abdominis",
+        "BodySection": "MidSection",
+        "Functions": [
+          {
+            "Function": "SpinalRotation",
+            "Role": "Primary"
+          }
+        ],
+        "Description": {
+          "Content": "Abdominal muscles that rotate and laterally flex the trunk and assist abdominal bracing."
+        },
+        "Antagonists": []
+      }
+    },
+    {
+      "source": {
+        "id": "41d98c0e-bf4c-4f34-9d44-72a2db91b537",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Quads",
+        "Aliases": [
+          "Quadriceps",
+          "Quadriceps Femoris",
+          "Quadriceps Group"
+        ],
+        "LatinName": "Musculus quadriceps femoris",
+        "BodySection": "LowerBody",
+        "Functions": [
+          {
+            "Function": "KneeExtension",
+            "Role": "Primary"
+          },
+          {
+            "Function": "HipFlexion",
+            "Role": "Secondary"
+          }
+        ],
+        "Description": {
+          "Content": "Front thigh muscle group involved mainly in knee extension."
+        },
+        "Antagonists": [
+          {
+            "Id": "8a7f90f7-ed88-4095-9125-089fa55f7c7a",
+            "Name": "Hamstrings",
+            "NameKey": "hamstrings"
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "7ab150ce-7324-4f03-a470-8bb50afb4e2c",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Rear Delts",
+        "Aliases": [
+          "Posterior Deltoid",
+          "Posterior Deltoids",
+          "Posterior Delts",
+          "Rear Deltoids"
+        ],
+        "LatinName": "Musculus deltoideus pars spinalis",
+        "BodySection": "UpperBody",
+        "Functions": [
+          {
+            "Function": "ShoulderExtension",
+            "Role": "Primary"
+          },
+          {
+            "Function": "ShoulderAbduction",
+            "Role": "Secondary"
+          },
+          {
+            "Function": "ShoulderExternalRotation",
+            "Role": "Secondary"
+          }
+        ],
+        "Description": {
+          "Content": "Rear shoulder muscle involved in shoulder extension and horizontal abduction."
+        },
+        "Antagonists": [
+          {
+            "Id": "3dafdfe7-ae8b-4c8b-a15d-3f3d68aef473",
+            "Name": "Front Delts",
+            "NameKey": "frontdelts"
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "03b75182-7055-4298-91dc-64fc4db5bf4d",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Rhomboids",
+        "Aliases": [
+          "Rhomboid",
+          "Rhomboid Muscles"
+        ],
+        "LatinName": "Musculi rhomboidei",
+        "BodySection": "UpperBody",
+        "Functions": [
+          {
+            "Function": "ScapularRetraction",
+            "Role": "Primary"
+          }
+        ],
+        "Description": {
+          "Content": "Upper back muscles that retract and stabilize the shoulder blades."
+        },
+        "Antagonists": []
+      }
+    },
+    {
+      "source": {
+        "id": "dede233a-c224-40f3-9721-3b8021977513",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Serratus Anterior",
+        "Aliases": [
+          "Serratus"
+        ],
+        "LatinName": "Musculus serratus anterior",
+        "BodySection": "UpperBody",
+        "Functions": [
+          {
+            "Function": "ScapularProtraction",
+            "Role": "Primary"
+          }
+        ],
+        "Description": {
+          "Content": "Scapular muscle that protracts the shoulder blade and assists upward rotation during overhead reach."
+        },
+        "Antagonists": []
+      }
+    },
+    {
+      "source": {
+        "id": "ec495028-a114-4d55-aa1c-c6c49881028f",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Shins",
+        "Aliases": [
+          "Anterior Tibialis",
+          "Tibialis Anterior"
+        ],
+        "LatinName": "Musculus tibialis anterior",
+        "BodySection": "LowerBody",
+        "Functions": [
+          {
+            "Function": "AnkleDorsiflexion",
+            "Role": "Primary"
+          }
+        ],
+        "Description": {
+          "Content": "Front lower-leg muscle involved in dorsiflexion of the foot."
+        },
+        "Antagonists": [
+          {
+            "Id": "2397c49c-48fe-48d6-a298-7ef875954603",
+            "Name": "Calves",
+            "NameKey": "calves"
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "e5f27c80-49f1-423b-9b38-dfa005f8b64c",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Side Delts",
+        "Aliases": [
+          "Lateral Deltoid",
+          "Lateral Deltoids",
+          "Lateral Delts",
+          "Middle Deltoids",
+          "Middle Delts",
+          "Side Deltoids"
+        ],
+        "LatinName": "Musculus deltoideus pars acromialis",
+        "BodySection": "UpperBody",
+        "Functions": [
+          {
+            "Function": "ShoulderAbduction",
+            "Role": "Primary"
+          }
+        ],
+        "Description": {
+          "Content": "Lateral deltoid fibers that abduct the arm at the shoulder."
+        },
+        "Antagonists": []
+      }
+    },
+    {
+      "source": {
+        "id": "2d1e1afd-b9d3-43f4-990e-24b671cc416d",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Spinal Erectors",
+        "Aliases": [
+          "Erector Spinae",
+          "Spinal Extensors"
+        ],
+        "LatinName": "Musculus erector spinae",
+        "BodySection": "MidSection",
+        "Functions": [
+          {
+            "Function": "SpinalExtension",
+            "Role": "Primary"
+          },
+          {
+            "Function": "SpinalRotation",
+            "Role": "Secondary"
+          }
+        ],
+        "Description": {
+          "Content": "Back extensor muscle group involved in spinal extension and posture."
+        },
+        "Antagonists": [
+          {
+            "Id": "ac06083a-8ff2-4630-8d8f-eb2079c27f2b",
+            "Name": "Abs",
+            "NameKey": "abs"
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "0269eef0-cf25-45fd-8dda-a97592e1e2d0",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Teres Minor",
+        "Aliases": [],
+        "LatinName": "Musculus teres minor",
+        "BodySection": "UpperBody",
+        "Functions": [
+          {
+            "Function": "ShoulderExternalRotation",
+            "Role": "Primary"
+          }
+        ],
+        "Description": {
+          "Content": "Rotator cuff muscle that assists shoulder external rotation and stabilization."
+        },
+        "Antagonists": []
+      }
+    },
+    {
+      "source": {
+        "id": "75a45bb6-4941-4023-8199-0d2e138f5fae",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Traps",
+        "Aliases": [
+          "Trapezius",
+          "Trapezius Muscle"
+        ],
+        "LatinName": "Musculus trapezius",
+        "BodySection": "UpperBody",
+        "Functions": [
+          {
+            "Function": "ScapularElevation",
+            "Role": "Primary"
+          },
+          {
+            "Function": "ScapularRetraction",
+            "Role": "Primary"
+          },
+          {
+            "Function": "ScapularDepression",
+            "Role": "Secondary"
+          }
+        ],
+        "Description": {
+          "Content": "Upper back and neck muscle involved in scapular elevation, retraction, upward rotation, posture, and pulling movements."
+        },
+        "Antagonists": [
+          {
+            "Id": "3f13ac3a-5f93-49f0-ad6b-9da112556852",
+            "Name": "Neck Flexors",
+            "NameKey": "neckflexors"
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "4d3c3ed3-1a3d-45a8-90bd-804962949d4d",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Triceps",
+        "Aliases": [
+          "Triceps Brachii"
+        ],
+        "LatinName": "Musculus triceps brachii",
+        "BodySection": "UpperBody",
+        "Functions": [
+          {
+            "Function": "ElbowExtension",
+            "Role": "Primary"
+          },
+          {
+            "Function": "ShoulderExtension",
+            "Role": "Secondary"
+          }
+        ],
+        "Description": {
+          "Content": "Upper arm muscle responsible for elbow extension, pressing support, and stabilizing pushing movements."
+        },
+        "Antagonists": [
+          {
+            "Id": "e691e48b-8e41-4282-9d73-fcb73f7fb446",
+            "Name": "Biceps",
+            "NameKey": "biceps"
+          }
+        ]
+      }
+    }
+  ]
+}

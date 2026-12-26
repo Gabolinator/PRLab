@@ -42,7 +42,7 @@ public sealed class MovementTechniqueTests
         Assert.Null(loaded[unspecified.Id].Technique);
         Assert.Equal(parent.Id, loaded[kipping.Id].VariantOfId);
         Assert.Equal(parent.Id, loaded[butterfly.Id].VariantOfId);
-        var exported = MovementSeedJsonDto.FromMovement(loaded[kipping.Id]);
+        var exported = MovementImportJsonDto.FromMovement(loaded[kipping.Id]);
         Assert.Equal(MovementTechnique.Kipping, exported.Technique);
         Assert.Equal(parent.Id.Value, exported.VariantOf?.Id);
 
@@ -97,7 +97,7 @@ public sealed class MovementTechniqueTests
         Assert.True(clear.WasTechniqueProvided);
         movement.Update(MovementUpdateMapper.ToUpdate(movement.Id, clear));
         Assert.Null(movement.Technique);
-        Assert.Throws<InvalidOperationException>(() => MovementSeedValidator.Validate(new MovementSeedJsonDto
+        Assert.Throws<InvalidOperationException>(() => MovementImportValidator.Validate(new MovementImportJsonDto
         {
             Name = "Invalid technique", Technique = (MovementTechnique)99
         }));

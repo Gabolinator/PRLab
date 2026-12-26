@@ -206,7 +206,8 @@ public static Exercise NewUserCreated(
     string name,
     string? description,
     User owner,
-    VisibilityScope? visibilityScope = null)
+    VisibilityScope? visibilityScope = null,
+        User? createdBy = null)
 {
     ArgumentNullException.ThrowIfNull(owner);
 
@@ -216,7 +217,7 @@ public static Exercise NewUserCreated(
         ExerciseId.New(),
         name,
         Description.New(description),
-        AuditInfo.New(owner),
+        AuditInfo.New(createdBy ?? owner),
         ownership,
         VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope)
     );
@@ -226,7 +227,8 @@ public static Exercise NewUserCreated(
     string name,
     Description description,
     User owner,
-    VisibilityScope? visibilityScope = null)
+    VisibilityScope? visibilityScope = null,
+        User? createdBy = null)
 {
     ArgumentNullException.ThrowIfNull(owner);
 
@@ -236,7 +238,7 @@ public static Exercise NewUserCreated(
         ExerciseId.New(),
         name,
         description,
-        AuditInfo.New(owner),
+        AuditInfo.New(createdBy ?? owner),
         ownership,
         VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope)
     );
@@ -246,7 +248,8 @@ public static Exercise NewCoachCreated(
     string name,
     Description description,
     User coach,
-    VisibilityScope? visibilityScope = null)
+    VisibilityScope? visibilityScope = null,
+        User? createdBy = null)
 {
     ArgumentNullException.ThrowIfNull(coach);
 
@@ -256,7 +259,7 @@ public static Exercise NewCoachCreated(
         ExerciseId.New(),
         name,
         description,
-        AuditInfo.New(coach),
+        AuditInfo.New(createdBy ?? coach),
         ownership,
         VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope)
     );
@@ -266,7 +269,8 @@ public static Exercise NewImported(
     string name,
     Description description,
     User owner,
-    VisibilityScope? visibilityScope = null)
+    VisibilityScope? visibilityScope = null,
+        User? createdBy = null)
 {
     ArgumentNullException.ThrowIfNull(owner);
 
@@ -276,7 +280,7 @@ public static Exercise NewImported(
         ExerciseId.New(),
         name,
         description,
-        AuditInfo.New(owner),
+        AuditInfo.New(createdBy ?? owner),
         ownership,
         VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope)
     );

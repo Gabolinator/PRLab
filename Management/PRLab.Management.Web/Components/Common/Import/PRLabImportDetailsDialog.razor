@@ -12,6 +12,15 @@
                     }
                 </MudAlert>
             }
+            @if (Row.Warnings.Count > 0)
+            {
+                <MudAlert Severity="Severity.Warning">
+                    @foreach (var warning in Row.Warnings)
+                    {
+                        <MudText>@warning</MudText>
+                    }
+                </MudAlert>
+            }
             @if (Row.ChangedFields.Count > 0)
             {
                 <MudText Typo="Typo.subtitle2">Detected changes</MudText>
@@ -29,11 +38,11 @@
                     </tbody>
                 </MudSimpleTable>
             }
-            @if (Row.Input.Count == 0)
-            {
-                <MudText Typo="Typo.subtitle2">Source entry</MudText>
+            <MudExpansionPanels>
+                <MudExpansionPanel Text="Source entry">
                 <pre style="white-space: pre-wrap; overflow-wrap: anywhere">@Row.SourceJson</pre>
-            }
+                </MudExpansionPanel>
+            </MudExpansionPanels>
         </MudStack>
     </DialogContent>
     <DialogActions>

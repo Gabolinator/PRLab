@@ -139,7 +139,8 @@ public sealed record MovementCategory : IAudited, IDescribed, IOwnedData, IVisib
         string? description,
         BaseMovementCategory baseMovementCategory,
         User owner,
-        VisibilityScope? visibilityScope = null)
+        VisibilityScope? visibilityScope = null,
+        User? createdBy = null)
     {
         ArgumentNullException.ThrowIfNull(owner);
 
@@ -150,7 +151,7 @@ public sealed record MovementCategory : IAudited, IDescribed, IOwnedData, IVisib
             name,
             baseMovementCategory,
             Description.New(description),
-            AuditInfo.New(owner),
+            AuditInfo.New(createdBy ?? owner),
             ownership,
             VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope)
         );
@@ -161,7 +162,8 @@ public sealed record MovementCategory : IAudited, IDescribed, IOwnedData, IVisib
         BaseMovementCategory baseMovementCategory,
         Description description,
         User owner,
-        VisibilityScope? visibilityScope = null)
+        VisibilityScope? visibilityScope = null,
+        User? createdBy = null)
     {
         ArgumentNullException.ThrowIfNull(owner);
 
@@ -172,7 +174,7 @@ public sealed record MovementCategory : IAudited, IDescribed, IOwnedData, IVisib
             name,
             baseMovementCategory,
             description,
-            AuditInfo.New(owner),
+            AuditInfo.New(createdBy ?? owner),
             ownership,
             VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope)
         );
@@ -183,7 +185,8 @@ public sealed record MovementCategory : IAudited, IDescribed, IOwnedData, IVisib
         BaseMovementCategory baseMovementCategory,
         Description description,
         User coach,
-        VisibilityScope? visibilityScope = null)
+        VisibilityScope? visibilityScope = null,
+        User? createdBy = null)
     {
         ArgumentNullException.ThrowIfNull(coach);
 
@@ -194,7 +197,7 @@ public sealed record MovementCategory : IAudited, IDescribed, IOwnedData, IVisib
             name,
             baseMovementCategory,
             description,
-            AuditInfo.New(coach),
+            AuditInfo.New(createdBy ?? coach),
             ownership,
             VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope)
         );
@@ -205,7 +208,8 @@ public sealed record MovementCategory : IAudited, IDescribed, IOwnedData, IVisib
         BaseMovementCategory baseMovementCategory,
         Description description,
         User owner,
-        VisibilityScope? visibilityScope = null)
+        VisibilityScope? visibilityScope = null,
+        User? createdBy = null)
     {
         ArgumentNullException.ThrowIfNull(owner);
 
@@ -216,7 +220,7 @@ public sealed record MovementCategory : IAudited, IDescribed, IOwnedData, IVisib
             name,
             baseMovementCategory,
             description,
-            AuditInfo.New(owner),
+            AuditInfo.New(createdBy ?? owner),
             ownership,
             VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope)
         );

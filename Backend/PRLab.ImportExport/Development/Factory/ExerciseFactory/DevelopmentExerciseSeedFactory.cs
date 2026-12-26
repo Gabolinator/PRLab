@@ -1,3 +1,4 @@
+using PRLab.Application.Models.Import;
 using Microsoft.Extensions.Logging;
 using PRLab.Application.Interface.DB;
 using PRLab.Application.Interface.DB.Seeding.Factory.Entity.Exercise;
@@ -20,7 +21,7 @@ public sealed class DevelopmentExerciseSeedFactory(
 {
     private User SeedUser => userService.GetSystemAdminUser("Seed");
 
-    public IReadOnlyList<SeedItem<Exercise>> CreateInitialData(
+    public IReadOnlyList<EntityImportCandidate<Exercise>> CreateInitialData(
         SeedExecutionOptions options,
         MovementSeedCatalog catalog, EquipmentSeedCatalog? equipment = null)
     {
@@ -59,10 +60,10 @@ public sealed class DevelopmentExerciseSeedFactory(
             
             var seedItems = exercises
                 .Select(exercise =>
-                    new SeedItem<Exercise>(
+                    new EntityImportCandidate<Exercise>(
                         SeedKeyGenerator.GenerateExerciseKey(exercise),
                         exercise,
-                        SeedAction.CreateIfMissing))
+                        ImportOperation.CreateIfMissing))
                 .ToList();
             
             seedItems.AddRange(CreateExerciseFromExistingMovements(catalog));
@@ -79,16 +80,16 @@ public sealed class DevelopmentExerciseSeedFactory(
         }
     }
 
-    private IReadOnlyList<SeedItem<Exercise>> CreateExerciseFromExistingMovements(MovementSeedCatalog catalog, EquipmentSeedCatalog? equipment = null)
+    private IReadOnlyList<EntityImportCandidate<Exercise>> CreateExerciseFromExistingMovements(MovementSeedCatalog catalog, EquipmentSeedCatalog? equipment = null)
     {
         var movements = catalog.GetAll();
         var exercises = movements.Select(Exercise.FromMovementBuiltIn);
 
         return exercises.Select(exercise =>
-                new SeedItem<Exercise>(
+                new EntityImportCandidate<Exercise>(
                     SeedKeyGenerator.GenerateExerciseKey(exercise),
                     exercise,
-                    SeedAction.CreateIfMissing))
+                    ImportOperation.CreateIfMissing))
             .ToList();
     }
 }

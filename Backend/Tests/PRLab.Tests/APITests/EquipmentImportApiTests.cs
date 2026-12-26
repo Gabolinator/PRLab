@@ -45,7 +45,7 @@ public sealed class EquipmentImportApiTests
         builder.Services.AddSwagger();
         builder.Services.AddPRLabApplication();
         builder.Services.AddInteractiveEntitiesImport();
-        builder.Services.AddSelectedSeedExports();
+        builder.Services.AddSelectedEntityExports();
         builder.Services.AddDbContext<PRLabPgDBContext>(options => options.UseSqlite(database.Db.Database.GetDbConnection()));
         builder.Services.AddEntitiesRepositories();
         builder.Services.AddUserServices(builder.Environment.IsDevelopment(), builder.Configuration);
@@ -65,9 +65,9 @@ public sealed class EquipmentImportApiTests
         {
             using var http = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
             var client = new Management.ManagementEquipmentClient(http);
-            const string json = """[{"Name":"Barbell","Action":"Ignore"},{"Name":"Bench","Action":"Ignore"}]""";
-            var mode = Management.SeedImportMode.CreateOrUpdate;
-            var invalid = await client.PreviewEquipmentImportAsync(new Management.EquipmentImportPreviewDTO { Json = "[null]", Mode = mode });
+            const string json = """{"format":"prlab-import","version":1,"entityType":"Equipment","defaults":{"creation":{"origin":"BuiltIn","visibilityScope":"Public"}},"items":[{"operation":"Ignore","data":{"Name":"Barbell"}},{"operation":"Ignore","data":{"Name":"Bench"}}]}""";
+            var mode = Management.EntityImportMode.CreateOrUpdate;
+            var invalid = await client.PreviewEquipmentImportAsync(new Management.EquipmentImportPreviewDTO { Json = """{"format":"prlab-import","version":1,"entityType":"Equipment","items":[null]}""", Mode = mode });
             invalid.Items.Single().Status.Should().Be(Management.ImportItemStatus.Invalid);
             invalid.Items.Single().Errors.Should().NotBeEmpty();
             var preview = await client.PreviewEquipmentImportAsync(new Management.EquipmentImportPreviewDTO { Json = json, Mode = mode });
@@ -85,7 +85,7 @@ public sealed class EquipmentImportApiTests
             result.Items.First().Resolved!.Id.Should().Be(entity.Id.Value);
             (await database.Db.SeedHistory.CountAsync()).Should().Be(0);
 
-            using var exported = await client.ExportEquipmentSeedAsync(new Management.EquipmentSeedExportDTO { EquipmentIds = [entity.Id.Value] });
+            using var exported = await client.ExportEquipmentAsync(new Management.EquipmentExportDTO { EquipmentIds = [entity.Id.Value] });
             using var reader = new StreamReader(exported.Stream);
             (await reader.ReadToEndAsync()).Should().Contain("Barbell");
         }

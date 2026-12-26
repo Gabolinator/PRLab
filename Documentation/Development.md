@@ -14,27 +14,46 @@ See the [API route guide](API.md) for the management URLs and consumer Equipment
 
 API builds also regenerate the shared clients. The [API client guide](ApiClient.md) covers the opt-out property, manual regeneration, and dependency injection.
 
-### Movement seed JSON imports
+### General entity import and export
 
-The Management Import page and Movement toolbar use the shared seed preview and selective execution workflow. MovementCategory, Equipment and Muscle dependencies must already exist. Variant parents may be existing movements or valid new movements selected in the same batch. Preview validates the proposed graph; execution revalidates dependencies and cycles against the actual selection before committing the batch. Unselected movements and dependency entities are not modified.
+Management supports version 1 `prlab-import` documents for Equipment, MovementCategory, Muscle, Movement, Exercise and Workout. Each document declares a single entity type and contains typed entity data. Legacy array-only JSON files are unsupported. Management exports use `.import.json`. Repository initialization files retain `.seed.json` and use the same versioned document format.
 
-The Management importer applies `VariantOf` only when creating a movement or when its effective action is `CreateOrUpdate`. An omitted parent clears it for `CreateOrUpdate`; existing entries with `Ignore` or `CreateIfMissing` keep their parents. PRTool retains its existing two-pass seeding behavior.
+```json
+{
+  "format": "prlab-import",
+  "version": 1,
+  "entityType": "Equipment",
+  "defaults": {
+    "operation": "Create",
+    "creation": { "origin": "Imported", "visibilityScope": "Private" }
+  },
+  "items": [
+    { "data": { "name": "Example equipment" } }
+  ]
+}
+```
 
-Existing seed identity and ownership rules still apply: creation produces BuiltIn movements, updates preserve ownership and visibility, and fixed IDs are accepted only for BuiltIn seed entries. Empty allowed load targets and an omitted technique retain their existing update semantics; they do not clear existing values. Export/import round trips therefore retain the existing restriction on non-BuiltIn exports carrying fixed IDs.
+Each entry may specify `source` metadata (original ID, origin, owner ID and visibility), an `operation`, `creation` preferences, `updateTargetId` and `updateVisibility`. Batch defaults apply when entry preferences are omitted. Source IDs and owners describe the exported entity. Management creates destination identities and resolves destination owners against existing users. General owned entities default to Imported origin, current administrator ownership and private visibility. Existing owners and origins are preserved during updates. Explicit visibility changes use the corresponding domain operation. Muscles remain BuiltIn without configurable ownership or visibility.
 
-### Exercise seed JSON imports
+Operations are Create, Update, CreateIfMissing, CreateOrUpdate and Ignore. Update requires an explicit destination target. General Workout imports never match an existing workout by name, and identical workout names are valid. Other entity types retain their unique normalized-name matching for CreateIfMissing and CreateOrUpdate. Source IDs are not implicit update targets. Management can override document operations with CreateOrUpdate or FullReseed. FullReseed ignores applicable supplied structural and reference IDs; it retains explicit destination targeting.
 
-Exercise imports use the shared Management preview and selective execution workflow. Movements, equipment and referenced execution positions must already exist. Preview validates nested prescriptions and the existing workout-override guards without saving changes; execution repeats validation before committing selected entries. Effective seed actions apply to the entire exercise, including its steps and configurations.
+Preview prepares independent aggregates and displays resolved content, effective policies, warnings and errors. Selected entry identifiers bind confirmation to server-calculated content, dependency references, targets and validation results. Execution repeats preparation inside a serializable transaction and rejects changed confirmations before saving. Typed import documents can also be submitted directly to interactive importers.
 
-The existing factory supports BuiltIn seed entries only. Updates retain the matched exercise's ownership and visibility. New exercises accept supplied step IDs unless FullReseed ignores them; updates use the seeder's movement/sequence matching rules and preserve matching persisted step identities. Omitted or null equipment and assistance collections preserve existing configurations, while empty collections clear them. Omitted execution details, load and rest prescriptions retain their existing clearing semantics. FullReseed requires Named load references rather than ID-based load references; execution position IDs are not remapped.
+Top-level references support existing destination IDs and portable names. Conflicting ID/name combinations and ambiguous matches are rejected. Exercise-step overrides are scoped by their parent exercise and step sequence. Movement execution position references can include a portable position name key scoped to the resolved movement. Portable ID-based load references carry the referenced entity name key and resolve within the appropriate destination catalog.
 
-### Workout seed JSON imports
+#### Movement and Exercise dependencies
 
-Workout imports use the shared Management preview, confirmation, selection and result/export workflow. Exercise, equipment, execution position and ID-based load dependencies must already exist. Preview materializes and validates an independent aggregate without saving; execution repeats validation in the import transaction. Only selected workouts are saved, and effective Ignore/CreateIfMissing actions gate the entire hierarchy.
+MovementCategory, Equipment and Muscle dependencies must already exist. Movement variant parents may also be valid new movements selected in the same batch. Preview and execution validate the proposed graph and cycles. An omitted variant parent clears the parent on updates. Empty allowed load targets and omitted technique retain their existing update semantics.
 
-Management imports preserve matching assignment, block, segment and step identities. Supplied nested IDs must be unique and retain their existing parent; foreign persisted identities are conflicts. Omitted identities match existing children by sequence (blocks can also match by block ID). FullReseed ignores supplied identities and matches the existing hierarchy by sequence. New nested entities receive new identities when IDs are ignored. Ordering and complete nested prescription content participate in change detection; decimal scale differences do not count as changes. Updates retain workout and block ownership and visibility. Editing a shared block clones its complete hierarchy with new identities, retaining its ownership and visibility, so other assignments remain unchanged.
+Exercise dependencies must already exist. Updates preserve matching persisted steps and enforce the existing workout-override guards. Omitted or null equipment and assistance collections preserve their values; empty collections clear them. Omitted execution details, load and rest prescriptions retain their existing clearing semantics.
 
-Omitted or null equipment, execution and assistance override collections preserve matching step overrides; empty collections clear them. The existing BuiltIn-only seed factory and export action defaults remain unchanged. Non-BuiltIn exports therefore retain the existing seed factory limitations, and FullReseed still requires Named load references. PRTool retains its existing seeder, identity and block replacement behavior.
+#### Workout hierarchy and provenance
+
+Workout dependencies must already exist. General creation regenerates source structural identifiers. Explicit updates preserve matching assignments, blocks, segments and steps by valid persisted identifiers or existing sequence rules. Foreign nested identities are conflicts. FullReseed reconstructs nested identities using the existing sequence rules.
+
+Changed shared blocks are cloned with their original ownership and visibility; unchanged shared blocks remain shared. New inline blocks inherit their workout's ownership and visibility. Omitted or null equipment, execution and assistance override collections preserve matching overrides; empty collections clear them. Structural comparisons retain ordering and treat decimal scale differences as equivalent.
+
+Imported workouts without source provenance receive server-generated JSON import provenance. Existing source provenance is carried through export and reimport, while audit information records the actual importing administrator. JSON load reference names and execution position names enable portable resolution when destination IDs differ.
 
 ### Application request handling
 

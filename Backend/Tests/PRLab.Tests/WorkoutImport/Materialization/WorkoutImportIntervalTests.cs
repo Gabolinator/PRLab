@@ -121,10 +121,10 @@ public sealed class WorkoutImportIntervalTests
         var workout = Workout.NewBuiltIn("Export", "Fixture");
         block.UpdateVisibility(VisibilityInfo.Public(), user);
         workout.AddBlock(WorkoutBlockAssignment.New(workout.Id, block, 1));
-        var json = JsonSerializer.Serialize(WorkoutSeedJsonDto.FromWorkout(workout, catalogs.Equipment));
+        var json = JsonSerializer.Serialize(WorkoutImportJsonDto.FromWorkout(workout, catalogs.Equipment));
         var restored = Workout.NewBuiltIn("Reimport", "Fixture");
-        new WorkoutSeedRelationResolver().ApplyRelations(
-            restored, JsonSerializer.Deserialize<WorkoutSeedJsonDto>(json)!, catalogs.Exercises,
+        new WorkoutImportRelationResolver().ApplyRelations(
+            restored, JsonSerializer.Deserialize<WorkoutImportJsonDto>(json)!, catalogs.Exercises,
             SeedExecutionOptions.Default with { IgnoreTopLevelIds = true }, user, catalogs.Equipment);
         var restoredBlock = Assert.Single(restored.Blocks).WorkoutBlock;
         Assert.Equal(block.BlockRepeatPrescription, restoredBlock.BlockRepeatPrescription);

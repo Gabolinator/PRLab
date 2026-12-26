@@ -640,7 +640,7 @@ namespace PRLab.ApiClient.Management
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<FileResponse> ExportEquipmentSeedAsync(EquipmentSeedExportDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+        System.Threading.Tasks.Task<FileResponse> ExportEquipmentAsync(EquipmentExportDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>No Content</returns>
@@ -932,7 +932,7 @@ namespace PRLab.ApiClient.Management
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<FileResponse> ExportEquipmentSeedAsync(EquipmentSeedExportDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        public virtual async System.Threading.Tasks.Task<FileResponse> ExportEquipmentAsync(EquipmentExportDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
         {
             var client_ = _httpClient;
             var disposeClient_ = false;
@@ -949,8 +949,8 @@ namespace PRLab.ApiClient.Management
 
                     var urlBuilder_ = new System.Text.StringBuilder();
 
-                    // Operation Path: "api/management/equipment/export-seed"
-                    urlBuilder_.Append("api/management/equipment/export-seed");
+                    // Operation Path: "api/management/equipment/export"
+                    urlBuilder_.Append("api/management/equipment/export");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -1737,7 +1737,7 @@ namespace PRLab.ApiClient.Management
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<FileResponse> ExportExerciseSeedAsync(EntitySeedExportDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+        System.Threading.Tasks.Task<FileResponse> ExportExerciseAsync(EntityExportDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
@@ -2034,7 +2034,7 @@ namespace PRLab.ApiClient.Management
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<FileResponse> ExportExerciseSeedAsync(EntitySeedExportDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        public virtual async System.Threading.Tasks.Task<FileResponse> ExportExerciseAsync(EntityExportDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
         {
             var client_ = _httpClient;
             var disposeClient_ = false;
@@ -2051,8 +2051,8 @@ namespace PRLab.ApiClient.Management
 
                     var urlBuilder_ = new System.Text.StringBuilder();
 
-                    // Operation Path: "api/management/exercises/export-seed"
-                    urlBuilder_.Append("api/management/exercises/export-seed");
+                    // Operation Path: "api/management/exercises/export"
+                    urlBuilder_.Append("api/management/exercises/export");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -2962,7 +2962,7 @@ namespace PRLab.ApiClient.Management
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<FileResponse> ExportMovementCategorySeedAsync(EntitySeedExportDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+        System.Threading.Tasks.Task<FileResponse> ExportMovementCategoryAsync(EntityExportDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
@@ -3259,7 +3259,7 @@ namespace PRLab.ApiClient.Management
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<FileResponse> ExportMovementCategorySeedAsync(EntitySeedExportDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        public virtual async System.Threading.Tasks.Task<FileResponse> ExportMovementCategoryAsync(EntityExportDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
         {
             var client_ = _httpClient;
             var disposeClient_ = false;
@@ -3276,8 +3276,8 @@ namespace PRLab.ApiClient.Management
 
                     var urlBuilder_ = new System.Text.StringBuilder();
 
-                    // Operation Path: "api/management/movement-categories/export-seed"
-                    urlBuilder_.Append("api/management/movement-categories/export-seed");
+                    // Operation Path: "api/management/movement-categories/export"
+                    urlBuilder_.Append("api/management/movement-categories/export");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -4201,7 +4201,7 @@ namespace PRLab.ApiClient.Management
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<FileResponse> ExportMovementSeedAsync(EntitySeedExportDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+        System.Threading.Tasks.Task<FileResponse> ExportMovementAsync(EntityExportDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
@@ -4543,7 +4543,7 @@ namespace PRLab.ApiClient.Management
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<FileResponse> ExportMovementSeedAsync(EntitySeedExportDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        public virtual async System.Threading.Tasks.Task<FileResponse> ExportMovementAsync(EntityExportDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
         {
             var client_ = _httpClient;
             var disposeClient_ = false;
@@ -4560,8 +4560,8 @@ namespace PRLab.ApiClient.Management
 
                     var urlBuilder_ = new System.Text.StringBuilder();
 
-                    // Operation Path: "api/management/movements/export-seed"
-                    urlBuilder_.Append("api/management/movements/export-seed");
+                    // Operation Path: "api/management/movements/export"
+                    urlBuilder_.Append("api/management/movements/export");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -6646,7 +6646,7 @@ namespace PRLab.ApiClient.Management
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<FileResponse> ExportMuscleSeedAsync(EntitySeedExportDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+        System.Threading.Tasks.Task<FileResponse> ExportMuscleAsync(EntityExportDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
@@ -6958,7 +6958,7 @@ namespace PRLab.ApiClient.Management
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<FileResponse> ExportMuscleSeedAsync(EntitySeedExportDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        public virtual async System.Threading.Tasks.Task<FileResponse> ExportMuscleAsync(EntityExportDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
         {
             var client_ = _httpClient;
             var disposeClient_ = false;
@@ -6975,8 +6975,8 @@ namespace PRLab.ApiClient.Management
 
                     var urlBuilder_ = new System.Text.StringBuilder();
 
-                    // Operation Path: "api/management/muscles/export-seed"
-                    urlBuilder_.Append("api/management/muscles/export-seed");
+                    // Operation Path: "api/management/muscles/export"
+                    urlBuilder_.Append("api/management/muscles/export");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -9802,7 +9802,7 @@ namespace PRLab.ApiClient.Management
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<FileResponse> ExportWorkoutSeedAsync(EntitySeedExportDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
+        System.Threading.Tasks.Task<FileResponse> ExportWorkoutAsync(EntityExportDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
@@ -10114,7 +10114,7 @@ namespace PRLab.ApiClient.Management
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<FileResponse> ExportWorkoutSeedAsync(EntitySeedExportDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+        public virtual async System.Threading.Tasks.Task<FileResponse> ExportWorkoutAsync(EntityExportDTO? body = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
         {
             var client_ = _httpClient;
             var disposeClient_ = false;
@@ -10131,8 +10131,8 @@ namespace PRLab.ApiClient.Management
 
                     var urlBuilder_ = new System.Text.StringBuilder();
 
-                    // Operation Path: "api/management/workouts/export-seed"
-                    urlBuilder_.Append("api/management/workouts/export-seed");
+                    // Operation Path: "api/management/workouts/export"
+                    urlBuilder_.Append("api/management/workouts/export");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -11661,11 +11661,26 @@ namespace PRLab.ApiClient.Management
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class EntitySeedExportDTO
+    public partial class EntityExportDTO
     {
 
         [System.Text.Json.Serialization.JsonPropertyName("entityIds")]
         public System.Collections.Generic.ICollection<System.Guid> EntityIds { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
+    public enum EntityImportMode
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"RespectDocumentOperations")]
+        RespectDocumentOperations = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"CreateOrUpdate")]
+        CreateOrUpdate = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"FullReseed")]
+        FullReseed = 2,
 
     }
 
@@ -11783,6 +11798,15 @@ namespace PRLab.ApiClient.Management
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class EquipmentExportDTO
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("equipmentIds")]
+        public System.Collections.Generic.ICollection<System.Guid> EquipmentIds { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class EquipmentGetDTO
     {
 
@@ -11840,8 +11864,8 @@ namespace PRLab.ApiClient.Management
         public EquipmentImportValuesDTO? Input { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("effectiveAction")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SeedAction>))]
-        public SeedAction? EffectiveAction { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ImportOperation>))]
+        public ImportOperation? EffectiveAction { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("status")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ImportItemStatus>))]
@@ -11859,6 +11883,9 @@ namespace PRLab.ApiClient.Management
         [System.Text.Json.Serialization.JsonPropertyName("errors")]
         public System.Collections.Generic.ICollection<string> Errors { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("warnings")]
+        public System.Collections.Generic.ICollection<string> Warnings { get; set; } = default!;
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -11869,8 +11896,8 @@ namespace PRLab.ApiClient.Management
         public string Json { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("mode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SeedImportMode>))]
-        public SeedImportMode Mode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EntityImportMode>))]
+        public EntityImportMode Mode { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("selectedItemIds")]
         public System.Collections.Generic.ICollection<string> SelectedItemIds { get; set; } = default!;
@@ -11885,8 +11912,8 @@ namespace PRLab.ApiClient.Management
         public string Json { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("mode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SeedImportMode>))]
-        public SeedImportMode Mode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EntityImportMode>))]
+        public EntityImportMode Mode { get; set; } = default!;
 
     }
 
@@ -12064,15 +12091,6 @@ namespace PRLab.ApiClient.Management
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class EquipmentSeedExportDTO
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("equipmentIds")]
-        public System.Collections.Generic.ICollection<System.Guid> EquipmentIds { get; set; } = default!;
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class EquipmentSummaryDTO
     {
 
@@ -12165,8 +12183,8 @@ namespace PRLab.ApiClient.Management
         public ExerciseImportValuesDTO? Input { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("effectiveAction")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SeedAction>))]
-        public SeedAction? EffectiveAction { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ImportOperation>))]
+        public ImportOperation? EffectiveAction { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("status")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ImportItemStatus>))]
@@ -12184,6 +12202,9 @@ namespace PRLab.ApiClient.Management
         [System.Text.Json.Serialization.JsonPropertyName("errors")]
         public System.Collections.Generic.ICollection<string> Errors { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("warnings")]
+        public System.Collections.Generic.ICollection<string> Warnings { get; set; } = default!;
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -12194,8 +12215,8 @@ namespace PRLab.ApiClient.Management
         public string Json { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("mode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SeedImportMode>))]
-        public SeedImportMode Mode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EntityImportMode>))]
+        public EntityImportMode Mode { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("selectedItemIds")]
         public System.Collections.Generic.ICollection<string> SelectedItemIds { get; set; } = default!;
@@ -12210,8 +12231,8 @@ namespace PRLab.ApiClient.Management
         public string Json { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("mode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SeedImportMode>))]
-        public SeedImportMode Mode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EntityImportMode>))]
+        public EntityImportMode Mode { get; set; } = default!;
 
     }
 
@@ -12502,6 +12523,27 @@ namespace PRLab.ApiClient.Management
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
+    public enum ImportOperation
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"CreateIfMissing")]
+        CreateIfMissing = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"CreateOrUpdate")]
+        CreateOrUpdate = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Ignore")]
+        Ignore = 2,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Create")]
+        Create = 3,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Update")]
+        Update = 4,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum ImportSourceType
     {
 
@@ -12510,6 +12552,15 @@ namespace PRLab.ApiClient.Management
 
         [System.Runtime.Serialization.EnumMember(Value = @"Text")]
         Text = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"JsonFile")]
+        JsonFile = 2,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"ExternalApi")]
+        ExternalApi = 3,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"WorkoutAnalyzer")]
+        WorkoutAnalyzer = 4,
 
     }
 
@@ -12920,8 +12971,8 @@ namespace PRLab.ApiClient.Management
         public MovementCategoryImportValuesDTO? Input { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("effectiveAction")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SeedAction>))]
-        public SeedAction? EffectiveAction { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ImportOperation>))]
+        public ImportOperation? EffectiveAction { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("status")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ImportItemStatus>))]
@@ -12939,6 +12990,9 @@ namespace PRLab.ApiClient.Management
         [System.Text.Json.Serialization.JsonPropertyName("errors")]
         public System.Collections.Generic.ICollection<string> Errors { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("warnings")]
+        public System.Collections.Generic.ICollection<string> Warnings { get; set; } = default!;
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -12949,8 +13003,8 @@ namespace PRLab.ApiClient.Management
         public string Json { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("mode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SeedImportMode>))]
-        public SeedImportMode Mode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EntityImportMode>))]
+        public EntityImportMode Mode { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("selectedItemIds")]
         public System.Collections.Generic.ICollection<string> SelectedItemIds { get; set; } = default!;
@@ -12965,8 +13019,8 @@ namespace PRLab.ApiClient.Management
         public string Json { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("mode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SeedImportMode>))]
-        public SeedImportMode Mode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EntityImportMode>))]
+        public EntityImportMode Mode { get; set; } = default!;
 
     }
 
@@ -13344,8 +13398,8 @@ namespace PRLab.ApiClient.Management
         public MovementImportValuesDTO? Input { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("effectiveAction")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SeedAction>))]
-        public SeedAction? EffectiveAction { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ImportOperation>))]
+        public ImportOperation? EffectiveAction { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("status")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ImportItemStatus>))]
@@ -13363,6 +13417,9 @@ namespace PRLab.ApiClient.Management
         [System.Text.Json.Serialization.JsonPropertyName("errors")]
         public System.Collections.Generic.ICollection<string> Errors { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("warnings")]
+        public System.Collections.Generic.ICollection<string> Warnings { get; set; } = default!;
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -13373,8 +13430,8 @@ namespace PRLab.ApiClient.Management
         public string Json { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("mode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SeedImportMode>))]
-        public SeedImportMode Mode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EntityImportMode>))]
+        public EntityImportMode Mode { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("selectedItemIds")]
         public System.Collections.Generic.ICollection<string> SelectedItemIds { get; set; } = default!;
@@ -13389,8 +13446,8 @@ namespace PRLab.ApiClient.Management
         public string Json { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("mode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SeedImportMode>))]
-        public SeedImportMode Mode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EntityImportMode>))]
+        public EntityImportMode Mode { get; set; } = default!;
 
     }
 
@@ -13959,8 +14016,8 @@ namespace PRLab.ApiClient.Management
         public MuscleImportValuesDTO? Input { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("effectiveAction")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SeedAction>))]
-        public SeedAction? EffectiveAction { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ImportOperation>))]
+        public ImportOperation? EffectiveAction { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("status")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ImportItemStatus>))]
@@ -13978,6 +14035,9 @@ namespace PRLab.ApiClient.Management
         [System.Text.Json.Serialization.JsonPropertyName("errors")]
         public System.Collections.Generic.ICollection<string> Errors { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("warnings")]
+        public System.Collections.Generic.ICollection<string> Warnings { get; set; } = default!;
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -13988,8 +14048,8 @@ namespace PRLab.ApiClient.Management
         public string Json { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("mode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SeedImportMode>))]
-        public SeedImportMode Mode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EntityImportMode>))]
+        public EntityImportMode Mode { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("selectedItemIds")]
         public System.Collections.Generic.ICollection<string> SelectedItemIds { get; set; } = default!;
@@ -14004,8 +14064,8 @@ namespace PRLab.ApiClient.Management
         public string Json { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("mode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SeedImportMode>))]
-        public SeedImportMode Mode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EntityImportMode>))]
+        public EntityImportMode Mode { get; set; } = default!;
 
     }
 
@@ -14463,21 +14523,6 @@ namespace PRLab.ApiClient.Management
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
-    public enum SeedAction
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"CreateIfMissing")]
-        CreateIfMissing = 0,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"CreateOrUpdate")]
-        CreateOrUpdate = 1,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"Ignore")]
-        Ignore = 2,
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class SeedHistoryDTO
     {
 
@@ -14492,21 +14537,6 @@ namespace PRLab.ApiClient.Management
 
         [System.Text.Json.Serialization.JsonPropertyName("appliedAtUtc")]
         public System.DateTimeOffset AppliedAtUtc { get; set; } = default!;
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
-    public enum SeedImportMode
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"RespectSeedActions")]
-        RespectSeedActions = 0,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"CreateOrUpdate")]
-        CreateOrUpdate = 1,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"FullReseed")]
-        FullReseed = 2,
 
     }
 
@@ -15441,8 +15471,8 @@ namespace PRLab.ApiClient.Management
         public WorkoutImportValuesDTO? Input { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("effectiveAction")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SeedAction>))]
-        public SeedAction? EffectiveAction { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ImportOperation>))]
+        public ImportOperation? EffectiveAction { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("status")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ImportItemStatus>))]
@@ -15460,6 +15490,9 @@ namespace PRLab.ApiClient.Management
         [System.Text.Json.Serialization.JsonPropertyName("errors")]
         public System.Collections.Generic.ICollection<string> Errors { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("warnings")]
+        public System.Collections.Generic.ICollection<string> Warnings { get; set; } = default!;
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -15470,8 +15503,8 @@ namespace PRLab.ApiClient.Management
         public string Json { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("mode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SeedImportMode>))]
-        public SeedImportMode Mode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EntityImportMode>))]
+        public EntityImportMode Mode { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("selectedItemIds")]
         public System.Collections.Generic.ICollection<string> SelectedItemIds { get; set; } = default!;
@@ -15486,8 +15519,8 @@ namespace PRLab.ApiClient.Management
         public string Json { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("mode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SeedImportMode>))]
-        public SeedImportMode Mode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EntityImportMode>))]
+        public EntityImportMode Mode { get; set; } = default!;
 
     }
 

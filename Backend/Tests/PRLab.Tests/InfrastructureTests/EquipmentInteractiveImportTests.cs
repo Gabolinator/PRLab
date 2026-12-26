@@ -1,3 +1,4 @@
+using PRLab.Application.Models.Import;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using FluentAssertions;
@@ -14,6 +15,7 @@ using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.ImportExport.Export.Exporter;
 using PRLab.ImportExport.FromJson.Dtos;
 using PRLab.ImportExport.Import;
+using PRLab.ImportExport.FromJson;
 using PRLab.ImportExport.Modularity;
 using PRLab.Infrastructure.DB.Context;
 using PRLab.Infrastructure.DB.Query;
@@ -34,29 +36,29 @@ public sealed class EquipmentInteractiveImportTests
         await database.Db.SaveChangesAsync();
 
         var json = Serialize(
-            Seed("Dumbbell", SeedAction.CreateOrUpdate) with
+            Seed("Dumbbell", ImportOperation.CreateOrUpdate) with
             {
                 Id = existing.Id.Value,
                 Description = new() { Content = "New description" },
                 Aliases = ["Hand weight"]
             },
-            EquipmentSeedJsonDto.FromEquipment(unchanged) with { Action = SeedAction.CreateOrUpdate },
-            Seed("Barbell", SeedAction.CreateIfMissing),
-            Seed("Ignored", SeedAction.Ignore),
-            Seed("Other ignored", SeedAction.Ignore));
+            EquipmentImportJsonDto.FromEquipment(unchanged) with { Action = ImportOperation.CreateOrUpdate },
+            Seed("Barbell", ImportOperation.CreateIfMissing),
+            Seed("Ignored", ImportOperation.Ignore),
+            Seed("Other ignored", ImportOperation.Ignore));
         var importer = CreateImporter(database);
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
 
         preview.Errors.Should().BeEmpty();
         preview.Items.Select(item => item.Status).Should().Equal(
-            SeedImportStatus.Update, SeedImportStatus.Unchanged, SeedImportStatus.Create,
-            SeedImportStatus.Ignored, SeedImportStatus.Ignored);
+            EntityImportStatus.Update, EntityImportStatus.Unchanged, EntityImportStatus.Create,
+            EntityImportStatus.Ignored, EntityImportStatus.Ignored);
         var update = preview.Items[0];
         update.Existing!.Equipment.Description!.Content.Should().Be("Old description");
         update.Resolved!.Equipment.Description!.Content.Should().Be("New description");
         update.Resolved.Equipment.Aliases.Should().BeEquivalentTo(["DB", "Hand weight"]);
         update.ChangedFields.Should().BeEquivalentTo([nameof(Equipment.Description), nameof(Equipment.Aliases)]);
-        update.EffectiveAction.Should().Be(SeedAction.CreateOrUpdate);
+        update.EffectiveAction.Should().Be(ImportOperation.CreateOrUpdate);
         (await importer.PreviewAsync(json, SeedExecutionOptions.Default)).Items.Select(item => item.ItemId)
             .Should().Equal(preview.Items.Select(item => item.ItemId));
 
@@ -79,12 +81,12 @@ public sealed class EquipmentInteractiveImportTests
         await database.Db.SaveChangesAsync();
 
         var json = Serialize(
-            Seed("Dumbbell", SeedAction.CreateOrUpdate) with { Id = existing.Id.Value, Description = new() { Content = "Updated" }, Aliases = ["Hand weight"] },
-            Seed("Barbell", SeedAction.CreateIfMissing),
-            Seed("Bench", SeedAction.CreateOrUpdate) with { Description = new() { Content = "Should not change" } },
-            Seed("Unselected new", SeedAction.CreateOrUpdate),
-            Seed("Skipped", SeedAction.Ignore),
-            Seed("", SeedAction.CreateOrUpdate));
+            Seed("Dumbbell", ImportOperation.CreateOrUpdate) with { Id = existing.Id.Value, Description = new() { Content = "Updated" }, Aliases = ["Hand weight"] },
+            Seed("Barbell", ImportOperation.CreateIfMissing),
+            Seed("Bench", ImportOperation.CreateOrUpdate) with { Description = new() { Content = "Should not change" } },
+            Seed("Unselected new", ImportOperation.CreateOrUpdate),
+            Seed("Skipped", ImportOperation.Ignore),
+            Seed("", ImportOperation.CreateOrUpdate));
         var importer = CreateImporter(database);
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
         unselected.Rename("Pending local edit");
@@ -94,8 +96,8 @@ public sealed class EquipmentInteractiveImportTests
         result.Committed.Should().BeTrue();
         result.Errors.Should().BeEmpty();
         result.Items.Select(item => item.Status).Should().Equal(
-            SeedImportStatus.Update, SeedImportStatus.Create, SeedImportStatus.NotSelected,
-            SeedImportStatus.NotSelected, SeedImportStatus.Ignored, SeedImportStatus.NotSelected);
+            EntityImportStatus.Update, EntityImportStatus.Create, EntityImportStatus.NotSelected,
+            EntityImportStatus.NotSelected, EntityImportStatus.Ignored, EntityImportStatus.NotSelected);
         database.Db.ChangeTracker.HasChanges().Should().BeTrue();
         unselected.Name.Should().Be("Pending local edit");
         database.Db.ChangeTracker.Clear();
@@ -117,25 +119,25 @@ public sealed class EquipmentInteractiveImportTests
         await database.Db.SaveChangesAsync();
         var importer = CreateImporter(database);
         var json = Serialize(
-            Seed("Barbell", SeedAction.CreateIfMissing) with { Description = new() { Content = "After" } },
-            Seed("New", SeedAction.Ignore) with { Id = Guid.NewGuid() });
+            Seed("Barbell", ImportOperation.CreateIfMissing) with { Description = new() { Content = "After" } },
+            Seed("New", ImportOperation.Ignore) with { Id = Guid.NewGuid() });
         var standard = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
-        standard.Items.Select(item => item.Status).Should().Equal(SeedImportStatus.Ignored, SeedImportStatus.Ignored);
+        standard.Items.Select(item => item.Status).Should().Equal(EntityImportStatus.Ignored, EntityImportStatus.Ignored);
         (await importer.ExecuteAsync(json, SeedExecutionOptions.Default, SelectAll(standard))).Committed.Should().BeTrue();
 
         json = Serialize(
-            Seed("Barbell", SeedAction.CreateIfMissing) with { Id = Guid.NewGuid(), Description = new() { Content = "After" } },
-            Seed("New", SeedAction.Ignore) with { Id = Guid.NewGuid() });
+            Seed("Barbell", ImportOperation.CreateIfMissing) with { Id = Guid.NewGuid(), Description = new() { Content = "After" } },
+            Seed("New", ImportOperation.Ignore) with { Id = Guid.NewGuid() });
         var full = await importer.PreviewAsync(json, SeedExecutionOptions.FullReseed);
-        full.Items.Select(item => item.Status).Should().Equal(SeedImportStatus.Update, SeedImportStatus.Create);
-        full.Items.Should().OnlyContain(item => item.EffectiveAction == SeedAction.CreateOrUpdate);
+        full.Items.Select(item => item.Status).Should().Equal(EntityImportStatus.Update, EntityImportStatus.Create);
+        full.Items.Should().OnlyContain(item => item.EffectiveAction == ImportOperation.CreateOrUpdate);
         var result = await importer.ExecuteAsync(json, SeedExecutionOptions.FullReseed, SelectAll(full));
         result.Committed.Should().BeTrue();
         database.Db.ChangeTracker.Clear();
         var persisted = await database.Db.Equipments.ForFullRead().ToListAsync();
         persisted.Single(entity => entity.Name == "Barbell").Id.Should().Be(existing.Id);
         persisted.Single(entity => entity.Name == "Barbell").Description.GetContent().Should().Be("After");
-        persisted.Single(entity => entity.Name == "New").Id.Value.Should().NotBe(full.Items[1].Input!.Id!.Value);
+        full.Items[1].Input!.Id.Should().BeNull();
         (await database.Db.SeedHistory.CountAsync()).Should().Be(0);
     }
 
@@ -180,19 +182,20 @@ public sealed class EquipmentInteractiveImportTests
               {"Name":"Restored name","Id":"{{deleted.Id.Value}}","Action":"CreateOrUpdate"},
             ]
             """;
+        json = ImportDocumentFixture.WrapDataEntries<EquipmentImportJsonDto>(json);
         var importer = CreateImporter(database);
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
         preview.Items.Select(item => item.Status).Should().Equal(
-            SeedImportStatus.Create, SeedImportStatus.Invalid, SeedImportStatus.Invalid, SeedImportStatus.Invalid,
-            SeedImportStatus.Conflict, SeedImportStatus.Conflict, SeedImportStatus.Conflict, SeedImportStatus.Conflict,
-            SeedImportStatus.Conflict, SeedImportStatus.Conflict, SeedImportStatus.Conflict);
-        preview.Items.Skip(1).Should().OnlyContain(item => item.Errors.Count > 0);
+            EntityImportStatus.Create, EntityImportStatus.Invalid, EntityImportStatus.Invalid, EntityImportStatus.Invalid,
+            EntityImportStatus.Conflict, EntityImportStatus.Conflict, EntityImportStatus.Conflict, EntityImportStatus.Conflict,
+            EntityImportStatus.Conflict, EntityImportStatus.Update, EntityImportStatus.Conflict);
+        preview.Items.Where(item => item.Status is EntityImportStatus.Invalid or EntityImportStatus.Conflict).Should().OnlyContain(item => item.Errors.Count > 0);
         preview.Items.Select(item => item.ItemId).Should().OnlyHaveUniqueItems();
 
         var result = await importer.ExecuteAsync(json, SeedExecutionOptions.Default,
             [preview.Items[0].ItemId, preview.Items[4].ItemId]);
         result.Committed.Should().BeFalse();
-        result.Items[0].Status.Should().Be(SeedImportStatus.NotExecuted);
+        result.Items[0].Status.Should().Be(EntityImportStatus.NotExecuted);
         (await database.Db.Equipments.CountAsync()).Should().Be(2);
         (await database.Db.SeedHistory.CountAsync()).Should().Be(0);
     }
@@ -203,13 +206,13 @@ public sealed class EquipmentInteractiveImportTests
         await using var database = await RepositoryTestDatabase.CreateAsync();
         var importer = CreateImporter(database);
         var json = Serialize(
-            Seed(new string('a', 151), SeedAction.CreateOrUpdate),
-            Seed("Long description", SeedAction.CreateOrUpdate) with { Description = new() { Content = new string('a', 2001) } },
-            Seed("Valid", SeedAction.CreateOrUpdate));
+            Seed(new string('a', 151), ImportOperation.CreateOrUpdate),
+            Seed("Long description", ImportOperation.CreateOrUpdate) with { Description = new() { Content = new string('a', 2001) } },
+            Seed("Valid", ImportOperation.CreateOrUpdate));
 
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
         preview.Items.Select(item => item.Status).Should().Equal(
-            SeedImportStatus.Invalid, SeedImportStatus.Invalid, SeedImportStatus.Create);
+            EntityImportStatus.Invalid, EntityImportStatus.Invalid, EntityImportStatus.Create);
         preview.Items[0].Errors.Should().Contain(error => error.Contains("150"));
         preview.Items[1].Errors.Should().Contain(error => error.Contains("2000"));
     }
@@ -219,9 +222,9 @@ public sealed class EquipmentInteractiveImportTests
     {
         await using var database = await RepositoryTestDatabase.CreateAsync();
         var importer = CreateImporter(database);
-        var json = Serialize(Seed("Bike", SeedAction.CreateOrUpdate) with { Description = new() { Content = "Up to date" } });
+        var json = Serialize(Seed("Bike", ImportOperation.CreateOrUpdate) with { Description = new() { Content = "Up to date" } });
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
-        preview.Items.Single().Status.Should().Be(SeedImportStatus.Create);
+        preview.Items.Single().Status.Should().Be(EntityImportStatus.Create);
 
         var later = Equipment.NewBuiltIn("Bike", "Inserted after preview");
         database.Db.Add(later);
@@ -229,8 +232,11 @@ public sealed class EquipmentInteractiveImportTests
         var stale = await importer.ExecuteAsync(json + " ", SeedExecutionOptions.Default, SelectAll(preview));
         stale.Committed.Should().BeFalse();
         var result = await importer.ExecuteAsync(json, SeedExecutionOptions.Default, SelectAll(preview));
+        result.Committed.Should().BeFalse();
+        var updatedPreview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
+        result = await importer.ExecuteAsync(json, SeedExecutionOptions.Default, SelectAll(updatedPreview));
         result.Committed.Should().BeTrue();
-        result.Items.Single().Status.Should().Be(SeedImportStatus.Update);
+        result.Items.Single().Status.Should().Be(EntityImportStatus.Update);
         result.Items.Single().Resolved!.Equipment.Id.Should().Be(later.Id.Value);
         database.Db.ChangeTracker.Clear();
         (await database.Db.Equipments.ForFullRead().SingleAsync()).Description.GetContent().Should().Be("Up to date");
@@ -242,14 +248,14 @@ public sealed class EquipmentInteractiveImportTests
         await using var database = await RepositoryTestDatabase.CreateAsync();
         var importer = CreateImporter(database);
         var suppliedId = Guid.NewGuid();
-        var json = Serialize(Seed("New", SeedAction.CreateOrUpdate), Seed("Bike", SeedAction.CreateOrUpdate) with { Id = suppliedId });
+        var json = Serialize(Seed("New", ImportOperation.CreateOrUpdate), Seed("Bike", ImportOperation.CreateOrUpdate) with { Id = suppliedId });
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
 
         database.Db.Add(Equipment.NewBuiltIn("Bike", Description.None()));
         await database.Db.SaveChangesAsync();
         var result = await importer.ExecuteAsync(json, SeedExecutionOptions.Default, SelectAll(preview));
         result.Committed.Should().BeFalse();
-        result.Items.Select(item => item.Status).Should().Equal(SeedImportStatus.NotExecuted, SeedImportStatus.Conflict);
+        result.Items.Select(item => item.Status).Should().Equal(EntityImportStatus.NotExecuted, EntityImportStatus.Conflict);
         (await database.Db.Equipments.CountAsync()).Should().Be(1);
     }
 
@@ -263,19 +269,19 @@ public sealed class EquipmentInteractiveImportTests
             BEGIN SELECT RAISE(ABORT, 'Test rejection'); END;
             """);
         var importer = CreateImporter(database);
-        var json = Serialize(Seed("Accepted", SeedAction.CreateOrUpdate), Seed("Rejected", SeedAction.CreateOrUpdate));
+        var json = Serialize(Seed("Accepted", ImportOperation.CreateOrUpdate), Seed("Rejected", ImportOperation.CreateOrUpdate));
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
-        preview.Items.Should().OnlyContain(item => item.Status == SeedImportStatus.Create);
+        preview.Items.Should().OnlyContain(item => item.Status == EntityImportStatus.Create);
         var result = await importer.ExecuteAsync(json, SeedExecutionOptions.Default, SelectAll(preview));
         result.Committed.Should().BeFalse();
         result.Errors.Should().NotBeEmpty();
-        result.Items.Should().OnlyContain(item => item.Status == SeedImportStatus.NotExecuted);
+        result.Items.Should().OnlyContain(item => item.Status == EntityImportStatus.NotExecuted);
         (await database.Db.Equipments.CountAsync()).Should().Be(0);
         (await database.Db.SeedHistory.CountAsync()).Should().Be(0);
     }
 
     [Fact]
-    public async Task ExistingExportCanBeReimportedAndFixedIdOriginRestrictionIsPreserved()
+    public async Task ExistingExportCanBeReimportedWithDestinationIdentityAndOwnerValidation()
     {
         await using var source = await RepositoryTestDatabase.CreateAsync();
         var equipment = Equipment.NewBuiltIn("Barbell", "Weight",
@@ -288,19 +294,24 @@ public sealed class EquipmentInteractiveImportTests
         await using var destination = await RepositoryTestDatabase.CreateAsync();
         var importer = CreateImporter(destination);
         var defaultPreview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
-        defaultPreview.Items.Single().Status.Should().Be(SeedImportStatus.Ignored);
-        var options = new SeedExecutionOptions { ActionOverride = SeedAction.CreateOrUpdate };
+        defaultPreview.Items.Single().Status.Should().Be(EntityImportStatus.Ignored);
+        var options = new SeedExecutionOptions { ActionOverride = ImportOperation.CreateOrUpdate };
         var preview = await importer.PreviewAsync(json, options);
         var result = await importer.ExecuteAsync(json, options, SelectAll(preview));
         result.Committed.Should().BeTrue();
-        (await new EquipmentJsonDataExporter(destination.Db).ExportJsonAsync()).Should().Be(json);
+        var transferred = PRLab.ImportExport.FromJson.Factory.JsonEquipmentImportFactory.Deserialize(await new EquipmentJsonDataExporter(destination.Db).ExportJsonAsync()).Single();
+        transferred.Id.Should().NotBe(equipment.Id.Value);
+        transferred.Name.Should().Be(equipment.Name);
+        transferred.Aliases.Should().Contain("BB");
 
         var owned = Equipment.NewUserCreated("Owned", Description.None(), User.New("Owner", UserRole.User));
-        var ownedJson = Serialize(EquipmentSeedJsonDto.FromEquipment(owned));
-        (await importer.PreviewAsync(ownedJson, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(SeedImportStatus.Invalid);
+        var ownedDto = EquipmentImportJsonDto.FromEquipment(owned);
+        var ownedJson = EntityImportJson.Write(new EntityImportDocument<EquipmentImportJsonDto>(EntityImportJson.Format, EntityImportJson.Version, EntityType.Equipment,
+            [new(ownedDto, Operation: ImportOperation.Create, Creation: new EntityCreationPreferences(DataOrigin.UserCreated, ownedDto.OwnerUserId, VisibilityScope.Private))]));
+        (await importer.PreviewAsync(ownedJson, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(EntityImportStatus.Invalid);
         var ownedPreview = await importer.PreviewAsync(ownedJson, SeedExecutionOptions.FullReseed);
-        ownedPreview.Items.Single().Status.Should().Be(SeedImportStatus.Invalid);
-        ownedPreview.Items.Single().Errors.Should().Contain(error => error.Contains("fixed Id"));
+        ownedPreview.Items.Single().Status.Should().Be(EntityImportStatus.Invalid);
+        ownedPreview.Items.Single().Errors.Should().NotBeEmpty();
     }
 
     [Fact]
@@ -314,9 +325,9 @@ public sealed class EquipmentInteractiveImportTests
         await database.Db.SaveChangesAsync();
 
         var importer = CreateImporter(database);
-        var json = Serialize(Seed("First", SeedAction.CreateOrUpdate) with { Description = new() { Content = "Changed" } });
+        var json = Serialize(Seed("First", ImportOperation.CreateOrUpdate) with { Description = new() { Content = "Changed" } });
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
-        preview.Items.Single().Status.Should().Be(SeedImportStatus.Conflict);
+        preview.Items.Single().Status.Should().Be(EntityImportStatus.Conflict);
         (await importer.ExecuteAsync(json, SeedExecutionOptions.Default, SelectAll(preview))).Committed.Should().BeFalse();
         database.Db.ChangeTracker.Clear();
         (await database.Db.Equipments.ForFullRead().ToListAsync()).Should().OnlyContain(entity => entity.Description.GetContent((string?)null) == "Shared");
@@ -336,8 +347,8 @@ public sealed class EquipmentInteractiveImportTests
             .BuildServiceProvider();
         using var scope = services.CreateScope();
         var importer = scope.ServiceProvider.GetRequiredService<EquipmentInteractiveImport>();
-        var result = await importer.PreviewAsync(Serialize(Seed("Equipment", SeedAction.CreateOrUpdate)), SeedExecutionOptions.Default);
-        result.Items.Single().Status.Should().Be(SeedImportStatus.Create);
+        var result = await importer.PreviewAsync(Serialize(Seed("Equipment", ImportOperation.CreateOrUpdate)), SeedExecutionOptions.Default);
+        result.Items.Single().Status.Should().Be(EntityImportStatus.Create);
     }
 
     private static EquipmentInteractiveImport CreateImporter(RepositoryTestDatabase database)
@@ -347,10 +358,10 @@ public sealed class EquipmentInteractiveImportTests
         return new EquipmentInteractiveImport(options, new DevSystemUserProvider(), new PRLabLogger());
     }
 
-    private static EquipmentSeedJsonDto Seed(string name, SeedAction action) => new() { Name = name, Action = action };
+    private static EquipmentImportJsonDto Seed(string name, ImportOperation action) => new() { Name = name, Action = action };
 
-    private static string Serialize(params EquipmentSeedJsonDto[] items) =>
-        JsonSerializer.Serialize(items, new JsonSerializerOptions { Converters = { new JsonStringEnumConverter() } });
+    private static string Serialize(params EquipmentImportJsonDto[] items) =>
+        ImportDocumentFixture.Serialize(items);
 
     private static string[] SelectAll(EquipmentImportPreview preview) => preview.Items.Select(item => item.ItemId).ToArray();
 }

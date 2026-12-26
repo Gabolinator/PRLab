@@ -1,11 +1,12 @@
-﻿namespace PRLab.Application.Models.DB.Seeding;
+using PRLab.Application.Models.Import;
+namespace PRLab.Application.Models.DB.Seeding;
 
 public sealed record SeedRelationItem(
     string SourceKey,
     string TargetKey,
-    SeedAction Action = SeedAction.CreateIfMissing);
+    ImportOperation Action = ImportOperation.CreateIfMissing);
     
 public sealed record SeedRelationItem<TId>(
     TId SourceId,
     TId TargetId,
-    SeedAction Action = SeedAction.CreateIfMissing);
+    ImportOperation Action = ImportOperation.CreateIfMissing);

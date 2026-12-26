@@ -48,9 +48,9 @@ public sealed class ImportPageTests : BunitContext, IAsyncLifetime
     Task IAsyncLifetime.DisposeAsync() => DisposeAsync().AsTask();
 
     [Theory]
-    [InlineData(SeedImportMode.RespectSeedActions)]
-    [InlineData(SeedImportMode.FullReseed)]
-    public async Task PreviewAndConfirmSelectedEquipmentThroughGeneratedClient(SeedImportMode mode)
+    [InlineData(EntityImportMode.RespectDocumentOperations)]
+    [InlineData(EntityImportMode.FullReseed)]
+    public async Task PreviewAndConfirmSelectedEquipmentThroughGeneratedClient(EntityImportMode mode)
     {
         await Services.GetRequiredService<IStore>().InitializeAsync();
         Render<MudPopoverProvider>();
@@ -58,16 +58,16 @@ public sealed class ImportPageTests : BunitContext, IAsyncLifetime
         var page = Render<ImportPage>();
         await page.InvokeAsync(() => page.FindComponent<PRLabImportConfiguration>().Instance.ModeChanged.InvokeAsync(mode));
         const string json = "[]";
-        page.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromText(json, "equipment.seed.json"));
-        page.WaitForAssertion(() => page.Markup.Should().Contain("equipment.seed.json"));
+        page.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromText(json, "equipment.import.json"));
+        page.WaitForAssertion(() => page.Markup.Should().Contain("equipment.import.json"));
         await page.FindAll("button").Single(button => button.TextContent.Trim() == "Preview").ClickAsync();
         page.WaitForAssertion(() => page.Find("tbody").TextContent.Should().Contain("Barbell").And.Contain("Bench"));
-        var state = Services.GetRequiredService<IState<SeedImportState>>();
+        var state = Services.GetRequiredService<IState<EntityImportState>>();
         state.Value.SelectedIds.Should().Equal("barbell");
         var confirming = page.FindAll("button").Single(button => button.TextContent.Trim() == "Import (1)").ClickAsync();
         dialogs.WaitForAssertion(() => dialogs.Find(".mud-dialog").TextContent.Should().Contain("Import 1 selected entries?"));
         await dialogs.FindAll("button").Single(button => button.TextContent.Trim() == "Import").ClickAsync();
-        if (mode == SeedImportMode.FullReseed)
+        if (mode == EntityImportMode.FullReseed)
         {
             dialogs.WaitForAssertion(() => dialogs.Find(".mud-dialog").TextContent.Should().Contain("Full reseed ignores supplied identifiers"));
             handler.Executed.Should().BeNull();
@@ -80,7 +80,7 @@ public sealed class ImportPageTests : BunitContext, IAsyncLifetime
         handler.Executed.Mode.Should().Be(mode);
         state.Value.Batch!.ExportableIds.Should().Equal(handler.Id);
         var exporting = page.FindAll("button").Single(button => button.TextContent.Trim() == "Export (1)").ClickAsync();
-        dialogs.WaitForAssertion(() => dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("equipment.seed.json"));
+        dialogs.WaitForAssertion(() => dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("equipment.import.json"));
         await dialogs.FindAll(".mud-dialog button").Single(button => button.TextContent.Trim() == "Cancel").ClickAsync();
         await exporting;
     }
@@ -93,11 +93,11 @@ public sealed class ImportPageTests : BunitContext, IAsyncLifetime
         var dialogs = Render<MudDialogProvider>();
         var page = Render<ImportPage>();
         await page.InvokeAsync(() => page.FindComponent<MudSelect<EntityType?>>().Instance.ValueChanged.InvokeAsync(EntityType.MovementCategory));
-        page.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromText("[]", "movement-categories.seed.json"));
-        page.WaitForAssertion(() => page.Markup.Should().Contain("movement-categories.seed.json"));
+        page.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromText("[]", "movement-categories.import.json"));
+        page.WaitForAssertion(() => page.Markup.Should().Contain("movement-categories.import.json"));
         await page.FindAll("button").Single(button => button.TextContent.Trim() == "Preview").ClickAsync();
         page.WaitForAssertion(() => page.Find("tbody").TextContent.Should().Contain("Strength").And.Contain("Mobility"));
-        var state = Services.GetRequiredService<IState<SeedImportState>>();
+        var state = Services.GetRequiredService<IState<EntityImportState>>();
         state.Value.SelectedIds.Should().Equal("strength");
         state.Value.Preview!.Items[0].Resolved.Should().Contain(property => property.Name == "Base category" && property.Value == "Resistance");
         var confirming = page.FindAll("button").Single(button => button.TextContent.Trim() == "Import (1)").ClickAsync();
@@ -109,7 +109,7 @@ public sealed class ImportPageTests : BunitContext, IAsyncLifetime
         state.Value.Batch!.ExportableIds.Should().Equal(categoryHandler.Id);
         await categoryHandler.Refreshed.Task.WaitAsync(TimeSpan.FromSeconds(5));
         var exporting = page.FindAll("button").Single(button => button.TextContent.Trim() == "Export (1)").ClickAsync();
-        dialogs.WaitForAssertion(() => dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("movement-categories.seed.json"));
+        dialogs.WaitForAssertion(() => dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("movement-categories.import.json"));
         await dialogs.FindAll(".mud-dialog button").Single(button => button.TextContent.Trim() == "Cancel").ClickAsync();
         await exporting;
     }
@@ -160,11 +160,11 @@ public sealed class ImportPageTests : BunitContext, IAsyncLifetime
         var dialogs = Render<MudDialogProvider>();
         var page = Render<ImportPage>();
         await page.InvokeAsync(() => page.FindComponent<MudSelect<EntityType?>>().Instance.ValueChanged.InvokeAsync(EntityType.Muscle));
-        page.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromText("[]", "muscles.seed.json"));
-        page.WaitForAssertion(() => page.Markup.Should().Contain("muscles.seed.json"));
+        page.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromText("[]", "muscles.import.json"));
+        page.WaitForAssertion(() => page.Markup.Should().Contain("muscles.import.json"));
         await page.FindAll("button").Single(button => button.TextContent.Trim() == "Preview").ClickAsync();
         page.WaitForAssertion(() => page.Find("tbody").TextContent.Should().Contain("Strength").And.Contain("Mobility"));
-        var state = Services.GetRequiredService<IState<SeedImportState>>();
+        var state = Services.GetRequiredService<IState<EntityImportState>>();
         state.Value.SelectedIds.Should().Equal("strength");
         state.Value.Preview!.Items[0].Resolved.Should().Contain(property => property.Name == "Antagonists" && property.Value == "Antagonist");
         var confirming = page.FindAll("button").Single(button => button.TextContent.Trim() == "Import (1)").ClickAsync();
@@ -176,7 +176,7 @@ public sealed class ImportPageTests : BunitContext, IAsyncLifetime
         state.Value.Batch!.ExportableIds.Should().Equal(muscleHandler.Id);
         await muscleHandler.Refreshed.Task.WaitAsync(TimeSpan.FromSeconds(5));
         var exporting = page.FindAll("button").Single(button => button.TextContent.Trim() == "Export (1)").ClickAsync();
-        dialogs.WaitForAssertion(() => dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("muscles.seed.json"));
+        dialogs.WaitForAssertion(() => dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("muscles.import.json"));
         await dialogs.FindAll(".mud-dialog button").Single(button => button.TextContent.Trim() == "Cancel").ClickAsync();
         await exporting;
     }
@@ -227,11 +227,11 @@ public sealed class ImportPageTests : BunitContext, IAsyncLifetime
         var dialogs = Render<MudDialogProvider>();
         var page = Render<ImportPage>();
         await page.InvokeAsync(() => page.FindComponent<MudSelect<EntityType?>>().Instance.ValueChanged.InvokeAsync(EntityType.Movement));
-        page.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromText("[]", "movements.seed.json"));
-        page.WaitForAssertion(() => page.Markup.Should().Contain("movements.seed.json"));
+        page.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromText("[]", "movements.import.json"));
+        page.WaitForAssertion(() => page.Markup.Should().Contain("movements.import.json"));
         await page.FindAll("button").Single(button => button.TextContent.Trim() == "Preview").ClickAsync();
         page.WaitForAssertion(() => page.Find("tbody").TextContent.Should().Contain("Strength").And.Contain("Mobility"));
-        var state = Services.GetRequiredService<IState<SeedImportState>>();
+        var state = Services.GetRequiredService<IState<EntityImportState>>();
         state.Value.SelectedIds.Should().Equal("strength");
         state.Value.Preview!.Items[0].Resolved.Should().Contain(property => property.Name == "Variant of" && property.Value == "Parent");
         var confirming = page.FindAll("button").Single(button => button.TextContent.Trim() == "Import (1)").ClickAsync();
@@ -243,7 +243,7 @@ public sealed class ImportPageTests : BunitContext, IAsyncLifetime
         state.Value.Batch!.ExportableIds.Should().Equal(movementHandler.Id);
         await movementHandler.Refreshed.Task.WaitAsync(TimeSpan.FromSeconds(5));
         var exporting = page.FindAll("button").Single(button => button.TextContent.Trim() == "Export (1)").ClickAsync();
-        dialogs.WaitForAssertion(() => dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("movements.seed.json"));
+        dialogs.WaitForAssertion(() => dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("movements.import.json"));
         await dialogs.FindAll(".mud-dialog button").Single(button => button.TextContent.Trim() == "Cancel").ClickAsync();
         await exporting;
     }
@@ -294,11 +294,11 @@ public sealed class ImportPageTests : BunitContext, IAsyncLifetime
         var dialogs = Render<MudDialogProvider>();
         var page = Render<ImportPage>();
         await page.InvokeAsync(() => page.FindComponent<MudSelect<EntityType?>>().Instance.ValueChanged.InvokeAsync(EntityType.Exercise));
-        page.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromText("[]", "exercises.seed.json"));
-        page.WaitForAssertion(() => page.Markup.Should().Contain("exercises.seed.json"));
+        page.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromText("[]", "exercises.import.json"));
+        page.WaitForAssertion(() => page.Markup.Should().Contain("exercises.import.json"));
         await page.FindAll("button").Single(button => button.TextContent.Trim() == "Preview").ClickAsync();
         page.WaitForAssertion(() => page.Find("tbody").TextContent.Should().Contain("Strength").And.Contain("Mobility"));
-        var state = Services.GetRequiredService<IState<SeedImportState>>();
+        var state = Services.GetRequiredService<IState<EntityImportState>>();
         state.Value.SelectedIds.Should().Equal("strength");
         state.Value.Preview!.Items[0].Resolved.Should().Contain(property => property.Name == "Step 1 Execution" && property.Value == "Pause at bottom");
         var confirming = page.FindAll("button").Single(button => button.TextContent.Trim() == "Import (1)").ClickAsync();
@@ -310,7 +310,7 @@ public sealed class ImportPageTests : BunitContext, IAsyncLifetime
         state.Value.Batch!.ExportableIds.Should().Equal(exerciseHandler.Id);
         await exerciseHandler.Refreshed.Task.WaitAsync(TimeSpan.FromSeconds(5));
         var exporting = page.FindAll("button").Single(button => button.TextContent.Trim() == "Export (1)").ClickAsync();
-        dialogs.WaitForAssertion(() => dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("exercises.seed.json"));
+        dialogs.WaitForAssertion(() => dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("exercises.import.json"));
         await dialogs.FindAll(".mud-dialog button").Single(button => button.TextContent.Trim() == "Cancel").ClickAsync();
         await exporting;
     }
@@ -361,11 +361,11 @@ public sealed class ImportPageTests : BunitContext, IAsyncLifetime
         var dialogs = Render<MudDialogProvider>();
         var page = Render<ImportPage>();
         await page.InvokeAsync(() => page.FindComponent<MudSelect<EntityType?>>().Instance.ValueChanged.InvokeAsync(EntityType.Workout));
-        page.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromText("[]", "workouts.seed.json"));
-        page.WaitForAssertion(() => page.Markup.Should().Contain("workouts.seed.json"));
+        page.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromText("[]", "workouts.import.json"));
+        page.WaitForAssertion(() => page.Markup.Should().Contain("workouts.import.json"));
         await page.FindAll("button").Single(button => button.TextContent.Trim() == "Preview").ClickAsync();
         page.WaitForAssertion(() => page.Find("tbody").TextContent.Should().Contain("Strength").And.Contain("Mobility"));
-        var state = Services.GetRequiredService<IState<SeedImportState>>();
+        var state = Services.GetRequiredService<IState<EntityImportState>>();
         state.Value.SelectedIds.Should().Equal("strength");
         state.Value.Preview!.Items[0].Resolved.Should().Contain(property => property.Name == "Blocks" && property.Value == "[]");
         var confirming = page.FindAll("button").Single(button => button.TextContent.Trim() == "Import (1)").ClickAsync();
@@ -377,7 +377,7 @@ public sealed class ImportPageTests : BunitContext, IAsyncLifetime
         state.Value.Batch!.ExportableIds.Should().Equal(workoutHandler.Id);
         await workoutHandler.Refreshed.Task.WaitAsync(TimeSpan.FromSeconds(5));
         var exporting = page.FindAll("button").Single(button => button.TextContent.Trim() == "Export (1)").ClickAsync();
-        dialogs.WaitForAssertion(() => dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("workouts.seed.json"));
+        dialogs.WaitForAssertion(() => dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("workouts.import.json"));
         await dialogs.FindAll(".mud-dialog button").Single(button => button.TextContent.Trim() == "Cancel").ClickAsync();
         await exporting;
     }

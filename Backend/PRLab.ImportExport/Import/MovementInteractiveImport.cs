@@ -1,3 +1,4 @@
+using PRLab.Application.Models.Import;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using PRLab.Application.Interface.UserService;
@@ -21,50 +22,57 @@ namespace PRLab.ImportExport.Import;
 
 public sealed class MovementInteractiveImport(DbContextOptions<PRLabPgDBContext> dbOptions, ISystemUserProvider userService, IAppLogger logger)
 {
-    public Task<SeedImportPreview<MovementSeedJsonDto>> PreviewAsync(string json, SeedExecutionOptions options, CancellationToken ct = default) =>
+    public Task<EntityImportPreview<MovementImportJsonDto>> PreviewAsync(string json, ImportExecutionOptions options, CancellationToken ct = default) =>
         new MovementImportPipeline(dbOptions, userService, logger).PreviewAsync(json, options, ct);
 
-    public Task<SeedImportExecutionResult<MovementSeedJsonDto>> ExecuteAsync(string json, SeedExecutionOptions options, IReadOnlyCollection<string> selectedItemIds, CancellationToken ct = default) =>
+    public Task<EntityImportExecutionResult<MovementImportJsonDto>> ExecuteAsync(string json, ImportExecutionOptions options, IReadOnlyCollection<string> selectedItemIds, CancellationToken ct = default) =>
         new MovementImportPipeline(dbOptions, userService, logger).ExecuteAsync(json, options, selectedItemIds, ct);
 
+    public Task<EntityImportPreview<MovementImportJsonDto>> PreviewAsync(EntityImportDocument<MovementImportJsonDto> document, ImportExecutionOptions options, CancellationToken ct = default) =>
+        new MovementImportPipeline(dbOptions, userService, logger).PreviewAsync(document, options, ct);
+
+    public Task<EntityImportExecutionResult<MovementImportJsonDto>> ExecuteAsync(EntityImportDocument<MovementImportJsonDto> document, ImportExecutionOptions options,
+        IReadOnlyCollection<string> selectedItemIds, CancellationToken ct = default) =>
+        new MovementImportPipeline(dbOptions, userService, logger).ExecuteAsync(document, options, selectedItemIds, ct);
+
     private sealed class MovementImportPipeline(DbContextOptions<PRLabPgDBContext> dbOptions, ISystemUserProvider userService, IAppLogger logger)
-        : InteractiveSeedImport<Movement, MovementSeedJsonDto>(dbOptions, userService, logger)
+        : InteractiveEntityImport<Movement, MovementImportJsonDto>(dbOptions, userService, logger)
     {
         private MovementSeedCatalogs catalogs = null!;
 
         protected override string EntityName => "Movement";
-        protected override BaseJsonSeedFactory<Movement, MovementSeedJsonDto> CreateFactory(ISeedJsonSource source) =>
-            new JsonMovementSeedFactory(UserService, source, new MovementSeedRelationResolver(), catalogs);
+        protected override BaseJsonImportFactory<Movement, MovementImportJsonDto> CreateFactory() =>
+            new JsonMovementImportFactory(UserService, null, new MovementImportRelationResolver(), catalogs);
 
-        protected override async Task<BaseJsonSeedFactory<Movement, MovementSeedJsonDto>> CreateFactoryAsync(PRLabPgDBContext db, ISeedJsonSource source, CancellationToken ct)
+        protected override async Task<BaseJsonImportFactory<Movement, MovementImportJsonDto>> CreateFactoryAsync(PRLabPgDBContext db, CancellationToken ct)
         {
             catalogs = new MovementSeedCatalogs(
                 await SeedCatalogBuilder.CreateEquipmentCatalog(db, ct),
                 await SeedCatalogBuilder.CreateMuscleCatalog(db, ct),
                 await SeedCatalogBuilder.CreateMovementCategoryCatalog(db, ct, track: true),
                 await SeedCatalogBuilder.CreateMovementCatalog(db, ct));
-            return CreateFactory(source);
+            return CreateFactory();
         }
 
-        protected override SeedImportIdentity Identity(MovementSeedJsonDto dto)
+        protected override EntityImportIdentity Identity(MovementImportJsonDto dto)
         {
             ValidateCollections(dto);
             return new(dto.Id, dto.Name, dto.NameKey, dto.Action);
         }
 
-        protected override MovementSeedJsonDto ToDto(Movement entity) => MovementSeedJsonDto.FromMovement(entity, catalogs);
-        protected override Task<Movement?> FindExistingAsync(PRLabPgDBContext db, Movement entity, bool track, CancellationToken ct) =>
-            MovementSeedUpsert.FindExistingAsync(db, entity, track, ct);
-        protected override Task<bool> IdExistsAsync(PRLabPgDBContext db, Guid id, CancellationToken ct) =>
-            db.Movements.AnyAsync(entity => entity.Id == MovementId.FromGuid(id), ct);
-        protected override SeedImportStatus DetermineAndApply(SeedItem<Movement> item, Movement? existing, Func<User> seedUser) =>
-            MovementSeedUpsert.DetermineAndApply(item, existing, seedUser);
-        protected override Task<SeedImportStatus> ApplyAsync(PRLabPgDBContext db, SeedItem<Movement> item, Movement? existing, Func<User> seedUser, CancellationToken ct) =>
-            MovementSeedUpsert.ApplyAsync(db, item, existing, seedUser, ct);
-        protected override bool MatchesOperation(SeedImportStatus actual, SeedImportItem<MovementSeedJsonDto> preview) =>
-            base.MatchesOperation(actual, preview) || actual == SeedImportStatus.Unchanged && preview.ChangedFields.Contains(nameof(Movement.VariantOf));
+        protected override MovementImportJsonDto ToDto(Movement entity) => MovementImportJsonDto.FromMovement(entity, catalogs);
+        protected override Task<Movement?> FindByNameAsync(PRLabPgDBContext db, string nameKey, bool track, CancellationToken ct) =>
+            (track ? db.Movements.ForFullWrite() : db.Movements.ForFullRead()).WithAliases().SingleOrDefaultAsync(entity => entity.NameKey == nameKey, ct);
+        protected override Task<Movement?> FindByIdAsync(PRLabPgDBContext db, Guid id, bool track, CancellationToken ct) =>
+            (track ? db.Movements.ForFullWrite() : db.Movements.ForFullRead()).WithAliases().SingleOrDefaultAsync(entity => entity.Id == MovementId.FromGuid(id), ct);
+        protected override EntityImportStatus DetermineAndApply(EntityImportCandidate<Movement> item, Movement? existing, Func<User> seedUser) =>
+            MovementImportUpsert.DetermineAndApply(item, existing, seedUser);
+        protected override Task<EntityImportStatus> ApplyAsync(PRLabPgDBContext db, EntityImportCandidate<Movement> item, Movement? existing, Func<User> seedUser, CancellationToken ct) =>
+            MovementImportUpsert.ApplyAsync(db, item, existing, seedUser, ct);
+        protected override bool MatchesOperation(EntityImportStatus actual, EntityImportItem<MovementImportJsonDto> preview) =>
+            base.MatchesOperation(actual, preview) || actual == EntityImportStatus.Unchanged && preview.ChangedFields.Contains(nameof(Movement.VariantOf));
 
-        protected override IReadOnlyList<string> FindEntityChangedFields(MovementSeedJsonDto before, MovementSeedJsonDto after)
+        protected override IReadOnlyList<string> FindEntityChangedFields(MovementImportJsonDto before, MovementImportJsonDto after)
         {
             var previous = JsonSerializer.SerializeToElement(before);
             var current = JsonSerializer.SerializeToElement(after);
@@ -76,7 +84,7 @@ public sealed class MovementInteractiveImport(DbContextOptions<PRLabPgDBContext>
         }
 
         protected override async Task<IReadOnlyList<string>> ResolveRelationsAsync(PRLabPgDBContext db, IReadOnlyList<PreparedItem> items,
-            SeedExecutionOptions options, HashSet<string>? selection, CancellationToken ct)
+            ImportExecutionOptions options, HashSet<string>? selection, CancellationToken ct)
         {
             if (selection is null)
             {
@@ -93,7 +101,7 @@ public sealed class MovementInteractiveImport(DbContextOptions<PRLabPgDBContext>
                 try
                 {
                     var parent = item.Preview.Input!.VariantOf is { } reference
-                        ? JsonMovementSeedFactory.ResolveMovementReference(options, reference, availableMovements) : null;
+                        ? JsonMovementImportFactory.ResolveMovementReference(options, reference, availableMovements) : null;
                     plannedParents[item] = parent;
                     parents[MovementId.FromGuid(item.Preview.Resolved!.Entity.Id!.Value)] = parent?.Id;
                 }
@@ -108,7 +116,7 @@ public sealed class MovementInteractiveImport(DbContextOptions<PRLabPgDBContext>
                 try
                 {
                     var sourceId = MovementId.FromGuid(item.Preview.Resolved!.Entity.Id!.Value);
-                    JsonMovementSeedFactory.ValidateVariantRelationships(parents, [sourceId]);
+                    JsonMovementImportFactory.ValidateVariantRelationships(parents, [sourceId]);
                     if (selection is not null)
                     {
                         var source = db.Movements.Local.SingleOrDefault(entity => entity.Id == sourceId)
@@ -117,11 +125,11 @@ public sealed class MovementInteractiveImport(DbContextOptions<PRLabPgDBContext>
                         {
                             if (parent is null)
                             {
-                                source.RemoveVariantParent(UserService.GetSystemAdminUser("Seed"));
+                                source.RemoveVariantParent(SeedUser());
                             }
                             else
                             {
-                                source.MakeVariantOf(parent.Id, UserService.GetSystemAdminUser("Seed"));
+                                source.MakeVariantOf(parent.Id, SeedUser());
                             }
                         }
                     }
@@ -140,7 +148,7 @@ public sealed class MovementInteractiveImport(DbContextOptions<PRLabPgDBContext>
         }
 
         private static bool CanApply(PreparedItem item) =>
-            item.Preview.Resolved is not null && item.Preview.Status is SeedImportStatus.Create or SeedImportStatus.Update or SeedImportStatus.Unchanged;
+            item.Preview.Resolved is not null && item.Preview.Status is EntityImportStatus.Create or EntityImportStatus.Update or EntityImportStatus.Unchanged;
 
         private static void PropagateInvalidParents(IReadOnlyList<PreparedItem> items, IReadOnlyDictionary<PreparedItem, Movement?> plannedParents)
         {
@@ -149,7 +157,7 @@ public sealed class MovementInteractiveImport(DbContextOptions<PRLabPgDBContext>
             {
                 changed = false;
                 var invalidNewIds = items
-                    .Where(item => item.Preview.Existing is null && item.Preview.Status == SeedImportStatus.Conflict && item.Seed is not null)
+                    .Where(item => item.Preview.Existing is null && item.Preview.Status == EntityImportStatus.Conflict && item.Seed is not null)
                     .Select(item => item.Seed!.Entity.Id)
                     .ToHashSet();
                 foreach (var (item, parent) in plannedParents.Where(plan => CanApply(plan.Key)))
@@ -163,7 +171,7 @@ public sealed class MovementInteractiveImport(DbContextOptions<PRLabPgDBContext>
             } while (changed);
         }
 
-        private static void ValidateCollections(MovementSeedJsonDto dto)
+        private static void ValidateCollections(MovementImportJsonDto dto)
         {
             if (dto.Category is null || dto.AllowedWorkTargetTypes is null || dto.EquipmentRequirements is null || dto.Muscles is null ||
                 dto.Patterns is null || dto.ExecutionPositions is null || dto.DefaultExecutionPositions is null ||
@@ -190,12 +198,12 @@ public sealed class MovementInteractiveImport(DbContextOptions<PRLabPgDBContext>
         private static void SetResolvedParent(PreparedItem item, Movement? parent)
         {
             var snapshot = item.Preview.Resolved!;
-            var reference = parent is null ? null : SeedEntityReferenceJsonDto.FromMovement(parent);
+            var reference = parent is null ? null : EntityReferenceJsonDto.FromMovement(parent);
             var changed = item.Preview.Existing?.Entity.VariantOf?.Id != reference?.Id;
             item.Preview = item.Preview with
             {
                 Resolved = snapshot with { Entity = snapshot.Entity with { VariantOf = reference } },
-                Status = changed && item.Preview.Status == SeedImportStatus.Unchanged ? SeedImportStatus.Update : item.Preview.Status,
+                Status = changed && item.Preview.Status == EntityImportStatus.Unchanged ? EntityImportStatus.Update : item.Preview.Status,
                 ChangedFields = changed && item.Preview.Existing is not null
                     ? item.Preview.ChangedFields.Concat([nameof(Movement.VariantOf)]).Distinct().ToArray() : item.Preview.ChangedFields
             };
@@ -204,10 +212,15 @@ public sealed class MovementInteractiveImport(DbContextOptions<PRLabPgDBContext>
         private MovementSeedCatalog BuildMovementCatalog(IReadOnlyList<PreparedItem> items, HashSet<string>? selection)
         {
             var movements = catalogs.Movement!.GetAll().ToList();
-            foreach (var item in items.Where(item => CanApply(item) && item.Preview.Existing is null &&
+            foreach (var item in items.Where(item => CanApply(item) &&
                 (selection is null || selection.Contains(item.Preview.ItemId))))
             {
-                movements.Add(item.Seed!.Entity);
+                if (item.Preview.Existing?.Entity.Id is { } existingId)
+                {
+                    var index = movements.FindIndex(movement => movement.Id.Value == existingId);
+                    if (index >= 0) movements[index] = item.Seed!.Entity with { Id = MovementId.FromGuid(existingId) };
+                }
+                else movements.Add(item.Seed!.Entity);
             }
             return new MovementSeedCatalog(new EntityCatalog<MovementId, Movement>(movements, entity => entity.Id, entity => entity.NameKey));
         }
@@ -242,9 +255,9 @@ public sealed class MovementInteractiveImport(DbContextOptions<PRLabPgDBContext>
                 {
                     // Run the existing reference guards against a tracked aggregate without saving preview changes.
                     await using var validationDb = new PRLabPgDBContext(dbOptions);
-                    var existing = await MovementSeedUpsert.FindExistingAsync(validationDb, item.Seed!.Entity, true, ct);
-                    MovementSeedUpsert.DetermineAndApply(item.Seed, existing, () => UserService.GetSystemAdminUser("Seed"));
-                    await MovementSeedUpsert.ValidateReferencesAsync(validationDb, existing!, ct);
+                    var existing = await ResolveExistingAsync(validationDb, item.Seed!.Entity, true, ct);
+                    MovementImportUpsert.DetermineAndApply(item.Seed, existing, SeedUser);
+                    await MovementImportUpsert.ValidateReferencesAsync(validationDb, existing!, ct);
                 }
                 catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
                 {

@@ -1,3 +1,5 @@
+using PRLab.Application.Features.EntityImport;
+using PRLab.Application.Models.Import;
 using MediatR;
 using PRLab.Application.Models.DB.Seeding;
 using PRLab.Application.Results;
@@ -22,20 +24,23 @@ public sealed record MovementImportValues(
 
 public sealed record MovementImportEntry(
     string ItemId, int Index, string SourceJson, MovementImportValues? Input,
-    SeedAction? EffectiveAction, ImportItemStatus Status, MovementImportValues? Existing,
-    MovementImportValues? Resolved, IReadOnlyList<string> ChangedFields, IReadOnlyList<string> Errors);
+    ImportOperation? EffectiveAction, ImportItemStatus Status, MovementImportValues? Existing,
+    MovementImportValues? Resolved, IReadOnlyList<string> ChangedFields, IReadOnlyList<string> Errors)
+{
+    public IReadOnlyList<string> Warnings { get; init; } = [];
+}
 
 public sealed record MovementImportPreviewResult(IReadOnlyList<MovementImportEntry> Items, IReadOnlyList<string> Errors);
 public sealed record MovementImportBatchResult(bool Committed, IReadOnlyList<MovementImportEntry> Items, IReadOnlyList<string> Errors);
 
-public sealed record PreviewMovementImportQuery(string Json, SeedImportMode Mode)
+public sealed record PreviewMovementImportQuery(string Json, EntityImportMode Mode)
     : IRequest<Result<MovementImportPreviewResult>>;
 
-public sealed record ExecuteMovementImportCommand(string Json, SeedImportMode Mode, IReadOnlyCollection<string> SelectedItemIds)
+public sealed record ExecuteMovementImportCommand(string Json, EntityImportMode Mode, IReadOnlyCollection<string> SelectedItemIds)
     : IRequest<Result<MovementImportBatchResult>>;
 
 public interface IMovementImportService
 {
-    Task<MovementImportPreviewResult> PreviewAsync(string json, SeedExecutionOptions options, CancellationToken ct);
-    Task<MovementImportBatchResult> ExecuteAsync(string json, SeedExecutionOptions options, IReadOnlyCollection<string> ids, CancellationToken ct);
+    Task<MovementImportPreviewResult> PreviewAsync(string json, ImportExecutionOptions options, CancellationToken ct);
+    Task<MovementImportBatchResult> ExecuteAsync(string json, ImportExecutionOptions options, IReadOnlyCollection<string> ids, CancellationToken ct);
 }

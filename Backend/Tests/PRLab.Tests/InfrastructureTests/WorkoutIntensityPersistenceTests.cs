@@ -136,15 +136,15 @@ public sealed class WorkoutIntensityPersistenceTests
 
         foreach (var intensity in intensities)
         {
-            var dto = TargetIntensitySeedJsonDto.FromTargetIntensity(intensity);
+            var dto = TargetIntensityImportJsonDto.FromTargetIntensity(intensity);
             var json = JsonSerializer.Serialize(dto, options);
-            var restored = JsonSerializer.Deserialize<TargetIntensitySeedJsonDto>(json, options)!;
+            var restored = JsonSerializer.Deserialize<TargetIntensityImportJsonDto>(json, options)!;
 
             Assert.Equal(intensity, restored.ToTargetIntensity());
         }
 
         const string legacyJson = """{"Type":"Watts","Value":200}""";
-        var legacy = JsonSerializer.Deserialize<TargetIntensitySeedJsonDto>(legacyJson, options)!;
+        var legacy = JsonSerializer.Deserialize<TargetIntensityImportJsonDto>(legacyJson, options)!;
         Assert.Equal(TargetIntensity.Watts(200), legacy.ToTargetIntensity());
     }
 }

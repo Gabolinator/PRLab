@@ -31,6 +31,10 @@
                 <PRLabImportConfiguration Mode="State.Mode" ModeChanged="SetMode" Disabled="State.ExecutionLoading.IsLoading" />
             </MudItem>
         </MudGrid>
+        @if (State.File is { } file)
+        {
+            <PRLabImportPreferences File="file" EntityType="State.EntityType" FileChanged="SetFile" Disabled="State.ExecutionLoading.IsLoading" />
+        }
         <MudStack Row="true" Justify="Justify.FlexEnd" Class="mt-4">
             <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="@(!State.CanPreview || confirming)" OnClick="Preview">
                 @ManagementTexts.Import.Preview

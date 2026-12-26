@@ -1,3 +1,4 @@
+using PRLab.Application.Models.Import;
 using Microsoft.EntityFrameworkCore;
 using PRLab.Application.Interface.DB;
 using PRLab.Application.Interface.DB.Seeding;
@@ -32,13 +33,14 @@ public class WorkoutSeeder(
     {
         var catalog = await SeedCatalogBuilder.CreateExerciseCatalog(db, ct);
         var equipment = await SeedCatalogBuilder.CreateEquipmentCatalog(db, ct);
+        options = options with { LoadReferences = new LoadReferenceCatalogs(catalog, await SeedCatalogBuilder.CreateMovementCatalog(db, ct)) };
         var workoutSeedItems = seedFactory.CreateInitialData(options, catalog, equipment);
 
         var changes = new List<SeedChange>();
 
         foreach (var workoutSeedItem in workoutSeedItems)
         {
-            var result = await ApplyWorkoutSeedItem(workoutSeedItem, ct);
+            var result = await ApplyWorkoutSeedItem(workoutSeedItem, options, ct);
 
             if (result.change is not null)
             {
@@ -52,21 +54,29 @@ public class WorkoutSeeder(
     }
 
     private async Task<(Workout? entity, SeedChange? change)> ApplyWorkoutSeedItem(
-        SeedItem<Workout> workoutSeedItem,
+        EntityImportCandidate<Workout> workoutSeedItem,
+        SeedExecutionOptions options,
         CancellationToken ct)
     {
-        if (workoutSeedItem.Action == SeedAction.Ignore)
+        if (workoutSeedItem.Action == ImportOperation.Ignore)
         {
             return (null, null);
         }
 
         var seedWorkout = workoutSeedItem.Entity;
 
-        var existingWorkout = await db.Workouts
-          .ForFullWrite()
-            .FirstOrDefaultAsync(
-                workout => workout.NameKey == seedWorkout.NameKey,
-                ct);
+        var matchingWorkouts = db.Workouts.ForFullWrite().Where(workout =>
+            workout.Ownership.Origin == PRLab.Domain.Model.Value.Enum.System.DataOrigin.BuiltIn);
+        var existingWorkout = options.IgnoreTopLevelIds ? null : await matchingWorkouts.SingleOrDefaultAsync(workout => workout.Id == seedWorkout.Id, ct);
+        if (existingWorkout is null)
+        {
+            var matches = await matchingWorkouts.Where(workout => workout.NameKey == seedWorkout.NameKey).ToListAsync(ct);
+            if (matches.Count > 1)
+                throw new InvalidOperationException($"Built-in workout name '{seedWorkout.Name}' is ambiguous. Specify a stable seed identity.");
+            existingWorkout = matches.SingleOrDefault();
+        }
+
+        ValidateSeedOperation(workoutSeedItem.Action, existingWorkout is not null, workoutSeedItem.Key);
 
         if (existingWorkout is null)
         {
@@ -81,7 +91,7 @@ public class WorkoutSeeder(
                     SeedChangeType.Created));
         }
 
-        if (workoutSeedItem.Action == SeedAction.CreateIfMissing)
+        if (workoutSeedItem.Action == ImportOperation.CreateIfMissing)
         {
             return (existingWorkout, null);
         }

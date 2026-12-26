@@ -48,7 +48,7 @@ public partial class MovementCategoryPage
     }
 
     private Task ExportMovementCategoryAsync(IReadOnlyCollection<MovementCategoryGetDTO> selection) =>
-        DialogService.ShowSeedExportAsync(PageDefinition, EntityType.MovementCategory, selection.Select(entity => entity.Id), PRLab.Common.Formatting.SeedExportFileNames.MovementCategory);
+        DialogService.ShowEntityExportAsync(PageDefinition, EntityType.MovementCategory, selection.Select(entity => entity.Id), PRLab.Common.Formatting.EntityExportFileNames.MovementCategory);
 
     private void ImportMovementCategory() => Navigation.NavigateTo(ManagementRoutes.Import.ForEntity(nameof(EntityType.MovementCategory), ManagementRoutes.MovementCategory.List));
 

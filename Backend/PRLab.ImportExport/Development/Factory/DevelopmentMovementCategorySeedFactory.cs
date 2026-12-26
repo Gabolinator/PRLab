@@ -1,3 +1,4 @@
+using PRLab.Application.Models.Import;
 using PRLab.Application.Interface.DB;
 using PRLab.Application.Interface.DB.Seeding;
 using PRLab.Application.Interface.DB.Seeding.Factory;
@@ -14,7 +15,7 @@ public sealed class DevelopmentMovementCategorySeedFactory(ISystemUserProvider u
 {
     private User SeedUser => userService.GetSystemAdminUser("Seed");
 
-    public IReadOnlyList<SeedItem<MovementCategory>> CreateInitialData(SeedExecutionOptions options)
+    public IReadOnlyList<EntityImportCandidate<MovementCategory>> CreateInitialData(SeedExecutionOptions options)
     {
         
         // ignore options here 
@@ -39,10 +40,10 @@ public sealed class DevelopmentMovementCategorySeedFactory(ISystemUserProvider u
 
         return movementCategories
             .Select(movementCategory =>
-                new SeedItem<MovementCategory>(
+                new EntityImportCandidate<MovementCategory>(
                     SeedKeyGenerator.GenerateMovementCategoryKey(movementCategory),
                     movementCategory,
-                    SeedAction.CreateIfMissing))
+                    ImportOperation.CreateIfMissing))
             .ToList();
     }
 }

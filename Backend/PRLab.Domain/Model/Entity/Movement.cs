@@ -318,7 +318,8 @@ public sealed partial record Movement : IAudited, IDescribed, IOwnedData, IVisib
         MovementLaterality laterality,
         IReadOnlyCollection<WorkTargetType>? allowedWorkTargetTypes = null,
         VisibilityScope? visibilityScope = null,
-        MovementTechnique? technique = null)
+        MovementTechnique? technique = null,
+        User? createdBy = null)
     {
         ArgumentNullException.ThrowIfNull(owner);
 
@@ -329,7 +330,7 @@ public sealed partial record Movement : IAudited, IDescribed, IOwnedData, IVisib
             name,
             movementCategoryId,
             Description.New(description),
-            AuditInfo.New(owner),
+            AuditInfo.New(createdBy ?? owner),
             ownership,
             VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope),
             defaultWorkTargetType,
@@ -348,7 +349,8 @@ public sealed partial record Movement : IAudited, IDescribed, IOwnedData, IVisib
         MovementLaterality laterality,
         IReadOnlyCollection<WorkTargetType>? allowedWorkTargetTypes = null,
         VisibilityScope? visibilityScope = null,
-        MovementTechnique? technique = null)
+        MovementTechnique? technique = null,
+        User? createdBy = null)
     {
         ArgumentNullException.ThrowIfNull(owner);
 
@@ -359,7 +361,7 @@ public sealed partial record Movement : IAudited, IDescribed, IOwnedData, IVisib
             name,
             movementCategory,
             description,
-            AuditInfo.New(owner),
+            AuditInfo.New(createdBy ?? owner),
             ownership,
             VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope),
             defaultWorkTargetType,
@@ -378,7 +380,8 @@ public sealed partial record Movement : IAudited, IDescribed, IOwnedData, IVisib
         MovementLaterality laterality = MovementLaterality.Bilateral,
         IReadOnlyCollection<WorkTargetType>? allowedWorkTargetTypes = null,
         VisibilityScope? visibilityScope = null,
-        MovementTechnique? technique = null)
+        MovementTechnique? technique = null,
+        User? createdBy = null)
     {
         ArgumentNullException.ThrowIfNull(coach);
 
@@ -389,7 +392,7 @@ public sealed partial record Movement : IAudited, IDescribed, IOwnedData, IVisib
             name,
             movementCategory,
             description,
-            AuditInfo.New(coach),
+            AuditInfo.New(createdBy ?? coach),
             ownership,
             VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope),
             defaultWorkTargetType,
@@ -408,7 +411,8 @@ public sealed partial record Movement : IAudited, IDescribed, IOwnedData, IVisib
         MovementLaterality laterality = MovementLaterality.Bilateral,
         IReadOnlyCollection<WorkTargetType>? allowedWorkTargetTypes = null,
         VisibilityScope? visibilityScope = null,
-        MovementTechnique? technique = null)
+        MovementTechnique? technique = null,
+        User? createdBy = null)
     {
         ArgumentNullException.ThrowIfNull(owner);
 
@@ -419,7 +423,7 @@ public sealed partial record Movement : IAudited, IDescribed, IOwnedData, IVisib
             name,
             movementCategory,
             description,
-            AuditInfo.New(owner),
+            AuditInfo.New(createdBy ?? owner),
             ownership,
             VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope),
             defaultWorkTargetType,

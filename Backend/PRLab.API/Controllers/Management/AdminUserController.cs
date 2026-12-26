@@ -16,7 +16,8 @@ namespace PRLab.API.Controllers.Management;
 [Route("api/management/users")]
 public sealed class AdminUserController(
     IUserRepository userRepository,
-    ISystemUserProvider systemUserProvider)
+    ISystemUserProvider systemUserProvider,
+    ICurrentUserService currentUserService)
     : ControllerBase
 {
     [HttpGet]
@@ -24,6 +25,9 @@ public sealed class AdminUserController(
     public async Task<ActionResult<IReadOnlyList<UserGetDTO>>> ListUsers(
         CancellationToken ct = default)
     {
+        var caller = currentUserService.IsAuthenticated ? await currentUserService.GetCurrentUserAsync(ct) : null;
+        if (caller is null) return Unauthorized();
+        if (caller.Role != PRLab.Domain.Model.Value.Enum.System.UserRole.Admin) return StatusCode(StatusCodes.Status403Forbidden);
         var users = await userRepository.ListAsync(ct);
 
         return Ok(UserMapper.ToGetDTOs(users));

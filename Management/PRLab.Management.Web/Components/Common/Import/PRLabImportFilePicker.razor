@@ -29,7 +29,7 @@
 @code {
     [Parameter] public string? FileName { get; set; }
     [Parameter] public bool Disabled { get; set; }
-    [Parameter] public EventCallback<SeedImportFile?> FileChanged { get; set; }
+    [Parameter] public EventCallback<EntityImportFile?> FileChanged { get; set; }
 
     private const long MaxFileSize = 5 * 1024 * 1024;
     private bool reading;
@@ -58,7 +58,22 @@
             await using var stream = file.OpenReadStream(MaxFileSize);
             using var reader = new StreamReader(stream);
             var json = await reader.ReadToEndAsync();
-            await FileChanged.InvokeAsync(new SeedImportFile(file.Name, json));
+            try
+            {
+                var document = System.Text.Json.Nodes.JsonNode.Parse(json,
+                    new System.Text.Json.Nodes.JsonNodeOptions { PropertyNameCaseInsensitive = true },
+                    new System.Text.Json.JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = System.Text.Json.JsonCommentHandling.Skip }) as System.Text.Json.Nodes.JsonObject;
+                if (document?["format"]?.ToString() == "prlab-import" && document["sourceName"] is null)
+                {
+                    document["sourceName"] = file.Name;
+                    json = document.ToJsonString();
+                }
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                // The import API reports malformed files during preview.
+            }
+            await FileChanged.InvokeAsync(new EntityImportFile(file.Name, json));
         }
         catch (Exception exception) when (exception is IOException or InvalidOperationException or ArgumentException)
         {

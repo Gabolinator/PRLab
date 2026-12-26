@@ -1,3 +1,4 @@
+using PRLab.Application.Models.Import;
 using Microsoft.Extensions.Logging;
 using PRLab.Application.Interface.DB.Seeding.Factory.Entity;
 using PRLab.Application.Models.DB.Seeding;
@@ -40,6 +41,6 @@ public sealed class DevelopmentMuscleAntagonistSeedFactory(ILogger<DevelopmentMu
         return new SeedRelationItem<MuscleId>(
             firstMuscle.Id,
             secondMuscle.Id,
-            SeedAction.CreateIfMissing);
+            ImportOperation.CreateIfMissing);
     }
 }

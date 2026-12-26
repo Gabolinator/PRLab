@@ -1,3 +1,4 @@
+using PRLab.Application.Models.Import;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using FluentAssertions;
@@ -9,10 +10,10 @@ using PRLab.Domain.Model.Value.Enum.Anatomy;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.ImportExport.EntitySeeders;
 using PRLab.ImportExport.Export.Exporter;
-using PRLab.ImportExport.FromJson;
 using PRLab.ImportExport.FromJson.Dtos;
 using PRLab.ImportExport.FromJson.Factory;
 using PRLab.ImportExport.Import;
+using PRLab.ImportExport.FromJson;
 using PRLab.Infrastructure.DB.Context;
 using PRLab.Infrastructure.DB.Query;
 using PRLab.Infrastructure.UserServices;
@@ -28,10 +29,10 @@ public sealed class MuscleInteractiveImportTests
     {
         await using var database = await RepositoryTestDatabase.CreateAsync();
         var importer = CreateImporter(database);
-        var json = Serialize(new MuscleSeedJsonDto { Name = "Flexor", Action = SeedAction.CreateOrUpdate, Antagonists = [new() { Name = "Extensor" }] }, Seed("Extensor"));
+        var json = Serialize(new MuscleImportJsonDto { Name = "Flexor", Action = ImportOperation.CreateOrUpdate, Antagonists = [new() { Name = "Extensor" }] }, Seed("Extensor"));
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
         preview.Errors.Should().BeEmpty();
-        preview.Items.Select(item => item.Status).Should().Equal(SeedImportStatus.Create, SeedImportStatus.Create);
+        preview.Items.Select(item => item.Status).Should().Equal(EntityImportStatus.Create, EntityImportStatus.Create);
         (await database.Db.Muscles.CountAsync()).Should().Be(0);
         var rejected = await importer.ExecuteAsync(json, SeedExecutionOptions.Default, [preview.Items[0].ItemId]);
         rejected.Committed.Should().BeFalse();
@@ -42,9 +43,9 @@ public sealed class MuscleInteractiveImportTests
         var saved = await database.Db.Muscles.ForFullRead().WithAliases().ToArrayAsync();
         saved.Should().HaveCount(2);
         saved.Should().OnlyContain(entity => entity.Antagonists.Count == 1);
-        var exported = Serialize(saved.Select(MuscleSeedJsonDto.FromMuscle).Select(dto => dto with { Action = SeedAction.CreateOrUpdate }).ToArray());
+        var exported = Serialize(saved.Select(MuscleImportJsonDto.FromMuscle).Select(dto => dto with { Action = ImportOperation.CreateOrUpdate }).ToArray());
         var roundTrip = await importer.PreviewAsync(exported, SeedExecutionOptions.Default);
-        roundTrip.Items.Should().OnlyContain(item => item.Status == SeedImportStatus.Unchanged);
+        roundTrip.Items.Should().OnlyContain(item => item.Status == EntityImportStatus.Unchanged);
     }
 
     [Theory]
@@ -58,7 +59,7 @@ public sealed class MuscleInteractiveImportTests
         var importer = CreateImporter(database);
         var json = Serialize(Seed("Existing", changed ? "Changed" : "Original"));
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
-        preview.Items.Single().Status.Should().Be(changed ? SeedImportStatus.Update : SeedImportStatus.Unchanged);
+        preview.Items.Single().Status.Should().Be(changed ? EntityImportStatus.Update : EntityImportStatus.Unchanged);
         (await database.Db.Muscles.ForFullRead().SingleAsync()).Description.GetContent().Should().Be("Original");
         var result = await importer.ExecuteAsync(json, SeedExecutionOptions.Default, [preview.Items.Single().ItemId]);
         result.Committed.Should().BeTrue();
@@ -71,16 +72,16 @@ public sealed class MuscleInteractiveImportTests
         database.Db.Add(Muscle.New("Existing", null, default, Description.New("Original")));
         await database.Db.SaveChangesAsync();
         var importer = CreateImporter(database);
-        var json = Serialize(new MuscleSeedJsonDto { Name = "Existing", Action = SeedAction.CreateIfMissing }, new MuscleSeedJsonDto { Name = "New", Action = SeedAction.Ignore });
-        (await importer.PreviewAsync(json, SeedExecutionOptions.Default)).Items.Should().OnlyContain(item => item.Status == SeedImportStatus.Ignored);
-        var forced = await importer.PreviewAsync(json, new SeedExecutionOptions { ActionOverride = SeedAction.CreateOrUpdate });
-        forced.Items.Select(item => item.Status).Should().Equal(SeedImportStatus.Update, SeedImportStatus.Create);
-        var ids = Serialize(new MuscleSeedJsonDto { Name = "Existing", Id = Guid.NewGuid(), Action = SeedAction.CreateOrUpdate });
-        (await importer.PreviewAsync(ids, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(SeedImportStatus.Conflict);
-        (await importer.PreviewAsync(ids, SeedExecutionOptions.FullReseed)).Items.Single().Status.Should().Be(SeedImportStatus.Update);
-        var mixed = Serialize(new MuscleSeedJsonDto { Name = "Broken", Action = SeedAction.CreateOrUpdate, Antagonists = [new() { Name = "Missing" }] }, Seed("Valid"));
+        var json = Serialize(new MuscleImportJsonDto { Name = "Existing", Action = ImportOperation.CreateIfMissing }, new MuscleImportJsonDto { Name = "New", Action = ImportOperation.Ignore });
+        (await importer.PreviewAsync(json, SeedExecutionOptions.Default)).Items.Should().OnlyContain(item => item.Status == EntityImportStatus.Ignored);
+        var forced = await importer.PreviewAsync(json, new SeedExecutionOptions { ActionOverride = ImportOperation.CreateOrUpdate });
+        forced.Items.Select(item => item.Status).Should().Equal(EntityImportStatus.Update, EntityImportStatus.Create);
+        var ids = Serialize(new MuscleImportJsonDto { Name = "Existing", Id = Guid.NewGuid(), Action = ImportOperation.CreateOrUpdate });
+        (await importer.PreviewAsync(ids, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(EntityImportStatus.Update);
+        (await importer.PreviewAsync(ids, SeedExecutionOptions.FullReseed)).Items.Single().Status.Should().Be(EntityImportStatus.Update);
+        var mixed = Serialize(new MuscleImportJsonDto { Name = "Broken", Action = ImportOperation.CreateOrUpdate, Antagonists = [new() { Name = "Missing" }] }, Seed("Valid"));
         var preview = await importer.PreviewAsync(mixed, SeedExecutionOptions.Default);
-        preview.Items[0].Status.Should().Be(SeedImportStatus.Conflict);
+        preview.Items[0].Status.Should().Be(EntityImportStatus.Conflict);
         var selected = await importer.ExecuteAsync(mixed, SeedExecutionOptions.Default, [preview.Items[1].ItemId]);
         selected.Committed.Should().BeTrue();
         (await database.Db.Muscles.CountAsync()).Should().Be(2);
@@ -95,7 +96,7 @@ public sealed class MuscleInteractiveImportTests
         var importer = CreateImporter(database);
         var json = Serialize(Seed("First", "Same") with { Antagonists = [new() { Name = "Second" }] }, Seed("Second", "Same"));
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
-        preview.Items.Should().OnlyContain(item => item.Status == SeedImportStatus.Update && item.ChangedFields.Contains("Antagonists"));
+        preview.Items.Should().OnlyContain(item => item.Status == EntityImportStatus.Update && item.ChangedFields.Contains("Antagonists"));
         preview.Items.Should().OnlyContain(item => item.Resolved!.Entity.Antagonists.Count == 1);
         (await importer.ExecuteAsync(json, SeedExecutionOptions.Default, [preview.Items[0].ItemId])).Committed.Should().BeFalse();
         (await database.Db.Muscles.ForFullRead().ToListAsync()).Should().OnlyContain(entity => entity.Antagonists.Count == 0);
@@ -109,12 +110,12 @@ public sealed class MuscleInteractiveImportTests
     public async Task MalformedAntagonistsAreReported(string json)
     {
         await using var database = await RepositoryTestDatabase.CreateAsync();
-        var preview = await CreateImporter(database).PreviewAsync(json, SeedExecutionOptions.Default);
-        preview.Items.Single().Status.Should().BeOneOf(SeedImportStatus.Invalid, SeedImportStatus.Conflict);
+        var preview = await CreateImporter(database).PreviewAsync(ImportDocumentFixture.WrapDataEntries<MuscleImportJsonDto>(json), SeedExecutionOptions.Default);
+        preview.Items.Single().Status.Should().BeOneOf(EntityImportStatus.Invalid, EntityImportStatus.Conflict);
     }
 
     private static MuscleInteractiveImport CreateImporter(RepositoryTestDatabase database) =>
         new(new DbContextOptionsBuilder<PRLabPgDBContext>().UseSqlite(database.Db.Database.GetDbConnection()).Options, new DevSystemUserProvider(), new PRLabLogger());
-    private static MuscleSeedJsonDto Seed(string name, string? description = null) => new() { Name = name, Action = SeedAction.CreateOrUpdate, Description = new() { Content = description } };
-    private static string Serialize(params MuscleSeedJsonDto[] items) => JsonSerializer.Serialize(items, new JsonSerializerOptions { Converters = { new JsonStringEnumConverter() } });
+    private static MuscleImportJsonDto Seed(string name, string? description = null) => new() { Name = name, Action = ImportOperation.CreateOrUpdate, Description = new() { Content = description } };
+    private static string Serialize(params MuscleImportJsonDto[] items) => ImportDocumentFixture.Serialize(items);
 }

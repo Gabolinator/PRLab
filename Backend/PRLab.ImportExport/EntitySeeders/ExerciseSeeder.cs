@@ -1,3 +1,4 @@
+using PRLab.Application.Models.Import;
 using Microsoft.EntityFrameworkCore;
 using PRLab.Application.Interface.DB;
 using PRLab.Application.Interface.DB.Seeding;
@@ -35,6 +36,7 @@ public class ExerciseSeeder(
         var movementCatalog = await SeedCatalogBuilder.CreateMovementCatalog(db, ct);
 
         var equipment = await SeedCatalogBuilder.CreateEquipmentCatalog(db, ct);
+        options = options with { LoadReferences = new LoadReferenceCatalogs(await SeedCatalogBuilder.CreateExerciseCatalog(db, ct), movementCatalog) };
         var exerciseSeedItems = seedFactory.CreateInitialData(options, movementCatalog, equipment);
 
         var changes = new List<SeedChange>();
@@ -55,11 +57,11 @@ public class ExerciseSeeder(
     }
 
     private async Task<(Exercise? entity, SeedChange? change)> ApplyExerciseSeedItem(
-        SeedItem<Exercise> exerciseSeedItem,
+        EntityImportCandidate<Exercise> exerciseSeedItem,
         MovementSeedCatalog movementCatalog,
         CancellationToken ct)
     {
-        if (exerciseSeedItem.Action == SeedAction.Ignore)
+        if (exerciseSeedItem.Action == ImportOperation.Ignore)
         {
             return (null, null);
         }
@@ -72,6 +74,8 @@ public class ExerciseSeeder(
             .FirstOrDefaultAsync(
                 exercise => exercise.NameKey == seedExercise.NameKey,
                 ct);
+
+        ValidateSeedOperation(exerciseSeedItem.Action, existingExercise is not null, exerciseSeedItem.Key);
 
         if (existingExercise is null)
         {
@@ -86,7 +90,7 @@ public class ExerciseSeeder(
                     SeedChangeType.Created));
         }
 
-        if (exerciseSeedItem.Action == SeedAction.CreateIfMissing)
+        if (exerciseSeedItem.Action == ImportOperation.CreateIfMissing)
         {
             return (existingExercise, null);
         }

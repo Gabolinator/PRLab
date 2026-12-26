@@ -1,197 +1,238 @@
-[
-  {
-    "Id": "051f6466-c9b5-4a72-9c37-0d5375f8e145",
-    "Name": "Bodyweight",
-    "NameKey": "bodyweight",
-    "BaseMovementCategory": "BodyWeight",
-    "Description": {
-      "Content": "Movements performed mainly with body weight."
-    },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
+{
+  "format": "prlab-import",
+  "version": 1,
+  "entityType": "MovementCategory",
+  "defaults": {
+    "creation": {
+      "origin": "BuiltIn",
+      "visibilityScope": "Public"
+    }
   },
-  {
-    "Id": "17ef5b3f-7561-4255-8062-503b3b01d2a4",
-    "Name": "Calisthenics",
-    "NameKey": "calisthenics",
-    "BaseMovementCategory": "BodyWeight",
-    "Description": {
-      "Content": "Bodyweight movements focused on strength, control, coordination, and skill-based progression."
+  "items": [
+    {
+      "source": {
+        "id": "051f6466-c9b5-4a72-9c37-0d5375f8e145",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Bodyweight",
+        "BaseMovementCategory": "BodyWeight",
+        "Description": {
+          "Content": "Movements performed mainly with body weight."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "52921f7f-a1ee-4bc4-a79d-cf7e468c2f6f",
-    "Name": "Cardio",
-    "NameKey": "cardio",
-    "BaseMovementCategory": "Cardio",
-    "Description": {
-      "Content": "Movements focused on cardiovascular conditioning, endurance, or sustained rhythmic effort."
+    {
+      "source": {
+        "id": "17ef5b3f-7561-4255-8062-503b3b01d2a4",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Calisthenics",
+        "BaseMovementCategory": "BodyWeight",
+        "Description": {
+          "Content": "Bodyweight movements focused on strength, control, coordination, and skill-based progression."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "5ef79cc8-8a89-4860-bcc9-0bcc54131abf",
-    "Name": "CrossFit",
-    "NameKey": "crossfit",
-    "BaseMovementCategory": "Hybrid",
-    "Description": {
-      "Content": "Mixed-modal movements commonly used in functional fitness, combining strength, conditioning, gymnastics, and skill work."
+    {
+      "source": {
+        "id": "52921f7f-a1ee-4bc4-a79d-cf7e468c2f6f",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Cardio",
+        "BaseMovementCategory": "Cardio",
+        "Description": {
+          "Content": "Movements focused on cardiovascular conditioning, endurance, or sustained rhythmic effort."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "58f7306e-9fb0-4d91-910e-d89c15900727",
-    "Name": "Hybrid Conditioning",
-    "NameKey": "hybridconditioning",
-    "BaseMovementCategory": "Hybrid",
-    "Description": {
-      "Content": "Movements that combine strength, endurance, coordination, and conditioning demands in the same training context."
+    {
+      "source": {
+        "id": "5ef79cc8-8a89-4860-bcc9-0bcc54131abf",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "CrossFit",
+        "BaseMovementCategory": "Hybrid",
+        "Description": {
+          "Content": "Mixed-modal movements commonly used in functional fitness, combining strength, conditioning, gymnastics, and skill work."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "bd4a56bd-d759-42ee-8493-92d5826881d2",
-    "Name": "Hyrox",
-    "NameKey": "hyrox",
-    "BaseMovementCategory": "Hybrid",
-    "Description": {
-      "Content": "Race-style functional fitness movements combining running, loaded carries, sled work, rowing, skiing, lunges, and wall balls."
+    {
+      "source": {
+        "id": "58f7306e-9fb0-4d91-910e-d89c15900727",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Hybrid Conditioning",
+        "BaseMovementCategory": "Hybrid",
+        "Description": {
+          "Content": "Movements that combine strength, endurance, coordination, and conditioning demands in the same training context."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "bb07a7d4-846a-402e-ac6d-8a37fec8b78e",
-    "Name": "Mobility",
-    "NameKey": "mobility",
-    "BaseMovementCategory": "Mobility",
-    "Description": {
-      "Content": "Movements focused on joint range of motion, control, stability, and movement quality."
+    {
+      "source": {
+        "id": "bd4a56bd-d759-42ee-8493-92d5826881d2",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Hyrox",
+        "BaseMovementCategory": "Hybrid",
+        "Description": {
+          "Content": "Race-style functional fitness movements combining running, loaded carries, sled work, rowing, skiing, lunges, and wall balls."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "a689d28b-d1fc-4bfa-b695-6005fb43e7ce",
-    "Name": "Olympic Weightlifting",
-    "NameKey": "olympicweightlifting",
-    "BaseMovementCategory": "Resistance",
-    "Description": {
-      "Content": "Explosive barbell movements based on the snatch, clean, jerk, and their related variations."
+    {
+      "source": {
+        "id": "bb07a7d4-846a-402e-ac6d-8a37fec8b78e",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Mobility",
+        "BaseMovementCategory": "Mobility",
+        "Description": {
+          "Content": "Movements focused on joint range of motion, control, stability, and movement quality."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "40732a19-c543-41c4-91ec-a42cb8619177",
-    "Name": "Plyometrics",
-    "NameKey": "plyometrics",
-    "BaseMovementCategory": "Hybrid",
-    "Description": {
-      "Content": "Explosive movements using jumps, bounds, hops, or rapid force production to develop power and reactivity."
+    {
+      "source": {
+        "id": "a689d28b-d1fc-4bfa-b695-6005fb43e7ce",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Olympic Weightlifting",
+        "BaseMovementCategory": "Resistance",
+        "Description": {
+          "Content": "Explosive barbell movements based on the snatch, clean, jerk, and their related variations."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "5f924600-1838-4084-838e-45e6a8457d0c",
-    "Name": "Powerlifting",
-    "NameKey": "powerlifting",
-    "BaseMovementCategory": "Resistance",
-    "Description": {
-      "Content": "Strength movements centered around squat, bench press, deadlift, and related variations."
+    {
+      "source": {
+        "id": "40732a19-c543-41c4-91ec-a42cb8619177",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Plyometrics",
+        "BaseMovementCategory": "Hybrid",
+        "Description": {
+          "Content": "Explosive movements using jumps, bounds, hops, or rapid force production to develop power and reactivity."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "3d08a932-8de7-4fc7-bc85-2f93f9ed16e4",
-    "Name": "Running",
-    "NameKey": "running",
-    "BaseMovementCategory": "Cardio",
-    "Description": {
-      "Content": "Locomotion movements based on jogging, running, sprinting, or interval-based run work."
+    {
+      "source": {
+        "id": "5f924600-1838-4084-838e-45e6a8457d0c",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Powerlifting",
+        "BaseMovementCategory": "Resistance",
+        "Description": {
+          "Content": "Strength movements centered around squat, bench press, deadlift, and related variations."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "5767ba40-bd1a-46c7-9165-458f287c3dab",
-    "Name": "Strength Training",
-    "NameKey": "strengthtraining",
-    "BaseMovementCategory": "Resistance",
-    "Description": {
-      "Content": "Resistance-based movements focused on building force production, muscle strength, and controlled loading."
+    {
+      "source": {
+        "id": "3d08a932-8de7-4fc7-bc85-2f93f9ed16e4",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Running",
+        "BaseMovementCategory": "Cardio",
+        "Description": {
+          "Content": "Locomotion movements based on jogging, running, sprinting, or interval-based run work."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "dbbc1cd0-2de0-4cbd-910e-5da272e62f90",
-    "Name": "Stretching",
-    "NameKey": "stretching",
-    "BaseMovementCategory": "Mobility",
-    "Description": {
-      "Content": "Movements focused on improving or maintaining flexibility through held, active, or dynamic stretches."
+    {
+      "source": {
+        "id": "5767ba40-bd1a-46c7-9165-458f287c3dab",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Strength Training",
+        "BaseMovementCategory": "Resistance",
+        "Description": {
+          "Content": "Resistance-based movements focused on building force production, muscle strength, and controlled loading."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "b53d177e-bd72-4d2e-948e-ad8ef1fcff08",
-    "Name": "Weightlifting",
-    "NameKey": "weightlifting",
-    "BaseMovementCategory": "Resistance",
-    "Description": {
-      "Content": "Movements performed with external loads."
+    {
+      "source": {
+        "id": "dbbc1cd0-2de0-4cbd-910e-5da272e62f90",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Stretching",
+        "BaseMovementCategory": "Mobility",
+        "Description": {
+          "Content": "Movements focused on improving or maintaining flexibility through held, active, or dynamic stretches."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "a027f4c1-3777-4fdd-8882-045a86ee3ee6",
-    "Name": "Yoga",
-    "NameKey": "yoga",
-    "BaseMovementCategory": "Mobility",
-    "Description": {
-      "Content": "Movements and positions focused on mobility, flexibility, balance, breathing, body control, and mindful movement."
+    {
+      "source": {
+        "id": "b53d177e-bd72-4d2e-948e-ad8ef1fcff08",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Weightlifting",
+        "BaseMovementCategory": "Resistance",
+        "Description": {
+          "Content": "Movements performed with external loads."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  }
-]
+    {
+      "source": {
+        "id": "a027f4c1-3777-4fdd-8882-045a86ee3ee6",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Yoga",
+        "BaseMovementCategory": "Mobility",
+        "Description": {
+          "Content": "Movements and positions focused on mobility, flexibility, balance, breathing, body control, and mindful movement."
+        }
+      }
+    }
+  ]
+}

@@ -7,7 +7,7 @@ using PRLab.ImportExport.FromJson.Dtos;
 namespace PRLab.ImportExport.Export.Exporter;
 
 public sealed class MovementCategoryJsonDataExporter(PRLabPgDBContext db)
-    : BaseJsonSeedDataExporter<MovementCategory, MovementCategorySeedJsonDto>
+    : BaseJsonEntityDataExporter<MovementCategory, MovementCategoryImportJsonDto>
 {
     public override EntityType Entity => EntityType.MovementCategory;
 
@@ -17,9 +17,9 @@ public sealed class MovementCategoryJsonDataExporter(PRLabPgDBContext db)
         return catalog.GetAll();
     }
 
-    protected override Task<IReadOnlyList<MovementCategorySeedJsonDto>> CreateSeedDtosAsync(IReadOnlyCollection<MovementCategory> entities, CancellationToken ct) =>
-        Task.FromResult<IReadOnlyList<MovementCategorySeedJsonDto>>(entities
+    protected override Task<IReadOnlyList<MovementCategoryImportJsonDto>> CreateImportDtosAsync(IReadOnlyCollection<MovementCategory> entities, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<MovementCategoryImportJsonDto>>(entities
             .OrderBy(entity => entity.Name)
-            .Select(MovementCategorySeedJsonDto.FromMovementCategory)
+            .Select(MovementCategoryImportJsonDto.FromMovementCategory)
             .ToList());
 }

@@ -48,7 +48,7 @@ public sealed class ImportExportIntegrationTests
         {
             var json = await exporter.ExportJsonAsync(SeedReferences.GetEntityAlias(entity));
             using var document = JsonDocument.Parse(json);
-            document.RootElement.GetArrayLength().Should().BeGreaterThan(0);
+            document.RootElement.GetProperty("items").GetArrayLength().Should().BeGreaterThan(0);
             exported.Add(entity, json);
         }
 
@@ -67,11 +67,11 @@ public sealed class ImportExportIntegrationTests
     [Fact]
     public void StreamAndTextUseIdenticalJsonOptions()
     {
-        const string json = """[{"name":"Test", "Action":"Ignore",}, /* comment */]""";
+        const string json = """{"format":"prlab-import","version":1,"entityType":"Equipment","items":[{"operation":"Ignore","data":{"name":"Test",}}, /* comment */]}""";
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
 
-        JsonEquipmentSeedFactory.Deserialize(stream)
-            .Should().BeEquivalentTo(JsonEquipmentSeedFactory.Deserialize(json));
+        JsonEquipmentImportFactory.Deserialize(stream)
+            .Should().BeEquivalentTo(JsonEquipmentImportFactory.Deserialize(json));
         stream.CanRead.Should().BeTrue();
     }
 

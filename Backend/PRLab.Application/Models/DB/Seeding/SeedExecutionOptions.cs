@@ -1,27 +1,19 @@
-﻿using PRLab.Application.Models.DB.Seeding;
+using PRLab.Application.Models.Import;
+using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Value.Identifier;
 
-public sealed record SeedExecutionOptions
+public sealed record SeedExecutionOptions : ImportExecutionOptions
 {
-    public static SeedExecutionOptions Default => new();
+    public new static SeedExecutionOptions Default => new();
 
-    public static SeedExecutionOptions FullReseed => new()
+    public new static SeedExecutionOptions FullReseed => new()
     {
-        ActionOverride = SeedAction.CreateOrUpdate,
+        ActionOverride = ImportOperation.CreateOrUpdate,
         IgnoreSeedHistory = true,
         IgnoreTopLevelIds = true,
         IgnoreReferenceIds = true
     };
 
-    public SeedAction? ActionOverride { get; init; }
-
     public bool IgnoreSeedHistory { get; init; }
-
-    public bool IgnoreTopLevelIds { get; init; }
-
-    public bool IgnoreReferenceIds { get; init; }
-
-    public SeedAction ResolveAction(SeedAction action)
-    {
-        return ActionOverride ?? action;
-    }
+    public IReadOnlyDictionary<UserId, User> DestinationOwners { get; init; } = System.Collections.Immutable.ImmutableDictionary<UserId, User>.Empty;
 }

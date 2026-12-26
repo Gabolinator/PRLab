@@ -7,7 +7,7 @@ using PRLab.ImportExport.FromJson.Dtos;
 namespace PRLab.ImportExport.Export.Exporter;
 
 public sealed class EquipmentJsonDataExporter(PRLabPgDBContext db)
-    : BaseJsonSeedDataExporter<Equipment, EquipmentSeedJsonDto>
+    : BaseJsonEntityDataExporter<Equipment, EquipmentImportJsonDto>
 {
     public override EntityType Entity => EntityType.Equipment;
 
@@ -17,9 +17,9 @@ public sealed class EquipmentJsonDataExporter(PRLabPgDBContext db)
         return catalog.GetAll();
     }
 
-    protected override Task<IReadOnlyList<EquipmentSeedJsonDto>> CreateSeedDtosAsync(IReadOnlyCollection<Equipment> entities, CancellationToken ct) =>
-        Task.FromResult<IReadOnlyList<EquipmentSeedJsonDto>>(entities
+    protected override Task<IReadOnlyList<EquipmentImportJsonDto>> CreateImportDtosAsync(IReadOnlyCollection<Equipment> entities, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<EquipmentImportJsonDto>>(entities
             .OrderBy(entity => entity.Name)
-            .Select(EquipmentSeedJsonDto.FromEquipment)
+            .Select(EquipmentImportJsonDto.FromEquipment)
             .ToList());
 }

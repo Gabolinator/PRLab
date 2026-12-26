@@ -7,6 +7,16 @@ namespace PRLab.Domain.Model.Value.WorkoutStructure;
 
 public sealed partial record WorkoutBlock
 {
+    public static WorkoutBlock NewInline(Workout workout, string name,
+        PRLab.Domain.Model.Value.Enum.Workout.WorkoutBlockType blockType,
+        PRLab.Domain.Model.Value.Prescription.Workout.BlockRepeatPrescription repeat,
+        User? createdBy, WorkoutBlockId? id = null) =>
+        new(id ?? WorkoutBlockId.New(), name, blockType, repeat, AuditInfo.New(createdBy),
+            workout.Ownership with { }, workout.Visibility with { });
+
+    public WorkoutBlock EmptyContentCopy() => new(Id, Name, BlockType, BlockRepeatPrescription,
+        Audit, Ownership with { }, Visibility with { });
+
     public WorkoutBlock CloneWithContent(WorkoutBlock content, User? changedBy)
     {
         ArgumentNullException.ThrowIfNull(content);

@@ -1,3 +1,5 @@
+using PRLab.Application.Features.EntityImport;
+using PRLab.Application.Models.Import;
 using MediatR;
 using PRLab.Application.Models.DB.Seeding;
 using PRLab.Application.Results;
@@ -17,20 +19,23 @@ public sealed record MovementCategoryImportValues(
 
 public sealed record MovementCategoryImportEntry(
     string ItemId, int Index, string SourceJson, MovementCategoryImportValues? Input,
-    SeedAction? EffectiveAction, ImportItemStatus Status, MovementCategoryImportValues? Existing,
-    MovementCategoryImportValues? Resolved, IReadOnlyList<string> ChangedFields, IReadOnlyList<string> Errors);
+    ImportOperation? EffectiveAction, ImportItemStatus Status, MovementCategoryImportValues? Existing,
+    MovementCategoryImportValues? Resolved, IReadOnlyList<string> ChangedFields, IReadOnlyList<string> Errors)
+{
+    public IReadOnlyList<string> Warnings { get; init; } = [];
+}
 
 public sealed record MovementCategoryImportPreviewResult(IReadOnlyList<MovementCategoryImportEntry> Items, IReadOnlyList<string> Errors);
 public sealed record MovementCategoryImportBatchResult(bool Committed, IReadOnlyList<MovementCategoryImportEntry> Items, IReadOnlyList<string> Errors);
 
-public sealed record PreviewMovementCategoryImportQuery(string Json, SeedImportMode Mode)
+public sealed record PreviewMovementCategoryImportQuery(string Json, EntityImportMode Mode)
     : IRequest<Result<MovementCategoryImportPreviewResult>>;
 
-public sealed record ExecuteMovementCategoryImportCommand(string Json, SeedImportMode Mode, IReadOnlyCollection<string> SelectedItemIds)
+public sealed record ExecuteMovementCategoryImportCommand(string Json, EntityImportMode Mode, IReadOnlyCollection<string> SelectedItemIds)
     : IRequest<Result<MovementCategoryImportBatchResult>>;
 
 public interface IMovementCategoryImportService
 {
-    Task<MovementCategoryImportPreviewResult> PreviewAsync(string json, SeedExecutionOptions options, CancellationToken ct);
-    Task<MovementCategoryImportBatchResult> ExecuteAsync(string json, SeedExecutionOptions options, IReadOnlyCollection<string> ids, CancellationToken ct);
+    Task<MovementCategoryImportPreviewResult> PreviewAsync(string json, ImportExecutionOptions options, CancellationToken ct);
+    Task<MovementCategoryImportBatchResult> ExecuteAsync(string json, ImportExecutionOptions options, IReadOnlyCollection<string> ids, CancellationToken ct);
 }

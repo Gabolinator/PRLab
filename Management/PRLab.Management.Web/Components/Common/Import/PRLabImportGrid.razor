@@ -36,7 +36,17 @@
             }
             <PropertyColumn Property="row => row.Name" Title="@ManagementTexts.Columns.Name" Hideable="false" />
             <PropertyColumn Property="row => row.NameKey" Title="@ManagementTexts.Import.NameKey" />
-            <PropertyColumn Property="row => row.EffectiveAction" Title="@ManagementTexts.Import.SeedAction" />
+            <PropertyColumn Property="row => row.EffectiveAction" Title="@ManagementTexts.Import.ImportOperation" />
+            @if (Rows.Any(row => row.UpdateTarget != "—"))
+            {
+                <PropertyColumn Property="row => row.UpdateTarget" Title="Update target" />
+            }
+            @if (Rows.Any(row => row.EffectiveOrigin != "—"))
+            {
+                <PropertyColumn Property="row => row.EffectiveOrigin" Title="Origin" />
+                <PropertyColumn Property="row => row.EffectiveOwner" Title="Owner" />
+                <PropertyColumn Property="row => row.EffectiveVisibility" Title="Visibility" />
+            }
             <TemplateColumn Title="@ManagementTexts.Import.Operation" Sortable="false" Filterable="false">
                 <CellTemplate><PRLabImportStatus Status="context.Item.Status" Actual="Actual" /></CellTemplate>
             </TemplateColumn>
@@ -52,6 +62,10 @@
                         {
                             <MudText Typo="Typo.body2" Color="Color.Error">@error</MudText>
                         }
+                    }
+                    @foreach (var warning in context.Item.Warnings)
+                    {
+                        <MudText Typo="Typo.body2" Color="Color.Warning">@warning</MudText>
                     }
                 </CellTemplate>
             </TemplateColumn>

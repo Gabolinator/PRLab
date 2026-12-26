@@ -25,8 +25,8 @@ public sealed class EquipmentSeedAliasMappingTests
         var directory = Path.Combine(AppContext.BaseDirectory, "SeedData");
         var json = File.ReadAllText(Path.Combine(directory, "equipment.seed.json"));
         var serializerOptions = new JsonSerializerOptions { Converters = { new JsonStringEnumConverter() } };
-        var seedEntries = JsonSerializer.Deserialize<EquipmentSeedJsonDto[]>(json, serializerOptions)!;
-        var factory = new JsonEquipmentSeedFactory(new TestUserProvider(), new DirectorySeedJsonSource(new TestSeedConfig(directory)));
+        var seedEntries = PRLab.ImportExport.FromJson.Factory.JsonEquipmentImportFactory.Deserialize(json).ToArray();
+        var factory = new JsonEquipmentImportFactory(new TestUserProvider(), new DirectorySeedJsonSource(new TestSeedConfig(directory)));
         (string Name, string[] Aliases)[] expectedEntries =
         [
             ("Assault Bike", ["Air Bike", "AssaultBike"]),
@@ -67,7 +67,7 @@ public sealed class EquipmentSeedAliasMappingTests
             var seedAliasesInKeyOrder = seedDto.Aliases.OrderBy(Alias.GetValueKey, StringComparer.Ordinal);
             Assert.Equal(expectedAliases, seedAliasesInKeyOrder);
 
-            var seedItem = factory.ToSeedItem(SeedExecutionOptions.Default, seedDto);
+            var seedItem = factory.CreateImportCandidate(SeedExecutionOptions.Default, seedDto);
             var equipment = seedItem.Entity;
             Assert.Equal(seedDto.Action, seedItem.Action);
             Assert.Equal(seedDto.Id, equipment.Id.Value);
@@ -82,13 +82,13 @@ public sealed class EquipmentSeedAliasMappingTests
             Assert.Equal(seedDto.Aliases, equipment.Aliases.Select(relation => relation.Alias.Value));
             Assert.All(equipment.Aliases, relation => Assert.Equal(equipment.Id, relation.EquipmentId));
 
-            var exported = EquipmentSeedJsonDto.FromEquipment(equipment);
+            var exported = EquipmentImportJsonDto.FromEquipment(equipment);
             var exportedJson = JsonSerializer.SerializeToElement(exported, serializerOptions);
             var exportedConfigurationTypes =
-                exportedJson.GetProperty(nameof(EquipmentSeedJsonDto.SupportedConfigurationTypes))
+                exportedJson.GetProperty(nameof(EquipmentImportJsonDto.SupportedConfigurationTypes))
                     .Deserialize<EquipmentConfigurationType[]>(serializerOptions);
             Assert.Equal(expectedConfigurationTypes, exportedConfigurationTypes);
-            var exportedAliases = exportedJson.GetProperty(nameof(EquipmentSeedJsonDto.Aliases));
+            var exportedAliases = exportedJson.GetProperty(nameof(EquipmentImportJsonDto.Aliases));
             Assert.Equal(expectedAliases, exportedAliases.EnumerateArray().Select(alias => alias.GetString()));
         }
     }
@@ -149,8 +149,8 @@ public sealed class EquipmentSeedAliasMappingTests
     [Fact]
     public void EquipmentSeedRejectsDuplicateAndUndefinedConfigurationTypes()
     {
-        var factory = new JsonEquipmentSeedFactory(new TestUserProvider(), new DirectorySeedJsonSource(new TestSeedConfig(string.Empty)));
-        var duplicate = new EquipmentSeedJsonDto
+        var factory = new JsonEquipmentImportFactory(new TestUserProvider(), new DirectorySeedJsonSource(new TestSeedConfig(string.Empty)));
+        var duplicate = new EquipmentImportJsonDto
         {
             Name = "Adjustable platform",
             SupportedConfigurationTypes = [EquipmentConfigurationType.Height, EquipmentConfigurationType.Height]
@@ -167,8 +167,8 @@ public sealed class EquipmentSeedAliasMappingTests
     [Fact]
     public void RejectsDuplicateNormalizedAliasesWithinOneEquipmentEntry()
     {
-        var factory = new JsonEquipmentSeedFactory(new TestUserProvider(), new DirectorySeedJsonSource(new TestSeedConfig(string.Empty)));
-        var seedDto = new EquipmentSeedJsonDto { Name = "Wall Ball", Aliases = ["Med Ball", " medball "] };
+        var factory = new JsonEquipmentImportFactory(new TestUserProvider(), new DirectorySeedJsonSource(new TestSeedConfig(string.Empty)));
+        var seedDto = new EquipmentImportJsonDto { Name = "Wall Ball", Aliases = ["Med Ball", " medball "] };
 
         var exception = Assert.Throws<InvalidOperationException>(() => factory.Validate(seedDto));
 
@@ -178,12 +178,12 @@ public sealed class EquipmentSeedAliasMappingTests
     [Fact]
     public void RejectsInvalidAliasValues()
     {
-        var factory = new JsonEquipmentSeedFactory(new TestUserProvider(), new DirectorySeedJsonSource(new TestSeedConfig(string.Empty)));
+        var factory = new JsonEquipmentImportFactory(new TestUserProvider(), new DirectorySeedJsonSource(new TestSeedConfig(string.Empty)));
         string[] invalidAliases = [null!, string.Empty, " ", "--", new string('x', Alias.MaxValueLength + 1)];
 
         foreach (var invalidAlias in invalidAliases)
         {
-            var seedDto = new EquipmentSeedJsonDto { Name = "Dumbbell", Aliases = [invalidAlias] };
+            var seedDto = new EquipmentImportJsonDto { Name = "Dumbbell", Aliases = [invalidAlias] };
             var exception = Assert.Throws<InvalidOperationException>(() => factory.Validate(seedDto));
 
             Assert.Contains("invalid alias", exception.Message);
@@ -193,14 +193,14 @@ public sealed class EquipmentSeedAliasMappingTests
     [Fact]
     public void AllowsOmittedAliasesAndTheSameAliasOnDifferentEquipmentEntries()
     {
-        var factory = new JsonEquipmentSeedFactory(new TestUserProvider(), new DirectorySeedJsonSource(new TestSeedConfig(string.Empty)));
-        var bench = JsonSerializer.Deserialize<EquipmentSeedJsonDto>("""{"Name":"Bench"}""")!;
-        var dumbbell = new EquipmentSeedJsonDto { Name = "Dumbbell", Aliases = ["Weight"] };
-        var barbell = new EquipmentSeedJsonDto { Name = "Barbell", Aliases = ["Weight"] };
+        var factory = new JsonEquipmentImportFactory(new TestUserProvider(), new DirectorySeedJsonSource(new TestSeedConfig(string.Empty)));
+        var bench = JsonSerializer.Deserialize<EquipmentImportJsonDto>("""{"Name":"Bench"}""")!;
+        var dumbbell = new EquipmentImportJsonDto { Name = "Dumbbell", Aliases = ["Weight"] };
+        var barbell = new EquipmentImportJsonDto { Name = "Barbell", Aliases = ["Weight"] };
 
-        var benchItem = factory.ToSeedItem(SeedExecutionOptions.Default, bench);
-        var dumbbellItem = factory.ToSeedItem(SeedExecutionOptions.Default, dumbbell);
-        var barbellItem = factory.ToSeedItem(SeedExecutionOptions.Default, barbell);
+        var benchItem = factory.CreateImportCandidate(SeedExecutionOptions.Default, bench);
+        var dumbbellItem = factory.CreateImportCandidate(SeedExecutionOptions.Default, dumbbell);
+        var barbellItem = factory.CreateImportCandidate(SeedExecutionOptions.Default, barbell);
 
         Assert.Empty(bench.Aliases);
         Assert.Empty(benchItem.Entity.Aliases);

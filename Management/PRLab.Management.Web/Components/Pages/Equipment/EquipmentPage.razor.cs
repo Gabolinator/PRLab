@@ -48,7 +48,7 @@ public partial class EquipmentPage
     }
 
     private Task ExportEquipmentAsync(IReadOnlyCollection<EquipmentGetDTO> selection) =>
-        DialogService.ShowSeedExportAsync(PageDefinition, EntityType.Equipment, selection.Select(entity => entity.Id), PRLab.Common.Formatting.SeedExportFileNames.Equipment);
+        DialogService.ShowEntityExportAsync(PageDefinition, EntityType.Equipment, selection.Select(entity => entity.Id), PRLab.Common.Formatting.EntityExportFileNames.Equipment);
 
     private void ImportEquipment() => Navigation.NavigateTo(ManagementRoutes.Import.ForEntity(nameof(EntityType.Equipment), ManagementRoutes.Equipment.List));
 

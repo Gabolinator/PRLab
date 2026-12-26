@@ -36,7 +36,7 @@ public partial class MusclePage
     private void ImportMuscle() => Navigation.NavigateTo(ManagementRoutes.Import.ForEntity(nameof(EntityType.Muscle), ManagementRoutes.Muscle.List));
 
     private Task ExportMuscleAsync(IReadOnlyCollection<MuscleGetDTO> selection) =>
-        DialogService.ShowSeedExportAsync(PageDefinition, EntityType.Muscle, selection.Select(entity => entity.Id), PRLab.Common.Formatting.SeedExportFileNames.Muscle);
+        DialogService.ShowEntityExportAsync(PageDefinition, EntityType.Muscle, selection.Select(entity => entity.Id), PRLab.Common.Formatting.EntityExportFileNames.Muscle);
 
     private void LoadMuscle() => Dispatcher.Dispatch(new LoadMuscleAction());
 

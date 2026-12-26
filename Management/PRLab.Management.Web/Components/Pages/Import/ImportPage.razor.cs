@@ -15,7 +15,7 @@ namespace PRLab.Management.Web.Components.Pages.Import;
 
 public partial class ImportPage
 {
-    [Inject] private IState<SeedImportState> ImportState { get; set; } = default!;
+    [Inject] private IState<EntityImportState> ImportState { get; set; } = default!;
     [Inject] private IDispatcher Dispatcher { get; set; } = default!;
     [Inject] private NavigationManager Navigation { get; set; } = default!;
     [Inject] private IDialogService DialogService { get; set; } = default!;
@@ -23,7 +23,7 @@ public partial class ImportPage
     [SupplyParameterFromQuery(Name = "entity")] public string? Entity { get; set; }
     [SupplyParameterFromQuery(Name = "from")] public string? Origin { get; set; }
 
-    private SeedImportState State => ImportState.Value;
+    private EntityImportState State => ImportState.Value;
     private CancellationTokenSource? previewCancellation;
     private bool confirming;
 
@@ -42,13 +42,13 @@ public partial class ImportPage
         Dispatcher.Dispatch(new SetImportEntityAction(entity));
     }
 
-    private void SetFile(SeedImportFile? file)
+    private void SetFile(EntityImportFile? file)
     {
         CancelPreview();
         Dispatcher.Dispatch(new SetImportFileAction(file));
     }
 
-    private void SetMode(SeedImportMode mode)
+    private void SetMode(EntityImportMode mode)
     {
         if (State.Mode == mode) return;
         CancelPreview();
@@ -91,7 +91,7 @@ public partial class ImportPage
                 return;
             }
 
-            if (mode == SeedImportMode.FullReseed &&
+            if (mode == EntityImportMode.FullReseed &&
                 !await PRLabConfirmationDialog.ShowAsync(DialogService, ManagementTexts.Import.ConfirmFullTitle,
                     ManagementTexts.Import.ConfirmFullMessage, ManagementTexts.Import.ConfirmFull, confirmationColor: Color.Error))
             {
@@ -109,14 +109,14 @@ public partial class ImportPage
         }
     }
 
-    private bool IsCurrent(Guid previewId, ImmutableArray<string> ids, SeedImportMode mode) =>
+    private bool IsCurrent(Guid previewId, ImmutableArray<string> ids, EntityImportMode mode) =>
         State.CanExecute && State.PreviewLoading.RequestId == previewId && State.Mode == mode && State.SelectedIds.SetEquals(ids);
 
     private Task ExportImportedAsync()
     {
         var target = ImportTargets.Find(State.EntityType);
         return target is null || State.Batch is null ? Task.CompletedTask :
-            DialogService.ShowSeedExportAsync(target.Page, target.EntityType, State.Batch.ExportableIds, target.SeedFileName);
+            DialogService.ShowEntityExportAsync(target.Page, target.EntityType, State.Batch.ExportableIds, target.ImportFileName);
     }
 
     private void Back()

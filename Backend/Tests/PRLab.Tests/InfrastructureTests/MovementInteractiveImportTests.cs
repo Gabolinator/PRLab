@@ -1,3 +1,4 @@
+using PRLab.Application.Models.Import;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using FluentAssertions;
@@ -16,6 +17,7 @@ using PRLab.Domain.Model.Value.Identifier;
 using PRLab.ImportExport.FromJson.Dtos;
 using PRLab.ImportExport.FromJson.Dtos.Movement;
 using PRLab.ImportExport.Import;
+using PRLab.ImportExport.FromJson;
 using PRLab.Infrastructure.DB.Context;
 using PRLab.Infrastructure.DB.Query;
 using PRLab.Infrastructure.UserServices;
@@ -46,13 +48,13 @@ public sealed class MovementInteractiveImportTests
         var json = Serialize(seed);
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
         preview.Items.Single().Errors.Should().BeEmpty();
-        preview.Items.Single().Status.Should().Be(SeedImportStatus.Create);
+        preview.Items.Single().Status.Should().Be(EntityImportStatus.Create);
         preview.Items.Single().Resolved!.Entity.EquipmentRequirements.Single().Options.Single().Name.Should().Be("Rack");
         (await database.Db.Movements.CountAsync()).Should().Be(0);
         (await importer.ExecuteAsync(json, SeedExecutionOptions.Default, Ids(preview))).Committed.Should().BeTrue();
         database.Db.ChangeTracker.Clear();
         var saved = await database.Db.Movements.ForFullRead().WithAliases().SingleAsync();
-        var exported = MovementSeedJsonDto.FromMovement(saved);
+        var exported = MovementImportJsonDto.FromMovement(saved);
         exported.ExecutionPositions.Should().Equal(seed.ExecutionPositions);
         exported.DefaultExecutionPositions.Should().Equal(seed.DefaultExecutionPositions);
         exported.Technique.Should().Be(seed.Technique);
@@ -60,10 +62,10 @@ public sealed class MovementInteractiveImportTests
         exported.Aliases.Should().Equal(seed.Aliases!);
         exported.Muscles.Single().Name.Should().Be("Quadriceps");
         var audit = saved.Audit;
-        var roundTrip = await importer.PreviewAsync(Serialize(exported with { Action = SeedAction.CreateOrUpdate }), SeedExecutionOptions.Default);
+        var roundTrip = await importer.PreviewAsync(Serialize(exported with { Action = ImportOperation.CreateOrUpdate }), SeedExecutionOptions.Default);
         roundTrip.Items.Single().Errors.Should().BeEmpty();
-        roundTrip.Items.Single().Status.Should().Be(SeedImportStatus.Unchanged);
-        (await importer.ExecuteAsync(Serialize(exported with { Action = SeedAction.CreateOrUpdate }), SeedExecutionOptions.Default, Ids(roundTrip))).Committed.Should().BeTrue();
+        roundTrip.Items.Single().Status.Should().Be(EntityImportStatus.Unchanged);
+        (await importer.ExecuteAsync(Serialize(exported with { Action = ImportOperation.CreateOrUpdate }), SeedExecutionOptions.Default, Ids(roundTrip))).Committed.Should().BeTrue();
         (await database.Db.Movements.ForFullRead().SingleAsync()).Audit.Should().Be(audit);
     }
 
@@ -75,7 +77,7 @@ public sealed class MovementInteractiveImportTests
         var importer = CreateImporter(database);
         var json = Serialize(Seed("Child") with { VariantOf = new() { Name = "Parent" } }, Seed("Parent"));
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
-        preview.Items.Should().OnlyContain(item => item.Status == SeedImportStatus.Create);
+        preview.Items.Should().OnlyContain(item => item.Status == EntityImportStatus.Create);
         preview.Items[0].Resolved!.Entity.VariantOf!.Id.Should().Be(preview.Items[1].Resolved!.Entity.Id);
         var rejected = await importer.ExecuteAsync(json, SeedExecutionOptions.Default, [preview.Items[0].ItemId]);
         rejected.Committed.Should().BeFalse();
@@ -85,14 +87,14 @@ public sealed class MovementInteractiveImportTests
         database.Db.ChangeTracker.Clear();
         var child = await database.Db.Movements.ForFullRead().SingleAsync(entity => entity.Name == "Child");
         child.VariantOf!.Name.Should().Be("Parent");
-        var exported = Serialize(MovementSeedJsonDto.FromMovement(child) with { Action = SeedAction.CreateOrUpdate });
-        (await importer.PreviewAsync(exported, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(SeedImportStatus.Unchanged);
+        var exported = Serialize(MovementImportJsonDto.FromMovement(child) with { Action = ImportOperation.CreateOrUpdate });
+        (await importer.PreviewAsync(exported, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(EntityImportStatus.Unchanged);
     }
 
     [Theory]
-    [InlineData(SeedAction.Ignore)]
-    [InlineData(SeedAction.CreateIfMissing)]
-    public async Task IgnoredExistingEntriesDoNotChangeVariantParents(SeedAction action)
+    [InlineData(ImportOperation.Ignore)]
+    [InlineData(ImportOperation.CreateIfMissing)]
+    public async Task IgnoredExistingEntriesDoNotChangeVariantParents(ImportOperation action)
     {
         await using var database = await RepositoryTestDatabase.CreateAsync();
         await AddDependenciesAsync(database);
@@ -102,7 +104,7 @@ public sealed class MovementInteractiveImportTests
         (await importer.ExecuteAsync(original, SeedExecutionOptions.Default, Ids(initial))).Committed.Should().BeTrue();
         var json = Serialize(Seed("Child") with { Action = action, VariantOf = new() { Name = "Missing parent is ignored" } });
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
-        preview.Items.Single().Status.Should().Be(SeedImportStatus.Ignored);
+        preview.Items.Single().Status.Should().Be(EntityImportStatus.Ignored);
         (await importer.ExecuteAsync(json, SeedExecutionOptions.Default, Ids(preview))).Committed.Should().BeTrue();
         database.Db.ChangeTracker.Clear();
         (await database.Db.Movements.ForFullRead().SingleAsync(entity => entity.Name == "Child")).VariantOf!.Name.Should().Be("Parent");
@@ -115,12 +117,12 @@ public sealed class MovementInteractiveImportTests
         await AddDependenciesAsync(database);
         var importer = CreateImporter(database);
         var cycle = await importer.PreviewAsync(Serialize(Seed("A") with { VariantOf = new() { Name = "B" } }, Seed("B") with { VariantOf = new() { Name = "A" } }), SeedExecutionOptions.Default);
-        cycle.Items.Should().OnlyContain(item => item.Status == SeedImportStatus.Conflict);
+        cycle.Items.Should().OnlyContain(item => item.Status == EntityImportStatus.Conflict);
         var json = Serialize(Seed("Bad category") with { Category = new() { Name = "Missing" } },
             Seed("Bad equipment") with { EquipmentRequirements = [new() { GroupKey = "x", Options = [new() { Name = "Missing" }] }] },
             Seed("Bad muscle") with { Muscles = [new() { Name = "Missing" }] }, Seed("Valid"));
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
-        preview.Items.Take(3).Should().OnlyContain(item => item.Status == SeedImportStatus.Invalid);
+        preview.Items.Take(3).Should().OnlyContain(item => item.Status == EntityImportStatus.Invalid);
         (await importer.ExecuteAsync(json, SeedExecutionOptions.Default, Ids(preview))).Committed.Should().BeFalse();
         (await importer.ExecuteAsync(json, SeedExecutionOptions.Default, [preview.Items[3].ItemId])).Committed.Should().BeTrue();
         (await database.Db.Movements.CountAsync()).Should().Be(1);
@@ -139,9 +141,9 @@ public sealed class MovementInteractiveImportTests
         await database.Db.SaveChangesAsync();
         var importer = CreateImporter(database);
         var mismatched = Seed("Existing") with { Id = Guid.NewGuid() };
-        (await importer.PreviewAsync(Serialize(mismatched), SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(SeedImportStatus.Conflict);
+        (await importer.PreviewAsync(Serialize(mismatched), SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(EntityImportStatus.Update);
         var full = await importer.PreviewAsync(Serialize(mismatched), SeedExecutionOptions.FullReseed);
-        full.Items.Single().Status.Should().Be(SeedImportStatus.Update);
+        full.Items.Single().Status.Should().Be(EntityImportStatus.Update);
         (await importer.ExecuteAsync(Serialize(mismatched), SeedExecutionOptions.FullReseed, Ids(full))).Committed.Should().BeTrue();
         database.Db.ChangeTracker.Clear();
         var saved = await database.Db.Movements.ForFullRead().SingleAsync();
@@ -149,11 +151,11 @@ public sealed class MovementInteractiveImportTests
         saved.Ownership.Should().Be(existing.Ownership);
         saved.Visibility.Should().Be(existing.Visibility);
         var invalidId = Serialize(Seed("New") with { Category = new() { Id = Guid.NewGuid(), Name = "Strength" } });
-        (await importer.PreviewAsync(invalidId, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(SeedImportStatus.Invalid);
-        (await importer.PreviewAsync(invalidId, SeedExecutionOptions.FullReseed)).Items.Single().Status.Should().Be(SeedImportStatus.Create);
-        var ignored = Serialize(Seed("Existing") with { Action = SeedAction.Ignore });
-        (await importer.PreviewAsync(ignored, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(SeedImportStatus.Ignored);
-        (await importer.PreviewAsync(ignored, new() { ActionOverride = SeedAction.CreateOrUpdate })).Items.Single().Status.Should().Be(SeedImportStatus.Unchanged);
+        (await importer.PreviewAsync(invalidId, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(EntityImportStatus.Create);
+        (await importer.PreviewAsync(invalidId, SeedExecutionOptions.FullReseed)).Items.Single().Status.Should().Be(EntityImportStatus.Create);
+        var ignored = Serialize(Seed("Existing") with { Action = ImportOperation.Ignore });
+        (await importer.PreviewAsync(ignored, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(EntityImportStatus.Ignored);
+        (await importer.PreviewAsync(ignored, new() { ActionOverride = ImportOperation.CreateOrUpdate })).Items.Single().Status.Should().Be(EntityImportStatus.Unchanged);
     }
 
     [Fact]
@@ -163,14 +165,14 @@ public sealed class MovementInteractiveImportTests
         await AddDependenciesAsync(database);
         var importer = CreateImporter(database);
         var id = Guid.NewGuid();
-        var positions = new[] { new MovementExecutionPositionSeedJsonDto(id, "Bottom", MovementPositionType.End, true, false) };
+        var positions = new[] { new MovementExecutionPositionImportJsonDto(id, "Bottom", MovementPositionType.End, true, false) };
         var json = Serialize(Seed("A") with { ExecutionPositions = positions }, Seed("B") with { ExecutionPositions = positions });
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
-        preview.Items.Should().OnlyContain(item => item.Status == SeedImportStatus.Conflict);
+        preview.Items.Should().OnlyContain(item => item.Status == EntityImportStatus.Conflict);
         var first = Serialize(Seed("A") with { ExecutionPositions = positions });
         (await importer.ExecuteAsync(first, SeedExecutionOptions.Default, Ids(await importer.PreviewAsync(first, SeedExecutionOptions.Default)))).Committed.Should().BeTrue();
         var second = await importer.PreviewAsync(Serialize(Seed("B") with { ExecutionPositions = positions }), SeedExecutionOptions.Default);
-        second.Items.Single().Status.Should().Be(SeedImportStatus.Conflict);
+        second.Items.Single().Status.Should().Be(EntityImportStatus.Conflict);
     }
 
     [Fact]
@@ -184,7 +186,7 @@ public sealed class MovementInteractiveImportTests
         (await importer.ExecuteAsync(initialJson, SeedExecutionOptions.Default, Ids(initial))).Committed.Should().BeTrue();
         var json = Serialize(Seed("A") with { VariantOf = new() { Name = "B" } }, Seed("B"));
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
-        preview.Items.Should().OnlyContain(item => item.Status == SeedImportStatus.Update);
+        preview.Items.Should().OnlyContain(item => item.Status == EntityImportStatus.Update);
         var rejected = await importer.ExecuteAsync(json, SeedExecutionOptions.Default, [preview.Items[0].ItemId]);
         rejected.Committed.Should().BeFalse();
         rejected.Errors.Should().Contain(error => error.Contains("cycle"));
@@ -208,7 +210,7 @@ public sealed class MovementInteractiveImportTests
         var parentAudit = (await database.Db.Movements.ForFullRead().SingleAsync()).Audit;
         var childJson = Serialize(Seed("Child") with { VariantOf = new() { Name = "Parent" }, Muscles = [new() { Name = "Quadriceps" }] });
         var preview = await importer.PreviewAsync(childJson, SeedExecutionOptions.Default);
-        preview.Items.Single().Status.Should().Be(SeedImportStatus.Create);
+        preview.Items.Single().Status.Should().Be(EntityImportStatus.Create);
         var muscle = await database.Db.Muscles.SingleAsync();
         muscle.Delete();
         await database.Db.SaveChangesAsync();
@@ -238,7 +240,7 @@ public sealed class MovementInteractiveImportTests
         var importer = CreateImporter(database);
         var json = Serialize(Seed("Referenced"));
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
-        preview.Items.Single().Status.Should().Be(SeedImportStatus.Conflict);
+        preview.Items.Single().Status.Should().Be(EntityImportStatus.Conflict);
         preview.Items.Single().Errors.Should().Contain(error => error.Contains("referenced"));
         (await importer.ExecuteAsync(json, SeedExecutionOptions.Default, Ids(preview))).Committed.Should().BeFalse();
         database.Db.ChangeTracker.Clear();
@@ -253,7 +255,7 @@ public sealed class MovementInteractiveImportTests
     {
         await using var database = await RepositoryTestDatabase.CreateAsync();
         await AddDependenciesAsync(database);
-        (await CreateImporter(database).PreviewAsync(json, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(SeedImportStatus.Invalid);
+        (await CreateImporter(database).PreviewAsync(ImportDocumentFixture.WrapDataEntries<MovementImportJsonDto>(json), SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(EntityImportStatus.Invalid);
     }
 
     [Fact]
@@ -265,7 +267,7 @@ public sealed class MovementInteractiveImportTests
             Seed("Child") with { VariantOf = new() { Name = "Parent" } },
             Seed("Parent") with { VariantOf = new() { Name = "Missing" } });
         var preview = await CreateImporter(database).PreviewAsync(json, SeedExecutionOptions.Default);
-        preview.Items.Should().OnlyContain(item => item.Status == SeedImportStatus.Conflict);
+        preview.Items.Should().OnlyContain(item => item.Status == EntityImportStatus.Conflict);
         (await database.Db.Movements.CountAsync()).Should().Be(0);
     }
 
@@ -297,7 +299,7 @@ public sealed class MovementInteractiveImportTests
         });
         var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
         var row = preview.Items.Single();
-        row.Status.Should().Be(SeedImportStatus.Update);
+        row.Status.Should().Be(EntityImportStatus.Update);
         row.ChangedFields.Should().Contain(["Category", "Aliases", "Muscles", "EquipmentRequirements", "Patterns", "Technique", "Laterality", "AllowedLoadTargetTypes"]);
         row.ChangedFields.Should().NotContain("Description");
         row.Resolved!.Entity.Category.Name.Should().Be("Other category");
@@ -323,12 +325,12 @@ public sealed class MovementInteractiveImportTests
     private static MovementInteractiveImport CreateImporter(RepositoryTestDatabase database) =>
         new(new DbContextOptionsBuilder<PRLabPgDBContext>().UseSqlite(database.Db.Database.GetDbConnection()).Options, new DevSystemUserProvider(), new PRLabLogger());
 
-    private static MovementSeedJsonDto Seed(string name) => new()
+    private static MovementImportJsonDto Seed(string name) => new()
     {
-        Name = name, Category = new() { Name = "Strength" }, Action = SeedAction.CreateOrUpdate,
+        Name = name, Category = new() { Name = "Strength" }, Action = ImportOperation.CreateOrUpdate,
         DefaultWorkTargetType = WorkTargetType.Repetitions, AllowedWorkTargetTypes = [WorkTargetType.Repetitions]
     };
 
-    private static string Serialize(params MovementSeedJsonDto[] items) => JsonSerializer.Serialize(items, new JsonSerializerOptions { Converters = { new JsonStringEnumConverter() } });
-    private static string[] Ids(SeedImportPreview<MovementSeedJsonDto> preview) => preview.Items.Select(item => item.ItemId).ToArray();
+    private static string Serialize(params MovementImportJsonDto[] items) => ImportDocumentFixture.Serialize(items);
+    private static string[] Ids(EntityImportPreview<MovementImportJsonDto> preview) => preview.Items.Select(item => item.ItemId).ToArray();
 }

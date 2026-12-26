@@ -119,11 +119,11 @@ public sealed class ImportProvenanceTests
         Assert.Null((await db.Workouts.SingleAsync(workout => workout.Id == builtIn.Id)).Provenance);
         Assert.Equal(firstExpected.ContentFingerprint, WorkoutMapper.ToGetDTO(stored).Provenance?.ContentFingerprint);
         Assert.Equal(firstExpected.SourceItemDate, WorkoutMapper.ToGetDTO(stored).Provenance?.SourceItemDate);
-        var json = JsonSerializer.Serialize(WorkoutSeedJsonDto.FromWorkout(stored));
-        var seedProvenance = Assert.IsType<WorkoutImportProvenanceSeedJsonDto>(
-            JsonSerializer.Deserialize<WorkoutSeedJsonDto>(json)?.Provenance);
+        var json = JsonSerializer.Serialize(WorkoutImportJsonDto.FromWorkout(stored));
+        var seedProvenance = Assert.IsType<ImportProvenanceJsonDto>(
+            JsonSerializer.Deserialize<WorkoutImportJsonDto>(json)?.Provenance);
         Assert.Equal(firstExpected.SourceIdentifier, seedProvenance.SourceIdentifier);
-        Assert.Equal(firstExpected.ContentFingerprint, seedProvenance.ContentFingerprint);
-        Assert.Equal(firstExpected.SourceItemDate, seedProvenance.SourceItemDate);
+        Assert.Equal(firstExpected.ContentFingerprint, seedProvenance.SourceFingerprint);
+        Assert.Equal(firstExpected.SourceItemDate, seedProvenance.SourceDate);
     }
 }

@@ -189,7 +189,7 @@ public sealed class EquipmentEffectsTests
         public Task<EquipmentImportPreviewResultDTO> PreviewEquipmentImportAsync(EquipmentImportPreviewDTO? body = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<EquipmentImportBatchResultDTO> ExecuteEquipmentImportAsync(EquipmentImportExecuteDTO? body = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task<FileResponse> ExportEquipmentSeedAsync(EquipmentSeedExportDTO? body = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<FileResponse> ExportEquipmentAsync(EquipmentExportDTO? body = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task DeleteEquipmentAsync(Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         private readonly TaskCompletionSource<Exception> failure = new(TaskCreationOptions.RunContinuationsAsynchronously);

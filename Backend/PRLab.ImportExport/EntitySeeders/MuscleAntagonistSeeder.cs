@@ -1,3 +1,4 @@
+using PRLab.Application.Models.Import;
 using PRLab.Application.Interface.DB;
 using PRLab.Application.Interface.DB.Seeding;
 using PRLab.Application.Interface.DB.Seeding.Factory;
@@ -56,7 +57,7 @@ public sealed class MuscleAntagonistSeeder(
         SeedRelationItem<MuscleId> muscleAntagonistSeedItem,
         MuscleSeedCatalog muscleCatalog)
     {
-        if (muscleAntagonistSeedItem.Action == SeedAction.Ignore)
+        if (muscleAntagonistSeedItem.Action == ImportOperation.Ignore)
         {
             return null;
         }

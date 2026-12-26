@@ -1,956 +1,975 @@
-[
-  {
-    "Id": "469ba430-814e-45f1-a2c4-55e9d184efcd",
-    "Name": "Ausdauer / Hyrox",
-    "NameKey": "ausdauer/hyrox",
-    "Description": {
-      "Content": "7 repeats of rotating intervals: bike, ski, lateral burpees, rest, rest."
-    },
-    "EstimatedDuration": null,
-    "Blocks": [
-      {
-        "Id": "256f6662-97b0-48b1-947c-b109aa0c937e",
-        "Sequence": 1,
-        "Block": {
-          "Id": "77401b90-7a33-48e6-9644-c8d3cfd41bc2",
-          "Name": "Ausdauer",
-          "NameKey": "ausdauer",
-          "BlockType": "Endurance",
-          "BlockRepeatPrescription": {
-            "RepeatCount": 7,
-            "PrepareTime": null,
-            "RestBetweenRepeats": null,
-            "RestAfterBlock": null,
-            "EstimatedRepeatDuration": {
-              "Expected": "00:07:30",
-              "Minimum": null,
-              "Maximum": null
-            }
-          },
-          "Segments": [
-            {
-              "Id": "6b0f3437-8b93-4f6f-9605-1fdb8a3e6639",
-              "Name": "Every 1:30 Rotation",
-              "Sequence": 1,
-              "WorkMode": "Intervals",
-              "Intent": {
-                "WorkIntent": "Normal",
-                "TargetIntensity": null
-              },
-              "ScoreType": "Completed",
-              "TimeConstraint": null,
-              "IntervalPrescription": {
-                "Duration": "00:01:30",
-                "Scope": "PerStep",
-                "StartsOnClock": true
-              },
-              "EstimatedSegmentDuration": null,
-              "RestAfterStep": null,
-              "RestAfterSegment": null,
-              "Steps": [
-                {
-                  "Id": "cceae763-00b0-42a3-bca2-fa6cc5ed5669",
-                  "Sequence": 1,
-                  "StepKind": "Exercise",
-                  "Exercise": {
-                    "Id": "4b441b31-cc9f-48a2-90b8-c6736d831a0d",
-                    "Name": "Assault Bike",
-                    "NameKey": "assaultbike"
-                  },
-                  "Prescription": {
-                    "WorkTarget": {
-                      "Value": 20,
-                      "TargetType": "Calories",
-                      "Scope": "Total"
-                    },
-                    "LoadTarget": null,
-                    "RestAfterStep": null,
-                    "TimeConstraint": null,
-                    "EstimatedStepDuration": null,
-                    "IntentOverride": null,
-                    "Partition": null,
-                    "SideExecution": null,
-                    "Notes": "Scaling: 20/15, 15/11, 11/8 calories.",
-                    "EquipmentConfigurationOverrides": [],
-                    "ExecutionOverrides": null,
-                    "AssistanceOverrides": null
-                  },
-                  "Rest": null,
-                  "Notes": null
-                },
-                {
-                  "Id": "b6165802-ad01-4523-9ef2-7e6309e757cd",
-                  "Sequence": 2,
-                  "StepKind": "Exercise",
-                  "Exercise": {
-                    "Id": "13b9c6f3-f46a-4e8f-8567-035f4c9f2a9d",
-                    "Name": "Ski Erg",
-                    "NameKey": "skierg"
-                  },
-                  "Prescription": {
-                    "WorkTarget": {
-                      "Value": 20,
-                      "TargetType": "Calories",
-                      "Scope": "Total"
-                    },
-                    "LoadTarget": null,
-                    "RestAfterStep": null,
-                    "TimeConstraint": null,
-                    "EstimatedStepDuration": null,
-                    "IntentOverride": null,
-                    "Partition": null,
-                    "SideExecution": null,
-                    "Notes": "Scaling: 20/15, 15/11, 11/8 calories.",
-                    "EquipmentConfigurationOverrides": [],
-                    "ExecutionOverrides": null,
-                    "AssistanceOverrides": null
-                  },
-                  "Rest": null,
-                  "Notes": null
-                },
-                {
-                  "Id": "e367e1f9-27a4-4834-874e-e137c1e9ce42",
-                  "Sequence": 3,
-                  "StepKind": "Exercise",
-                  "Exercise": {
-                    "Id": "972a8030-f343-4bc1-a5a6-68b9fdcb2e14",
-                    "Name": "Lateral Burpee Over Barbell",
-                    "NameKey": "lateralburpeeoverbarbell"
-                  },
-                  "Prescription": {
-                    "WorkTarget": {
-                      "Value": 18,
-                      "TargetType": "Repetitions",
-                      "Scope": "Total"
-                    },
-                    "LoadTarget": null,
-                    "RestAfterStep": null,
-                    "TimeConstraint": null,
-                    "EstimatedStepDuration": null,
-                    "IntentOverride": null,
-                    "Partition": null,
-                    "SideExecution": null,
-                    "Notes": "Scaling: 18, 14, 11 reps.",
-                    "EquipmentConfigurationOverrides": [],
-                    "ExecutionOverrides": null,
-                    "AssistanceOverrides": null
-                  },
-                  "Rest": null,
-                  "Notes": null
-                },
-                {
-                  "Id": "a9e5cb9e-9a9c-4f50-bd14-56e5cdb887e8",
-                  "Sequence": 4,
-                  "StepKind": "Rest",
-                  "Exercise": null,
-                  "Prescription": null,
-                  "Rest": {
-                    "Policy": "Fixed",
-                    "Seconds": 90,
-                    "MinimumSeconds": null,
-                    "MaximumSeconds": null
-                  },
-                  "Notes": null
-                },
-                {
-                  "Id": "5a565bd6-4065-408b-87c7-d14ee542209a",
-                  "Sequence": 5,
-                  "StepKind": "Rest",
-                  "Exercise": null,
-                  "Prescription": null,
-                  "Rest": {
-                    "Policy": "Fixed",
-                    "Seconds": 90,
-                    "MinimumSeconds": null,
-                    "MaximumSeconds": null
-                  },
-                  "Notes": null
-                }
-              ]
-            }
-          ],
-          "Origin": "BuiltIn",
-          "OwnerUserId": null,
-          "VisibilityScope": "Public"
-        }
-      }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
+{
+  "format": "prlab-import",
+  "version": 1,
+  "entityType": "Workout",
+  "defaults": {
+    "creation": {
+      "origin": "BuiltIn",
+      "visibilityScope": "Public"
+    }
   },
-  {
-    "Id": "ef0ec1c4-7ef1-40bf-a713-5d8a0f0418ac",
-    "Name": "CrossFit Back Squat \u002B Metcon",
-    "NameKey": "crossfitbacksquat\u002Bmetcon",
-    "Description": {
-      "Content": "Back squat strength piece followed by 5-repeat metcon."
-    },
-    "EstimatedDuration": null,
-    "Blocks": [
-      {
-        "Id": "c478beb9-5686-470b-b736-54e8f9df3b0a",
-        "Sequence": 1,
-        "Block": {
-          "Id": "42f7848c-dd18-42c6-ba13-eb4126a22432",
-          "Name": "Back Squat",
-          "NameKey": "backsquat",
-          "BlockType": "Strength",
-          "BlockRepeatPrescription": {
-            "RepeatCount": 10,
-            "PrepareTime": null,
-            "RestBetweenRepeats": {
-              "Policy": "Fixed",
-              "Seconds": 120,
-              "MinimumSeconds": null,
-              "MaximumSeconds": null
-            },
-            "RestAfterBlock": null,
-            "EstimatedRepeatDuration": {
-              "Expected": "00:02:00",
-              "Minimum": null,
-              "Maximum": null
-            }
-          },
-          "Segments": [
-            {
-              "Id": "6c75d2c8-403b-423f-9642-c97c062bb9e7",
-              "Name": "Back Squat 1x1",
-              "Sequence": 1,
-              "WorkMode": "FixedWork",
-              "Intent": {
-                "WorkIntent": "MaxEffort",
-                "TargetIntensity": null
-              },
-              "ScoreType": "MaxLoad",
-              "TimeConstraint": null,
-              "IntervalPrescription": null,
-              "EstimatedSegmentDuration": {
-                "Expected": "00:20:00",
-                "Minimum": null,
-                "Maximum": null
-              },
-              "RestAfterStep": null,
-              "RestAfterSegment": null,
-              "Steps": [
-                {
-                  "Id": "a61b23b6-4de0-40b9-b157-5d350081863b",
-                  "Sequence": 1,
-                  "StepKind": "Exercise",
-                  "Exercise": {
-                    "Id": "33ba89e9-6ed7-48ff-9376-a917a44b846a",
-                    "Name": "Back Squat",
-                    "NameKey": "backsquat"
-                  },
-                  "Prescription": {
-                    "WorkTarget": {
-                      "Value": 1,
-                      "TargetType": "Repetitions",
-                      "Scope": "Total"
-                    },
-                    "LoadTarget": {
-                      "Value": 70,
-                      "Type": "RepMax",
-                      "Unit": "Percent",
-                      "ReferenceRepMax": 1,
-                      "LoadReference": null
-                    },
-                    "RestAfterStep": null,
-                    "TimeConstraint": null,
-                    "EstimatedStepDuration": null,
-                    "IntentOverride": null,
-                    "Partition": null,
-                    "SideExecution": null,
-                    "Notes": "Go every 2 minutes.",
-                    "EquipmentConfigurationOverrides": [],
-                    "ExecutionOverrides": null,
-                    "AssistanceOverrides": null
-                  },
-                  "Rest": null,
-                  "Notes": null
-                }
-              ]
-            }
-          ],
-          "Origin": "BuiltIn",
-          "OwnerUserId": null,
-          "VisibilityScope": "Public"
-        }
+  "items": [
+    {
+      "source": {
+        "id": "469ba430-814e-45f1-a2c4-55e9d184efcd",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
       },
-      {
-        "Id": "38ab48c7-b7e6-4cfe-8406-93f6d93b1208",
-        "Sequence": 2,
-        "Block": {
-          "Id": "1004092a-3f72-4af4-afa9-2b671b71b80b",
-          "Name": "Metcon",
-          "NameKey": "metcon",
-          "BlockType": "Metcon",
-          "BlockRepeatPrescription": {
-            "RepeatCount": 5,
-            "PrepareTime": null,
-            "RestBetweenRepeats": null,
-            "RestAfterBlock": null,
-            "EstimatedRepeatDuration": {
-              "Expected": "00:04:00",
-              "Minimum": null,
-              "Maximum": null
-            }
-          },
-          "Segments": [
-            {
-              "Id": "f835252f-a3e4-4c85-ac46-44c4f013ebae",
-              "Name": "Bike \u002B Dumbbell Hang Power Cleans",
-              "Sequence": 1,
-              "WorkMode": "ForTimeWithCap",
-              "Intent": {
-                "WorkIntent": "ForTime",
-                "TargetIntensity": null
-              },
-              "ScoreType": "TimeToComplete",
-              "TimeConstraint": {
-                "Kind": "Cap",
-                "Duration": "00:02:00"
-              },
-              "IntervalPrescription": null,
-              "EstimatedSegmentDuration": null,
-              "RestAfterStep": null,
-              "RestAfterSegment": {
-                "Policy": "Fixed",
-                "Seconds": 120,
-                "MinimumSeconds": null,
-                "MaximumSeconds": null
-              },
-              "Steps": [
-                {
-                  "Id": "a3c5b5ca-1387-4a57-9f80-e9139dc0c2fa",
-                  "Sequence": 1,
-                  "StepKind": "Exercise",
-                  "Exercise": {
-                    "Id": "4b441b31-cc9f-48a2-90b8-c6736d831a0d",
-                    "Name": "Assault Bike",
-                    "NameKey": "assaultbike"
-                  },
-                  "Prescription": {
-                    "WorkTarget": {
-                      "Value": 20,
-                      "TargetType": "Calories",
-                      "Scope": "Total"
-                    },
-                    "LoadTarget": null,
-                    "RestAfterStep": null,
-                    "TimeConstraint": null,
-                    "EstimatedStepDuration": null,
-                    "IntentOverride": null,
-                    "Partition": null,
-                    "SideExecution": null,
-                    "Notes": "Scaling: 20/15, 15/11, 11/8 calories.",
-                    "EquipmentConfigurationOverrides": [],
-                    "ExecutionOverrides": null,
-                    "AssistanceOverrides": null
-                  },
-                  "Rest": null,
-                  "Notes": null
-                },
-                {
-                  "Id": "a7ee9c7b-56dc-4010-9e0c-e4fd7bf12ff9",
-                  "Sequence": 2,
-                  "StepKind": "Exercise",
-                  "Exercise": {
-                    "Id": "854744f4-8695-43b7-8253-f6082bbb8af3",
-                    "Name": "Double Dumbbell Hang Power Clean",
-                    "NameKey": "doubledumbbellhangpowerclean"
-                  },
-                  "Prescription": {
-                    "WorkTarget": {
-                      "Value": 17,
-                      "TargetType": "Repetitions",
-                      "Scope": "Total"
-                    },
-                    "LoadTarget": {
-                      "Value": 22.5,
-                      "Type": "ExternalLoad",
-                      "Unit": "Kilogram",
-                      "ReferenceRepMax": null,
-                      "LoadReference": null
-                    },
-                    "RestAfterStep": null,
-                    "TimeConstraint": null,
-                    "EstimatedStepDuration": null,
-                    "IntentOverride": null,
-                    "Partition": null,
-                    "SideExecution": null,
-                    "Notes": "Scaling: 22.5/15, 15/10, 10/7.5 kg.",
-                    "EquipmentConfigurationOverrides": [],
-                    "ExecutionOverrides": null,
-                    "AssistanceOverrides": null
-                  },
-                  "Rest": null,
-                  "Notes": null
+      "operation": "Ignore",
+      "data": {
+        "Name": "Ausdauer / Hyrox",
+        "Description": {
+          "Content": "7 repeats of rotating intervals: bike, ski, lateral burpees, rest, rest."
+        },
+        "EstimatedDuration": null,
+        "Blocks": [
+          {
+            "Id": "256f6662-97b0-48b1-947c-b109aa0c937e",
+            "Sequence": 1,
+            "Block": {
+              "Id": "77401b90-7a33-48e6-9644-c8d3cfd41bc2",
+              "Name": "Ausdauer",
+              "NameKey": "ausdauer",
+              "BlockType": "Endurance",
+              "BlockRepeatPrescription": {
+                "RepeatCount": 7,
+                "PrepareTime": null,
+                "RestBetweenRepeats": null,
+                "RestAfterBlock": null,
+                "EstimatedRepeatDuration": {
+                  "Expected": "00:07:30",
+                  "Minimum": null,
+                  "Maximum": null
                 }
-              ]
-            }
-          ],
-          "Origin": "BuiltIn",
-          "OwnerUserId": null,
-          "VisibilityScope": "Public"
-        }
-      }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "6cf7082c-ca88-4100-be79-7987e8d99f57",
-    "Name": "Equipment Configuration Examples",
-    "NameKey": "equipmentconfigurationexamples",
-    "Description": {
-      "Content": "Examples of inherited, additional, measured, and movement-specific workout equipment."
-    },
-    "EstimatedDuration": null,
-    "Blocks": [
-      {
-        "Id": "e8b55a7d-8d7b-473f-9894-e4a337589835",
-        "Sequence": 1,
-        "Block": {
-          "Id": "42bc01e6-7325-4316-b833-32c307249638",
-          "Name": "Equipment Configuration Examples",
-          "NameKey": "equipmentconfigurationexamples",
-          "BlockType": "Custom",
-          "BlockRepeatPrescription": {
-            "RepeatCount": 1,
-            "PrepareTime": null,
-            "RestBetweenRepeats": null,
-            "RestAfterBlock": null,
-            "EstimatedRepeatDuration": null
-          },
-          "Segments": [
-            {
-              "Id": "572d3b0f-aaec-4952-bec9-7f68b9c8114b",
-              "Name": "Configured equipment",
-              "Sequence": 1,
-              "WorkMode": "FixedWork",
-              "Intent": {
-                "WorkIntent": "Normal",
-                "TargetIntensity": null
               },
-              "ScoreType": "Completed",
-              "TimeConstraint": null,
-              "IntervalPrescription": null,
-              "EstimatedSegmentDuration": null,
-              "RestAfterStep": null,
-              "RestAfterSegment": null,
-              "Steps": [
+              "Segments": [
                 {
-                  "Id": "e4a99591-839e-45a7-8f70-a30dbba29517",
+                  "Id": "6b0f3437-8b93-4f6f-9605-1fdb8a3e6639",
+                  "Name": "Every 1:30 Rotation",
                   "Sequence": 1,
-                  "StepKind": "Exercise",
-                  "Exercise": {
-                    "Id": "1967d2ed-be5a-4cdc-a9ac-dac97615de97",
-                    "Name": "Double Dumbbell Shoulder Press",
-                    "NameKey": "doubledumbbellshoulderpress"
+                  "WorkMode": "Intervals",
+                  "Intent": {
+                    "WorkIntent": "Normal",
+                    "TargetIntensity": null
                   },
-                  "Prescription": {
-                    "WorkTarget": {
-                      "Value": 45,
-                      "TargetType": "Repetitions",
-                      "Scope": "Total"
-                    },
-                    "LoadTarget": {
-                      "Value": 15,
-                      "Type": "ExternalLoad",
-                      "Unit": "Kilogram",
-                      "ReferenceRepMax": null,
-                      "LoadReference": null
-                    },
-                    "RestAfterStep": null,
-                    "TimeConstraint": null,
-                    "EstimatedStepDuration": null,
-                    "IntentOverride": null,
-                    "Partition": {
-                      "Strategy": "SplitAnyhow",
-                      "RepeatCount": null,
-                      "RestBetweenRepeats": {
-                        "Policy": "AtLeast",
-                        "Seconds": 120,
-                        "MinimumSeconds": null,
-                        "MaximumSeconds": null
+                  "ScoreType": "Completed",
+                  "TimeConstraint": null,
+                  "IntervalPrescription": {
+                    "Duration": "00:01:30",
+                    "Scope": "PerStep",
+                    "StartsOnClock": true
+                  },
+                  "EstimatedSegmentDuration": null,
+                  "RestAfterStep": null,
+                  "RestAfterSegment": null,
+                  "Steps": [
+                    {
+                      "Id": "cceae763-00b0-42a3-bca2-fa6cc5ed5669",
+                      "Sequence": 1,
+                      "StepKind": "Exercise",
+                      "Exercise": {
+                        "Id": "4b441b31-cc9f-48a2-90b8-c6736d831a0d",
+                        "Name": "Assault Bike",
+                        "NameKey": "assaultbike"
                       },
-                      "RepeatDetails": []
-                    },
-                    "SideExecution": null,
-                    "Notes": null,
-                    "EquipmentConfigurationOverrides": [],
-                    "ExecutionOverrides": null,
-                    "AssistanceOverrides": null
-                  },
-                  "Rest": null,
-                  "Notes": null
-                },
-                {
-                  "Id": "b111efba-808c-44b0-8b45-e0a6c462cf37",
-                  "Sequence": 2,
-                  "StepKind": "Exercise",
-                  "Exercise": {
-                    "Id": "43d8c950-4586-480c-a4d6-88c0d439c7e2",
-                    "Name": "Deep Lateral Box Step Up",
-                    "NameKey": "deeplateralboxstepup"
-                  },
-                  "Prescription": {
-                    "WorkTarget": {
-                      "Value": 16,
-                      "TargetType": "Repetitions",
-                      "Scope": "PerSide"
-                    },
-                    "LoadTarget": {
-                      "Value": 0,
-                      "Type": "ExternalLoad",
-                      "Unit": "Kilogram",
-                      "ReferenceRepMax": null,
-                      "LoadReference": null
-                    },
-                    "RestAfterStep": null,
-                    "TimeConstraint": null,
-                    "EstimatedStepDuration": null,
-                    "IntentOverride": null,
-                    "Partition": null,
-                    "SideExecution": null,
-                    "Notes": null,
-                    "EquipmentConfigurationOverrides": [
-                      {
-                        "EquipmentId": "88ca7081-d8f0-45b9-a6c1-927959dbbf5a",
-                        "EquipmentNameKey": "plyometricbox",
-                        "Quantity": null,
-                        "Measurement": {
-                          "Type": "Height",
-                          "Value": 61,
-                          "Unit": "Centimeters"
+                      "Prescription": {
+                        "WorkTarget": {
+                          "Value": 20,
+                          "TargetType": "Calories",
+                          "Scope": "Total"
                         },
-                        "Usage": null,
-                        "IsQuantityFixed": false,
-                        "ExerciseStepSequence": null
+                        "LoadTarget": null,
+                        "RestAfterStep": null,
+                        "TimeConstraint": null,
+                        "EstimatedStepDuration": null,
+                        "IntentOverride": null,
+                        "Partition": null,
+                        "SideExecution": null,
+                        "Notes": "Scaling: 20/15, 15/11, 11/8 calories.",
+                        "EquipmentConfigurationOverrides": [],
+                        "ExecutionOverrides": null,
+                        "AssistanceOverrides": null
                       },
-                      {
-                        "EquipmentId": "1b5ba8fc-7745-4eee-be44-f6c8a35048db",
-                        "EquipmentNameKey": "dumbbell",
-                        "Quantity": 1,
-                        "Measurement": null,
-                        "Usage": null,
-                        "IsQuantityFixed": false,
-                        "ExerciseStepSequence": null
-                      }
-                    ],
-                    "ExecutionOverrides": null,
-                    "AssistanceOverrides": null
-                  },
-                  "Rest": null,
-                  "Notes": null
-                },
-                {
-                  "Id": "cc16902d-9365-4a1d-829f-d5958adc8b7a",
-                  "Sequence": 3,
-                  "StepKind": "Exercise",
-                  "Exercise": {
-                    "Id": "33ba89e9-6ed7-48ff-9376-a917a44b846a",
-                    "Name": "Back Squat",
-                    "NameKey": "backsquat"
-                  },
-                  "Prescription": {
-                    "WorkTarget": {
-                      "Value": 5,
-                      "TargetType": "Repetitions",
-                      "Scope": "Total"
+                      "Rest": null,
+                      "Notes": null
                     },
-                    "LoadTarget": {
-                      "Value": 90,
-                      "Type": "ExternalLoad",
-                      "Unit": "Kilogram",
-                      "ReferenceRepMax": null,
-                      "LoadReference": null
-                    },
-                    "RestAfterStep": null,
-                    "TimeConstraint": null,
-                    "EstimatedStepDuration": null,
-                    "IntentOverride": null,
-                    "Partition": null,
-                    "SideExecution": null,
-                    "Notes": null,
-                    "EquipmentConfigurationOverrides": [
-                      {
-                        "EquipmentId": "d0b38af0-0931-43e5-aff5-6b9b2b8a3498",
-                        "EquipmentNameKey": "medicineball",
-                        "Quantity": null,
-                        "Measurement": null,
-                        "Usage": "On",
-                        "IsQuantityFixed": false,
-                        "ExerciseStepSequence": null
+                    {
+                      "Id": "b6165802-ad01-4523-9ef2-7e6309e757cd",
+                      "Sequence": 2,
+                      "StepKind": "Exercise",
+                      "Exercise": {
+                        "Id": "13b9c6f3-f46a-4e8f-8567-035f4c9f2a9d",
+                        "Name": "Ski Erg",
+                        "NameKey": "skierg"
                       },
-                      {
-                        "EquipmentId": "dc5e7ce2-64de-4379-b9af-3f467d8a0cfc",
-                        "EquipmentNameKey": "weightliftingbelt",
-                        "Quantity": null,
-                        "Measurement": null,
-                        "Usage": null,
-                        "IsQuantityFixed": false,
-                        "ExerciseStepSequence": null
-                      }
-                    ],
-                    "ExecutionOverrides": null,
-                    "AssistanceOverrides": null
-                  },
-                  "Rest": null,
-                  "Notes": null
-                },
-                {
-                  "Id": "c571316a-fea8-4ed7-898e-def0d5914c1d",
-                  "Sequence": 4,
-                  "StepKind": "Exercise",
-                  "Exercise": {
-                    "Id": "e6b47a1d-c232-47db-9265-6f6420099341",
-                    "Name": "Burpee Pull-Up",
-                    "NameKey": "burpeepullup"
-                  },
-                  "Prescription": {
-                    "WorkTarget": {
-                      "Value": 5,
-                      "TargetType": "Repetitions",
-                      "Scope": "Total"
+                      "Prescription": {
+                        "WorkTarget": {
+                          "Value": 20,
+                          "TargetType": "Calories",
+                          "Scope": "Total"
+                        },
+                        "LoadTarget": null,
+                        "RestAfterStep": null,
+                        "TimeConstraint": null,
+                        "EstimatedStepDuration": null,
+                        "IntentOverride": null,
+                        "Partition": null,
+                        "SideExecution": null,
+                        "Notes": "Scaling: 20/15, 15/11, 11/8 calories.",
+                        "EquipmentConfigurationOverrides": [],
+                        "ExecutionOverrides": null,
+                        "AssistanceOverrides": null
+                      },
+                      "Rest": null,
+                      "Notes": null
                     },
-                    "LoadTarget": null,
-                    "RestAfterStep": null,
-                    "TimeConstraint": null,
-                    "EstimatedStepDuration": null,
-                    "IntentOverride": null,
-                    "Partition": null,
-                    "SideExecution": null,
-                    "Notes": null,
-                    "EquipmentConfigurationOverrides": [
-                      {
-                        "EquipmentId": "99d790ca-c308-4394-9f53-fb9d90267ad9",
-                        "EquipmentNameKey": "pullupbar",
-                        "Quantity": 1,
-                        "Measurement": null,
-                        "Usage": null,
-                        "IsQuantityFixed": false,
-                        "ExerciseStepSequence": 2
-                      }
-                    ],
-                    "ExecutionOverrides": null,
-                    "AssistanceOverrides": null
-                  },
-                  "Rest": null,
-                  "Notes": null
-                }
-              ]
-            }
-          ],
-          "Origin": "BuiltIn",
-          "OwnerUserId": null,
-          "VisibilityScope": "Public"
-        }
-      }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "6e7e9acf-5863-4a8e-b3d6-c9bf5aa302c9",
-    "Name": "Mixed Conditioning \u002B Deadlift",
-    "NameKey": "mixedconditioning\u002Bdeadlift",
-    "Description": {
-      "Content": "3 repeats of mixed conditioning segments, then rest before block 2."
-    },
-    "EstimatedDuration": null,
-    "Blocks": [
-      {
-        "Id": "bf2aff1d-199f-418d-ae79-485146d97f4c",
-        "Sequence": 1,
-        "Block": {
-          "Id": "50977da6-cc28-4dcc-8f27-dda54e0e9da4",
-          "Name": "Block 1",
-          "NameKey": "block1",
-          "BlockType": "Metcon",
-          "BlockRepeatPrescription": {
-            "RepeatCount": 3,
-            "PrepareTime": null,
-            "RestBetweenRepeats": null,
-            "RestAfterBlock": {
-              "Policy": "Fixed",
-              "Seconds": 300,
-              "MinimumSeconds": null,
-              "MaximumSeconds": null
-            },
-            "EstimatedRepeatDuration": null
-          },
-          "Segments": [
-            {
-              "Id": "82acf897-189f-49e6-8d4b-003391426667",
-              "Name": "Run \u002B Burpee Pull-Up",
-              "Sequence": 1,
-              "WorkMode": "ForTime",
-              "Intent": {
-                "WorkIntent": "ForTime",
-                "TargetIntensity": null
-              },
-              "ScoreType": "TimeToComplete",
-              "TimeConstraint": null,
-              "IntervalPrescription": null,
-              "EstimatedSegmentDuration": {
-                "Expected": "00:03:00",
-                "Minimum": null,
-                "Maximum": null
-              },
-              "RestAfterStep": null,
-              "RestAfterSegment": {
-                "Policy": "Fixed",
-                "Seconds": 120,
-                "MinimumSeconds": null,
-                "MaximumSeconds": null
-              },
-              "Steps": [
-                {
-                  "Id": "75e96c3b-7e87-4c5e-87c6-843cf667bdcd",
-                  "Sequence": 1,
-                  "StepKind": "Exercise",
-                  "Exercise": {
-                    "Id": "97d1747b-28b7-4102-8b22-561fdbb9525a",
-                    "Name": "Running",
-                    "NameKey": "running"
-                  },
-                  "Prescription": {
-                    "WorkTarget": {
-                      "Value": 400,
-                      "TargetType": "DistanceMeters",
-                      "Scope": "Total"
+                    {
+                      "Id": "e367e1f9-27a4-4834-874e-e137c1e9ce42",
+                      "Sequence": 3,
+                      "StepKind": "Exercise",
+                      "Exercise": {
+                        "Id": "972a8030-f343-4bc1-a5a6-68b9fdcb2e14",
+                        "Name": "Lateral Burpee Over Barbell",
+                        "NameKey": "lateralburpeeoverbarbell"
+                      },
+                      "Prescription": {
+                        "WorkTarget": {
+                          "Value": 18,
+                          "TargetType": "Repetitions",
+                          "Scope": "Total"
+                        },
+                        "LoadTarget": null,
+                        "RestAfterStep": null,
+                        "TimeConstraint": null,
+                        "EstimatedStepDuration": null,
+                        "IntentOverride": null,
+                        "Partition": null,
+                        "SideExecution": null,
+                        "Notes": "Scaling: 18, 14, 11 reps.",
+                        "EquipmentConfigurationOverrides": [],
+                        "ExecutionOverrides": null,
+                        "AssistanceOverrides": null
+                      },
+                      "Rest": null,
+                      "Notes": null
                     },
-                    "LoadTarget": null,
-                    "RestAfterStep": null,
-                    "TimeConstraint": {
-                      "Kind": "Cap",
-                      "Duration": "00:02:00"
-                    },
-                    "EstimatedStepDuration": null,
-                    "IntentOverride": null,
-                    "Partition": null,
-                    "SideExecution": null,
-                    "Notes": null,
-                    "EquipmentConfigurationOverrides": [],
-                    "ExecutionOverrides": null,
-                    "AssistanceOverrides": null
-                  },
-                  "Rest": null,
-                  "Notes": null
-                },
-                {
-                  "Id": "b3bd09fb-87a7-4929-9ba3-fc1d25a174e2",
-                  "Sequence": 2,
-                  "StepKind": "Exercise",
-                  "Exercise": {
-                    "Id": "e6b47a1d-c232-47db-9265-6f6420099341",
-                    "Name": "Burpee Pull-Up",
-                    "NameKey": "burpeepullup"
-                  },
-                  "Prescription": {
-                    "WorkTarget": {
-                      "Value": 10,
-                      "TargetType": "Repetitions",
-                      "Scope": "Total"
-                    },
-                    "LoadTarget": null,
-                    "RestAfterStep": null,
-                    "TimeConstraint": null,
-                    "EstimatedStepDuration": null,
-                    "IntentOverride": null,
-                    "Partition": null,
-                    "SideExecution": null,
-                    "Notes": null,
-                    "EquipmentConfigurationOverrides": [],
-                    "ExecutionOverrides": null,
-                    "AssistanceOverrides": null
-                  },
-                  "Rest": null,
-                  "Notes": null
-                }
-              ]
-            },
-            {
-              "Id": "c0fe158b-4618-4521-a9ce-94363b3a5782",
-              "Name": "Wall Ball \u002B Row",
-              "Sequence": 2,
-              "WorkMode": "ForTime",
-              "Intent": {
-                "WorkIntent": "ForTime",
-                "TargetIntensity": null
-              },
-              "ScoreType": "TimeToComplete",
-              "TimeConstraint": null,
-              "IntervalPrescription": null,
-              "EstimatedSegmentDuration": null,
-              "RestAfterStep": null,
-              "RestAfterSegment": {
-                "Policy": "Fixed",
-                "Seconds": 120,
-                "MinimumSeconds": null,
-                "MaximumSeconds": null
-              },
-              "Steps": [
-                {
-                  "Id": "8a48aea9-1a21-4500-bc5a-f1d3b159fb23",
-                  "Sequence": 1,
-                  "StepKind": "Exercise",
-                  "Exercise": {
-                    "Id": "fe464d08-fdd6-4ab9-a37b-49f4a8cf846f",
-                    "Name": "Wall Ball",
-                    "NameKey": "wallball"
-                  },
-                  "Prescription": {
-                    "WorkTarget": {
-                      "Value": 30,
-                      "TargetType": "Repetitions",
-                      "Scope": "Total"
-                    },
-                    "LoadTarget": {
-                      "Value": 9,
-                      "Type": "ExternalLoad",
-                      "Unit": "Kilogram",
-                      "ReferenceRepMax": null,
-                      "LoadReference": null
-                    },
-                    "RestAfterStep": null,
-                    "TimeConstraint": {
-                      "Kind": "Cap",
-                      "Duration": "00:02:00"
-                    },
-                    "EstimatedStepDuration": {
-                      "Expected": "00:01:40",
-                      "Minimum": null,
-                      "Maximum": null
-                    },
-                    "IntentOverride": null,
-                    "Partition": null,
-                    "SideExecution": null,
-                    "Notes": null,
-                    "EquipmentConfigurationOverrides": [],
-                    "ExecutionOverrides": null,
-                    "AssistanceOverrides": null
-                  },
-                  "Rest": null,
-                  "Notes": null
-                },
-                {
-                  "Id": "52724d99-c05a-4126-989b-cf81d7133b23",
-                  "Sequence": 2,
-                  "StepKind": "Exercise",
-                  "Exercise": {
-                    "Id": "5d583994-354f-4faa-9306-a2e1df38fcf1",
-                    "Name": "Row",
-                    "NameKey": "row"
-                  },
-                  "Prescription": {
-                    "WorkTarget": {
-                      "Value": 20,
-                      "TargetType": "Calories",
-                      "Scope": "Total"
-                    },
-                    "LoadTarget": null,
-                    "RestAfterStep": null,
-                    "TimeConstraint": null,
-                    "EstimatedStepDuration": {
-                      "Expected": "00:01:00",
-                      "Minimum": null,
-                      "Maximum": null
-                    },
-                    "IntentOverride": null,
-                    "Partition": null,
-                    "SideExecution": null,
-                    "Notes": null,
-                    "EquipmentConfigurationOverrides": [],
-                    "ExecutionOverrides": null,
-                    "AssistanceOverrides": null
-                  },
-                  "Rest": null,
-                  "Notes": null
-                }
-              ]
-            },
-            {
-              "Id": "74a45059-dd7f-451b-8233-4bfcd6f3ea53",
-              "Name": "Deadlift 2RM",
-              "Sequence": 3,
-              "WorkMode": "FixedWork",
-              "Intent": {
-                "WorkIntent": "MaxEffort",
-                "TargetIntensity": null
-              },
-              "ScoreType": "MaxLoad",
-              "TimeConstraint": null,
-              "IntervalPrescription": null,
-              "EstimatedSegmentDuration": null,
-              "RestAfterStep": null,
-              "RestAfterSegment": null,
-              "Steps": [
-                {
-                  "Id": "f5142117-bf07-477f-bf24-d8d4a8668a3f",
-                  "Sequence": 1,
-                  "StepKind": "Exercise",
-                  "Exercise": {
-                    "Id": "5566ce27-7ac6-4362-879d-655a9fe57bef",
-                    "Name": "Deadlift",
-                    "NameKey": "deadlift"
-                  },
-                  "Prescription": {
-                    "WorkTarget": {
-                      "Value": 2,
-                      "TargetType": "Repetitions",
-                      "Scope": "Total"
-                    },
-                    "LoadTarget": {
-                      "Value": 2,
-                      "Type": "RepMax",
-                      "Unit": "RM",
-                      "ReferenceRepMax": null,
-                      "LoadReference": null
-                    },
-                    "RestAfterStep": null,
-                    "TimeConstraint": null,
-                    "EstimatedStepDuration": null,
-                    "IntentOverride": null,
-                    "Partition": {
-                      "Strategy": "Repeated",
-                      "RepeatCount": 3,
-                      "RestBetweenRepeats": {
+                    {
+                      "Id": "a9e5cb9e-9a9c-4f50-bd14-56e5cdb887e8",
+                      "Sequence": 4,
+                      "StepKind": "Rest",
+                      "Exercise": null,
+                      "Prescription": null,
+                      "Rest": {
                         "Policy": "Fixed",
-                        "Seconds": 180,
+                        "Seconds": 90,
                         "MinimumSeconds": null,
                         "MaximumSeconds": null
                       },
-                      "RepeatDetails": []
+                      "Notes": null
                     },
-                    "SideExecution": null,
-                    "Notes": "Build to 2RM.",
-                    "EquipmentConfigurationOverrides": [],
-                    "ExecutionOverrides": null,
-                    "AssistanceOverrides": null
-                  },
-                  "Rest": null,
-                  "Notes": null
+                    {
+                      "Id": "5a565bd6-4065-408b-87c7-d14ee542209a",
+                      "Sequence": 5,
+                      "StepKind": "Rest",
+                      "Exercise": null,
+                      "Prescription": null,
+                      "Rest": {
+                        "Policy": "Fixed",
+                        "Seconds": 90,
+                        "MinimumSeconds": null,
+                        "MaximumSeconds": null
+                      },
+                      "Notes": null
+                    }
+                  ]
                 }
-              ]
+              ],
+              "Origin": "BuiltIn",
+              "OwnerUserId": null,
+              "VisibilityScope": "Public"
             }
-          ],
-          "Origin": "BuiltIn",
-          "OwnerUserId": null,
-          "VisibilityScope": "Public"
-        }
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  }
-]
+    },
+    {
+      "source": {
+        "id": "ef0ec1c4-7ef1-40bf-a713-5d8a0f0418ac",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "CrossFit Back Squat + Metcon",
+        "Description": {
+          "Content": "Back squat strength piece followed by 5-repeat metcon."
+        },
+        "EstimatedDuration": null,
+        "Blocks": [
+          {
+            "Id": "c478beb9-5686-470b-b736-54e8f9df3b0a",
+            "Sequence": 1,
+            "Block": {
+              "Id": "42f7848c-dd18-42c6-ba13-eb4126a22432",
+              "Name": "Back Squat",
+              "NameKey": "backsquat",
+              "BlockType": "Strength",
+              "BlockRepeatPrescription": {
+                "RepeatCount": 10,
+                "PrepareTime": null,
+                "RestBetweenRepeats": {
+                  "Policy": "Fixed",
+                  "Seconds": 120,
+                  "MinimumSeconds": null,
+                  "MaximumSeconds": null
+                },
+                "RestAfterBlock": null,
+                "EstimatedRepeatDuration": {
+                  "Expected": "00:02:00",
+                  "Minimum": null,
+                  "Maximum": null
+                }
+              },
+              "Segments": [
+                {
+                  "Id": "6c75d2c8-403b-423f-9642-c97c062bb9e7",
+                  "Name": "Back Squat 1x1",
+                  "Sequence": 1,
+                  "WorkMode": "FixedWork",
+                  "Intent": {
+                    "WorkIntent": "MaxEffort",
+                    "TargetIntensity": null
+                  },
+                  "ScoreType": "MaxLoad",
+                  "TimeConstraint": null,
+                  "IntervalPrescription": null,
+                  "EstimatedSegmentDuration": {
+                    "Expected": "00:20:00",
+                    "Minimum": null,
+                    "Maximum": null
+                  },
+                  "RestAfterStep": null,
+                  "RestAfterSegment": null,
+                  "Steps": [
+                    {
+                      "Id": "a61b23b6-4de0-40b9-b157-5d350081863b",
+                      "Sequence": 1,
+                      "StepKind": "Exercise",
+                      "Exercise": {
+                        "Id": "33ba89e9-6ed7-48ff-9376-a917a44b846a",
+                        "Name": "Back Squat",
+                        "NameKey": "backsquat"
+                      },
+                      "Prescription": {
+                        "WorkTarget": {
+                          "Value": 1,
+                          "TargetType": "Repetitions",
+                          "Scope": "Total"
+                        },
+                        "LoadTarget": {
+                          "Value": 70,
+                          "Type": "RepMax",
+                          "Unit": "Percent",
+                          "ReferenceRepMax": 1,
+                          "LoadReference": null
+                        },
+                        "RestAfterStep": null,
+                        "TimeConstraint": null,
+                        "EstimatedStepDuration": null,
+                        "IntentOverride": null,
+                        "Partition": null,
+                        "SideExecution": null,
+                        "Notes": "Go every 2 minutes.",
+                        "EquipmentConfigurationOverrides": [],
+                        "ExecutionOverrides": null,
+                        "AssistanceOverrides": null
+                      },
+                      "Rest": null,
+                      "Notes": null
+                    }
+                  ]
+                }
+              ],
+              "Origin": "BuiltIn",
+              "OwnerUserId": null,
+              "VisibilityScope": "Public"
+            }
+          },
+          {
+            "Id": "38ab48c7-b7e6-4cfe-8406-93f6d93b1208",
+            "Sequence": 2,
+            "Block": {
+              "Id": "1004092a-3f72-4af4-afa9-2b671b71b80b",
+              "Name": "Metcon",
+              "NameKey": "metcon",
+              "BlockType": "Metcon",
+              "BlockRepeatPrescription": {
+                "RepeatCount": 5,
+                "PrepareTime": null,
+                "RestBetweenRepeats": null,
+                "RestAfterBlock": null,
+                "EstimatedRepeatDuration": {
+                  "Expected": "00:04:00",
+                  "Minimum": null,
+                  "Maximum": null
+                }
+              },
+              "Segments": [
+                {
+                  "Id": "f835252f-a3e4-4c85-ac46-44c4f013ebae",
+                  "Name": "Bike + Dumbbell Hang Power Cleans",
+                  "Sequence": 1,
+                  "WorkMode": "ForTimeWithCap",
+                  "Intent": {
+                    "WorkIntent": "ForTime",
+                    "TargetIntensity": null
+                  },
+                  "ScoreType": "TimeToComplete",
+                  "TimeConstraint": {
+                    "Kind": "Cap",
+                    "Duration": "00:02:00"
+                  },
+                  "IntervalPrescription": null,
+                  "EstimatedSegmentDuration": null,
+                  "RestAfterStep": null,
+                  "RestAfterSegment": {
+                    "Policy": "Fixed",
+                    "Seconds": 120,
+                    "MinimumSeconds": null,
+                    "MaximumSeconds": null
+                  },
+                  "Steps": [
+                    {
+                      "Id": "a3c5b5ca-1387-4a57-9f80-e9139dc0c2fa",
+                      "Sequence": 1,
+                      "StepKind": "Exercise",
+                      "Exercise": {
+                        "Id": "4b441b31-cc9f-48a2-90b8-c6736d831a0d",
+                        "Name": "Assault Bike",
+                        "NameKey": "assaultbike"
+                      },
+                      "Prescription": {
+                        "WorkTarget": {
+                          "Value": 20,
+                          "TargetType": "Calories",
+                          "Scope": "Total"
+                        },
+                        "LoadTarget": null,
+                        "RestAfterStep": null,
+                        "TimeConstraint": null,
+                        "EstimatedStepDuration": null,
+                        "IntentOverride": null,
+                        "Partition": null,
+                        "SideExecution": null,
+                        "Notes": "Scaling: 20/15, 15/11, 11/8 calories.",
+                        "EquipmentConfigurationOverrides": [],
+                        "ExecutionOverrides": null,
+                        "AssistanceOverrides": null
+                      },
+                      "Rest": null,
+                      "Notes": null
+                    },
+                    {
+                      "Id": "a7ee9c7b-56dc-4010-9e0c-e4fd7bf12ff9",
+                      "Sequence": 2,
+                      "StepKind": "Exercise",
+                      "Exercise": {
+                        "Id": "854744f4-8695-43b7-8253-f6082bbb8af3",
+                        "Name": "Double Dumbbell Hang Power Clean",
+                        "NameKey": "doubledumbbellhangpowerclean"
+                      },
+                      "Prescription": {
+                        "WorkTarget": {
+                          "Value": 17,
+                          "TargetType": "Repetitions",
+                          "Scope": "Total"
+                        },
+                        "LoadTarget": {
+                          "Value": 22.5,
+                          "Type": "ExternalLoad",
+                          "Unit": "Kilogram",
+                          "ReferenceRepMax": null,
+                          "LoadReference": null
+                        },
+                        "RestAfterStep": null,
+                        "TimeConstraint": null,
+                        "EstimatedStepDuration": null,
+                        "IntentOverride": null,
+                        "Partition": null,
+                        "SideExecution": null,
+                        "Notes": "Scaling: 22.5/15, 15/10, 10/7.5 kg.",
+                        "EquipmentConfigurationOverrides": [],
+                        "ExecutionOverrides": null,
+                        "AssistanceOverrides": null
+                      },
+                      "Rest": null,
+                      "Notes": null
+                    }
+                  ]
+                }
+              ],
+              "Origin": "BuiltIn",
+              "OwnerUserId": null,
+              "VisibilityScope": "Public"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "6cf7082c-ca88-4100-be79-7987e8d99f57",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Equipment Configuration Examples",
+        "Description": {
+          "Content": "Examples of inherited, additional, measured, and movement-specific workout equipment."
+        },
+        "EstimatedDuration": null,
+        "Blocks": [
+          {
+            "Id": "e8b55a7d-8d7b-473f-9894-e4a337589835",
+            "Sequence": 1,
+            "Block": {
+              "Id": "42bc01e6-7325-4316-b833-32c307249638",
+              "Name": "Equipment Configuration Examples",
+              "NameKey": "equipmentconfigurationexamples",
+              "BlockType": "Custom",
+              "BlockRepeatPrescription": {
+                "RepeatCount": 1,
+                "PrepareTime": null,
+                "RestBetweenRepeats": null,
+                "RestAfterBlock": null,
+                "EstimatedRepeatDuration": null
+              },
+              "Segments": [
+                {
+                  "Id": "572d3b0f-aaec-4952-bec9-7f68b9c8114b",
+                  "Name": "Configured equipment",
+                  "Sequence": 1,
+                  "WorkMode": "FixedWork",
+                  "Intent": {
+                    "WorkIntent": "Normal",
+                    "TargetIntensity": null
+                  },
+                  "ScoreType": "Completed",
+                  "TimeConstraint": null,
+                  "IntervalPrescription": null,
+                  "EstimatedSegmentDuration": null,
+                  "RestAfterStep": null,
+                  "RestAfterSegment": null,
+                  "Steps": [
+                    {
+                      "Id": "e4a99591-839e-45a7-8f70-a30dbba29517",
+                      "Sequence": 1,
+                      "StepKind": "Exercise",
+                      "Exercise": {
+                        "Id": "1967d2ed-be5a-4cdc-a9ac-dac97615de97",
+                        "Name": "Double Dumbbell Shoulder Press",
+                        "NameKey": "doubledumbbellshoulderpress"
+                      },
+                      "Prescription": {
+                        "WorkTarget": {
+                          "Value": 45,
+                          "TargetType": "Repetitions",
+                          "Scope": "Total"
+                        },
+                        "LoadTarget": {
+                          "Value": 15,
+                          "Type": "ExternalLoad",
+                          "Unit": "Kilogram",
+                          "ReferenceRepMax": null,
+                          "LoadReference": null
+                        },
+                        "RestAfterStep": null,
+                        "TimeConstraint": null,
+                        "EstimatedStepDuration": null,
+                        "IntentOverride": null,
+                        "Partition": {
+                          "Strategy": "SplitAnyhow",
+                          "RepeatCount": null,
+                          "RestBetweenRepeats": {
+                            "Policy": "AtLeast",
+                            "Seconds": 120,
+                            "MinimumSeconds": null,
+                            "MaximumSeconds": null
+                          },
+                          "RepeatDetails": []
+                        },
+                        "SideExecution": null,
+                        "Notes": null,
+                        "EquipmentConfigurationOverrides": [],
+                        "ExecutionOverrides": null,
+                        "AssistanceOverrides": null
+                      },
+                      "Rest": null,
+                      "Notes": null
+                    },
+                    {
+                      "Id": "b111efba-808c-44b0-8b45-e0a6c462cf37",
+                      "Sequence": 2,
+                      "StepKind": "Exercise",
+                      "Exercise": {
+                        "Id": "43d8c950-4586-480c-a4d6-88c0d439c7e2",
+                        "Name": "Deep Lateral Box Step Up",
+                        "NameKey": "deeplateralboxstepup"
+                      },
+                      "Prescription": {
+                        "WorkTarget": {
+                          "Value": 16,
+                          "TargetType": "Repetitions",
+                          "Scope": "PerSide"
+                        },
+                        "LoadTarget": {
+                          "Value": 0,
+                          "Type": "ExternalLoad",
+                          "Unit": "Kilogram",
+                          "ReferenceRepMax": null,
+                          "LoadReference": null
+                        },
+                        "RestAfterStep": null,
+                        "TimeConstraint": null,
+                        "EstimatedStepDuration": null,
+                        "IntentOverride": null,
+                        "Partition": null,
+                        "SideExecution": null,
+                        "Notes": null,
+                        "EquipmentConfigurationOverrides": [
+                          {
+                            "EquipmentId": "88ca7081-d8f0-45b9-a6c1-927959dbbf5a",
+                            "EquipmentNameKey": "plyometricbox",
+                            "Quantity": null,
+                            "Measurement": {
+                              "Type": "Height",
+                              "Value": 61,
+                              "Unit": "Centimeters"
+                            },
+                            "Usage": null,
+                            "IsQuantityFixed": false,
+                            "ExerciseStepSequence": null
+                          },
+                          {
+                            "EquipmentId": "1b5ba8fc-7745-4eee-be44-f6c8a35048db",
+                            "EquipmentNameKey": "dumbbell",
+                            "Quantity": 1,
+                            "Measurement": null,
+                            "Usage": null,
+                            "IsQuantityFixed": false,
+                            "ExerciseStepSequence": null
+                          }
+                        ],
+                        "ExecutionOverrides": null,
+                        "AssistanceOverrides": null
+                      },
+                      "Rest": null,
+                      "Notes": null
+                    },
+                    {
+                      "Id": "cc16902d-9365-4a1d-829f-d5958adc8b7a",
+                      "Sequence": 3,
+                      "StepKind": "Exercise",
+                      "Exercise": {
+                        "Id": "33ba89e9-6ed7-48ff-9376-a917a44b846a",
+                        "Name": "Back Squat",
+                        "NameKey": "backsquat"
+                      },
+                      "Prescription": {
+                        "WorkTarget": {
+                          "Value": 5,
+                          "TargetType": "Repetitions",
+                          "Scope": "Total"
+                        },
+                        "LoadTarget": {
+                          "Value": 90,
+                          "Type": "ExternalLoad",
+                          "Unit": "Kilogram",
+                          "ReferenceRepMax": null,
+                          "LoadReference": null
+                        },
+                        "RestAfterStep": null,
+                        "TimeConstraint": null,
+                        "EstimatedStepDuration": null,
+                        "IntentOverride": null,
+                        "Partition": null,
+                        "SideExecution": null,
+                        "Notes": null,
+                        "EquipmentConfigurationOverrides": [
+                          {
+                            "EquipmentId": "d0b38af0-0931-43e5-aff5-6b9b2b8a3498",
+                            "EquipmentNameKey": "medicineball",
+                            "Quantity": null,
+                            "Measurement": null,
+                            "Usage": "On",
+                            "IsQuantityFixed": false,
+                            "ExerciseStepSequence": null
+                          },
+                          {
+                            "EquipmentId": "dc5e7ce2-64de-4379-b9af-3f467d8a0cfc",
+                            "EquipmentNameKey": "weightliftingbelt",
+                            "Quantity": null,
+                            "Measurement": null,
+                            "Usage": null,
+                            "IsQuantityFixed": false,
+                            "ExerciseStepSequence": null
+                          }
+                        ],
+                        "ExecutionOverrides": null,
+                        "AssistanceOverrides": null
+                      },
+                      "Rest": null,
+                      "Notes": null
+                    },
+                    {
+                      "Id": "c571316a-fea8-4ed7-898e-def0d5914c1d",
+                      "Sequence": 4,
+                      "StepKind": "Exercise",
+                      "Exercise": {
+                        "Id": "e6b47a1d-c232-47db-9265-6f6420099341",
+                        "Name": "Burpee Pull-Up",
+                        "NameKey": "burpeepullup"
+                      },
+                      "Prescription": {
+                        "WorkTarget": {
+                          "Value": 5,
+                          "TargetType": "Repetitions",
+                          "Scope": "Total"
+                        },
+                        "LoadTarget": null,
+                        "RestAfterStep": null,
+                        "TimeConstraint": null,
+                        "EstimatedStepDuration": null,
+                        "IntentOverride": null,
+                        "Partition": null,
+                        "SideExecution": null,
+                        "Notes": null,
+                        "EquipmentConfigurationOverrides": [
+                          {
+                            "EquipmentId": "99d790ca-c308-4394-9f53-fb9d90267ad9",
+                            "EquipmentNameKey": "pullupbar",
+                            "Quantity": 1,
+                            "Measurement": null,
+                            "Usage": null,
+                            "IsQuantityFixed": false,
+                            "ExerciseStepSequence": 2
+                          }
+                        ],
+                        "ExecutionOverrides": null,
+                        "AssistanceOverrides": null
+                      },
+                      "Rest": null,
+                      "Notes": null
+                    }
+                  ]
+                }
+              ],
+              "Origin": "BuiltIn",
+              "OwnerUserId": null,
+              "VisibilityScope": "Public"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "6e7e9acf-5863-4a8e-b3d6-c9bf5aa302c9",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Mixed Conditioning + Deadlift",
+        "Description": {
+          "Content": "3 repeats of mixed conditioning segments, then rest before block 2."
+        },
+        "EstimatedDuration": null,
+        "Blocks": [
+          {
+            "Id": "bf2aff1d-199f-418d-ae79-485146d97f4c",
+            "Sequence": 1,
+            "Block": {
+              "Id": "50977da6-cc28-4dcc-8f27-dda54e0e9da4",
+              "Name": "Block 1",
+              "NameKey": "block1",
+              "BlockType": "Metcon",
+              "BlockRepeatPrescription": {
+                "RepeatCount": 3,
+                "PrepareTime": null,
+                "RestBetweenRepeats": null,
+                "RestAfterBlock": {
+                  "Policy": "Fixed",
+                  "Seconds": 300,
+                  "MinimumSeconds": null,
+                  "MaximumSeconds": null
+                },
+                "EstimatedRepeatDuration": null
+              },
+              "Segments": [
+                {
+                  "Id": "82acf897-189f-49e6-8d4b-003391426667",
+                  "Name": "Run + Burpee Pull-Up",
+                  "Sequence": 1,
+                  "WorkMode": "ForTime",
+                  "Intent": {
+                    "WorkIntent": "ForTime",
+                    "TargetIntensity": null
+                  },
+                  "ScoreType": "TimeToComplete",
+                  "TimeConstraint": null,
+                  "IntervalPrescription": null,
+                  "EstimatedSegmentDuration": {
+                    "Expected": "00:03:00",
+                    "Minimum": null,
+                    "Maximum": null
+                  },
+                  "RestAfterStep": null,
+                  "RestAfterSegment": {
+                    "Policy": "Fixed",
+                    "Seconds": 120,
+                    "MinimumSeconds": null,
+                    "MaximumSeconds": null
+                  },
+                  "Steps": [
+                    {
+                      "Id": "75e96c3b-7e87-4c5e-87c6-843cf667bdcd",
+                      "Sequence": 1,
+                      "StepKind": "Exercise",
+                      "Exercise": {
+                        "Id": "97d1747b-28b7-4102-8b22-561fdbb9525a",
+                        "Name": "Running",
+                        "NameKey": "running"
+                      },
+                      "Prescription": {
+                        "WorkTarget": {
+                          "Value": 400,
+                          "TargetType": "DistanceMeters",
+                          "Scope": "Total"
+                        },
+                        "LoadTarget": null,
+                        "RestAfterStep": null,
+                        "TimeConstraint": {
+                          "Kind": "Cap",
+                          "Duration": "00:02:00"
+                        },
+                        "EstimatedStepDuration": null,
+                        "IntentOverride": null,
+                        "Partition": null,
+                        "SideExecution": null,
+                        "Notes": null,
+                        "EquipmentConfigurationOverrides": [],
+                        "ExecutionOverrides": null,
+                        "AssistanceOverrides": null
+                      },
+                      "Rest": null,
+                      "Notes": null
+                    },
+                    {
+                      "Id": "b3bd09fb-87a7-4929-9ba3-fc1d25a174e2",
+                      "Sequence": 2,
+                      "StepKind": "Exercise",
+                      "Exercise": {
+                        "Id": "e6b47a1d-c232-47db-9265-6f6420099341",
+                        "Name": "Burpee Pull-Up",
+                        "NameKey": "burpeepullup"
+                      },
+                      "Prescription": {
+                        "WorkTarget": {
+                          "Value": 10,
+                          "TargetType": "Repetitions",
+                          "Scope": "Total"
+                        },
+                        "LoadTarget": null,
+                        "RestAfterStep": null,
+                        "TimeConstraint": null,
+                        "EstimatedStepDuration": null,
+                        "IntentOverride": null,
+                        "Partition": null,
+                        "SideExecution": null,
+                        "Notes": null,
+                        "EquipmentConfigurationOverrides": [],
+                        "ExecutionOverrides": null,
+                        "AssistanceOverrides": null
+                      },
+                      "Rest": null,
+                      "Notes": null
+                    }
+                  ]
+                },
+                {
+                  "Id": "c0fe158b-4618-4521-a9ce-94363b3a5782",
+                  "Name": "Wall Ball + Row",
+                  "Sequence": 2,
+                  "WorkMode": "ForTime",
+                  "Intent": {
+                    "WorkIntent": "ForTime",
+                    "TargetIntensity": null
+                  },
+                  "ScoreType": "TimeToComplete",
+                  "TimeConstraint": null,
+                  "IntervalPrescription": null,
+                  "EstimatedSegmentDuration": null,
+                  "RestAfterStep": null,
+                  "RestAfterSegment": {
+                    "Policy": "Fixed",
+                    "Seconds": 120,
+                    "MinimumSeconds": null,
+                    "MaximumSeconds": null
+                  },
+                  "Steps": [
+                    {
+                      "Id": "8a48aea9-1a21-4500-bc5a-f1d3b159fb23",
+                      "Sequence": 1,
+                      "StepKind": "Exercise",
+                      "Exercise": {
+                        "Id": "fe464d08-fdd6-4ab9-a37b-49f4a8cf846f",
+                        "Name": "Wall Ball",
+                        "NameKey": "wallball"
+                      },
+                      "Prescription": {
+                        "WorkTarget": {
+                          "Value": 30,
+                          "TargetType": "Repetitions",
+                          "Scope": "Total"
+                        },
+                        "LoadTarget": {
+                          "Value": 9,
+                          "Type": "ExternalLoad",
+                          "Unit": "Kilogram",
+                          "ReferenceRepMax": null,
+                          "LoadReference": null
+                        },
+                        "RestAfterStep": null,
+                        "TimeConstraint": {
+                          "Kind": "Cap",
+                          "Duration": "00:02:00"
+                        },
+                        "EstimatedStepDuration": {
+                          "Expected": "00:01:40",
+                          "Minimum": null,
+                          "Maximum": null
+                        },
+                        "IntentOverride": null,
+                        "Partition": null,
+                        "SideExecution": null,
+                        "Notes": null,
+                        "EquipmentConfigurationOverrides": [],
+                        "ExecutionOverrides": null,
+                        "AssistanceOverrides": null
+                      },
+                      "Rest": null,
+                      "Notes": null
+                    },
+                    {
+                      "Id": "52724d99-c05a-4126-989b-cf81d7133b23",
+                      "Sequence": 2,
+                      "StepKind": "Exercise",
+                      "Exercise": {
+                        "Id": "5d583994-354f-4faa-9306-a2e1df38fcf1",
+                        "Name": "Row",
+                        "NameKey": "row"
+                      },
+                      "Prescription": {
+                        "WorkTarget": {
+                          "Value": 20,
+                          "TargetType": "Calories",
+                          "Scope": "Total"
+                        },
+                        "LoadTarget": null,
+                        "RestAfterStep": null,
+                        "TimeConstraint": null,
+                        "EstimatedStepDuration": {
+                          "Expected": "00:01:00",
+                          "Minimum": null,
+                          "Maximum": null
+                        },
+                        "IntentOverride": null,
+                        "Partition": null,
+                        "SideExecution": null,
+                        "Notes": null,
+                        "EquipmentConfigurationOverrides": [],
+                        "ExecutionOverrides": null,
+                        "AssistanceOverrides": null
+                      },
+                      "Rest": null,
+                      "Notes": null
+                    }
+                  ]
+                },
+                {
+                  "Id": "74a45059-dd7f-451b-8233-4bfcd6f3ea53",
+                  "Name": "Deadlift 2RM",
+                  "Sequence": 3,
+                  "WorkMode": "FixedWork",
+                  "Intent": {
+                    "WorkIntent": "MaxEffort",
+                    "TargetIntensity": null
+                  },
+                  "ScoreType": "MaxLoad",
+                  "TimeConstraint": null,
+                  "IntervalPrescription": null,
+                  "EstimatedSegmentDuration": null,
+                  "RestAfterStep": null,
+                  "RestAfterSegment": null,
+                  "Steps": [
+                    {
+                      "Id": "f5142117-bf07-477f-bf24-d8d4a8668a3f",
+                      "Sequence": 1,
+                      "StepKind": "Exercise",
+                      "Exercise": {
+                        "Id": "5566ce27-7ac6-4362-879d-655a9fe57bef",
+                        "Name": "Deadlift",
+                        "NameKey": "deadlift"
+                      },
+                      "Prescription": {
+                        "WorkTarget": {
+                          "Value": 2,
+                          "TargetType": "Repetitions",
+                          "Scope": "Total"
+                        },
+                        "LoadTarget": {
+                          "Value": 2,
+                          "Type": "RepMax",
+                          "Unit": "RM",
+                          "ReferenceRepMax": null,
+                          "LoadReference": null
+                        },
+                        "RestAfterStep": null,
+                        "TimeConstraint": null,
+                        "EstimatedStepDuration": null,
+                        "IntentOverride": null,
+                        "Partition": {
+                          "Strategy": "Repeated",
+                          "RepeatCount": 3,
+                          "RestBetweenRepeats": {
+                            "Policy": "Fixed",
+                            "Seconds": 180,
+                            "MinimumSeconds": null,
+                            "MaximumSeconds": null
+                          },
+                          "RepeatDetails": []
+                        },
+                        "SideExecution": null,
+                        "Notes": "Build to 2RM.",
+                        "EquipmentConfigurationOverrides": [],
+                        "ExecutionOverrides": null,
+                        "AssistanceOverrides": null
+                      },
+                      "Rest": null,
+                      "Notes": null
+                    }
+                  ]
+                }
+              ],
+              "Origin": "BuiltIn",
+              "OwnerUserId": null,
+              "VisibilityScope": "Public"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+using PRLab.Application.Models.Import;
 using Microsoft.EntityFrameworkCore;
 using PRLab.Application.Interface.DB;
 using PRLab.Application.Interface.DB.Seeding;
@@ -49,12 +50,12 @@ public sealed class MuscleSeeder(
     }
 
     private async Task<(Muscle? entity, SeedChange? change)> ApplyMuscleSeedItem(
-        SeedItem<Muscle> muscleSeedItem,
+        EntityImportCandidate<Muscle> muscleSeedItem,
         CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(muscleSeedItem);
 
-        if (muscleSeedItem.Action == SeedAction.Ignore)
+        if (muscleSeedItem.Action == ImportOperation.Ignore)
         {
             return (null, null);
         }
@@ -67,6 +68,8 @@ public sealed class MuscleSeeder(
             .FirstOrDefaultAsync(
                 muscle => muscle.NameKey == seedMuscle.NameKey,
                 ct);
+
+        ValidateSeedOperation(muscleSeedItem.Action, existingMuscle is not null, muscleSeedItem.Key);
 
         if (existingMuscle is null)
         {
@@ -88,7 +91,7 @@ public sealed class MuscleSeeder(
                     SeedChangeType.Created));
         }
 
-        if (muscleSeedItem.Action == SeedAction.CreateIfMissing)
+        if (muscleSeedItem.Action == ImportOperation.CreateIfMissing)
         {
             return (existingMuscle, null);
         }

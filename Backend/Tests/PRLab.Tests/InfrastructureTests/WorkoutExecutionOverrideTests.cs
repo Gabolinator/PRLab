@@ -69,8 +69,8 @@ public sealed class WorkoutExecutionOverrideTests
             JsonSerializer.Serialize(input, jsonOptions), jsonOptions);
         Assert.Equal(original, payload!.Prescription);
 
-        var dto = WorkoutStepPrescriptionSeedJsonDto.FromPrescription(original, exercise);
-        var seed = JsonSerializer.Deserialize<WorkoutStepPrescriptionSeedJsonDto>(JsonSerializer.Serialize(dto));
+        var dto = WorkoutStepPrescriptionImportJsonDto.FromPrescription(original, exercise);
+        var seed = JsonSerializer.Deserialize<WorkoutStepPrescriptionImportJsonDto>(JsonSerializer.Serialize(dto));
         var saved = Assert.Single(seed!.ExecutionOverrides!);
         Assert.Equal(step.Sequence, saved.ExerciseStepSequence);
         Assert.Equal(details, saved.ExecutionDetails.ToDomain());

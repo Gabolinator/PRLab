@@ -48,7 +48,7 @@ public sealed class MovementImportApiTests
         builder.Services.AddSwagger();
         builder.Services.AddPRLabApplication();
         builder.Services.AddInteractiveEntitiesImport();
-        builder.Services.AddSelectedSeedExports();
+        builder.Services.AddSelectedEntityExports();
         builder.Services.AddDbContext<PRLabPgDBContext>(options => options.UseSqlite(database.Db.Database.GetDbConnection()));
         builder.Services.AddEntitiesRepositories();
         builder.Services.AddUserServices(builder.Environment.IsDevelopment(), builder.Configuration);
@@ -68,9 +68,9 @@ public sealed class MovementImportApiTests
         {
             using var http = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
             var client = new Management.ManagementMovementsClient(http);
-            const string json = """[{"Name":"Strength","Category":{"Name":"Strength category"},"DefaultWorkTargetType":"Repetitions","AllowedWorkTargetTypes":["Repetitions"],"Action":"Ignore"},{"Name":"Cardio","Category":{"Name":"Strength category"},"DefaultWorkTargetType":"Repetitions","AllowedWorkTargetTypes":["Repetitions"],"Action":"Ignore"}]""";
-            var mode = Management.SeedImportMode.CreateOrUpdate;
-            var invalid = await client.PreviewMovementImportAsync(new Management.MovementImportPreviewDTO { Json = "[null]", Mode = mode });
+            const string json = """{"format":"prlab-import","version":1,"entityType":"Movement","defaults":{"creation":{"origin":"BuiltIn","visibilityScope":"Public"}},"items":[{"operation":"Ignore","data":{"Name":"Strength","Category":{"Name":"Strength category"},"DefaultWorkTargetType":"Repetitions","AllowedWorkTargetTypes":["Repetitions"]}},{"operation":"Ignore","data":{"Name":"Cardio","Category":{"Name":"Strength category"},"DefaultWorkTargetType":"Repetitions","AllowedWorkTargetTypes":["Repetitions"]}}]}""";
+            var mode = Management.EntityImportMode.CreateOrUpdate;
+            var invalid = await client.PreviewMovementImportAsync(new Management.MovementImportPreviewDTO { Json = """{"format":"prlab-import","version":1,"entityType":"Movement","items":[null]}""", Mode = mode });
             invalid.Items.Single().Status.Should().Be(Management.ImportItemStatus.Invalid);
             invalid.Items.Single().Errors.Should().NotBeEmpty();
             var preview = await client.PreviewMovementImportAsync(new Management.MovementImportPreviewDTO { Json = json, Mode = mode });
@@ -88,7 +88,7 @@ public sealed class MovementImportApiTests
             result.Items.First().Resolved!.Id.Should().Be(entity.Id.Value);
             (await database.Db.SeedHistory.CountAsync()).Should().Be(0);
 
-            using var exported = await client.ExportMovementSeedAsync(new Management.EntitySeedExportDTO { EntityIds = [entity.Id.Value] });
+            using var exported = await client.ExportMovementAsync(new Management.EntityExportDTO { EntityIds = [entity.Id.Value] });
             using var reader = new StreamReader(exported.Stream);
             (await reader.ReadToEndAsync()).Should().Contain("Strength");
         }

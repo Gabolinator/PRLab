@@ -59,7 +59,7 @@ public sealed class WorkoutExportPageTests : BunitContext, IAsyncLifetime
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            if (request.Method == HttpMethod.Post && request.RequestUri!.AbsolutePath == "/api/management/workouts/export-seed")
+            if (request.Method == HttpMethod.Post && request.RequestUri!.AbsolutePath == "/api/management/workouts/export")
             {
                 using var json = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken));
                 SelectedIds = json.RootElement.GetProperty("entityIds").EnumerateArray().Select(id => id.GetGuid()).ToArray();

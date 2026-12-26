@@ -140,7 +140,7 @@ public sealed class CatalogAliasTests
         {
             await File.WriteAllTextAsync(Path.Combine(directory.FullName, exporter.SeedFileName), await exporter.ExportJsonAsync());
             var users = new TestUserProvider();
-            var factory = new JsonEquipmentSeedFactory(users, new DirectorySeedJsonSource(config));
+            var factory = new JsonEquipmentImportFactory(users, new DirectorySeedJsonSource(config));
             var seed = Assert.Single(factory.CreateInitialData(SeedExecutionOptions.FullReseed));
             Assert.Equal(new[] { "DB", "Dumb Bell" }, seed.Entity.Aliases.Select(relation => relation.Alias.Value));
 
@@ -390,9 +390,9 @@ public sealed class CatalogAliasTests
     {
         var config = new AliasSeedConfig(Path.Combine(AppContext.BaseDirectory, "SeedData"));
         var options = SeedExecutionOptions.Default;
-        var equipmentFactory = new JsonEquipmentSeedFactory(users, new DirectorySeedJsonSource(config));
-        var muscleFactory = new JsonMuscleSeedFactory(users, new DirectorySeedJsonSource(config), new MuscleAntagonistSeedRelationResolver());
-        var categoryFactory = new JsonMovementCategorySeedFactory(users, new DirectorySeedJsonSource(config));
+        var equipmentFactory = new JsonEquipmentImportFactory(users, new DirectorySeedJsonSource(config));
+        var muscleFactory = new JsonMuscleImportFactory(users, new DirectorySeedJsonSource(config), new MuscleAntagonistImportRelationResolver());
+        var categoryFactory = new JsonMovementCategoryImportFactory(users, new DirectorySeedJsonSource(config));
         var equipment =
             equipmentFactory.CreateSeedItems(options)
                 .Select(item => item.Entity)
@@ -410,7 +410,7 @@ public sealed class CatalogAliasTests
             new EquipmentSeedCatalog(new EntityCatalog<EquipmentId, Equipment>(equipment, item => item.Id, item => item.NameKey)),
             new MuscleSeedCatalog(new EntityCatalog<MuscleId, Muscle>(muscles, item => item.Id, item => item.NameKey)),
             new MovementCategorySeedCatalog(new EntityCatalog<MovementCategoryId, MovementCategory>(categories, item => item.Id, item => item.NameKey)));
-        var movementFactory = new JsonMovementSeedFactory(users, new DirectorySeedJsonSource(config), new MovementSeedRelationResolver());
+        var movementFactory = new JsonMovementImportFactory(users, new DirectorySeedJsonSource(config), new MovementImportRelationResolver());
         var movements =
             movementFactory.CreateInitialData(options, catalogs)
                 .Select(item => item.Entity)
@@ -422,7 +422,7 @@ public sealed class CatalogAliasTests
             "Back Stretch", "Couch Stretch", "Kneeling Bent Arm Front Rack Opener",
             "Squat", "Back Squat", "Bench Press", "Standing Bent Over Hamstring Stretch"
         ];
-        var exerciseFactory = new JsonExerciseSeedFactory(users, new DirectorySeedJsonSource(config), new ExerciseSeedRelationResolver());
+        var exerciseFactory = new JsonExerciseImportFactory(users, new DirectorySeedJsonSource(config), new ExerciseImportRelationResolver());
         var exercises =
             exerciseFactory.CreateInitialData(options, movementCatalog, catalogs.Equipment)
                 .Where(item => exerciseNames.Contains(item.Entity.Name))

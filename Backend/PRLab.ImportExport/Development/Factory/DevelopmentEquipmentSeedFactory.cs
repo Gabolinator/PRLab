@@ -1,3 +1,4 @@
+using PRLab.Application.Models.Import;
 using PRLab.Application.Interface.DB;
 using PRLab.Application.Interface.DB.Seeding;
 using PRLab.Application.Interface.DB.Seeding.Factory;
@@ -12,7 +13,7 @@ public sealed class DevelopmentEquipmentSeedFactory(ISystemUserProvider userServ
 {
     private User SeedUser => userService.GetSystemAdminUser("Seed");
 
-    public IReadOnlyList<SeedItem<Equipment>> CreateInitialData(SeedExecutionOptions options)
+    public IReadOnlyList<EntityImportCandidate<Equipment>> CreateInitialData(SeedExecutionOptions options)
     {
         //we ignore options here
         
@@ -42,25 +43,25 @@ public sealed class DevelopmentEquipmentSeedFactory(ISystemUserProvider userServ
 
         return
         [
-            new SeedItem<Equipment>(
+            new EntityImportCandidate<Equipment>(
                 SeedKeyGenerator.GenerateEquipmentKey(barbell),
                 barbell,
-                SeedAction.CreateIfMissing),
+                ImportOperation.CreateIfMissing),
 
-            new SeedItem<Equipment>(
+            new EntityImportCandidate<Equipment>(
                 SeedKeyGenerator.GenerateEquipmentKey(dumbbell),
                 dumbbell,
-                SeedAction.CreateIfMissing),
+                ImportOperation.CreateIfMissing),
 
-            new SeedItem<Equipment>(
+            new EntityImportCandidate<Equipment>(
                 SeedKeyGenerator.GenerateEquipmentKey(pullUpBar),
                 pullUpBar,
-                SeedAction.CreateIfMissing),
+                ImportOperation.CreateIfMissing),
 
-            new SeedItem<Equipment>(
+            new EntityImportCandidate<Equipment>(
                 SeedKeyGenerator.GenerateEquipmentKey(jumpRope),
                 jumpRope,
-                SeedAction.CreateIfMissing),
+                ImportOperation.CreateIfMissing),
         ];
     }
 }

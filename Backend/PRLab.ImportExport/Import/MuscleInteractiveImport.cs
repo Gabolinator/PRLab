@@ -1,3 +1,4 @@
+using PRLab.Application.Models.Import;
 using Microsoft.EntityFrameworkCore;
 using PRLab.Application.Interface.UserService;
 using PRLab.Application.Models.DB.Seeding;
@@ -17,20 +18,25 @@ namespace PRLab.ImportExport.Import;
 
 public sealed class MuscleInteractiveImport(DbContextOptions<PRLabPgDBContext> dbOptions, ISystemUserProvider userService, IAppLogger logger)
 {
-    private readonly MuscleImportPipeline pipeline = new(dbOptions, userService, logger);
+    public Task<EntityImportPreview<MuscleImportJsonDto>> PreviewAsync(string json, ImportExecutionOptions options, CancellationToken ct = default) =>
+        new MuscleImportPipeline(dbOptions, userService, logger).PreviewAsync(json, options, ct);
 
-    public Task<SeedImportPreview<MuscleSeedJsonDto>> PreviewAsync(string json, SeedExecutionOptions options, CancellationToken ct = default) =>
-        pipeline.PreviewAsync(json, options, ct);
+    public Task<EntityImportExecutionResult<MuscleImportJsonDto>> ExecuteAsync(string json, ImportExecutionOptions options, IReadOnlyCollection<string> selectedItemIds, CancellationToken ct = default) =>
+        new MuscleImportPipeline(dbOptions, userService, logger).ExecuteAsync(json, options, selectedItemIds, ct);
 
-    public Task<SeedImportExecutionResult<MuscleSeedJsonDto>> ExecuteAsync(string json, SeedExecutionOptions options, IReadOnlyCollection<string> selectedItemIds, CancellationToken ct = default) =>
-        pipeline.ExecuteAsync(json, options, selectedItemIds, ct);
+    public Task<EntityImportPreview<MuscleImportJsonDto>> PreviewAsync(EntityImportDocument<MuscleImportJsonDto> document, ImportExecutionOptions options, CancellationToken ct = default) =>
+        new MuscleImportPipeline(dbOptions, userService, logger).PreviewAsync(document, options, ct);
+
+    public Task<EntityImportExecutionResult<MuscleImportJsonDto>> ExecuteAsync(EntityImportDocument<MuscleImportJsonDto> document, ImportExecutionOptions options,
+        IReadOnlyCollection<string> selectedItemIds, CancellationToken ct = default) =>
+        new MuscleImportPipeline(dbOptions, userService, logger).ExecuteAsync(document, options, selectedItemIds, ct);
 
     private sealed class MuscleImportPipeline(DbContextOptions<PRLabPgDBContext> dbOptions, ISystemUserProvider userService, IAppLogger logger)
-        : InteractiveSeedImport<Muscle, MuscleSeedJsonDto>(dbOptions, userService, logger)
+        : InteractiveEntityImport<Muscle, MuscleImportJsonDto>(dbOptions, userService, logger)
     {
         protected override string EntityName => "Muscle";
-        protected override BaseJsonSeedFactory<Muscle, MuscleSeedJsonDto> CreateFactory(ISeedJsonSource source) => new JsonMuscleSeedFactory(UserService, source, new MuscleAntagonistSeedRelationResolver());
-        protected override SeedImportIdentity Identity(MuscleSeedJsonDto dto)
+        protected override BaseJsonImportFactory<Muscle, MuscleImportJsonDto> CreateFactory() => new JsonMuscleImportFactory(UserService, null, new MuscleAntagonistImportRelationResolver());
+        protected override EntityImportIdentity Identity(MuscleImportJsonDto dto)
         {
             if (dto.Antagonists is null || dto.Antagonists.Any(reference => reference is null))
             {
@@ -39,21 +45,21 @@ public sealed class MuscleInteractiveImport(DbContextOptions<PRLabPgDBContext> d
             return new(dto.Id, dto.Name, dto.NameKey, dto.Action);
         }
 
-        protected override bool MatchesOperation(SeedImportStatus actual, SeedImportItem<MuscleSeedJsonDto> preview) =>
-            base.MatchesOperation(actual, preview) || (actual == SeedImportStatus.Unchanged && preview.ChangedFields.Contains("Antagonists"));
+        protected override bool MatchesOperation(EntityImportStatus actual, EntityImportItem<MuscleImportJsonDto> preview) =>
+            base.MatchesOperation(actual, preview) || (actual == EntityImportStatus.Unchanged && preview.ChangedFields.Contains("Antagonists"));
 
-        protected override MuscleSeedJsonDto ToDto(Muscle entity) => MuscleSeedJsonDto.FromMuscle(entity);
+        protected override MuscleImportJsonDto ToDto(Muscle entity) => MuscleImportJsonDto.FromMuscle(entity);
 
-        protected override Task<Muscle?> FindExistingAsync(PRLabPgDBContext db, Muscle entity, bool track, CancellationToken ct) =>
-            MuscleSeedUpsert.FindExistingAsync(db, entity, track, ct);
-        protected override Task<bool> IdExistsAsync(PRLabPgDBContext db, Guid id, CancellationToken ct) =>
-            db.Muscles.AnyAsync(entity => entity.Id == MuscleId.FromGuid(id), ct);
-        protected override SeedImportStatus DetermineAndApply(SeedItem<Muscle> item, Muscle? existing, Func<User> seedUser) =>
-            MuscleSeedUpsert.DetermineAndApply(item, existing, seedUser);
-        protected override Task<SeedImportStatus> ApplyAsync(PRLabPgDBContext db, SeedItem<Muscle> item, Muscle? existing, Func<User> seedUser, CancellationToken ct) =>
-            MuscleSeedUpsert.ApplyAsync(db, item, existing, seedUser, ct);
+        protected override Task<Muscle?> FindByNameAsync(PRLabPgDBContext db, string nameKey, bool track, CancellationToken ct) =>
+            (track ? db.Muscles.ForFullWrite() : db.Muscles.ForFullRead()).WithAliases().SingleOrDefaultAsync(entity => entity.NameKey == nameKey, ct);
+        protected override Task<Muscle?> FindByIdAsync(PRLabPgDBContext db, Guid id, bool track, CancellationToken ct) =>
+            (track ? db.Muscles.ForFullWrite() : db.Muscles.ForFullRead()).WithAliases().SingleOrDefaultAsync(entity => entity.Id == MuscleId.FromGuid(id), ct);
+        protected override EntityImportStatus DetermineAndApply(EntityImportCandidate<Muscle> item, Muscle? existing, Func<User> seedUser) =>
+            MuscleImportUpsert.DetermineAndApply(item, existing, seedUser);
+        protected override Task<EntityImportStatus> ApplyAsync(PRLabPgDBContext db, EntityImportCandidate<Muscle> item, Muscle? existing, Func<User> seedUser, CancellationToken ct) =>
+            MuscleImportUpsert.ApplyAsync(db, item, existing, seedUser, ct);
 
-        protected override IReadOnlyList<string> FindEntityChangedFields(MuscleSeedJsonDto before, MuscleSeedJsonDto after)
+        protected override IReadOnlyList<string> FindEntityChangedFields(MuscleImportJsonDto before, MuscleImportJsonDto after)
         {
             var fields = new List<string>();
             if (before.LatinName != after.LatinName) fields.Add("LatinName");
@@ -63,14 +69,15 @@ public sealed class MuscleInteractiveImport(DbContextOptions<PRLabPgDBContext> d
             return fields;
         }
 
-        protected override async Task<IReadOnlyList<string>> ResolveRelationsAsync(PRLabPgDBContext db, IReadOnlyList<PreparedItem> items, SeedExecutionOptions options, HashSet<string>? selection, CancellationToken ct)
+        protected override async Task<IReadOnlyList<string>> ResolveRelationsAsync(PRLabPgDBContext db, IReadOnlyList<PreparedItem> items, ImportExecutionOptions options, HashSet<string>? selection, CancellationToken ct)
         {
-            var catalog = await db.Muscles.ForFullWrite().WithAliases().ToListAsync(ct);
+            var catalog = await (selection is null ? db.Muscles.ForFullRead() : db.Muscles.ForFullWrite()).WithAliases().ToListAsync(ct);
             var entities = new Dictionary<string, Muscle>();
             foreach (var item in items.Where(item => item.Preview.Resolved is not null))
             {
                 var resolved = item.Preview.Resolved!.Entity;
-                var entity = catalog.FirstOrDefault(entity => entity.NameKey == resolved.NameKey) ?? item.Seed!.Entity;
+                var entity = catalog.FirstOrDefault(entity => entity.Id.Value == resolved.Id) ?? item.Seed!.Entity;
+                if (selection is null && entity.Name != resolved.Name) entity.Rename(resolved.Name, SeedUser());
                 entities[item.Preview.ItemId] = entity;
                 if (!catalog.Any(value => value.Id == entity.Id)) catalog.Add(entity);
             }
@@ -80,10 +87,10 @@ public sealed class MuscleInteractiveImport(DbContextOptions<PRLabPgDBContext> d
                 var source = entities[item.Preview.ItemId];
                 foreach (var reference in item.Preview.Input!.Antagonists)
                 {
-                    var target = ResolveReference(catalog, reference, options);
+                    var target = ResolveReference(catalog, reference, options, out var resolutionError);
                     if (target is null || target.Id == source.Id)
                     {
-                        errors.Add($"{source.Name}: unresolved or self antagonist reference '{reference.Name ?? reference.NameKey ?? reference.Id.ToString()}'.");
+                        errors.Add($"{source.Name}: {resolutionError ?? $"unresolved or self antagonist reference '{reference.Name ?? reference.NameKey ?? reference.Id.ToString()}'."}");
                         continue;
                     }
                     var sourceMissing = !source.Antagonists.Any(value => value.AntagonistMuscleId == target.Id);
@@ -94,7 +101,7 @@ public sealed class MuscleInteractiveImport(DbContextOptions<PRLabPgDBContext> d
                         errors.Add($"{source.Name}: select antagonist '{target.Name}' as well; the pair would modify an unselected muscle.");
                         continue;
                     }
-                    if (selection is not null && targetItem?.Preview.Status == SeedImportStatus.Create && !selection.Contains(targetItem.Preview.ItemId))
+                    if (selection is not null && targetItem?.Preview.Status == EntityImportStatus.Create && !selection.Contains(targetItem.Preview.ItemId))
                     {
                         errors.Add($"{source.Name}: antagonist '{target.Name}' was not selected.");
                         continue;
@@ -110,7 +117,7 @@ public sealed class MuscleInteractiveImport(DbContextOptions<PRLabPgDBContext> d
                     {
                         changedItem.Preview = changedItem.Preview with
                         {
-                            Status = changedItem.Preview.Status == SeedImportStatus.Unchanged ? SeedImportStatus.Update : changedItem.Preview.Status,
+                            Status = changedItem.Preview.Status == EntityImportStatus.Unchanged ? EntityImportStatus.Update : changedItem.Preview.Status,
                             ChangedFields = changedItem.Preview.ChangedFields.Concat(["Antagonists"]).Distinct().ToArray()
                         };
                     }
@@ -121,29 +128,27 @@ public sealed class MuscleInteractiveImport(DbContextOptions<PRLabPgDBContext> d
                 foreach (var item in items)
                 {
                     var itemErrors = errors.Where(error => error.StartsWith((entities.GetValueOrDefault(item.Preview.ItemId)?.Name ?? "\0") + ":", StringComparison.Ordinal)).ToArray();
-                    if (itemErrors.Length > 0) item.Preview = item.Preview with { Status = SeedImportStatus.Conflict, Errors = itemErrors };
+                    if (itemErrors.Length > 0) item.Preview = item.Preview with { Status = EntityImportStatus.Conflict, Errors = itemErrors };
                 }
                 return [];
             }
             return errors;
         }
-        private static Muscle? ResolveReference(IReadOnlyList<Muscle> catalog, SeedEntityReferenceJsonDto reference, SeedExecutionOptions options)
+        private static Muscle? ResolveReference(IReadOnlyList<Muscle> catalog, EntityReferenceJsonDto reference, ImportExecutionOptions options, out string? error)
         {
-            if (reference.Id.HasValue && !options.IgnoreReferenceIds)
+            try
             {
-                return catalog.FirstOrDefault(entity => entity.Id.Value == reference.Id.Value);
+                var references = new PRLab.Application.Models.DB.Seeding.Catalog.MuscleSeedCatalog(
+                    new PRLab.Domain.Model.Catalog.EntityCatalog<MuscleId, Muscle>(catalog, entity => entity.Id, entity => entity.NameKey));
+                error = null;
+                return references.ResolveReference(reference.Id is { } id ? MuscleId.FromGuid(id) : null,
+                    reference.NameKey, reference.Name, options.IgnoreReferenceIds);
             }
-
-            var nameKey = reference.NameKey;
-            if (string.IsNullOrWhiteSpace(nameKey))
+            catch (InvalidOperationException exception)
             {
-                if (string.IsNullOrWhiteSpace(reference.Name))
-                {
-                    return null;
-                }
-                nameKey = PRLab.Domain.Utilities.FormatingUtilities.NormalizeNameKey(reference.Name);
+                error = exception.Message;
+                return null;
             }
-            return catalog.FirstOrDefault(entity => entity.NameKey == nameKey);
         }
 
         private static void AddResolvedReference(PreparedItem item, Muscle target)
@@ -152,7 +157,7 @@ public sealed class MuscleInteractiveImport(DbContextOptions<PRLabPgDBContext> d
             if (snapshot.Entity.Antagonists.Any(reference => reference.Id == target.Id.Value)) return;
             item.Preview = item.Preview with { Resolved = snapshot with { Entity = snapshot.Entity with
             {
-                Antagonists = [..snapshot.Entity.Antagonists, new SeedEntityReferenceJsonDto { Id = target.Id.Value, Name = target.Name, NameKey = target.NameKey }]
+                Antagonists = [..snapshot.Entity.Antagonists, new EntityReferenceJsonDto { Id = target.Id.Value, Name = target.Name, NameKey = target.NameKey }]
             } } };
         }
     }

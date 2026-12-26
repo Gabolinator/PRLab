@@ -1,3 +1,4 @@
+using PRLab.Application.Models.Import;
 using Microsoft.EntityFrameworkCore;
 using PRLab.Application.Interface.UserService;
 using PRLab.Application.Models.DB.Seeding;
@@ -22,46 +23,57 @@ namespace PRLab.ImportExport.Import;
 
 public sealed class WorkoutInteractiveImport(DbContextOptions<PRLabPgDBContext> dbOptions, ISystemUserProvider userService, IAppLogger logger)
 {
-    public Task<SeedImportPreview<WorkoutSeedJsonDto>> PreviewAsync(string json, SeedExecutionOptions options, CancellationToken ct = default) =>
+    public Task<EntityImportPreview<WorkoutImportJsonDto>> PreviewAsync(string json, ImportExecutionOptions options, CancellationToken ct = default) =>
         new WorkoutImportPipeline(dbOptions, userService, logger).PreviewAsync(json, options, ct);
 
-    public Task<SeedImportExecutionResult<WorkoutSeedJsonDto>> ExecuteAsync(string json, SeedExecutionOptions options,
+    public Task<EntityImportExecutionResult<WorkoutImportJsonDto>> ExecuteAsync(string json, ImportExecutionOptions options,
         IReadOnlyCollection<string> selectedItemIds, CancellationToken ct = default) =>
         new WorkoutImportPipeline(dbOptions, userService, logger).ExecuteAsync(json, options, selectedItemIds, ct);
 
+    public Task<EntityImportPreview<WorkoutImportJsonDto>> PreviewAsync(EntityImportDocument<WorkoutImportJsonDto> document, ImportExecutionOptions options, CancellationToken ct = default) =>
+        new WorkoutImportPipeline(dbOptions, userService, logger).PreviewAsync(document, options, ct);
+
+    public Task<EntityImportExecutionResult<WorkoutImportJsonDto>> ExecuteAsync(EntityImportDocument<WorkoutImportJsonDto> document, ImportExecutionOptions options,
+        IReadOnlyCollection<string> selectedItemIds, CancellationToken ct = default) =>
+        new WorkoutImportPipeline(dbOptions, userService, logger).ExecuteAsync(document, options, selectedItemIds, ct);
+
     private sealed class WorkoutImportPipeline(DbContextOptions<PRLabPgDBContext> dbOptions, ISystemUserProvider userService, IAppLogger logger)
-        : InteractiveSeedImport<Workout, WorkoutSeedJsonDto>(dbOptions, userService, logger)
+        : InteractiveEntityImport<Workout, WorkoutImportJsonDto>(dbOptions, userService, logger)
     {
         private ExerciseSeedCatalog exercises = null!;
         private EquipmentSeedCatalog equipment = null!;
         private HashSet<WorkoutBlockId> sharedBlocks = [];
-        private readonly Dictionary<Workout, (WorkoutSeedJsonDto Input, SeedExecutionOptions Options)> sources = new(ReferenceEqualityComparer.Instance);
+        private readonly Dictionary<Workout, (WorkoutImportJsonDto Input, ImportExecutionOptions Options)> sources = new(ReferenceEqualityComparer.Instance);
 
         protected override string EntityName => "Workout";
-        protected override BaseJsonSeedFactory<Workout, WorkoutSeedJsonDto> CreateFactory(ISeedJsonSource source) =>
-            new JsonWorkoutSeedFactory(UserService, source, new WorkoutSeedRelationResolver(), exercises, equipment);
+        protected override bool MatchByName => false;
+        protected override BaseJsonImportFactory<Workout, WorkoutImportJsonDto> CreateFactory() =>
+            new JsonWorkoutImportFactory(UserService, null, new WorkoutImportRelationResolver(), exercises, equipment);
 
-        protected override async Task<BaseJsonSeedFactory<Workout, WorkoutSeedJsonDto>> CreateFactoryAsync(
-            PRLabPgDBContext db, ISeedJsonSource source, CancellationToken ct)
+        protected override async Task<BaseJsonImportFactory<Workout, WorkoutImportJsonDto>> CreateFactoryAsync(
+            PRLabPgDBContext db, CancellationToken ct)
         {
             exercises = await SeedCatalogBuilder.CreateExerciseCatalog(db, ct);
             equipment = await SeedCatalogBuilder.CreateEquipmentCatalog(db, ct);
             sharedBlocks = (await db.WorkoutBlockAssignments.GroupBy(assignment => assignment.WorkoutBlockId)
                 .Where(group => group.Count() > 1).Select(group => group.Key).ToArrayAsync(ct)).ToHashSet();
-            return CreateFactory(source);
+            return CreateFactory();
         }
 
-        protected override SeedItem<Workout> CreateSeedItem(BaseJsonSeedFactory<Workout, WorkoutSeedJsonDto> factory,
-            SeedExecutionOptions options, WorkoutSeedJsonDto dto)
+        protected override EntityImportCandidate<Workout> CreateCandidate(BaseJsonImportFactory<Workout, WorkoutImportJsonDto> factory,
+            ImportExecutionOptions options, WorkoutImportJsonDto dto)
         {
-            if (!options.IgnoreTopLevelIds) WorkoutSeedUpsert.ValidateIdentities(dto);
-            var seed = factory.ToSeedItem(options, dto);
+            if (!options.IgnoreTopLevelIds) WorkoutImportUpsert.ValidateIdentities(dto);
+            var seed = factory.CreateImportCandidate(options, dto);
             sources.Add(seed.Entity, (dto, options));
-            WorkoutSeedUpsert.SetNestedIdentities(seed.Entity, dto, options.IgnoreTopLevelIds, exercises);
+            WorkoutImportUpsert.SetNestedIdentities(seed.Entity, dto, options.IgnoreTopLevelIds, exercises);
             return seed;
         }
 
-        protected override SeedImportIdentity Identity(WorkoutSeedJsonDto dto)
+        protected override async Task<ImportExecutionOptions> PrepareOptionsAsync(PRLabPgDBContext db, ImportExecutionOptions options, CancellationToken ct) =>
+            options with { LoadReferences = new LoadReferenceCatalogs(exercises, await SeedCatalogBuilder.CreateMovementCatalog(db, ct)) };
+
+        protected override EntityImportIdentity Identity(WorkoutImportJsonDto dto)
         {
             if (dto.Blocks is null || dto.Blocks.Any(assignment => assignment is null || assignment.Block is null ||
                 assignment.Block.BlockRepeatPrescription is null || assignment.Block.Segments is null ||
@@ -70,26 +82,25 @@ public sealed class WorkoutInteractiveImport(DbContextOptions<PRLabPgDBContext> 
             {
                 throw new ArgumentException("Workout blocks, segments and steps must contain valid entries, not null values.");
             }
-            WorkoutSeedUpsert.ValidateContents(dto);
+            WorkoutImportUpsert.ValidateContents(dto);
             return new(dto.Id, dto.Name, dto.NameKey, dto.Action);
         }
 
-        protected override WorkoutSeedJsonDto ToDto(Workout entity) => WorkoutSeedJsonDto.FromWorkout(entity, equipment);
-        protected override Task<Workout?> FindExistingAsync(PRLabPgDBContext db, Workout entity, bool track, CancellationToken ct) =>
-            (track ? db.Workouts.ForFullWrite() : db.Workouts.ForFullRead())
-                .FirstOrDefaultAsync(existing => existing.NameKey == entity.NameKey, ct);
-        protected override Task<bool> IdExistsAsync(PRLabPgDBContext db, Guid id, CancellationToken ct) =>
-            db.Workouts.AnyAsync(entity => entity.Id == WorkoutId.FromGuid(id), ct);
+        protected override WorkoutImportJsonDto ToDto(Workout entity) => WorkoutImportJsonDto.FromWorkout(entity, equipment);
+        protected override Task<Workout?> FindByNameAsync(PRLabPgDBContext db, string nameKey, bool track, CancellationToken ct) =>
+            (track ? db.Workouts.ForFullWrite() : db.Workouts.ForFullRead()).SingleOrDefaultAsync(entity => entity.NameKey == nameKey, ct);
+        protected override Task<Workout?> FindByIdAsync(PRLabPgDBContext db, Guid id, bool track, CancellationToken ct) =>
+            (track ? db.Workouts.ForFullWrite() : db.Workouts.ForFullRead()).SingleOrDefaultAsync(entity => entity.Id == WorkoutId.FromGuid(id), ct);
 
-        protected override SeedImportStatus DetermineAndApply(SeedItem<Workout> item, Workout? existing, Func<User> seedUser)
+        protected override EntityImportStatus DetermineAndApply(EntityImportCandidate<Workout> item, Workout? existing, Func<User> seedUser)
         {
             var source = sources[item.Entity];
-            return WorkoutSeedUpsert.DetermineAndApply(item, existing, source.Input, source.Options,
-                (dto, options) => CreateFactory(new EmptySource()).ToSeedItem(options, dto).Entity,
+            return WorkoutImportUpsert.DetermineAndApply(item, existing, source.Input, source.Options,
+                (dto, options) => CreateFactory().CreateImportCandidate(options, dto).Entity,
                 exercises, equipment, sharedBlocks, seedUser);
         }
 
-        protected override async Task<SeedImportStatus> ApplyAsync(PRLabPgDBContext db, SeedItem<Workout> item,
+        protected override async Task<EntityImportStatus> ApplyAsync(PRLabPgDBContext db, EntityImportCandidate<Workout> item,
             Workout? existing, Func<User> seedUser, CancellationToken ct)
         {
             var trackedExercises = await db.Exercises.ForFullWrite().ToListAsync(ct);
@@ -98,51 +109,54 @@ public sealed class WorkoutInteractiveImport(DbContextOptions<PRLabPgDBContext> 
             if (existing is null)
             {
                 var source = sources[item.Entity];
-                WorkoutSeedUpsert.SetNestedIdentities(item.Entity, source.Input, source.Options.IgnoreTopLevelIds, exercises);
+                WorkoutImportUpsert.SetNestedIdentities(item.Entity, source.Input, source.Options.IgnoreTopLevelIds, exercises);
             }
             var status = DetermineAndApply(item, existing, seedUser);
-            if (status == SeedImportStatus.Create) await db.Workouts.AddAsync(item.Entity, ct);
-            if (status is SeedImportStatus.Create or SeedImportStatus.Update)
+            if (status == EntityImportStatus.Create) await db.Workouts.AddAsync(item.Entity, ct);
+            if (status is EntityImportStatus.Create or EntityImportStatus.Update)
+            {
                 await EquipmentConfigurationReferences.ValidateWorkoutAsync(db, existing ?? item.Entity, ct);
+                await ValidateLoadReferencesAsync(db, existing ?? item.Entity, ct);
+            }
             return status;
         }
 
         protected override Task SaveChangesAsync(PRLabPgDBContext db, CancellationToken ct) =>
             new WorkoutRepository(db).SaveOrderedAggregateAsync(ct);
-        protected override SeedImportSnapshot<WorkoutSeedJsonDto>? ExecutionSnapshot(
-            SeedImportItem<WorkoutSeedJsonDto> actual, SeedImportItem<WorkoutSeedJsonDto> prepared) => actual.Resolved;
+        protected override EntityImportSnapshot<WorkoutImportJsonDto>? ExecutionSnapshot(
+            EntityImportItem<WorkoutImportJsonDto> actual, EntityImportItem<WorkoutImportJsonDto> prepared) => actual.Resolved;
 
-        protected override IReadOnlyList<string> FindEntityChangedFields(WorkoutSeedJsonDto before, WorkoutSeedJsonDto after)
+        protected override IReadOnlyList<string> FindEntityChangedFields(WorkoutImportJsonDto before, WorkoutImportJsonDto after)
         {
             var fields = new List<string>();
-            if (!WorkoutSeedComparison.Same(before.EstimatedDuration, after.EstimatedDuration))
+            if (!WorkoutImportComparison.Same(before.EstimatedDuration, after.EstimatedDuration))
                 fields.Add(nameof(Workout.EstimatedDuration));
-            if (!WorkoutSeedComparison.Same(before.Blocks, after.Blocks)) fields.Add(nameof(Workout.Blocks));
+            if (!WorkoutImportComparison.Same(before.Blocks, after.Blocks)) fields.Add(nameof(Workout.Blocks));
             return fields;
         }
 
         protected override async Task<IReadOnlyList<string>> ResolveRelationsAsync(PRLabPgDBContext db,
-            IReadOnlyList<PreparedItem> items, SeedExecutionOptions options, HashSet<string>? selection, CancellationToken ct)
+            IReadOnlyList<PreparedItem> items, ImportExecutionOptions options, HashSet<string>? selection, CancellationToken ct)
         {
             if (selection is not null) return [];
-            var eligible = items.Where(item => item.Preview.Status is SeedImportStatus.Create or SeedImportStatus.Update).ToArray();
+            var eligible = items.Where(item => item.Preview.Status is EntityImportStatus.Create or EntityImportStatus.Update).ToArray();
             foreach (var item in eligible)
             {
                 try
                 {
                     await using var validationDb = new PRLabPgDBContext(dbOptions);
-                    var existing = await FindExistingAsync(validationDb, item.Seed!.Entity, true, ct);
-                    if (!options.IgnoreTopLevelIds)
+                    var existing = await ResolveExistingAsync(validationDb, item.Seed!.Entity, true, ct);
+                    if (!sources[item.Seed!.Entity].Options.IgnoreTopLevelIds)
                     {
                         var input = sources[item.Seed.Entity].Input;
                         var normalized = item.Preview.Existing is { } previous
-                            ? WorkoutSeedUpsert.Normalize(input, previous.Entity, false) : input;
-                        await WorkoutSeedUpsert.ValidatePersistedIdentitiesAsync(validationDb, normalized, item.Preview.Existing?.Entity, ct);
+                            ? WorkoutImportUpsert.Normalize(input, previous.Entity, false) : input;
+                        await WorkoutImportUpsert.ValidatePersistedIdentitiesAsync(validationDb, normalized, item.Preview.Existing?.Entity, ct);
                     }
-                    DetermineAndApply(item.Seed, existing, () => UserService.GetSystemAdminUser("Seed"));
+                    DetermineAndApply(item.Seed, existing, SeedUser);
                     await EquipmentConfigurationReferences.ValidateWorkoutAsync(validationDb, existing ?? item.Seed.Entity, ct);
                     await ValidateLoadReferencesAsync(validationDb, existing ?? item.Seed.Entity, ct);
-                    await WorkoutSeedUpsert.ValidatePersistedIdentitiesAsync(validationDb, item.Preview.Resolved!.Entity,
+                    await WorkoutImportUpsert.ValidatePersistedIdentitiesAsync(validationDb, item.Preview.Resolved!.Entity,
                         item.Preview.Existing?.Entity, ct);
                 }
                 catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
@@ -150,7 +164,7 @@ public sealed class WorkoutInteractiveImport(DbContextOptions<PRLabPgDBContext> 
                     AddConflict(item, exception.Message);
                 }
             }
-            WorkoutSeedUpsert.ValidateBatchIdentities(eligible.Select(item => (Resolved: item.Preview.Resolved!.Entity, Existing: item.Preview.Existing?.Entity)).ToArray(),
+            WorkoutImportUpsert.ValidateBatchIdentities(eligible.Select(item => (Resolved: item.Preview.Resolved!.Entity, Existing: item.Preview.Existing?.Entity)).ToArray(),
                 (id, message) => AddConflict(eligible.Single(item => item.Preview.Resolved!.Entity.Id == id), message));
             return [];
         }
@@ -161,21 +175,8 @@ public sealed class WorkoutInteractiveImport(DbContextOptions<PRLabPgDBContext> 
                 .SelectMany(segment => segment.Steps).Select(step => step.Prescription).OfType<PRLab.Domain.Model.Value.Prescription.Workout.WorkoutStepPrescription>()
                 .SelectMany(prescription => (prescription.Partition?.RepeatDetails.Select(repeat => repeat.LoadTarget) ?? []).Append(prescription.LoadTarget))
                 .Select(load => load?.LoadReference).OfType<PRLab.Domain.Model.Value.Prescription.Load.LoadReference>().ToArray();
-            foreach (var id in references.Select(reference => reference.ExerciseId).OfType<ExerciseId>().Distinct())
-            {
-                if (!await db.Exercises.AnyAsync(exercise => exercise.Id == id && !exercise.Audit.IsDeleted, ct))
-                    throw new ArgumentException($"Referenced load exercise '{id}' was not found.");
-            }
-            foreach (var id in references.Select(reference => reference.MovementId).OfType<MovementId>().Distinct())
-            {
-                if (!await db.Movements.AnyAsync(movement => movement.Id == id && !movement.Audit.IsDeleted, ct))
-                    throw new ArgumentException($"Referenced load movement '{id}' was not found.");
-            }
+            await ImportLoadReferenceValidator.ValidateAsync(db, references, ct);
         }
 
-        private sealed class EmptySource : ISeedJsonSource
-        {
-            public string ReadJson(EntityType entity) => "[]";
-        }
     }
 }

@@ -1,408 +1,467 @@
-[
-  {
-    "Id": "63e011d7-693c-4dc7-b3c5-3c4afe18b7a9",
-    "Name": "Assault Bike",
-    "Aliases": [
-      "Air Bike",
-      "AssaultBike"
-    ],
-    "NameKey": "assaultbike",
-    "SupportedConfigurationTypes": [],
-    "Description": {
-      "Content": "Air-resistance bike used for conditioning, intervals, and calorie-based work."
-    },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
+{
+  "format": "prlab-import",
+  "version": 1,
+  "entityType": "Equipment",
+  "defaults": {
+    "creation": {
+      "origin": "BuiltIn",
+      "visibilityScope": "Public"
+    }
   },
-  {
-    "Id": "b4278276-3896-436d-a8bd-fc23c8945bc5",
-    "Name": "Barbell",
-    "Aliases": [
-      "Bar",
-      "BB"
-    ],
-    "NameKey": "barbell",
-    "SupportedConfigurationTypes": [],
-    "Description": {
-      "Content": "Long metal bar used for loaded strength training."
+  "items": [
+    {
+      "source": {
+        "id": "63e011d7-693c-4dc7-b3c5-3c4afe18b7a9",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Assault Bike",
+        "Aliases": [
+          "Air Bike",
+          "AssaultBike"
+        ],
+        "SupportedConfigurationTypes": [],
+        "Description": {
+          "Content": "Air-resistance bike used for conditioning, intervals, and calorie-based work."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "8a1775f4-35f1-48f3-82e3-5e96c1716fb3",
-    "Name": "C2 Bike",
-    "Aliases": [
-      "BikeErg",
-      "Concept2 BikeErg"
-    ],
-    "NameKey": "c2bike",
-    "SupportedConfigurationTypes": [],
-    "Description": {
-      "Content": "Stationary cycle ergometer used for calorie, distance, and time work."
+    {
+      "source": {
+        "id": "b4278276-3896-436d-a8bd-fc23c8945bc5",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Barbell",
+        "Aliases": [
+          "Bar",
+          "BB"
+        ],
+        "SupportedConfigurationTypes": [],
+        "Description": {
+          "Content": "Long metal bar used for loaded strength training."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "1b5ba8fc-7745-4eee-be44-f6c8a35048db",
-    "Name": "Dumbbell",
-    "Aliases": [
-      "DB",
-      "Dumb Bell"
-    ],
-    "NameKey": "dumbbell",
-    "SupportedConfigurationTypes": [],
-    "Description": {
-      "Content": "Short handheld weight used for unilateral exercises, bilateral strength work, presses, rows, curls, and accessory training."
+    {
+      "source": {
+        "id": "8a1775f4-35f1-48f3-82e3-5e96c1716fb3",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "C2 Bike",
+        "Aliases": [
+          "BikeErg",
+          "Concept2 BikeErg"
+        ],
+        "SupportedConfigurationTypes": [],
+        "Description": {
+          "Content": "Stationary cycle ergometer used for calorie, distance, and time work."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "a66c72c9-faf1-47c3-8af9-4a6121b5a8fc",
-    "Name": "Flat Bench",
-    "Aliases": [
-      "Flat Weight Bench"
-    ],
-    "NameKey": "flatbench",
-    "SupportedConfigurationTypes": [],
-    "Description": {
-      "Content": "Flat support for presses and supported floor-height or elevated positions."
+    {
+      "source": {
+        "id": "1b5ba8fc-7745-4eee-be44-f6c8a35048db",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Dumbbell",
+        "Aliases": [
+          "DB",
+          "Dumb Bell"
+        ],
+        "SupportedConfigurationTypes": [],
+        "Description": {
+          "Content": "Short handheld weight used for unilateral exercises, bilateral strength work, presses, rows, curls, and accessory training."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "ba1fec32-72b0-45d3-ae5c-f8fa26260ee2",
-    "Name": "Floor Line",
-    "Aliases": [],
-    "NameKey": "floorline",
-    "SupportedConfigurationTypes": [],
-    "Description": {
-      "Content": "Marked line used as a crossing reference."
+    {
+      "source": {
+        "id": "a66c72c9-faf1-47c3-8af9-4a6121b5a8fc",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Flat Bench",
+        "Aliases": [
+          "Flat Weight Bench"
+        ],
+        "SupportedConfigurationTypes": [],
+        "Description": {
+          "Content": "Flat support for presses and supported floor-height or elevated positions."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "2c3115fc-b881-4227-9098-a3d9f0735953",
-    "Name": "Glute Ham Developer",
-    "Aliases": [
-      "GHD",
-      "Glute-Ham Developer"
-    ],
-    "NameKey": "glutehamdeveloper",
-    "SupportedConfigurationTypes": [],
-    "Description": {
-      "Content": "Adjustable support for GHD sit-ups and hip extensions."
+    {
+      "source": {
+        "id": "ba1fec32-72b0-45d3-ae5c-f8fa26260ee2",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Floor Line",
+        "Aliases": [],
+        "SupportedConfigurationTypes": [],
+        "Description": {
+          "Content": "Marked line used as a crossing reference."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "13c4948b-7376-4d0f-8219-5de49f8925e0",
-    "Name": "Gymnastic Rings",
-    "Aliases": [
-      "Gym Rings",
-      "Rings"
-    ],
-    "NameKey": "gymnasticrings",
-    "SupportedConfigurationTypes": [],
-    "Description": {
-      "Content": "Pair of suspended rings for bodyweight movements."
+    {
+      "source": {
+        "id": "2c3115fc-b881-4227-9098-a3d9f0735953",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Glute Ham Developer",
+        "Aliases": [
+          "GHD",
+          "Glute-Ham Developer"
+        ],
+        "SupportedConfigurationTypes": [],
+        "Description": {
+          "Content": "Adjustable support for GHD sit-ups and hip extensions."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "0feb109b-93e9-4fd2-a9e4-72fa337b5485",
-    "Name": "Jump Rope",
-    "Aliases": [
-      "Skipping Rope",
-      "Speed Rope"
-    ],
-    "NameKey": "jumprope",
-    "SupportedConfigurationTypes": [
-      "Length"
-    ],
-    "Description": {
-      "Content": "Lightweight rope with handles used for conditioning, coordination, footwork, agility, and jumping movements such as single unders and double unders."
+    {
+      "source": {
+        "id": "13c4948b-7376-4d0f-8219-5de49f8925e0",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Gymnastic Rings",
+        "Aliases": [
+          "Gym Rings",
+          "Rings"
+        ],
+        "SupportedConfigurationTypes": [],
+        "Description": {
+          "Content": "Pair of suspended rings for bodyweight movements."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "d5927312-a9f0-4ffe-aaeb-b6bb7d54f113",
-    "Name": "Kettlebell",
-    "Aliases": [
-      "KB",
-      "Kettle Bell"
-    ],
-    "NameKey": "kettlebell",
-    "SupportedConfigurationTypes": [],
-    "Description": {
-      "Content": "A kettlebell is a compact cast-iron or steel weight with a handle, used for strength, power, conditioning, and dynamic full-body movements such as swings, cleans, presses, squats, and carries."
+    {
+      "source": {
+        "id": "0feb109b-93e9-4fd2-a9e4-72fa337b5485",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Jump Rope",
+        "Aliases": [
+          "Skipping Rope",
+          "Speed Rope"
+        ],
+        "SupportedConfigurationTypes": [
+          "Length"
+        ],
+        "Description": {
+          "Content": "Lightweight rope with handles used for conditioning, coordination, footwork, agility, and jumping movements such as single unders and double unders."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "d0b38af0-0931-43e5-aff5-6b9b2b8a3498",
-    "Name": "Medicine Ball",
-    "Aliases": [
-      "Med Ball",
-      "Medicineball"
-    ],
-    "NameKey": "medicineball",
-    "SupportedConfigurationTypes": [],
-    "Description": {
-      "Content": "Weighted exercise ball used for throws, rotational drills, and conditioning."
+    {
+      "source": {
+        "id": "d5927312-a9f0-4ffe-aaeb-b6bb7d54f113",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Kettlebell",
+        "Aliases": [
+          "KB",
+          "Kettle Bell"
+        ],
+        "SupportedConfigurationTypes": [],
+        "Description": {
+          "Content": "A kettlebell is a compact cast-iron or steel weight with a handle, used for strength, power, conditioning, and dynamic full-body movements such as swings, cleans, presses, squats, and carries."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "c8e19aa9-cef1-4a94-a89e-357ec476c665",
-    "Name": "Parallel Bars",
-    "Aliases": [
-      "Parallel Bar",
-      "P-Bars"
-    ],
-    "NameKey": "parallelbars",
-    "SupportedConfigurationTypes": [],
-    "Description": {
-      "Content": "Parallel supports for dips and other bodyweight movements."
+    {
+      "source": {
+        "id": "d0b38af0-0931-43e5-aff5-6b9b2b8a3498",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Medicine Ball",
+        "Aliases": [
+          "Med Ball",
+          "Medicineball"
+        ],
+        "SupportedConfigurationTypes": [],
+        "Description": {
+          "Content": "Weighted exercise ball used for throws, rotational drills, and conditioning."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "88ca7081-d8f0-45b9-a6c1-927959dbbf5a",
-    "Name": "Plyometric Box",
-    "Aliases": [
-      "Box",
-      "Plyo Box"
-    ],
-    "NameKey": "plyometricbox",
-    "SupportedConfigurationTypes": [
-      "Height"
-    ],
-    "Description": {
-      "Content": "Stable elevated platform for jumps and step-ups."
+    {
+      "source": {
+        "id": "c8e19aa9-cef1-4a94-a89e-357ec476c665",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Parallel Bars",
+        "Aliases": [
+          "Parallel Bar",
+          "P-Bars"
+        ],
+        "SupportedConfigurationTypes": [],
+        "Description": {
+          "Content": "Parallel supports for dips and other bodyweight movements."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "99d790ca-c308-4394-9f53-fb9d90267ad9",
-    "Name": "Pull-up Bar",
-    "Aliases": [
-      "Chin-up Bar",
-      "Pull Up Bar"
-    ],
-    "NameKey": "pullupbar",
-    "SupportedConfigurationTypes": [],
-    "Description": {
-      "Content": "Fixed or mounted bar used for pull-ups, hangs, and other bodyweight pulling movements."
+    {
+      "source": {
+        "id": "88ca7081-d8f0-45b9-a6c1-927959dbbf5a",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Plyometric Box",
+        "Aliases": [
+          "Box",
+          "Plyo Box"
+        ],
+        "SupportedConfigurationTypes": [
+          "Height"
+        ],
+        "Description": {
+          "Content": "Stable elevated platform for jumps and step-ups."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "aa5314b2-5815-489f-a7a5-328bc01541a2",
-    "Name": "Resistance Band",
-    "Aliases": [
-      "Band",
-      "Exercise Band"
-    ],
-    "NameKey": "resistanceband",
-    "SupportedConfigurationTypes": [
-      "Resistance"
-    ],
-    "Description": {
-      "Content": "Elastic training band used to add variable resistance, assistance, or mobility work to strength and conditioning movements."
+    {
+      "source": {
+        "id": "99d790ca-c308-4394-9f53-fb9d90267ad9",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Pull-up Bar",
+        "Aliases": [
+          "Chin-up Bar",
+          "Pull Up Bar"
+        ],
+        "SupportedConfigurationTypes": [],
+        "Description": {
+          "Content": "Fixed or mounted bar used for pull-ups, hangs, and other bodyweight pulling movements."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "58ee61e6-30c5-4ba0-ac82-7c185ae22738",
-    "Name": "Row Erg",
-    "Aliases": [
-      "C2 Rower",
-      "Concept2 Rower",
-      "Rower",
-      "RowErg"
-    ],
-    "NameKey": "rowerg",
-    "SupportedConfigurationTypes": [],
-    "Description": {
-      "Content": "Indoor rowing machine used for rowing distance, calorie, duration, and interval work."
+    {
+      "source": {
+        "id": "aa5314b2-5815-489f-a7a5-328bc01541a2",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Resistance Band",
+        "Aliases": [
+          "Band",
+          "Exercise Band"
+        ],
+        "SupportedConfigurationTypes": [
+          "Resistance"
+        ],
+        "Description": {
+          "Content": "Elastic training band used to add variable resistance, assistance, or mobility work to strength and conditioning movements."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "16104c66-6a0c-433f-af84-6f5718bd4856",
-    "Name": "Sandbag",
-    "Aliases": [
-      "Sand Bag"
-    ],
-    "NameKey": "sandbag",
-    "SupportedConfigurationTypes": [],
-    "Description": {
-      "Content": "Flexible weighted bag used for loaded carries."
+    {
+      "source": {
+        "id": "58ee61e6-30c5-4ba0-ac82-7c185ae22738",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Row Erg",
+        "Aliases": [
+          "C2 Rower",
+          "Concept2 Rower",
+          "Rower",
+          "RowErg"
+        ],
+        "SupportedConfigurationTypes": [],
+        "Description": {
+          "Content": "Indoor rowing machine used for rowing distance, calorie, duration, and interval work."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "74832798-63e1-4acd-bda3-65d2c287e415",
-    "Name": "Ski Erg",
-    "Aliases": [
-      "C2 SkiErg",
-      "Concept2 SkiErg",
-      "SkiErg"
-    ],
-    "NameKey": "skierg",
-    "SupportedConfigurationTypes": [],
-    "Description": {
-      "Content": "Ski ergometer used for upper-body dominant conditioning, calories, distance, and interval work."
+    {
+      "source": {
+        "id": "16104c66-6a0c-433f-af84-6f5718bd4856",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Sandbag",
+        "Aliases": [
+          "Sand Bag"
+        ],
+        "SupportedConfigurationTypes": [],
+        "Description": {
+          "Content": "Flexible weighted bag used for loaded carries."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "8e0930f3-fffa-403c-afa8-b05b087833e3",
-    "Name": "Squat Rack",
-    "Aliases": [
-      "Squat Stand"
-    ],
-    "NameKey": "squatrack",
-    "SupportedConfigurationTypes": [],
-    "Description": {
-      "Content": "Rack used to support a loaded barbell for squats and other strength movements."
+    {
+      "source": {
+        "id": "74832798-63e1-4acd-bda3-65d2c287e415",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Ski Erg",
+        "Aliases": [
+          "C2 SkiErg",
+          "Concept2 SkiErg",
+          "SkiErg"
+        ],
+        "SupportedConfigurationTypes": [],
+        "Description": {
+          "Content": "Ski ergometer used for upper-body dominant conditioning, calories, distance, and interval work."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "58f1111c-bc7f-49ac-a9c6-c94e042ede0f",
-    "Name": "Stick",
-    "Aliases": [
-      "Dowel",
-      "PVC Pipe"
-    ],
-    "NameKey": "stick",
-    "SupportedConfigurationTypes": [],
-    "Description": {
-      "Content": "Light dowel used as a positioning or mobility aid."
+    {
+      "source": {
+        "id": "8e0930f3-fffa-403c-afa8-b05b087833e3",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Squat Rack",
+        "Aliases": [
+          "Squat Stand"
+        ],
+        "SupportedConfigurationTypes": [],
+        "Description": {
+          "Content": "Rack used to support a loaded barbell for squats and other strength movements."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "9172ae24-2213-4c88-8938-9a04d74417b7",
-    "Name": "Wall",
-    "Aliases": [],
-    "NameKey": "wall",
-    "SupportedConfigurationTypes": [],
-    "Description": {
-      "Content": "Vertical surface used for supported movements."
+    {
+      "source": {
+        "id": "58f1111c-bc7f-49ac-a9c6-c94e042ede0f",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Stick",
+        "Aliases": [
+          "Dowel",
+          "PVC Pipe"
+        ],
+        "SupportedConfigurationTypes": [],
+        "Description": {
+          "Content": "Light dowel used as a positioning or mobility aid."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "135ce605-a7b8-49c2-b5e8-e3f07d25d3c5",
-    "Name": "Wall Ball",
-    "Aliases": [
-      "Wallball"
-    ],
-    "NameKey": "wallball",
-    "SupportedConfigurationTypes": [],
-    "Description": {
-      "Content": "Weighted medicine ball used for wall ball shots, throws, squats, and conditioning movements."
+    {
+      "source": {
+        "id": "9172ae24-2213-4c88-8938-9a04d74417b7",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Wall",
+        "Aliases": [],
+        "SupportedConfigurationTypes": [],
+        "Description": {
+          "Content": "Vertical surface used for supported movements."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "dc5e7ce2-64de-4379-b9af-3f467d8a0cfc",
-    "Name": "Weightlifting Belt",
-    "Aliases": [
-      "Lifting Belt"
-    ],
-    "NameKey": "weightliftingbelt",
-    "SupportedConfigurationTypes": [],
-    "Description": {
-      "Content": "Belt worn during lifting."
+    {
+      "source": {
+        "id": "135ce605-a7b8-49c2-b5e8-e3f07d25d3c5",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Wall Ball",
+        "Aliases": [
+          "Wallball"
+        ],
+        "SupportedConfigurationTypes": [],
+        "Description": {
+          "Content": "Weighted medicine ball used for wall ball shots, throws, squats, and conditioning movements."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "bb576ffe-b756-42de-99f8-db8483d46979",
-    "Name": "Weightlifting Shoes",
-    "Aliases": [
-      "Lifting Shoes",
-      "Oly Shoes"
-    ],
-    "NameKey": "weightliftingshoes",
-    "SupportedConfigurationTypes": [],
-    "Description": {
-      "Content": "Shoes designed for weightlifting."
+    {
+      "source": {
+        "id": "dc5e7ce2-64de-4379-b9af-3f467d8a0cfc",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Weightlifting Belt",
+        "Aliases": [
+          "Lifting Belt"
+        ],
+        "SupportedConfigurationTypes": [],
+        "Description": {
+          "Content": "Belt worn during lifting."
+        }
+      }
     },
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  }
-]
+    {
+      "source": {
+        "id": "bb576ffe-b756-42de-99f8-db8483d46979",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Weightlifting Shoes",
+        "Aliases": [
+          "Lifting Shoes",
+          "Oly Shoes"
+        ],
+        "SupportedConfigurationTypes": [],
+        "Description": {
+          "Content": "Shoes designed for weightlifting."
+        }
+      }
+    }
+  ]
+}

@@ -27,10 +27,10 @@ public sealed class IntrinsicExecutionSeedTests
     public void CheckedInCatalogRetainsBothGeneralInstructions()
     {
         var path = Path.Combine(AppContext.BaseDirectory, "SeedData", "exercises.seed.json");
-        var data = JsonSerializer.Deserialize<ExerciseSeedJsonDto[]>(File.ReadAllText(path), Options)!;
+        var data = PRLab.ImportExport.FromJson.Factory.JsonExerciseImportFactory.Deserialize(File.ReadAllText(path)).ToArray();
         foreach (var exercise in data)
         {
-            ExerciseSeedValidator.Validate(exercise);
+            ExerciseImportValidator.Validate(exercise);
         }
 
         var instructions = data.SelectMany(exercise => exercise.Steps
@@ -51,34 +51,34 @@ public sealed class IntrinsicExecutionSeedTests
         var position = movement.AddExecutionPosition("Chest", MovementPositionType.Intermediate, true, false);
         var catalog = new MovementSeedCatalog(new EntityCatalog<MovementId, Movement>(
             [movement], item => item.Id, item => item.NameKey));
-        var execution = new RepExecutionDetailsSeedJsonDto
+        var execution = new RepExecutionDetailsImportJsonDto
         {
             Eccentric = new(null, 3),
             Concentric = new(RepPhaseExecutionIntent.Explosive, null),
             PositionExecutions = [new(position.Id.Value, RepPositionExecutionIntent.Pause, 2)]
         };
         var create = Exercise.NewBuiltIn("Tempo bench", "Fixture");
-        var seedStep = new ExerciseStepsSeedJsonDto
+        var seedStep = new ExerciseStepsImportJsonDto
         {
             Id = Guid.NewGuid(),
             Sequence = 1,
-            Movement = SeedEntityReferenceJsonDto.FromMovement(movement),
+            Movement = EntityReferenceJsonDto.FromMovement(movement),
             Target = new() { Value = 5, TargetType = WorkTargetType.Repetitions },
             ExecutionDetails = execution
         };
-        var seed = new ExerciseSeedJsonDto { Name = create.Name, Steps = [seedStep] };
-        var resolver = new ExerciseSeedRelationResolver();
+        var seed = new ExerciseImportJsonDto { Name = create.Name, Steps = [seedStep] };
+        var resolver = new ExerciseImportRelationResolver();
         resolver.ApplyRelations(create, seed, catalog, SeedExecutionOptions.Default, User.Admin());
         var step = Assert.Single(create.Steps);
         Assert.Equal(seedStep.Id, step.Id.Value);
-        var exported = RepExecutionDetailsSeedJsonDto.FromRepExecutionDetails(step.ExecutionDetails);
-        var restored = JsonSerializer.Deserialize<RepExecutionDetailsSeedJsonDto>(
+        var exported = RepExecutionDetailsImportJsonDto.FromRepExecutionDetails(step.ExecutionDetails);
+        var restored = JsonSerializer.Deserialize<RepExecutionDetailsImportJsonDto>(
             JsonSerializer.Serialize(exported, Options), Options)!;
         Assert.Equal(step.ExecutionDetails, restored.ToDomain());
         foreach (var invalid in new[]
         {
-            new RepPositionExecutionSeedJsonDto(Guid.NewGuid(), RepPositionExecutionIntent.Pause, 2),
-            new RepPositionExecutionSeedJsonDto(position.Id.Value, RepPositionExecutionIntent.IsometricHold, 2)
+            new RepPositionExecutionImportJsonDto(Guid.NewGuid(), RepPositionExecutionIntent.Pause, 2),
+            new RepPositionExecutionImportJsonDto(position.Id.Value, RepPositionExecutionIntent.IsometricHold, 2)
         })
         {
             var error = Assert.Throws<InvalidOperationException>(() => resolver.ApplyRelations(

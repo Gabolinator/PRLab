@@ -45,7 +45,7 @@ public sealed class WorkoutImportApiTests
         builder.Services.AddSwagger();
         builder.Services.AddPRLabApplication();
         builder.Services.AddInteractiveEntitiesImport();
-        builder.Services.AddSelectedSeedExports();
+        builder.Services.AddSelectedEntityExports();
         builder.Services.AddDbContext<PRLabPgDBContext>(options => options.UseSqlite(database.Db.Database.GetDbConnection()));
         builder.Services.AddEntitiesRepositories();
         builder.Services.AddUserServices(builder.Environment.IsDevelopment(), builder.Configuration);
@@ -65,9 +65,9 @@ public sealed class WorkoutImportApiTests
         {
             using var http = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
             var client = new Management.ManagementWorkoutsClient(http);
-            const string json = """[{"Name":"Strength","Blocks":[{"Sequence":1,"Block":{"Name":"Main","BlockType":"Strength","BlockRepeatPrescription":{"RepeatCount":1},"Segments":[{"Name":"Work","Sequence":1,"WorkMode":"FixedWork","Steps":[{"Sequence":1,"StepKind":"Instruction","Notes":"Move well"}]}]}}],"Action":"Ignore"},{"Name":"Cardio","Blocks":[{"Sequence":1,"Block":{"Name":"Main","BlockType":"Conditioning","BlockRepeatPrescription":{"RepeatCount":1},"Segments":[{"Name":"Work","Sequence":1,"WorkMode":"FixedWork","Steps":[{"Sequence":1,"StepKind":"Instruction","Notes":"Move well"}]}]}}],"Action":"Ignore"}]""";
-            var mode = Management.SeedImportMode.CreateOrUpdate;
-            var invalid = await client.PreviewWorkoutImportAsync(new Management.WorkoutImportPreviewDTO { Json = "[null]", Mode = mode });
+            const string json = """{"format":"prlab-import","version":1,"entityType":"Workout","defaults":{"creation":{"origin":"BuiltIn","visibilityScope":"Public"}},"items":[{"operation":"Ignore","data":{"Name":"Strength","Blocks":[{"Sequence":1,"Block":{"Name":"Main","BlockType":"Strength","BlockRepeatPrescription":{"RepeatCount":1},"Segments":[{"Name":"Work","Sequence":1,"WorkMode":"FixedWork","Steps":[{"Sequence":1,"StepKind":"Instruction","Notes":"Move well"}]}]}}]}},{"operation":"Ignore","data":{"Name":"Cardio","Blocks":[{"Sequence":1,"Block":{"Name":"Main","BlockType":"Conditioning","BlockRepeatPrescription":{"RepeatCount":1},"Segments":[{"Name":"Work","Sequence":1,"WorkMode":"FixedWork","Steps":[{"Sequence":1,"StepKind":"Instruction","Notes":"Move well"}]}]}}]}}]}""";
+            var mode = Management.EntityImportMode.CreateOrUpdate;
+            var invalid = await client.PreviewWorkoutImportAsync(new Management.WorkoutImportPreviewDTO { Json = """{"format":"prlab-import","version":1,"entityType":"Workout","items":[null]}""", Mode = mode });
             invalid.Items.Single().Status.Should().Be(Management.ImportItemStatus.Invalid);
             invalid.Items.Single().Errors.Should().NotBeEmpty();
             var preview = await client.PreviewWorkoutImportAsync(new Management.WorkoutImportPreviewDTO { Json = json, Mode = mode });
@@ -85,7 +85,7 @@ public sealed class WorkoutImportApiTests
             result.Items.First().Resolved!.Id.Should().Be(entity.Id.Value);
             (await database.Db.SeedHistory.CountAsync()).Should().Be(0);
 
-            using var exported = await client.ExportWorkoutSeedAsync(new Management.EntitySeedExportDTO { EntityIds = [entity.Id.Value] });
+            using var exported = await client.ExportWorkoutAsync(new Management.EntityExportDTO { EntityIds = [entity.Id.Value] });
             using var reader = new StreamReader(exported.Stream);
             (await reader.ReadToEndAsync()).Should().Contain("Strength");
         }

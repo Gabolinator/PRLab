@@ -149,7 +149,8 @@ public sealed partial record Workout : IAudited, IDescribed, IOwnedData, IVisibi
         string name,
         string? description,
         User owner,
-        VisibilityScope? visibilityScope = null)
+        VisibilityScope? visibilityScope = null,
+        User? createdBy = null)
     {
         ArgumentNullException.ThrowIfNull(owner);
 
@@ -159,7 +160,7 @@ public sealed partial record Workout : IAudited, IDescribed, IOwnedData, IVisibi
             WorkoutId.New(),
             name,
             Description.New(description),
-            AuditInfo.New(owner),
+            AuditInfo.New(createdBy ?? owner),
             ownership,
             VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope)
         );
@@ -169,7 +170,8 @@ public sealed partial record Workout : IAudited, IDescribed, IOwnedData, IVisibi
         string name,
         Description description,
         User owner,
-        VisibilityScope? visibilityScope = null)
+        VisibilityScope? visibilityScope = null,
+        User? createdBy = null)
     {
         ArgumentNullException.ThrowIfNull(owner);
 
@@ -179,7 +181,7 @@ public sealed partial record Workout : IAudited, IDescribed, IOwnedData, IVisibi
             WorkoutId.New(),
             name,
             description,
-            AuditInfo.New(owner),
+            AuditInfo.New(createdBy ?? owner),
             ownership,
             VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope)
         );
@@ -189,7 +191,8 @@ public sealed partial record Workout : IAudited, IDescribed, IOwnedData, IVisibi
         string name,
         Description description,
         User coach,
-        VisibilityScope? visibilityScope = null)
+        VisibilityScope? visibilityScope = null,
+        User? createdBy = null)
     {
         ArgumentNullException.ThrowIfNull(coach);
 
@@ -199,7 +202,7 @@ public sealed partial record Workout : IAudited, IDescribed, IOwnedData, IVisibi
             WorkoutId.New(),
             name,
             description,
-            AuditInfo.New(coach),
+            AuditInfo.New(createdBy ?? coach),
             ownership,
             VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope)
         );
@@ -210,7 +213,8 @@ public sealed partial record Workout : IAudited, IDescribed, IOwnedData, IVisibi
         Description description,
         User owner,
         ImportProvenance provenance,
-        VisibilityScope? visibilityScope = null)
+        VisibilityScope? visibilityScope = null,
+        User? createdBy = null)
     {
         ArgumentNullException.ThrowIfNull(owner);
         ArgumentNullException.ThrowIfNull(provenance);
@@ -221,7 +225,7 @@ public sealed partial record Workout : IAudited, IDescribed, IOwnedData, IVisibi
             WorkoutId.New(),
             name,
             description,
-            AuditInfo.New(owner),
+            AuditInfo.New(createdBy ?? owner),
             ownership,
             VisibilityInfo.FromPreferenceOrDefault(ownership, visibilityScope),
             provenance

@@ -416,11 +416,11 @@ public sealed class WorkoutImportPrescriptionMappingTests
         block.AddSegment(segment);
         var workout = Workout.NewBuiltIn("Export", "Export fixture");
         workout.AddBlock(WorkoutBlockAssignment.New(workout.Id, block, 1));
-        var json = JsonSerializer.Serialize(WorkoutSeedJsonDto.FromWorkout(workout));
-        var exported = JsonSerializer.Deserialize<WorkoutSeedJsonDto>(json)!;
+        var json = JsonSerializer.Serialize(WorkoutImportJsonDto.FromWorkout(workout));
+        var exported = JsonSerializer.Deserialize<WorkoutImportJsonDto>(json)!;
         var imported = Workout.NewBuiltIn("Reimport", "Reimport fixture");
 
-        new WorkoutSeedRelationResolver().ApplyRelations(imported, exported, catalogs.Exercises,
+        new WorkoutImportRelationResolver().ApplyRelations(imported, exported, catalogs.Exercises,
             SeedExecutionOptions.Default with { IgnoreTopLevelIds = true }, user);
 
         var restored = Assert.Single(Assert.Single(Assert.Single(imported.Blocks).WorkoutBlock.Segments).Steps);

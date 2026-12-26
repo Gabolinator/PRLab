@@ -43,19 +43,19 @@ public sealed class EquipmentManagementController(ISender sender) : ControllerBa
             : this.ToHttpFailure(result);
     }
 
-    [HttpPost("export-seed")]
+    [HttpPost("export")]
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, "application/json")]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, PRLabApiConventions.ProblemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, PRLabApiConventions.ProblemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
-    public async Task<ActionResult> ExportEquipmentSeed(
-        [FromBody] EquipmentSeedExportDTO payload,
+    public async Task<ActionResult> ExportEquipment(
+        [FromBody] EquipmentExportDTO payload,
         CancellationToken ct = default)
     {
-        var result = await sender.Send(new ExportEquipmentSeedQuery(
+        var result = await sender.Send(new ExportEquipmentQuery(
             (payload.EquipmentIds ?? []).Select(IdentifierMapper.ToEquipmentId).ToArray()), ct);
-        return this.ToSeedExportResponse(result);
+        return this.ToEntityExportResponse(result);
     }
 
     [HttpDelete("{id:guid}")]

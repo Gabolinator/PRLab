@@ -164,14 +164,14 @@ public sealed class WorkoutAssistanceTests
         }
 
         var catalogs = WorkoutImportTestCatalogs.Create([exercise], [box]);
-        var exportedStep = ExerciseStepsSeedJsonDto.FromExerciseStep(step, catalogs.Equipment);
-        var importedStep = JsonSerializer.Deserialize<ExerciseStepsSeedJsonDto>(JsonSerializer.Serialize(exportedStep))!;
+        var exportedStep = ExerciseStepsImportJsonDto.FromExerciseStep(step, catalogs.Equipment);
+        var importedStep = JsonSerializer.Deserialize<ExerciseStepsImportJsonDto>(JsonSerializer.Serialize(exportedStep))!;
         Assert.Equal(intrinsic, Assert.Single(importedStep.AssistanceConfigurations!).ToDomain(catalogs.Equipment));
 
-        var seed = WorkoutSeedJsonDto.FromWorkout(workout, catalogs.Equipment);
-        var dto = JsonSerializer.Deserialize<WorkoutSeedJsonDto>(JsonSerializer.Serialize(seed))!;
+        var seed = WorkoutImportJsonDto.FromWorkout(workout, catalogs.Equipment);
+        var dto = JsonSerializer.Deserialize<WorkoutImportJsonDto>(JsonSerializer.Serialize(seed))!;
         var imported = Workout.NewBuiltIn("Reimported", "Fixture");
-        new WorkoutSeedRelationResolver().ApplyRelations(imported, dto, catalogs.Exercises,
+        new WorkoutImportRelationResolver().ApplyRelations(imported, dto, catalogs.Exercises,
             SeedExecutionOptions.FullReseed, User.Admin(), catalogs.Equipment);
         Assert.Equal(original.Select(item => item.Prescription), GetSteps(imported).Select(item => item.Prescription));
     }
@@ -184,7 +184,7 @@ public sealed class WorkoutAssistanceTests
             new EntityCatalog<MovementId, Movement>([movement], item => item.Id, item => item.NameKey));
         var equipment = WorkoutImportTestCatalogs.Create(equipment: [box]).Equipment;
         var initial = Assert.Single(exercise.Steps);
-        var seed = ExerciseSeedJsonDto.FromExercise(exercise, equipment);
+        var seed = ExerciseImportJsonDto.FromExercise(exercise, equipment);
         var exported = Assert.Single(seed.Steps);
         var stepSeed = exported with
         {
@@ -197,12 +197,12 @@ public sealed class WorkoutAssistanceTests
         Assert.Empty(cleared.AssistanceConfigurations);
         Assert.Equal(initial.Id, cleared.Id);
 
-        void ApplySeed(ExerciseStepsSeedJsonDto step)
+        void ApplySeed(ExerciseStepsImportJsonDto step)
         {
             var replacement = Exercise.NewBuiltIn(exercise.Name, "Fixture");
             var options = SeedExecutionOptions.FullReseed;
             var user = User.Admin();
-            new ExerciseSeedRelationResolver().ApplyRelations(replacement, seed with { Steps = [step] },
+            new ExerciseImportRelationResolver().ApplyRelations(replacement, seed with { Steps = [step] },
                 catalog, options, user, equipment);
             exercise.Update(ExerciseUpdate.FromExercise(replacement, null, user, preserveStepIdentities: false),
                 catalog.GetRequiredById);

@@ -1,2494 +1,2639 @@
-[
-  {
-    "Id": "5682a14b-ca3a-4574-841b-e5d9b4aae3b3",
-    "Name": "Air Squat",
-    "Aliases": [
-      "Air Squats"
-    ],
-    "NameKey": "airsquat",
-    "Description": {
-      "Content": "Perform a squat using bodyweight."
-    },
-    "Steps": [
-      {
-        "Id": "7236b0e5-fbd9-4a25-9e0d-3a80bc9f7619",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "38b43fe0-b408-431a-be99-619446d599fe",
-          "Name": "Bodyweight Squat",
-          "NameKey": "bodyweightsquat"
-        },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
-      }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
+{
+  "format": "prlab-import",
+  "version": 1,
+  "entityType": "Exercise",
+  "defaults": {
+    "creation": {
+      "origin": "BuiltIn",
+      "visibilityScope": "Public"
+    }
   },
-  {
-    "Id": "a6f3c775-29e2-4102-b79c-566338eb0323",
-    "Name": "Alternating Dumbbell Devil Press",
-    "Aliases": [
-      "Alt DB Devil Press",
-      "Alternating DB Devil Press"
-    ],
-    "NameKey": "alternatingdumbbelldevilpress",
-    "Description": {
-      "Content": "Perform a burpee with dumbbells, then take one dumbbell overhead, alternating arms."
-    },
-    "Steps": [
-      {
-        "Id": "85775974-7436-43fa-affa-7635a91ff44e",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "933351fd-2dca-47ce-b8c4-c4d15744c6e8",
-          "Name": "Alternating Dumbbell Devil Press",
-          "NameKey": "alternatingdumbbelldevilpress"
-        },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
-      }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "4b441b31-cc9f-48a2-90b8-c6736d831a0d",
-    "Name": "Assault Bike",
-    "Aliases": [
-      "Air Bike"
-    ],
-    "NameKey": "assaultbike",
-    "Description": {
-      "Content": "Assault bike work prescribed by calories, time, distance, or interval format."
-    },
-    "Steps": [
-      {
-        "Id": "1793b722-9601-4270-994d-53e245e790a1",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "3a8f2d12-cb1a-4dcb-95bc-0fdbf27986e2",
-          "Name": "Assault Bike",
-          "NameKey": "assaultbike"
-        },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Calories"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
-      }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "33ba89e9-6ed7-48ff-9376-a917a44b846a",
-    "Name": "Back Squat",
-    "Aliases": [
-      "BS"
-    ],
-    "NameKey": "backsquat",
-    "Description": {
-      "Content": "Barbell back squat prescribed by reps, sets, load, or percentage."
-    },
-    "Steps": [
-      {
-        "Id": "98f17013-9cde-4f35-99ff-2891c72deb9f",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "486661cf-963a-4b86-8a55-517f47ec2169",
-          "Name": "Back Squat",
-          "NameKey": "backsquat"
-        },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [
-          {
-            "EquipmentId": "b4278276-3896-436d-a8bd-fc23c8945bc5",
-            "EquipmentNameKey": "barbell",
-            "Quantity": 1,
-            "Measurement": null,
-            "Usage": null,
-            "IsQuantityFixed": false,
-            "ExerciseStepSequence": null
-          }
-        ],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
-      }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "505f5c9c-a031-4e95-9c05-7af6a1a32e4b",
-    "Name": "Back Stretch",
-    "Aliases": [
-      "Lean Back Stretch"
-    ],
-    "NameKey": "backstretch",
-    "Description": {
-      "Content": "A spinal-extension mobility stretch that opens the anterior trunk, similar to a cobra or gentle backbend."
-    },
-    "Steps": [
-      {
-        "Id": "b4469411-b9b4-4ca7-8a3a-07bedf02ef5e",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "f4209125-50b6-4902-9cda-b0c8b8b26ce1",
-          "Name": "Back Extension Stretch",
-          "NameKey": "backextensionstretch"
-        },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "DurationSeconds"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
-      }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "1c804cef-8cf2-49e7-b8af-5af2a5fb8bd9",
-    "Name": "Barbell Bench Press",
-    "Aliases": [
-      "BB Bench Press"
-    ],
-    "NameKey": "barbellbenchpress",
-    "Description": {
-      "Content": "Press a barbell from the chest while lying on a bench."
-    },
-    "Steps": [
-      {
-        "Id": "d319dbd0-52cf-4b05-95cc-85f7a519915a",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "d2268e1a-b5e0-40c4-a70c-c290c7f9fb7c",
-          "Name": "Barbell Bench Press",
-          "NameKey": "barbellbenchpress"
-        },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
-      }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "3e1cf8f0-1ba7-41aa-b180-54d9b4c8e03d",
-    "Name": "Bench Press",
-    "Aliases": [],
-    "NameKey": "benchpress",
-    "Description": {
-      "Content": "Press a load away from the chest while lying on a bench."
-    },
-    "Steps": [
-      {
-        "Id": "0a96ae1e-a243-437a-b842-afef8700d8de",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "868f2020-a893-412a-b925-4d22b67e6bfc",
-          "Name": "Bench Press",
-          "NameKey": "benchpress"
-        },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
-      }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "d95b573f-659b-495e-b518-ba4a31c26a53",
-    "Name": "Bodyweight Squat",
-    "Aliases": [
-      "BW Squat"
-    ],
-    "NameKey": "bodyweightsquat",
-    "Description": {
-      "Content": "Basic lower-body squat movement performed without external load."
-    },
-    "Steps": [
-      {
-        "Id": "fda4fbb2-ae78-40af-9912-fd462ac53a74",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "38b43fe0-b408-431a-be99-619446d599fe",
-          "Name": "Bodyweight Squat",
-          "NameKey": "bodyweightsquat"
-        },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": {
-          "Value": null,
-          "Type": "BodyWeight",
-          "Unit": null
-        },
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
-      }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "ad3e98a4-dfa0-4427-8cdb-b3fa37c5cc8d",
-    "Name": "Box Jump",
-    "Aliases": [
-      "Box Jumps"
-    ],
-    "NameKey": "boxjump",
-    "Description": {
-      "Content": "Jump from the floor onto a box."
-    },
-    "Steps": [
-      {
-        "Id": "0d381e81-b1db-4b2e-ab69-db34c62435db",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "adba1c2a-e89f-465c-867f-f3c5cf9b7c08",
-          "Name": "Box Jump",
-          "NameKey": "boxjump"
-        },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
-      }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "1e5f7843-7082-4822-9aab-bbc016b33131",
-    "Name": "Box Jump Over",
-    "Aliases": [
-      "Box Jump-Over",
-      "Box Jump Overs"
-    ],
-    "NameKey": "boxjumpover",
-    "Description": {
-      "Content": "Jump onto or over a box and finish on the opposite side."
-    },
-    "Steps": [
-      {
-        "Id": "520a806d-9f56-4ce9-b843-b27c19acd0b7",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "6c721951-9272-47c0-a119-a43bfbfd0e0f",
-          "Name": "Box Jump Over",
-          "NameKey": "boxjumpover"
-        },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
-      }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "b59042bd-9911-4243-83df-2e99588bc883",
-    "Name": "Box Step Over",
-    "Aliases": [
-      "Box Step-Over",
-      "Box Step Overs"
-    ],
-    "NameKey": "boxstepover",
-    "Description": {
-      "Content": "Step onto a box and descend on the opposite side."
-    },
-    "Steps": [
-      {
-        "Id": "5934fea3-54f7-4104-bc31-5077ac04ddea",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "11bab3f4-6781-4e69-a791-77433609f3cb",
-          "Name": "Box Step Over",
-          "NameKey": "boxstepover"
-        },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
-      }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "c9d953f3-7b87-47b6-b519-0ac85c1296e5",
-    "Name": "Bulgarian Split Squat",
-    "Aliases": [
-      "BSS",
-      "Rear Foot Elevated Split Squat",
-      "RFESS"
-    ],
-    "NameKey": "bulgariansplitsquat",
-    "Description": {
-      "Content": "Squat in a split stance with the rear foot elevated."
-    },
-    "Steps": [
-      {
-        "Id": "dd9b18a5-9c94-4b8e-b35c-9eb6dc288703",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "64daabad-88b9-410a-90b7-27c0820ee16a",
-          "Name": "Bulgarian Split Squat",
-          "NameKey": "bulgariansplitsquat"
-        },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
-      }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "e429fc00-b10b-441d-b363-3bf88c49bf48",
-    "Name": "Burpee",
-    "Aliases": [
-      "Burpees"
-    ],
-    "NameKey": "burpee",
-    "Description": {
-      "Content": "Full-body bodyweight conditioning movement combining a squat, plank or push-up position, and jump."
-    },
-    "Steps": [
-      {
-        "Id": "304d02b7-833f-4c90-a2fc-6afe61b0f4a5",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "37e57f66-b2d1-4770-8815-c790e0325459",
-          "Name": "Burpee",
-          "NameKey": "burpee"
-        },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": {
-          "Value": null,
-          "Type": "BodyWeight",
-          "Unit": null
-        },
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
-      }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "e6b47a1d-c232-47db-9265-6f6420099341",
-    "Name": "Burpee Pull-Up",
-    "Aliases": [
-      "Burpee Pull Up"
-    ],
-    "NameKey": "burpeepullup",
-    "Description": {
-      "Content": "Burpee performed directly into a pull-up."
-    },
-    "Steps": [
-      {
-        "Id": "cb196863-1944-44f9-87f6-df233f3d4663",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "37e57f66-b2d1-4770-8815-c790e0325459",
-          "Name": "Burpee",
-          "NameKey": "burpee"
-        },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": {
-          "Value": null,
-          "Type": "BodyWeight",
-          "Unit": null
-        },
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+  "items": [
+    {
+      "source": {
+        "id": "5682a14b-ca3a-4574-841b-e5d9b4aae3b3",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
       },
-      {
-        "Id": "94ec6134-5caf-460c-8c91-3d1065c750de",
-        "Sequence": 2,
-        "Movement": {
-          "Id": "02b62c46-dfc8-442f-9276-db9acf93953c",
-          "Name": "Pull Up",
-          "NameKey": "pullup"
-        },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": {
-          "Value": null,
-          "Type": "BodyWeight",
-          "Unit": null
-        },
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
-      }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "0714c975-2f9b-49a0-8a99-c7113186df31",
-    "Name": "Butterfly Pull Up",
-    "Aliases": [
-      "Butterfly Pull-Up"
-    ],
-    "NameKey": "butterflypullup",
-    "Description": {
-      "Content": "Perform consecutive bar pull-ups with continuous cyclical body motion through the descent and ascent."
-    },
-    "Steps": [
-      {
-        "Id": "26c9bb77-1ab0-4193-95f0-9726c538dfe8",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "57fa977c-f143-4ac4-95b6-edfeec9ea988",
-          "Name": "Butterfly Pull Up",
-          "NameKey": "butterflypullup"
-        },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
-      }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "2e47d893-6f7e-4a2b-920f-680c7910b0e5",
-    "Name": "C2 Bike",
-    "Aliases": [
-      "BikeErg",
-      "Concept2 BikeErg"
-    ],
-    "NameKey": "c2bike",
-    "Description": {
-      "Content": "Cycle on a C2 Bike for calories, distance, or time."
-    },
-    "Steps": [
-      {
-        "Id": "c8cf4de9-ad8f-491a-9ed6-39b053447829",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "cdce3717-4ce8-45e9-906a-36207ab610c8",
-          "Name": "C2 Bike",
-          "NameKey": "c2bike"
-        },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Calories"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
-      }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "06bb9fef-1367-476a-afc8-7425c67ce747",
-    "Name": "Couch Stretch",
-    "Aliases": [],
-    "NameKey": "couchstretch",
-    "Description": {
-      "Content": "A unilateral hip flexor and quadriceps stretch with the rear knee bent and the rear leg supported behind the athlete."
-    },
-    "Steps": [
-      {
-        "Id": "123dd3ac-b556-4ee4-a944-616ba50e592e",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "05aea9c9-b802-4680-86ad-6f00b5d95e36",
-          "Name": "Couch Stretch",
-          "NameKey": "couchstretch"
-        },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "DurationSeconds"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
-      }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "289098f4-5258-4549-9d67-ee8df21b5ec4",
-    "Name": "Dead Stop Strict Hand Stand Push Up",
-    "Aliases": [
-      "Dead Stop Strict HSPU"
-    ],
-    "NameKey": "deadstopstricthandstandpushup",
-    "Description": {
-      "Content": "Press from a dead stop in the bottom position without kipping."
-    },
-    "Steps": [
-      {
-        "Id": "e0eaa61d-741c-4039-a3ca-ce691a81b659",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "6c9c00be-9fe2-47ea-ac75-c6730b1815ff",
-          "Name": "Dead Stop Strict Hand Stand Push Up",
-          "NameKey": "deadstopstricthandstandpushup"
-        },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": {
-          "Eccentric": null,
-          "Concentric": null,
-          "PositionExecutions": [],
-          "Intent": "Dead stop, strict"
-        }
-      }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "5566ce27-7ac6-4362-879d-655a9fe57bef",
-    "Name": "Deadlift",
-    "Aliases": [
-      "DL"
-    ],
-    "NameKey": "deadlift",
-    "Description": {
-      "Content": "Barbell deadlift prescribed by reps, load, or strength target."
-    },
-    "Steps": [
-      {
-        "Id": "edda7ca1-efc3-44e5-a650-87d298399a31",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "4316dd12-67a5-4969-b8fe-78c1eeafa41f",
-          "Name": "Deadlift",
-          "NameKey": "deadlift"
-        },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
-      }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "43d8c950-4586-480c-a4d6-88c0d439c7e2",
-    "Name": "Deep Lateral Box Step Up",
-    "Aliases": [
-      "Deep Lateral Box Step-Up"
-    ],
-    "NameKey": "deeplateralboxstepup",
-    "Description": {
-      "Content": "Step sideways onto a box from a deep starting position."
-    },
-    "Steps": [
-      {
-        "Id": "734651d9-8380-4e3e-96a3-ba6f8da3b93b",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "e8ac3d51-028f-48b8-8296-0f20611380d3",
-          "Name": "Deep Lateral Box Step Up",
-          "NameKey": "deeplateralboxstepup"
-        },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [
-          {
-            "EquipmentId": "88ca7081-d8f0-45b9-a6c1-927959dbbf5a",
-            "EquipmentNameKey": "plyometricbox",
-            "Quantity": 1,
-            "Measurement": null,
-            "Usage": null,
-            "IsQuantityFixed": false,
-            "ExerciseStepSequence": null
-          }
+      "operation": "Ignore",
+      "data": {
+        "Name": "Air Squat",
+        "Aliases": [
+          "Air Squats"
         ],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
-      }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "854744f4-8695-43b7-8253-f6082bbb8af3",
-    "Name": "Double Dumbbell Hang Power Clean",
-    "Aliases": [
-      "2DB Hang Power Clean",
-      "Double DB Hang Power Clean"
-    ],
-    "NameKey": "doubledumbbellhangpowerclean",
-    "Description": {
-      "Content": "Two-dumbbell hang power clean prescribed by reps and load."
-    },
-    "Steps": [
-      {
-        "Id": "640f165f-81cb-41d0-8a82-4214f5f23e11",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "c5c039a1-2f0e-4d71-94fa-eda8b4211406",
-          "Name": "Double Dumbbell Hang Power Clean",
-          "NameKey": "doubledumbbellhangpowerclean"
+        "Description": {
+          "Content": "Perform a squat using bodyweight."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
-      }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "1967d2ed-be5a-4cdc-a9ac-dac97615de97",
-    "Name": "Double Dumbbell Shoulder Press",
-    "Aliases": [
-      "2DB Shoulder Press",
-      "Double DB Shoulder Press"
-    ],
-    "NameKey": "doubledumbbellshoulderpress",
-    "Description": {
-      "Content": "Press two dumbbells overhead, one in each hand."
-    },
-    "Steps": [
-      {
-        "Id": "d4c3e594-b952-48a0-939f-c1fbaa05b478",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "052d6c02-a05d-4893-bb85-58f6f2ae54b5",
-          "Name": "Dumbbell Shoulder Press",
-          "NameKey": "dumbbellshoulderpress"
-        },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [
+        "Steps": [
           {
-            "EquipmentId": "1b5ba8fc-7745-4eee-be44-f6c8a35048db",
-            "EquipmentNameKey": "dumbbell",
-            "Quantity": 2,
-            "Measurement": null,
-            "Usage": null,
-            "IsQuantityFixed": true,
-            "ExerciseStepSequence": null
+            "Id": "7236b0e5-fbd9-4a25-9e0d-3a80bc9f7619",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "38b43fe0-b408-431a-be99-619446d599fe",
+              "Name": "Bodyweight Squat",
+              "NameKey": "bodyweightsquat"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
           }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "a6f3c775-29e2-4102-b79c-566338eb0323",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Alternating Dumbbell Devil Press",
+        "Aliases": [
+          "Alt DB Devil Press",
+          "Alternating DB Devil Press"
         ],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Description": {
+          "Content": "Perform a burpee with dumbbells, then take one dumbbell overhead, alternating arms."
+        },
+        "Steps": [
+          {
+            "Id": "85775974-7436-43fa-affa-7635a91ff44e",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "933351fd-2dca-47ce-b8c4-c4d15744c6e8",
+              "Name": "Alternating Dumbbell Devil Press",
+              "NameKey": "alternatingdumbbelldevilpress"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "4c7dde9e-304f-43f2-93a6-284856f4ae93",
-    "Name": "Double Under",
-    "Aliases": [
-      "Double-Under",
-      "Double Unders",
-      "DU"
-    ],
-    "NameKey": "doubleunder",
-    "Description": {
-      "Content": "Jump rope movement where the rope passes under the feet twice per jump."
     },
-    "Steps": [
-      {
-        "Id": "fa894812-c057-462b-930c-5d795692010b",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "1250af3d-2419-491b-ad17-4f2d6e5b3f49",
-          "Name": "Double Under",
-          "NameKey": "doubleunder"
+    {
+      "source": {
+        "id": "4b441b31-cc9f-48a2-90b8-c6736d831a0d",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Assault Bike",
+        "Aliases": [
+          "Air Bike"
+        ],
+        "Description": {
+          "Content": "Assault bike work prescribed by calories, time, distance, or interval format."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": {
-          "Value": null,
-          "Type": "BodyWeight",
-          "Unit": null
-        },
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "1793b722-9601-4270-994d-53e245e790a1",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "3a8f2d12-cb1a-4dcb-95bc-0fdbf27986e2",
+              "Name": "Assault Bike",
+              "NameKey": "assaultbike"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Calories"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "2fe3dd00-6497-4d28-8142-6662d37c3ef6",
-    "Name": "Dragon Squat",
-    "Aliases": [],
-    "NameKey": "dragonsquat",
-    "Description": {
-      "Content": "Perform a single-leg squat with the free leg reaching behind and across the standing leg. Prescribe repetitions per side when training both sides."
     },
-    "Steps": [
-      {
-        "Id": "397f904e-fe45-49d4-9992-967b2071a569",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "74f0c7b1-ecd2-4b07-90d1-c57b6ea6a242",
-          "Name": "Dragon Squat",
-          "NameKey": "dragonsquat"
+    {
+      "source": {
+        "id": "33ba89e9-6ed7-48ff-9376-a917a44b846a",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Back Squat",
+        "Aliases": [
+          "BS"
+        ],
+        "Description": {
+          "Content": "Barbell back squat prescribed by reps, sets, load, or percentage."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "98f17013-9cde-4f35-99ff-2891c72deb9f",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "486661cf-963a-4b86-8a55-517f47ec2169",
+              "Name": "Back Squat",
+              "NameKey": "backsquat"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [
+              {
+                "EquipmentId": "b4278276-3896-436d-a8bd-fc23c8945bc5",
+                "EquipmentNameKey": "barbell",
+                "Quantity": 1,
+                "Measurement": null,
+                "Usage": null,
+                "IsQuantityFixed": false,
+                "ExerciseStepSequence": null
+              }
+            ],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "b3457b41-26a0-4252-994e-7a299daa4b09",
-    "Name": "Dumbbell Deadlift",
-    "Aliases": [
-      "DB Deadlift"
-    ],
-    "NameKey": "dumbbelldeadlift",
-    "Description": {
-      "Content": "Lift dumbbells from the floor to standing."
     },
-    "Steps": [
-      {
-        "Id": "00831f08-1108-4796-8a93-ff313900868a",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "7527b0c9-3fb8-4d6b-a221-af33d9edc3ad",
-          "Name": "Dumbbell Deadlift",
-          "NameKey": "dumbbelldeadlift"
+    {
+      "source": {
+        "id": "505f5c9c-a031-4e95-9c05-7af6a1a32e4b",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Back Stretch",
+        "Aliases": [
+          "Lean Back Stretch"
+        ],
+        "Description": {
+          "Content": "A spinal-extension mobility stretch that opens the anterior trunk, similar to a cobra or gentle backbend."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "b4469411-b9b4-4ca7-8a3a-07bedf02ef5e",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "f4209125-50b6-4902-9cda-b0c8b8b26ce1",
+              "Name": "Back Extension Stretch",
+              "NameKey": "backextensionstretch"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "DurationSeconds"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "3d69a04f-be86-4f87-8575-59a1f3de0018",
-    "Name": "Front-Rack Lunge",
-    "Aliases": [
-      "Front Rack Lunge"
-    ],
-    "NameKey": "frontracklunge",
-    "Description": {
-      "Content": "Lunge while holding the load in the front rack."
     },
-    "Steps": [
-      {
-        "Id": "6875cac9-7ccd-4d96-9ac0-a114f8fb48bb",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "9faf5886-ada7-420a-8087-7ab740b89585",
-          "Name": "Front-Rack Lunge",
-          "NameKey": "frontracklunge"
+    {
+      "source": {
+        "id": "1c804cef-8cf2-49e7-b8af-5af2a5fb8bd9",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Barbell Bench Press",
+        "Aliases": [
+          "BB Bench Press"
+        ],
+        "Description": {
+          "Content": "Press a barbell from the chest while lying on a bench."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "d319dbd0-52cf-4b05-95cc-85f7a519915a",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "d2268e1a-b5e0-40c4-a70c-c290c7f9fb7c",
+              "Name": "Barbell Bench Press",
+              "NameKey": "barbellbenchpress"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "8aabf572-fcdf-4dc7-9c20-e15034400f82",
-    "Name": "Frontal Burpee Box Jump Over",
-    "Aliases": [
-      "Front Facing Burpee Box Jump Over"
-    ],
-    "NameKey": "frontalburpeeboxjumpover",
-    "Description": {
-      "Content": "Perform a burpee facing a box, then jump over to the opposite side."
     },
-    "Steps": [
-      {
-        "Id": "2935265a-f98d-45ec-a739-b79802215474",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "f3dd5ba5-a25e-4e0e-924c-1ae00d381715",
-          "Name": "Frontal Burpee Box Jump Over",
-          "NameKey": "frontalburpeeboxjumpover"
+    {
+      "source": {
+        "id": "3e1cf8f0-1ba7-41aa-b180-54d9b4c8e03d",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Bench Press",
+        "Aliases": [],
+        "Description": {
+          "Content": "Press a load away from the chest while lying on a bench."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "0a96ae1e-a243-437a-b842-afef8700d8de",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "868f2020-a893-412a-b925-4d22b67e6bfc",
+              "Name": "Bench Press",
+              "NameKey": "benchpress"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "6717f658-0af9-40eb-a1c4-e54d3c085e89",
-    "Name": "Frontal Burpee Over Bar",
-    "Aliases": [
-      "Front Facing Burpee Over Bar"
-    ],
-    "NameKey": "frontalburpeeoverbar",
-    "Description": {
-      "Content": "Perform a burpee facing a barbell, then jump forward across it."
     },
-    "Steps": [
-      {
-        "Id": "6710f938-fda9-462c-a966-f57ad919d80e",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "c709ad67-96ea-435d-a126-10c8ad192b7e",
-          "Name": "Frontal Burpee Over Bar",
-          "NameKey": "frontalburpeeoverbar"
+    {
+      "source": {
+        "id": "d95b573f-659b-495e-b518-ba4a31c26a53",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Bodyweight Squat",
+        "Aliases": [
+          "BW Squat"
+        ],
+        "Description": {
+          "Content": "Basic lower-body squat movement performed without external load."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "fda4fbb2-ae78-40af-9912-fd462ac53a74",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "38b43fe0-b408-431a-be99-619446d599fe",
+              "Name": "Bodyweight Squat",
+              "NameKey": "bodyweightsquat"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": {
+              "Value": null,
+              "Type": "BodyWeight",
+              "Unit": null
+            },
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "7606a909-4e90-47af-bda4-d03e08856594",
-    "Name": "GHD Hip Extension",
-    "Aliases": [
-      "GHD Hip Ext"
-    ],
-    "NameKey": "ghdhipextension",
-    "Description": {
-      "Content": "Extend the hips with the lower body supported on a glute ham developer."
     },
-    "Steps": [
-      {
-        "Id": "5afa51dd-1412-4906-85d3-dde53bc20006",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "ec791ed2-df04-4736-a7b8-fb9511ef573f",
-          "Name": "GHD Hip Extension",
-          "NameKey": "ghdhipextension"
+    {
+      "source": {
+        "id": "ad3e98a4-dfa0-4427-8cdb-b3fa37c5cc8d",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Box Jump",
+        "Aliases": [
+          "Box Jumps"
+        ],
+        "Description": {
+          "Content": "Jump from the floor onto a box."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "0d381e81-b1db-4b2e-ab69-db34c62435db",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "adba1c2a-e89f-465c-867f-f3c5cf9b7c08",
+              "Name": "Box Jump",
+              "NameKey": "boxjump"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "c600f432-3f87-4f3b-8aa1-624baf6e9cad",
-    "Name": "GHD Sit-Up",
-    "Aliases": [
-      "GHD Sit Up"
-    ],
-    "NameKey": "ghdsitup",
-    "Description": {
-      "Content": "Perform a sit-up on a glute ham developer."
     },
-    "Steps": [
-      {
-        "Id": "765d0e3c-6461-4552-9d3b-06e84b266f62",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "2dffb413-b191-4081-8762-f949e3c2ec99",
-          "Name": "GHD Sit-Up",
-          "NameKey": "ghdsitup"
+    {
+      "source": {
+        "id": "1e5f7843-7082-4822-9aab-bbc016b33131",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Box Jump Over",
+        "Aliases": [
+          "Box Jump-Over",
+          "Box Jump Overs"
+        ],
+        "Description": {
+          "Content": "Jump onto or over a box and finish on the opposite side."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "520a806d-9f56-4ce9-b843-b27c19acd0b7",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "6c721951-9272-47c0-a119-a43bfbfd0e0f",
+              "Name": "Box Jump Over",
+              "NameKey": "boxjumpover"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "fc8c20c0-7b22-4a76-af3d-658e9e1dee0c",
-    "Name": "Goblet Squat",
-    "Aliases": [],
-    "NameKey": "gobletsquat",
-    "Description": {
-      "Content": "Squat variation performed while holding a kettlebell or dumbbell in front of the chest."
     },
-    "Steps": [
-      {
-        "Id": "6b1c1c6e-620f-4d2d-9c05-75a539fdda8e",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "377eee1c-9cdf-44e5-adbd-4ede91d68ca1",
-          "Name": "Goblet Squat",
-          "NameKey": "gobletsquat"
+    {
+      "source": {
+        "id": "b59042bd-9911-4243-83df-2e99588bc883",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Box Step Over",
+        "Aliases": [
+          "Box Step-Over",
+          "Box Step Overs"
+        ],
+        "Description": {
+          "Content": "Step onto a box and descend on the opposite side."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "5934fea3-54f7-4104-bc31-5077ac04ddea",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "11bab3f4-6781-4e69-a791-77433609f3cb",
+              "Name": "Box Step Over",
+              "NameKey": "boxstepover"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "ed99dc00-eb5b-4604-81a9-b3155e64b54e",
-    "Name": "Kipping High Knees",
-    "Aliases": [],
-    "NameKey": "kippinghighknees",
-    "Description": {
-      "Content": "Use a kip to raise the knees from a hanging position."
     },
-    "Steps": [
-      {
-        "Id": "3a09ea5c-6adf-43de-ab2d-bd45e963d9dc",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "b65c0236-a03f-4058-af65-d14d2b4f1fc7",
-          "Name": "Kipping High Knees",
-          "NameKey": "kippinghighknees"
+    {
+      "source": {
+        "id": "c9d953f3-7b87-47b6-b519-0ac85c1296e5",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Bulgarian Split Squat",
+        "Aliases": [
+          "BSS",
+          "Rear Foot Elevated Split Squat",
+          "RFESS"
+        ],
+        "Description": {
+          "Content": "Squat in a split stance with the rear foot elevated."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "dd9b18a5-9c94-4b8e-b35c-9eb6dc288703",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "64daabad-88b9-410a-90b7-27c0820ee16a",
+              "Name": "Bulgarian Split Squat",
+              "NameKey": "bulgariansplitsquat"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "687b1ccf-bc56-4b04-baac-e54ff510bd5c",
-    "Name": "Kipping Pull Up",
-    "Aliases": [
-      "Kipping Pull-Up"
-    ],
-    "NameKey": "kippingpullup",
-    "Description": {
-      "Content": "Pull up from a bar using a coordinated kip to assist the ascent."
     },
-    "Steps": [
-      {
-        "Id": "7c8687c1-53aa-4c2d-a06b-e9742f1b30f5",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "62f2549f-5587-4ada-baae-58266e96d989",
-          "Name": "Kipping Pull Up",
-          "NameKey": "kippingpullup"
+    {
+      "source": {
+        "id": "e429fc00-b10b-441d-b363-3bf88c49bf48",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Burpee",
+        "Aliases": [
+          "Burpees"
+        ],
+        "Description": {
+          "Content": "Full-body bodyweight conditioning movement combining a squat, plank or push-up position, and jump."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "304d02b7-833f-4c90-a2fc-6afe61b0f4a5",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "37e57f66-b2d1-4770-8815-c790e0325459",
+              "Name": "Burpee",
+              "NameKey": "burpee"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": {
+              "Value": null,
+              "Type": "BodyWeight",
+              "Unit": null
+            },
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "ce09fb65-6195-4928-8e86-4c5aa1b09290",
-    "Name": "Kipping Toes To Bar",
-    "Aliases": [
-      "Kipping Toes-to-Bar",
-      "Kipping TTB"
-    ],
-    "NameKey": "kippingtoestobar",
-    "Description": {
-      "Content": "Use a kip to bring the toes to the bar."
     },
-    "Steps": [
-      {
-        "Id": "30e14653-815d-49b3-9238-a16a9b0abac1",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "d3f22a7c-2676-4742-9e9e-60b828e681b7",
-          "Name": "Kipping Toes To Bar",
-          "NameKey": "kippingtoestobar"
+    {
+      "source": {
+        "id": "e6b47a1d-c232-47db-9265-6f6420099341",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Burpee Pull-Up",
+        "Aliases": [
+          "Burpee Pull Up"
+        ],
+        "Description": {
+          "Content": "Burpee performed directly into a pull-up."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "cb196863-1944-44f9-87f6-df233f3d4663",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "37e57f66-b2d1-4770-8815-c790e0325459",
+              "Name": "Burpee",
+              "NameKey": "burpee"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": {
+              "Value": null,
+              "Type": "BodyWeight",
+              "Unit": null
+            },
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          },
+          {
+            "Id": "94ec6134-5caf-460c-8c91-3d1065c750de",
+            "Sequence": 2,
+            "Movement": {
+              "Id": "02b62c46-dfc8-442f-9276-db9acf93953c",
+              "Name": "Pull Up",
+              "NameKey": "pullup"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": {
+              "Value": null,
+              "Type": "BodyWeight",
+              "Unit": null
+            },
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "f5bbefaf-3214-480b-a21a-c55254605422",
-    "Name": "Kneeling Bent Arm Front Rack Opener",
-    "Aliases": [],
-    "NameKey": "kneelingbentarmfrontrackopener",
-    "Description": {
-      "Content": "A kneeling shoulder and lat mobility drill with the bent arms supported on an elevated surface to open the front-rack and overhead positions."
     },
-    "Steps": [
-      {
-        "Id": "b12e0c54-d878-4778-b763-e24ac76cb33d",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "f88dc190-a657-4983-9dc8-7abaaa22faed",
-          "Name": "Kneeling Bent Arm Front Rack Opener",
-          "NameKey": "kneelingbentarmfrontrackopener"
+    {
+      "source": {
+        "id": "0714c975-2f9b-49a0-8a99-c7113186df31",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Butterfly Pull Up",
+        "Aliases": [
+          "Butterfly Pull-Up"
+        ],
+        "Description": {
+          "Content": "Perform consecutive bar pull-ups with continuous cyclical body motion through the descent and ascent."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "DurationSeconds"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "26c9bb77-1ab0-4193-95f0-9726c538dfe8",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "57fa977c-f143-4ac4-95b6-edfeec9ea988",
+              "Name": "Butterfly Pull Up",
+              "NameKey": "butterflypullup"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "89bf1a8f-5667-4e3f-920f-03006d56a6e5",
-    "Name": "Lateral Burpee",
-    "Aliases": [],
-    "NameKey": "lateralburpee",
-    "Description": {
-      "Content": "Perform a burpee with a sideways jump or transition."
     },
-    "Steps": [
-      {
-        "Id": "d57c1a0b-ff44-479e-befa-411ed6f631f1",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "82a6aec6-93e3-4fa9-8383-2c3083db23c3",
-          "Name": "Lateral Burpee",
-          "NameKey": "lateralburpee"
+    {
+      "source": {
+        "id": "2e47d893-6f7e-4a2b-920f-680c7910b0e5",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "C2 Bike",
+        "Aliases": [
+          "BikeErg",
+          "Concept2 BikeErg"
+        ],
+        "Description": {
+          "Content": "Cycle on a C2 Bike for calories, distance, or time."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "c8cf4de9-ad8f-491a-9ed6-39b053447829",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "cdce3717-4ce8-45e9-906a-36207ab610c8",
+              "Name": "C2 Bike",
+              "NameKey": "c2bike"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Calories"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "972a8030-f343-4bc1-a5a6-68b9fdcb2e14",
-    "Name": "Lateral Burpee Over Barbell",
-    "Aliases": [],
-    "NameKey": "lateralburpeeoverbarbell",
-    "Description": {
-      "Content": "Lateral burpee performed over a barbell."
     },
-    "Steps": [
-      {
-        "Id": "81812153-4d94-4db5-a734-cc741a0e44d9",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "cbfecdd0-cce9-43bd-bde5-09c12398b301",
-          "Name": "Lateral Burpee Over Barbell",
-          "NameKey": "lateralburpeeoverbarbell"
+    {
+      "source": {
+        "id": "06bb9fef-1367-476a-afc8-7425c67ce747",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Couch Stretch",
+        "Aliases": [],
+        "Description": {
+          "Content": "A unilateral hip flexor and quadriceps stretch with the rear knee bent and the rear leg supported behind the athlete."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": {
-          "Value": null,
-          "Type": "BodyWeight",
-          "Unit": null
-        },
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "123dd3ac-b556-4ee4-a944-616ba50e592e",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "05aea9c9-b802-4680-86ad-6f00b5d95e36",
+              "Name": "Couch Stretch",
+              "NameKey": "couchstretch"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "DurationSeconds"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "3d3135b4-35ba-49f8-888f-60bdc1c387a6",
-    "Name": "Lateral Burpee Over Line",
-    "Aliases": [
-      "Lateral Burpee Over The Line"
-    ],
-    "NameKey": "lateralburpeeoverline",
-    "Description": {
-      "Content": "Perform a burpee followed by a sideways jump across a floor line."
     },
-    "Steps": [
-      {
-        "Id": "6611f70a-7035-4ffb-97a5-bc7f17a43cf7",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "c40b5711-98a4-4ffe-a6f0-2bf23b4e6da6",
-          "Name": "Lateral Burpee Over Line",
-          "NameKey": "lateralburpeeoverline"
+    {
+      "source": {
+        "id": "289098f4-5258-4549-9d67-ee8df21b5ec4",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Dead Stop Strict Hand Stand Push Up",
+        "Aliases": [
+          "Dead Stop Strict HSPU"
+        ],
+        "Description": {
+          "Content": "Press from a dead stop in the bottom position without kipping."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "e0eaa61d-741c-4039-a3ca-ce691a81b659",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "6c9c00be-9fe2-47ea-ac75-c6730b1815ff",
+              "Name": "Dead Stop Strict Hand Stand Push Up",
+              "NameKey": "deadstopstricthandstandpushup"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": {
+              "Eccentric": null,
+              "Concentric": null,
+              "PositionExecutions": [],
+              "Intent": "Dead stop, strict"
+            }
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "ff5a36a7-a729-4a6e-8be6-aa4cbe55fc74",
-    "Name": "Lie On Back On Bench Straight Arms To Side Stretch",
-    "Aliases": [
-      "Lying On Back On Bench Straight Arms To Side Stretch"
-    ],
-    "NameKey": "lieonbackonbenchstraightarmstosidestretch",
-    "Description": {
-      "Content": "Lie face up on a bench and extend the straight arms to the sides."
     },
-    "Steps": [
-      {
-        "Id": "525a7179-eff1-402d-ac08-48ee90a2a3ba",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "24757a24-f7a5-44c4-bc5e-00396d69030e",
-          "Name": "Lie On Back On Bench Straight Arms To Side Stretch",
-          "NameKey": "lieonbackonbenchstraightarmstosidestretch"
+    {
+      "source": {
+        "id": "5566ce27-7ac6-4362-879d-655a9fe57bef",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Deadlift",
+        "Aliases": [
+          "DL"
+        ],
+        "Description": {
+          "Content": "Barbell deadlift prescribed by reps, load, or strength target."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "DurationSeconds"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "edda7ca1-efc3-44e5-a650-87d298399a31",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "4316dd12-67a5-4969-b8fe-78c1eeafa41f",
+              "Name": "Deadlift",
+              "NameKey": "deadlift"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "961478ba-8df5-4ef3-b7a2-3b616093300f",
-    "Name": "Lunge",
-    "Aliases": [],
-    "NameKey": "lunge",
-    "Description": {
-      "Content": "Unilateral lower-body movement performed by stepping into a lunge position."
     },
-    "Steps": [
-      {
-        "Id": "9b662c9f-7c9e-462a-875c-ae70f1c305e1",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "f2529676-8163-48c1-bed7-c3f88a6821ec",
-          "Name": "Lunge",
-          "NameKey": "lunge"
+    {
+      "source": {
+        "id": "43d8c950-4586-480c-a4d6-88c0d439c7e2",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Deep Lateral Box Step Up",
+        "Aliases": [
+          "Deep Lateral Box Step-Up"
+        ],
+        "Description": {
+          "Content": "Step sideways onto a box from a deep starting position."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "734651d9-8380-4e3e-96a3-ba6f8da3b93b",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "e8ac3d51-028f-48b8-8296-0f20611380d3",
+              "Name": "Deep Lateral Box Step Up",
+              "NameKey": "deeplateralboxstepup"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [
+              {
+                "EquipmentId": "88ca7081-d8f0-45b9-a6c1-927959dbbf5a",
+                "EquipmentNameKey": "plyometricbox",
+                "Quantity": 1,
+                "Measurement": null,
+                "Usage": null,
+                "IsQuantityFixed": false,
+                "ExerciseStepSequence": null
+              }
+            ],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "92107b2e-d9a6-4d46-89d1-ae568c4662f5",
-    "Name": "Lunge Stretch",
-    "Aliases": [],
-    "NameKey": "lungestretch",
-    "Description": {
-      "Content": "Hold a lunge position to stretch the hip flexors of the rear leg."
     },
-    "Steps": [
-      {
-        "Id": "5d7edab5-1b80-4295-81d6-862dfb40aa06",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "5d2a12dd-2c4d-42d3-acea-52f82c36ba0d",
-          "Name": "Lunge Stretch",
-          "NameKey": "lungestretch"
+    {
+      "source": {
+        "id": "854744f4-8695-43b7-8253-f6082bbb8af3",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Double Dumbbell Hang Power Clean",
+        "Aliases": [
+          "2DB Hang Power Clean",
+          "Double DB Hang Power Clean"
+        ],
+        "Description": {
+          "Content": "Two-dumbbell hang power clean prescribed by reps and load."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "DurationSeconds"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "640f165f-81cb-41d0-8a82-4214f5f23e11",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "c5c039a1-2f0e-4d71-94fa-eda8b4211406",
+              "Name": "Double Dumbbell Hang Power Clean",
+              "NameKey": "doubledumbbellhangpowerclean"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "ccc5ecb5-db64-4346-9825-cfb45cb11d27",
-    "Name": "Lying On Back Bent Legs To Side Stretch",
-    "Aliases": [],
-    "NameKey": "lyingonbackbentlegstosidestretch",
-    "Description": {
-      "Content": "Lie face up and lower the bent legs to one side."
     },
-    "Steps": [
-      {
-        "Id": "01ae148b-f61b-47b7-8a00-40dce60a33f6",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "915f8a73-1900-4654-b2cc-025905d50a38",
-          "Name": "Lying On Back Bent Legs To Side Stretch",
-          "NameKey": "lyingonbackbentlegstosidestretch"
+    {
+      "source": {
+        "id": "1967d2ed-be5a-4cdc-a9ac-dac97615de97",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Double Dumbbell Shoulder Press",
+        "Aliases": [
+          "2DB Shoulder Press",
+          "Double DB Shoulder Press"
+        ],
+        "Description": {
+          "Content": "Press two dumbbells overhead, one in each hand."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "DurationSeconds"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "d4c3e594-b952-48a0-939f-c1fbaa05b478",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "052d6c02-a05d-4893-bb85-58f6f2ae54b5",
+              "Name": "Dumbbell Shoulder Press",
+              "NameKey": "dumbbellshoulderpress"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [
+              {
+                "EquipmentId": "1b5ba8fc-7745-4eee-be44-f6c8a35048db",
+                "EquipmentNameKey": "dumbbell",
+                "Quantity": 2,
+                "Measurement": null,
+                "Usage": null,
+                "IsQuantityFixed": true,
+                "ExerciseStepSequence": null
+              }
+            ],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "119701d4-e537-4a36-b611-4a446b325ea8",
-    "Name": "Lying On Back On Floor Bent Leg Butterfly Stretch",
-    "Aliases": [
-      "Supine Butterfly Stretch"
-    ],
-    "NameKey": "lyingonbackonfloorbentlegbutterflystretch",
-    "Description": {
-      "Content": "Lie face up on the floor with the knees bent outward in a butterfly position."
     },
-    "Steps": [
-      {
-        "Id": "b24c57f8-f7cd-41d7-81e6-7c009d960e72",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "3bd736ef-dd9b-4c3a-81bf-f91abc4379a6",
-          "Name": "Lying On Back On Floor Bent Leg Butterfly Stretch",
-          "NameKey": "lyingonbackonfloorbentlegbutterflystretch"
+    {
+      "source": {
+        "id": "4c7dde9e-304f-43f2-93a6-284856f4ae93",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Double Under",
+        "Aliases": [
+          "Double-Under",
+          "Double Unders",
+          "DU"
+        ],
+        "Description": {
+          "Content": "Jump rope movement where the rope passes under the feet twice per jump."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "fa894812-c057-462b-930c-5d795692010b",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "1250af3d-2419-491b-ad17-4f2d6e5b3f49",
+              "Name": "Double Under",
+              "NameKey": "doubleunder"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": {
+              "Value": null,
+              "Type": "BodyWeight",
+              "Unit": null
+            },
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "3a391966-4695-4547-a494-9fbdf14c2a25",
-    "Name": "Lying On Back On Floor Straight Leg Rotation",
-    "Aliases": [
-      "Supine Straight Leg Rotation"
-    ],
-    "NameKey": "lyingonbackonfloorstraightlegrotation",
-    "Description": {
-      "Content": "Rotate a straight leg across the body while lying face up on the floor."
     },
-    "Steps": [
-      {
-        "Id": "e46110b6-d42e-45af-898e-e17ad0f205f5",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "1010be0e-7ee8-4d37-a042-aba22add7b0e",
-          "Name": "Lying On Back On Floor Straight Leg Rotation",
-          "NameKey": "lyingonbackonfloorstraightlegrotation"
+    {
+      "source": {
+        "id": "2fe3dd00-6497-4d28-8142-6662d37c3ef6",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Dragon Squat",
+        "Aliases": [],
+        "Description": {
+          "Content": "Perform a single-leg squat with the free leg reaching behind and across the standing leg. Prescribe repetitions per side when training both sides."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "397f904e-fe45-49d4-9992-967b2071a569",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "74f0c7b1-ecd2-4b07-90d1-c57b6ea6a242",
+              "Name": "Dragon Squat",
+              "NameKey": "dragonsquat"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "f9087b26-61bf-4709-ae0d-972c7d92c072",
-    "Name": "Lying On Belly On Floor Snatch Grip Overhead Hold",
-    "Aliases": [
-      "Prone Snatch Grip Overhead Hold"
-    ],
-    "NameKey": "lyingonbellyonfloorsnatchgripoverheadhold",
-    "Description": {
-      "Content": "Lie face down and hold the arms overhead in a wide snatch-grip position."
     },
-    "Steps": [
-      {
-        "Id": "16663b49-6f22-47ce-a8f0-dee643e28198",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "b60c5e22-aab9-4526-adb7-35ffedb7774f",
-          "Name": "Lying On Belly On Floor Snatch Grip Overhead Hold",
-          "NameKey": "lyingonbellyonfloorsnatchgripoverheadhold"
+    {
+      "source": {
+        "id": "b3457b41-26a0-4252-994e-7a299daa4b09",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Dumbbell Deadlift",
+        "Aliases": [
+          "DB Deadlift"
+        ],
+        "Description": {
+          "Content": "Lift dumbbells from the floor to standing."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "DurationSeconds"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "00831f08-1108-4796-8a93-ff313900868a",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "7527b0c9-3fb8-4d6b-a221-af33d9edc3ad",
+              "Name": "Dumbbell Deadlift",
+              "NameKey": "dumbbelldeadlift"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "fe1471fb-2599-4fd5-91fc-123bfb30e461",
-    "Name": "Lying On Belly On Floor Straight Arms Sideway Hold",
-    "Aliases": [],
-    "NameKey": "lyingonbellyonfloorstraightarmssidewayhold",
-    "Description": {
-      "Content": "Lie face down and hold the straight arms out to the sides."
     },
-    "Steps": [
-      {
-        "Id": "47a5ec1a-c2b6-4b6f-a740-06951c56bc56",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "a11ffd8a-1992-48ce-8b59-d04e227d3e54",
-          "Name": "Lying On Belly On Floor Straight Arms Sideway Hold",
-          "NameKey": "lyingonbellyonfloorstraightarmssidewayhold"
+    {
+      "source": {
+        "id": "3d69a04f-be86-4f87-8575-59a1f3de0018",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Front-Rack Lunge",
+        "Aliases": [
+          "Front Rack Lunge"
+        ],
+        "Description": {
+          "Content": "Lunge while holding the load in the front rack."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "DurationSeconds"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "6875cac9-7ccd-4d96-9ac0-a114f8fb48bb",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "9faf5886-ada7-420a-8087-7ab740b89585",
+              "Name": "Front-Rack Lunge",
+              "NameKey": "frontracklunge"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "a111a68b-740d-4d98-b054-4fa09622d354",
-    "Name": "Lying On Floor On Side Bent Arm External Rotation",
-    "Aliases": [
-      "Side Lying External Rotation"
-    ],
-    "NameKey": "lyingonflooronsidebentarmexternalrotation",
-    "Description": {
-      "Content": "Lie on one side and externally rotate the shoulder with the elbow bent."
     },
-    "Steps": [
-      {
-        "Id": "1ba33d69-17b5-4752-8559-ce28e7a2e920",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "b7f7e8d6-cf20-4eb3-87ee-df1871d04393",
-          "Name": "Lying On Floor On Side Bent Arm External Rotation",
-          "NameKey": "lyingonflooronsidebentarmexternalrotation"
+    {
+      "source": {
+        "id": "8aabf572-fcdf-4dc7-9c20-e15034400f82",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Frontal Burpee Box Jump Over",
+        "Aliases": [
+          "Front Facing Burpee Box Jump Over"
+        ],
+        "Description": {
+          "Content": "Perform a burpee facing a box, then jump over to the opposite side."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "2935265a-f98d-45ec-a739-b79802215474",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "f3dd5ba5-a25e-4e0e-924c-1ae00d381715",
+              "Name": "Frontal Burpee Box Jump Over",
+              "NameKey": "frontalburpeeboxjumpover"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "78b42cf8-3d6f-4bec-b585-b69bcf6d2416",
-    "Name": "Overhead Squat",
-    "Aliases": [
-      "OHS"
-    ],
-    "NameKey": "overheadsquat",
-    "Description": {
-      "Content": "Squat while supporting a load overhead."
     },
-    "Steps": [
-      {
-        "Id": "6f15d9e7-412d-4892-9ca5-9bce151812b5",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "919a29c7-53fe-441e-985f-6cda54e8cb33",
-          "Name": "Overhead Squat",
-          "NameKey": "overheadsquat"
+    {
+      "source": {
+        "id": "6717f658-0af9-40eb-a1c4-e54d3c085e89",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Frontal Burpee Over Bar",
+        "Aliases": [
+          "Front Facing Burpee Over Bar"
+        ],
+        "Description": {
+          "Content": "Perform a burpee facing a barbell, then jump forward across it."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "6710f938-fda9-462c-a966-f57ad919d80e",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "c709ad67-96ea-435d-a126-10c8ad192b7e",
+              "Name": "Frontal Burpee Over Bar",
+              "NameKey": "frontalburpeeoverbar"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "1ac34347-7493-4e91-856a-19f08d1c0562",
-    "Name": "Power Clean",
-    "Aliases": [
-      "PC"
-    ],
-    "NameKey": "powerclean",
-    "Description": {
-      "Content": "Lift a barbell from the floor to the front rack and receive it above a full squat."
     },
-    "Steps": [
-      {
-        "Id": "65db4e49-ba45-4f89-a045-e0dc1c546eaf",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "bbb4e80a-8908-4a6f-af2c-759bbd8d3e4e",
-          "Name": "Power Clean",
-          "NameKey": "powerclean"
+    {
+      "source": {
+        "id": "7606a909-4e90-47af-bda4-d03e08856594",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "GHD Hip Extension",
+        "Aliases": [
+          "GHD Hip Ext"
+        ],
+        "Description": {
+          "Content": "Extend the hips with the lower body supported on a glute ham developer."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "5afa51dd-1412-4906-85d3-dde53bc20006",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "ec791ed2-df04-4736-a7b8-fb9511ef573f",
+              "Name": "GHD Hip Extension",
+              "NameKey": "ghdhipextension"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "f510abe9-6d38-4b17-934a-0332157a8d7c",
-    "Name": "Power Snatch",
-    "Aliases": [],
-    "NameKey": "powersnatch",
-    "Description": {
-      "Content": "Lift a barbell from the floor overhead and receive it above a full squat."
     },
-    "Steps": [
-      {
-        "Id": "792fe82d-c6a9-4287-a9bf-780181b10998",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "54edc0d0-cf57-4509-a1a4-58ca107e06d4",
-          "Name": "Power Snatch",
-          "NameKey": "powersnatch"
+    {
+      "source": {
+        "id": "c600f432-3f87-4f3b-8aa1-624baf6e9cad",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "GHD Sit-Up",
+        "Aliases": [
+          "GHD Sit Up"
+        ],
+        "Description": {
+          "Content": "Perform a sit-up on a glute ham developer."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "765d0e3c-6461-4552-9d3b-06e84b266f62",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "2dffb413-b191-4081-8762-f949e3c2ec99",
+              "Name": "GHD Sit-Up",
+              "NameKey": "ghdsitup"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "557e36be-5924-461f-b148-cd7d4cb38716",
-    "Name": "Pull Up",
-    "Aliases": [
-      "Pull-Up",
-      "Strict Pull Up"
-    ],
-    "NameKey": "pullup",
-    "Description": {
-      "Content": "Bodyweight upper-body pulling movement performed from a bar."
     },
-    "Steps": [
-      {
-        "Id": "885867f7-b389-4884-9e68-047bee8df078",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "02b62c46-dfc8-442f-9276-db9acf93953c",
-          "Name": "Pull Up",
-          "NameKey": "pullup"
+    {
+      "source": {
+        "id": "fc8c20c0-7b22-4a76-af3d-658e9e1dee0c",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Goblet Squat",
+        "Aliases": [],
+        "Description": {
+          "Content": "Squat variation performed while holding a kettlebell or dumbbell in front of the chest."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": {
-          "Value": null,
-          "Type": "BodyWeight",
-          "Unit": null
-        },
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "6b1c1c6e-620f-4d2d-9c05-75a539fdda8e",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "377eee1c-9cdf-44e5-adbd-4ede91d68ca1",
+              "Name": "Goblet Squat",
+              "NameKey": "gobletsquat"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "4937591b-97ac-4971-8f54-11ae9647db39",
-    "Name": "Push Up",
-    "Aliases": [
-      "Push-Up"
-    ],
-    "NameKey": "pushup",
-    "Description": {
-      "Content": "Bodyweight upper-body pushing movement performed from the floor."
     },
-    "Steps": [
-      {
-        "Id": "4f1a62e2-270d-407d-acfa-3c8b41716af5",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "e6078848-2e2b-433d-b4e6-7b4591ea6a80",
-          "Name": "Push Up",
-          "NameKey": "pushup"
+    {
+      "source": {
+        "id": "ed99dc00-eb5b-4604-81a9-b3155e64b54e",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Kipping High Knees",
+        "Aliases": [],
+        "Description": {
+          "Content": "Use a kip to raise the knees from a hanging position."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": {
-          "Value": null,
-          "Type": "BodyWeight",
-          "Unit": null
-        },
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "3a09ea5c-6adf-43de-ab2d-bd45e963d9dc",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "b65c0236-a03f-4058-af65-d14d2b4f1fc7",
+              "Name": "Kipping High Knees",
+              "NameKey": "kippinghighknees"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "fafc81fd-309a-40e3-b6cd-701874319bc6",
-    "Name": "Ring Row",
-    "Aliases": [
-      "Ring Rows"
-    ],
-    "NameKey": "ringrow",
-    "Description": {
-      "Content": "Pull the body toward suspended rings from an inclined position."
     },
-    "Steps": [
-      {
-        "Id": "1c3c98a6-bd0b-4ae4-8d84-f6b344773651",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "55aa2584-63c5-4bd7-97ef-f3de3c7b6fc8",
-          "Name": "Ring Row",
-          "NameKey": "ringrow"
+    {
+      "source": {
+        "id": "687b1ccf-bc56-4b04-baac-e54ff510bd5c",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Kipping Pull Up",
+        "Aliases": [
+          "Kipping Pull-Up"
+        ],
+        "Description": {
+          "Content": "Pull up from a bar using a coordinated kip to assist the ascent."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "7c8687c1-53aa-4c2d-a06b-e9742f1b30f5",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "62f2549f-5587-4ada-baae-58266e96d989",
+              "Name": "Kipping Pull Up",
+              "NameKey": "kippingpullup"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "5d583994-354f-4faa-9306-a2e1df38fcf1",
-    "Name": "Row",
-    "Aliases": [
-      "C2 Row",
-      "Concept2 Row",
-      "Rower",
-      "Row Erg"
-    ],
-    "NameKey": "row",
-    "Description": {
-      "Content": "Row erg work prescribed by calories, distance, time, or interval format."
     },
-    "Steps": [
-      {
-        "Id": "8a971a5d-da04-4830-a589-738b6a2eaa96",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "6e23e8f1-7c85-499c-89b1-3ac04c6c759b",
-          "Name": "Row",
-          "NameKey": "row"
+    {
+      "source": {
+        "id": "ce09fb65-6195-4928-8e86-4c5aa1b09290",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Kipping Toes To Bar",
+        "Aliases": [
+          "Kipping Toes-to-Bar",
+          "Kipping TTB"
+        ],
+        "Description": {
+          "Content": "Use a kip to bring the toes to the bar."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Calories"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "30e14653-815d-49b3-9238-a16a9b0abac1",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "d3f22a7c-2676-4742-9e9e-60b828e681b7",
+              "Name": "Kipping Toes To Bar",
+              "NameKey": "kippingtoestobar"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "97d1747b-28b7-4102-8b22-561fdbb9525a",
-    "Name": "Running",
-    "Aliases": [
-      "Run"
-    ],
-    "NameKey": "running",
-    "Description": {
-      "Content": "Running prescribed by distance, time, pace, or interval format."
     },
-    "Steps": [
-      {
-        "Id": "08ce91f0-7c7f-4263-a076-289247819da1",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "60a34045-072a-40bc-969d-a32531d1766a",
-          "Name": "Running",
-          "NameKey": "running"
+    {
+      "source": {
+        "id": "f5bbefaf-3214-480b-a21a-c55254605422",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Kneeling Bent Arm Front Rack Opener",
+        "Aliases": [],
+        "Description": {
+          "Content": "A kneeling shoulder and lat mobility drill with the bent arms supported on an elevated surface to open the front-rack and overhead positions."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "DistanceMeters"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "b12e0c54-d878-4778-b763-e24ac76cb33d",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "f88dc190-a657-4983-9dc8-7abaaa22faed",
+              "Name": "Kneeling Bent Arm Front Rack Opener",
+              "NameKey": "kneelingbentarmfrontrackopener"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "DurationSeconds"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "338a40fa-a927-49bd-a308-d2694b85c695",
-    "Name": "Sandbag Carry",
-    "Aliases": [
-      "Sand Bag Carry"
-    ],
-    "NameKey": "sandbagcarry",
-    "Description": {
-      "Content": "Carry a sandbag for distance or time."
     },
-    "Steps": [
-      {
-        "Id": "defb1154-3fb1-437a-b19e-babc84700a8f",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "31eaae56-1179-4c03-9f6b-3be12cdbbf83",
-          "Name": "Sandbag Carry",
-          "NameKey": "sandbagcarry"
+    {
+      "source": {
+        "id": "89bf1a8f-5667-4e3f-920f-03006d56a6e5",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Lateral Burpee",
+        "Aliases": [],
+        "Description": {
+          "Content": "Perform a burpee with a sideways jump or transition."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "DistanceMeters"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "d57c1a0b-ff44-479e-befa-411ed6f631f1",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "82a6aec6-93e3-4fa9-8383-2c3083db23c3",
+              "Name": "Lateral Burpee",
+              "NameKey": "lateralburpee"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "37fc0309-8cdd-4e07-ae9e-4602d496d971",
-    "Name": "Side Lying Single Leg Crunches On Floor",
-    "Aliases": [],
-    "NameKey": "sidelyingsinglelegcrunchesonfloor",
-    "Description": {
-      "Content": "Lie on one side and bring the upper knee and trunk toward each other."
     },
-    "Steps": [
-      {
-        "Id": "8f3de37e-d9e0-4916-b6d9-6d3a0d09ff0c",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "274cb4e9-7c92-4075-86dd-bf17565c0968",
-          "Name": "Side Lying Single Leg Crunches On Floor",
-          "NameKey": "sidelyingsinglelegcrunchesonfloor"
+    {
+      "source": {
+        "id": "972a8030-f343-4bc1-a5a6-68b9fdcb2e14",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Lateral Burpee Over Barbell",
+        "Aliases": [],
+        "Description": {
+          "Content": "Lateral burpee performed over a barbell."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "81812153-4d94-4db5-a734-cc741a0e44d9",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "cbfecdd0-cce9-43bd-bde5-09c12398b301",
+              "Name": "Lateral Burpee Over Barbell",
+              "NameKey": "lateralburpeeoverbarbell"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": {
+              "Value": null,
+              "Type": "BodyWeight",
+              "Unit": null
+            },
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "c733aaae-3f7f-45a4-8042-90a901c1191a",
-    "Name": "Single Leg Hip Thrust",
-    "Aliases": [
-      "Single-Leg Hip Thrust"
-    ],
-    "NameKey": "singleleghipthrust",
-    "Description": {
-      "Content": "Extend the hips using one working leg."
     },
-    "Steps": [
-      {
-        "Id": "b9ad7d5c-1884-42c5-abb9-b1a597cb819b",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "bd739018-cd9e-4553-a4b7-c79d1a33a402",
-          "Name": "Single Leg Hip Thrust",
-          "NameKey": "singleleghipthrust"
+    {
+      "source": {
+        "id": "3d3135b4-35ba-49f8-888f-60bdc1c387a6",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Lateral Burpee Over Line",
+        "Aliases": [
+          "Lateral Burpee Over The Line"
+        ],
+        "Description": {
+          "Content": "Perform a burpee followed by a sideways jump across a floor line."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "6611f70a-7035-4ffb-97a5-bc7f17a43cf7",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "c40b5711-98a4-4ffe-a6f0-2bf23b4e6da6",
+              "Name": "Lateral Burpee Over Line",
+              "NameKey": "lateralburpeeoverline"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "13b9c6f3-f46a-4e8f-8567-035f4c9f2a9d",
-    "Name": "Ski Erg",
-    "Aliases": [
-      "C2 SkiErg",
-      "Concept2 SkiErg",
-      "SkiErg"
-    ],
-    "NameKey": "skierg",
-    "Description": {
-      "Content": "Ski erg work prescribed by calories, distance, time, or interval format."
     },
-    "Steps": [
-      {
-        "Id": "f6d7bd01-5dcb-4a06-a546-3acbe6d69d1c",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "1908c201-719c-4914-8c90-3a261e1f589d",
-          "Name": "Ski Erg",
-          "NameKey": "skierg"
+    {
+      "source": {
+        "id": "ff5a36a7-a729-4a6e-8be6-aa4cbe55fc74",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Lie On Back On Bench Straight Arms To Side Stretch",
+        "Aliases": [
+          "Lying On Back On Bench Straight Arms To Side Stretch"
+        ],
+        "Description": {
+          "Content": "Lie face up on a bench and extend the straight arms to the sides."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Calories"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "525a7179-eff1-402d-ac08-48ee90a2a3ba",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "24757a24-f7a5-44c4-bc5e-00396d69030e",
+              "Name": "Lie On Back On Bench Straight Arms To Side Stretch",
+              "NameKey": "lieonbackonbenchstraightarmstosidestretch"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "DurationSeconds"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "990249c5-2cb7-41f8-bdd3-afa90115915c",
-    "Name": "Squat",
-    "Aliases": [],
-    "NameKey": "squat",
-    "Description": {
-      "Content": "Bend at the hips and knees, then stand."
     },
-    "Steps": [
-      {
-        "Id": "1c21738d-74f6-42e6-ab88-c510299ff8d9",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "6a1dddfa-2b8a-4492-9113-90edc6357003",
-          "Name": "Squat",
-          "NameKey": "squat"
+    {
+      "source": {
+        "id": "961478ba-8df5-4ef3-b7a2-3b616093300f",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Lunge",
+        "Aliases": [],
+        "Description": {
+          "Content": "Unilateral lower-body movement performed by stepping into a lunge position."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "9b662c9f-7c9e-462a-875c-ae70f1c305e1",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "f2529676-8163-48c1-bed7-c3f88a6821ec",
+              "Name": "Lunge",
+              "NameKey": "lunge"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "d57cafcf-e47f-496e-8fa8-6860339cd2a8",
-    "Name": "Standing Back Twist",
-    "Aliases": [],
-    "NameKey": "standingbacktwist",
-    "Description": {
-      "Content": "Rotate the torso from side to side while standing."
     },
-    "Steps": [
-      {
-        "Id": "92a0cc34-4fc3-4be9-a767-10a48cfad696",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "4ac73017-cc43-477a-95d1-5b6b9df23bfb",
-          "Name": "Standing Back Twist",
-          "NameKey": "standingbacktwist"
+    {
+      "source": {
+        "id": "92107b2e-d9a6-4d46-89d1-ae568c4662f5",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Lunge Stretch",
+        "Aliases": [],
+        "Description": {
+          "Content": "Hold a lunge position to stretch the hip flexors of the rear leg."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "5d7edab5-1b80-4295-81d6-862dfb40aa06",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "5d2a12dd-2c4d-42d3-acea-52f82c36ba0d",
+              "Name": "Lunge Stretch",
+              "NameKey": "lungestretch"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "DurationSeconds"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "c83a80ac-d3ce-4d9d-b8c0-d1483a2c4977",
-    "Name": "Standing Bent Over Hamstring Stretch",
-    "Aliases": [
-      "Standing Bent-Over Hamstring Stretch"
-    ],
-    "NameKey": "standingbentoverhamstringstretch",
-    "Description": {
-      "Content": "Hinge forward while standing to stretch the hamstrings."
     },
-    "Steps": [
-      {
-        "Id": "ebad43cf-5830-44b2-9a37-c58b5156cfb0",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "9b03fdfd-4b9b-446d-a133-71a703199740",
-          "Name": "Standing Bent Over Hamstring Stretch",
-          "NameKey": "standingbentoverhamstringstretch"
+    {
+      "source": {
+        "id": "ccc5ecb5-db64-4346-9825-cfb45cb11d27",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Lying On Back Bent Legs To Side Stretch",
+        "Aliases": [],
+        "Description": {
+          "Content": "Lie face up and lower the bent legs to one side."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "DurationSeconds"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "01ae148b-f61b-47b7-8a00-40dce60a33f6",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "915f8a73-1900-4654-b2cc-025905d50a38",
+              "Name": "Lying On Back Bent Legs To Side Stretch",
+              "NameKey": "lyingonbackbentlegstosidestretch"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "DurationSeconds"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "f7905e4d-5873-438d-bc03-ed958ee7f5b4",
-    "Name": "Strict P-Bar Dip",
-    "Aliases": [
-      "Strict Parallel Bar Dip",
-      "Strict Parallel Bars Dip",
-      "Strict P Bar Dip"
-    ],
-    "NameKey": "strictpbardip",
-    "Description": {
-      "Content": "Perform parallel bar dips without kipping."
     },
-    "Steps": [
-      {
-        "Id": "859f1f5c-21ed-478d-bc8a-b068b467a1b6",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "92eac3f6-1b08-4c87-ba39-b3e40f141466",
-          "Name": "Parallel Bar Dip",
-          "NameKey": "parallelbardip"
+    {
+      "source": {
+        "id": "119701d4-e537-4a36-b611-4a446b325ea8",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Lying On Back On Floor Bent Leg Butterfly Stretch",
+        "Aliases": [
+          "Supine Butterfly Stretch"
+        ],
+        "Description": {
+          "Content": "Lie face up on the floor with the knees bent outward in a butterfly position."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": {
-          "Eccentric": null,
-          "Concentric": null,
-          "PositionExecutions": [],
-          "Intent": "Strict"
-        }
+        "Steps": [
+          {
+            "Id": "b24c57f8-f7cd-41d7-81e6-7c009d960e72",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "3bd736ef-dd9b-4c3a-81bf-f91abc4379a6",
+              "Name": "Lying On Back On Floor Bent Leg Butterfly Stretch",
+              "NameKey": "lyingonbackonfloorbentlegbutterflystretch"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "076dbaeb-582d-4974-84c5-ac0e9f96c6bb",
-    "Name": "Toes To Bar",
-    "Aliases": [
-      "Toes-to-Bar",
-      "TTB"
-    ],
-    "NameKey": "toestobar",
-    "Description": {
-      "Content": "Raise the feet from a hang until the toes reach the bar."
     },
-    "Steps": [
-      {
-        "Id": "a867410e-b390-4a9e-9b3c-197a1b300f72",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "9bb6b825-6996-4fa0-8601-18ef737e50b4",
-          "Name": "Toes To Bar",
-          "NameKey": "toestobar"
+    {
+      "source": {
+        "id": "3a391966-4695-4547-a494-9fbdf14c2a25",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Lying On Back On Floor Straight Leg Rotation",
+        "Aliases": [
+          "Supine Straight Leg Rotation"
+        ],
+        "Description": {
+          "Content": "Rotate a straight leg across the body while lying face up on the floor."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "e46110b6-d42e-45af-898e-e17ad0f205f5",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "1010be0e-7ee8-4d37-a042-aba22add7b0e",
+              "Name": "Lying On Back On Floor Straight Leg Rotation",
+              "NameKey": "lyingonbackonfloorstraightlegrotation"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "7d6811d6-2978-4e8b-b57e-0f5662af7ea3",
-    "Name": "V-Up",
-    "Aliases": [
-      "V Up"
-    ],
-    "NameKey": "vup",
-    "Description": {
-      "Content": "Raise the torso and legs together from a face-up position."
     },
-    "Steps": [
-      {
-        "Id": "6a3c1b3a-fb2b-45d5-9423-4eb66eac0654",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "45bb6641-6559-4f00-be6c-8072992e6d97",
-          "Name": "V-Up",
-          "NameKey": "vup"
+    {
+      "source": {
+        "id": "f9087b26-61bf-4709-ae0d-972c7d92c072",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Lying On Belly On Floor Snatch Grip Overhead Hold",
+        "Aliases": [
+          "Prone Snatch Grip Overhead Hold"
+        ],
+        "Description": {
+          "Content": "Lie face down and hold the arms overhead in a wide snatch-grip position."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "16663b49-6f22-47ce-a8f0-dee643e28198",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "b60c5e22-aab9-4526-adb7-35ffedb7774f",
+              "Name": "Lying On Belly On Floor Snatch Grip Overhead Hold",
+              "NameKey": "lyingonbellyonfloorsnatchgripoverheadhold"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "DurationSeconds"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "fe464d08-fdd6-4ab9-a37b-49f4a8cf846f",
-    "Name": "Wall Ball",
-    "Aliases": [
-      "Wallball",
-      "Wall Ball Shot"
-    ],
-    "NameKey": "wallball",
-    "Description": {
-      "Content": "Wall ball shot performed with a weighted ball to a target."
     },
-    "Steps": [
-      {
-        "Id": "41681a6b-332e-4965-bf69-8c2b5ba0966d",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "37376bd7-25b7-42ea-8d8b-b4977330f7a1",
-          "Name": "Wall Ball",
-          "NameKey": "wallball"
+    {
+      "source": {
+        "id": "fe1471fb-2599-4fd5-91fc-123bfb30e461",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Lying On Belly On Floor Straight Arms Sideway Hold",
+        "Aliases": [],
+        "Description": {
+          "Content": "Lie face down and hold the straight arms out to the sides."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "47a5ec1a-c2b6-4b6f-a740-06951c56bc56",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "a11ffd8a-1992-48ce-8b59-d04e227d3e54",
+              "Name": "Lying On Belly On Floor Straight Arms Sideway Hold",
+              "NameKey": "lyingonbellyonfloorstraightarmssidewayhold"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "DurationSeconds"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  },
-  {
-    "Id": "191df80e-ed03-4bd8-8929-a8388b87634c",
-    "Name": "Wall Walk",
-    "Aliases": [
-      "Wallwalk"
-    ],
-    "NameKey": "wallwalk",
-    "Description": {
-      "Content": "Walk the feet up a wall and the hands toward it from a prone position."
     },
-    "Steps": [
-      {
-        "Id": "cb8fdc14-56a9-433b-a63b-d3847d403f33",
-        "Sequence": 1,
-        "Movement": {
-          "Id": "ba2856cd-da28-463d-bcd2-f480a18c76c8",
-          "Name": "Wall Walk",
-          "NameKey": "wallwalk"
+    {
+      "source": {
+        "id": "a111a68b-740d-4d98-b054-4fa09622d354",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Lying On Floor On Side Bent Arm External Rotation",
+        "Aliases": [
+          "Side Lying External Rotation"
+        ],
+        "Description": {
+          "Content": "Lie on one side and externally rotate the shoulder with the elbow bent."
         },
-        "Target": {
-          "Value": 1.00,
-          "TargetType": "Repetitions"
-        },
-        "LoadTarget": null,
-        "RestBetweenReps": null,
-        "TransitionAfterStep": null,
-        "EquipmentConfigurations": [],
-        "AssistanceConfigurations": [],
-        "ExecutionDetails": null
+        "Steps": [
+          {
+            "Id": "1ba33d69-17b5-4752-8559-ce28e7a2e920",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "b7f7e8d6-cf20-4eb3-87ee-df1871d04393",
+              "Name": "Lying On Floor On Side Bent Arm External Rotation",
+              "NameKey": "lyingonflooronsidebentarmexternalrotation"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
       }
-    ],
-    "Origin": "BuiltIn",
-    "OwnerUserId": null,
-    "VisibilityScope": "Public",
-    "Action": "Ignore"
-  }
-]
+    },
+    {
+      "source": {
+        "id": "78b42cf8-3d6f-4bec-b585-b69bcf6d2416",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Overhead Squat",
+        "Aliases": [
+          "OHS"
+        ],
+        "Description": {
+          "Content": "Squat while supporting a load overhead."
+        },
+        "Steps": [
+          {
+            "Id": "6f15d9e7-412d-4892-9ca5-9bce151812b5",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "919a29c7-53fe-441e-985f-6cda54e8cb33",
+              "Name": "Overhead Squat",
+              "NameKey": "overheadsquat"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "1ac34347-7493-4e91-856a-19f08d1c0562",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Power Clean",
+        "Aliases": [
+          "PC"
+        ],
+        "Description": {
+          "Content": "Lift a barbell from the floor to the front rack and receive it above a full squat."
+        },
+        "Steps": [
+          {
+            "Id": "65db4e49-ba45-4f89-a045-e0dc1c546eaf",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "bbb4e80a-8908-4a6f-af2c-759bbd8d3e4e",
+              "Name": "Power Clean",
+              "NameKey": "powerclean"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "f510abe9-6d38-4b17-934a-0332157a8d7c",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Power Snatch",
+        "Aliases": [],
+        "Description": {
+          "Content": "Lift a barbell from the floor overhead and receive it above a full squat."
+        },
+        "Steps": [
+          {
+            "Id": "792fe82d-c6a9-4287-a9bf-780181b10998",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "54edc0d0-cf57-4509-a1a4-58ca107e06d4",
+              "Name": "Power Snatch",
+              "NameKey": "powersnatch"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "557e36be-5924-461f-b148-cd7d4cb38716",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Pull Up",
+        "Aliases": [
+          "Pull-Up",
+          "Strict Pull Up"
+        ],
+        "Description": {
+          "Content": "Bodyweight upper-body pulling movement performed from a bar."
+        },
+        "Steps": [
+          {
+            "Id": "885867f7-b389-4884-9e68-047bee8df078",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "02b62c46-dfc8-442f-9276-db9acf93953c",
+              "Name": "Pull Up",
+              "NameKey": "pullup"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": {
+              "Value": null,
+              "Type": "BodyWeight",
+              "Unit": null
+            },
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "4937591b-97ac-4971-8f54-11ae9647db39",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Push Up",
+        "Aliases": [
+          "Push-Up"
+        ],
+        "Description": {
+          "Content": "Bodyweight upper-body pushing movement performed from the floor."
+        },
+        "Steps": [
+          {
+            "Id": "4f1a62e2-270d-407d-acfa-3c8b41716af5",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "e6078848-2e2b-433d-b4e6-7b4591ea6a80",
+              "Name": "Push Up",
+              "NameKey": "pushup"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": {
+              "Value": null,
+              "Type": "BodyWeight",
+              "Unit": null
+            },
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "fafc81fd-309a-40e3-b6cd-701874319bc6",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Ring Row",
+        "Aliases": [
+          "Ring Rows"
+        ],
+        "Description": {
+          "Content": "Pull the body toward suspended rings from an inclined position."
+        },
+        "Steps": [
+          {
+            "Id": "1c3c98a6-bd0b-4ae4-8d84-f6b344773651",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "55aa2584-63c5-4bd7-97ef-f3de3c7b6fc8",
+              "Name": "Ring Row",
+              "NameKey": "ringrow"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "5d583994-354f-4faa-9306-a2e1df38fcf1",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Row",
+        "Aliases": [
+          "C2 Row",
+          "Concept2 Row",
+          "Rower",
+          "Row Erg"
+        ],
+        "Description": {
+          "Content": "Row erg work prescribed by calories, distance, time, or interval format."
+        },
+        "Steps": [
+          {
+            "Id": "8a971a5d-da04-4830-a589-738b6a2eaa96",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "6e23e8f1-7c85-499c-89b1-3ac04c6c759b",
+              "Name": "Row",
+              "NameKey": "row"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Calories"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "97d1747b-28b7-4102-8b22-561fdbb9525a",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Running",
+        "Aliases": [
+          "Run"
+        ],
+        "Description": {
+          "Content": "Running prescribed by distance, time, pace, or interval format."
+        },
+        "Steps": [
+          {
+            "Id": "08ce91f0-7c7f-4263-a076-289247819da1",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "60a34045-072a-40bc-969d-a32531d1766a",
+              "Name": "Running",
+              "NameKey": "running"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "DistanceMeters"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "338a40fa-a927-49bd-a308-d2694b85c695",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Sandbag Carry",
+        "Aliases": [
+          "Sand Bag Carry"
+        ],
+        "Description": {
+          "Content": "Carry a sandbag for distance or time."
+        },
+        "Steps": [
+          {
+            "Id": "defb1154-3fb1-437a-b19e-babc84700a8f",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "31eaae56-1179-4c03-9f6b-3be12cdbbf83",
+              "Name": "Sandbag Carry",
+              "NameKey": "sandbagcarry"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "DistanceMeters"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "37fc0309-8cdd-4e07-ae9e-4602d496d971",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Side Lying Single Leg Crunches On Floor",
+        "Aliases": [],
+        "Description": {
+          "Content": "Lie on one side and bring the upper knee and trunk toward each other."
+        },
+        "Steps": [
+          {
+            "Id": "8f3de37e-d9e0-4916-b6d9-6d3a0d09ff0c",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "274cb4e9-7c92-4075-86dd-bf17565c0968",
+              "Name": "Side Lying Single Leg Crunches On Floor",
+              "NameKey": "sidelyingsinglelegcrunchesonfloor"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "c733aaae-3f7f-45a4-8042-90a901c1191a",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Single Leg Hip Thrust",
+        "Aliases": [
+          "Single-Leg Hip Thrust"
+        ],
+        "Description": {
+          "Content": "Extend the hips using one working leg."
+        },
+        "Steps": [
+          {
+            "Id": "b9ad7d5c-1884-42c5-abb9-b1a597cb819b",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "bd739018-cd9e-4553-a4b7-c79d1a33a402",
+              "Name": "Single Leg Hip Thrust",
+              "NameKey": "singleleghipthrust"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "13b9c6f3-f46a-4e8f-8567-035f4c9f2a9d",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Ski Erg",
+        "Aliases": [
+          "C2 SkiErg",
+          "Concept2 SkiErg",
+          "SkiErg"
+        ],
+        "Description": {
+          "Content": "Ski erg work prescribed by calories, distance, time, or interval format."
+        },
+        "Steps": [
+          {
+            "Id": "f6d7bd01-5dcb-4a06-a546-3acbe6d69d1c",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "1908c201-719c-4914-8c90-3a261e1f589d",
+              "Name": "Ski Erg",
+              "NameKey": "skierg"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Calories"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "990249c5-2cb7-41f8-bdd3-afa90115915c",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Squat",
+        "Aliases": [],
+        "Description": {
+          "Content": "Bend at the hips and knees, then stand."
+        },
+        "Steps": [
+          {
+            "Id": "1c21738d-74f6-42e6-ab88-c510299ff8d9",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "6a1dddfa-2b8a-4492-9113-90edc6357003",
+              "Name": "Squat",
+              "NameKey": "squat"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "d57cafcf-e47f-496e-8fa8-6860339cd2a8",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Standing Back Twist",
+        "Aliases": [],
+        "Description": {
+          "Content": "Rotate the torso from side to side while standing."
+        },
+        "Steps": [
+          {
+            "Id": "92a0cc34-4fc3-4be9-a767-10a48cfad696",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "4ac73017-cc43-477a-95d1-5b6b9df23bfb",
+              "Name": "Standing Back Twist",
+              "NameKey": "standingbacktwist"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "c83a80ac-d3ce-4d9d-b8c0-d1483a2c4977",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Standing Bent Over Hamstring Stretch",
+        "Aliases": [
+          "Standing Bent-Over Hamstring Stretch"
+        ],
+        "Description": {
+          "Content": "Hinge forward while standing to stretch the hamstrings."
+        },
+        "Steps": [
+          {
+            "Id": "ebad43cf-5830-44b2-9a37-c58b5156cfb0",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "9b03fdfd-4b9b-446d-a133-71a703199740",
+              "Name": "Standing Bent Over Hamstring Stretch",
+              "NameKey": "standingbentoverhamstringstretch"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "DurationSeconds"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "f7905e4d-5873-438d-bc03-ed958ee7f5b4",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Strict P-Bar Dip",
+        "Aliases": [
+          "Strict Parallel Bar Dip",
+          "Strict Parallel Bars Dip",
+          "Strict P Bar Dip"
+        ],
+        "Description": {
+          "Content": "Perform parallel bar dips without kipping."
+        },
+        "Steps": [
+          {
+            "Id": "859f1f5c-21ed-478d-bc8a-b068b467a1b6",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "92eac3f6-1b08-4c87-ba39-b3e40f141466",
+              "Name": "Parallel Bar Dip",
+              "NameKey": "parallelbardip"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": {
+              "Eccentric": null,
+              "Concentric": null,
+              "PositionExecutions": [],
+              "Intent": "Strict"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "076dbaeb-582d-4974-84c5-ac0e9f96c6bb",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Toes To Bar",
+        "Aliases": [
+          "Toes-to-Bar",
+          "TTB"
+        ],
+        "Description": {
+          "Content": "Raise the feet from a hang until the toes reach the bar."
+        },
+        "Steps": [
+          {
+            "Id": "a867410e-b390-4a9e-9b3c-197a1b300f72",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "9bb6b825-6996-4fa0-8601-18ef737e50b4",
+              "Name": "Toes To Bar",
+              "NameKey": "toestobar"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "7d6811d6-2978-4e8b-b57e-0f5662af7ea3",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "V-Up",
+        "Aliases": [
+          "V Up"
+        ],
+        "Description": {
+          "Content": "Raise the torso and legs together from a face-up position."
+        },
+        "Steps": [
+          {
+            "Id": "6a3c1b3a-fb2b-45d5-9423-4eb66eac0654",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "45bb6641-6559-4f00-be6c-8072992e6d97",
+              "Name": "V-Up",
+              "NameKey": "vup"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "fe464d08-fdd6-4ab9-a37b-49f4a8cf846f",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Wall Ball",
+        "Aliases": [
+          "Wallball",
+          "Wall Ball Shot"
+        ],
+        "Description": {
+          "Content": "Wall ball shot performed with a weighted ball to a target."
+        },
+        "Steps": [
+          {
+            "Id": "41681a6b-332e-4965-bf69-8c2b5ba0966d",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "37376bd7-25b7-42ea-8d8b-b4977330f7a1",
+              "Name": "Wall Ball",
+              "NameKey": "wallball"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
+      }
+    },
+    {
+      "source": {
+        "id": "191df80e-ed03-4bd8-8929-a8388b87634c",
+        "origin": "BuiltIn",
+        "visibilityScope": "Public"
+      },
+      "operation": "Ignore",
+      "data": {
+        "Name": "Wall Walk",
+        "Aliases": [
+          "Wallwalk"
+        ],
+        "Description": {
+          "Content": "Walk the feet up a wall and the hands toward it from a prone position."
+        },
+        "Steps": [
+          {
+            "Id": "cb8fdc14-56a9-433b-a63b-d3847d403f33",
+            "Sequence": 1,
+            "Movement": {
+              "Id": "ba2856cd-da28-463d-bcd2-f480a18c76c8",
+              "Name": "Wall Walk",
+              "NameKey": "wallwalk"
+            },
+            "Target": {
+              "Value": 1.0,
+              "TargetType": "Repetitions"
+            },
+            "LoadTarget": null,
+            "RestBetweenReps": null,
+            "TransitionAfterStep": null,
+            "EquipmentConfigurations": [],
+            "AssistanceConfigurations": [],
+            "ExecutionDetails": null
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Models.Import
+
+@if (document is not null)
+{
+    <MudPaper Outlined="true" Class="pa-3">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">Import preferences</MudText>
+            <MudSelect T="int?" Label="Apply to" Value="entryIndex" ValueChanged="SelectEntry" Disabled="Disabled">
+                <MudSelectItem T="int?" Value="@((int?)null)">Batch defaults</MudSelectItem>
+                @for (var index = 0; index < Entries.Count; index++)
+                {
+                    var itemIndex = index;
+                    <MudSelectItem T="int?" Value="@((int?)itemIndex)">@EntryName(itemIndex)</MudSelectItem>
+                }
+            </MudSelect>
+            <MudSelect T="ImportOperation?" Label="Requested operation" @bind-Value="operation" Clearable="true" Disabled="Disabled">
+                <MudSelectItem T="ImportOperation?" Value="@((ImportOperation?)null)">Default</MudSelectItem>
+                @foreach (var value in Enum.GetValues<ImportOperation>())
+                {
+                    <MudSelectItem T="ImportOperation?" Value="@((ImportOperation?)value)">@value</MudSelectItem>
+                }
+            </MudSelect>
+            @if (EntityType != PRLab.ApiClient.Management.EntityType.Muscle)
+            {
+                <MudGrid>
+                    <MudItem xs="12" md="4">
+                        <MudSelect T="DataOrigin?" Label="Creation origin" @bind-Value="origin" Clearable="true" Disabled="Disabled">
+                            <MudSelectItem T="DataOrigin?" Value="@((DataOrigin?)null)">Default</MudSelectItem>
+                            @foreach (var value in Enum.GetValues<DataOrigin>())
+                            {
+                                <MudSelectItem T="DataOrigin?" Value="@((DataOrigin?)value)">@value</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="12" md="4">
+                        <MudSelect T="Guid?" Label="Destination owner" @bind-Value="owner" Clearable="true" Disabled="@(Disabled || origin == DataOrigin.BuiltIn)">
+                            <MudSelectItem T="Guid?" Value="@((Guid?)null)">Current user or batch default</MudSelectItem>
+                            @foreach (var user in users)
+                            {
+                                <MudSelectItem T="Guid?" Value="@((Guid?)user.Id)">@user.Name</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="12" md="4">
+                        <MudSelect T="VisibilityScope?" Label="Creation visibility" @bind-Value="visibility" Clearable="true" Disabled="Disabled">
+                            <MudSelectItem T="VisibilityScope?" Value="@((VisibilityScope?)null)">Default</MudSelectItem>
+                            @foreach (var value in Enum.GetValues<VisibilityScope>())
+                            {
+                                <MudSelectItem T="VisibilityScope?" Value="@((VisibilityScope?)value)">@value</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                </MudGrid>
+            }
+            @if (entryIndex is not null)
+            {
+                <MudTextField T="Guid?" Label="Explicit update target ID" @bind-Value="updateTarget" Clearable="true" Disabled="Disabled" />
+                @if (EntityType != PRLab.ApiClient.Management.EntityType.Muscle)
+                {
+                    <MudSelect T="VisibilityScope?" Label="Update visibility" @bind-Value="updateVisibility" Clearable="true" Disabled="Disabled">
+                        <MudSelectItem T="VisibilityScope?" Value="@((VisibilityScope?)null)">Preserve existing</MudSelectItem>
+                        @foreach (var value in Enum.GetValues<VisibilityScope>())
+                        {
+                            <MudSelectItem T="VisibilityScope?" Value="@((VisibilityScope?)value)">@value</MudSelectItem>
+                        }
+                    </MudSelect>
+                }
+            }
+            @if (lookupError is not null)
+            {
+                <MudAlert Severity="Severity.Error">@lookupError</MudAlert>
+                <MudButton OnClick="LoadUsersAsync" Disabled="Disabled">@ManagementTexts.Actions.Refresh</MudButton>
+            }
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="ApplyAsync" Disabled="Disabled">Apply preferences</MudButton>
+        </MudStack>
+    </MudPaper>
+}

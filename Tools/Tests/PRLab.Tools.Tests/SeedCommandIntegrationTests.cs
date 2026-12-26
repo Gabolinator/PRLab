@@ -64,7 +64,7 @@ public sealed class SeedCommandIntegrationTests
                 var path = Path.Combine(folder.FullName, target + ".export.json");
                 await handler.HandleAsync(PRToolCommandInputData.FromInput(["export-seed", target, path], config), config);
                 using var json = JsonDocument.Parse(await File.ReadAllTextAsync(path));
-                json.RootElement.GetArrayLength().Should().BeGreaterThan(0);
+                json.RootElement.GetProperty("items").GetArrayLength().Should().BeGreaterThan(0);
             }
 
             Console.SetIn(new StringReader(string.Join("\n", Enumerable.Repeat("y", 6))));

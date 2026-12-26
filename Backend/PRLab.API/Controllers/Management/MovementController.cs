@@ -52,19 +52,19 @@ public sealed partial class MovementController : ControllerBase
             : this.ToHttpFailure(result);
     }
 
-    [HttpPost("export-seed")]
+    [HttpPost("export")]
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, "application/json")]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, PRLabApiConventions.ProblemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, PRLabApiConventions.ProblemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
-    public async Task<ActionResult> ExportMovementSeed(
-        [FromBody] EntitySeedExportDTO payload,
+    public async Task<ActionResult> ExportMovement(
+        [FromBody] EntityExportDTO payload,
         CancellationToken ct = default)
     {
-        var result = await sender.Send(new ExportMovementSeedQuery(
+        var result = await sender.Send(new ExportMovementQuery(
             (payload.EntityIds ?? []).Select(IdentifierMapper.ToMovementId).ToArray()), ct);
-        return this.ToSeedExportResponse(result);
+        return this.ToEntityExportResponse(result);
     }
 
     [HttpGet("{id:guid}")]

@@ -15,7 +15,7 @@ public static class ManagementDialogExtensions
             string.Format(ManagementTexts.Messages.NotImplementedMessage, methodName),
             yesText: ManagementTexts.Actions.Close);
 
-    public static async Task ShowSeedExportAsync(this IDialogService dialogService, EntityPageDefinition pageDefinition, EntityType entityType, IEnumerable<Guid> selectedIds, string defaultFileName)
+    public static async Task ShowEntityExportAsync(this IDialogService dialogService, EntityPageDefinition pageDefinition, EntityType entityType, IEnumerable<Guid> selectedIds, string defaultFileName)
     {
         var ids = selectedIds.Distinct().ToArray();
         if (ids.Length == 0)
@@ -28,7 +28,7 @@ public static class ManagementDialogExtensions
             { dialog => dialog.SelectedCount, ids.Length },
             { dialog => dialog.DefaultFileName, defaultFileName },
             { dialog => dialog.CreateExportAction, (Guid requestId, CancellationToken ct) =>
-                new ExportSeedAction(requestId, entityType, ids, pageDefinition.Name, pageDefinition.SearchSubject, ct) }
+                new ExportImportOperation(requestId, entityType, ids, pageDefinition.Name, pageDefinition.SearchSubject, ct) }
         };
         var reference = await dialogService.ShowAsync<PRLabExportDialog>(
             $"{ManagementTexts.Actions.Export} {pageDefinition.Name}", parameters,

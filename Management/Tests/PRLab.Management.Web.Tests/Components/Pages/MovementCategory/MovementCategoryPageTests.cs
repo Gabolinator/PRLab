@@ -230,7 +230,7 @@ public sealed class MovementCategoryPageTests : BunitContext, IAsyncLifetime
         public Task<MovementCategoryImportPreviewResultDTO> PreviewMovementCategoryImportAsync(MovementCategoryImportPreviewDTO? body = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<MovementCategoryImportBatchResultDTO> ExecuteMovementCategoryImportAsync(MovementCategoryImportExecuteDTO? body = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task<FileResponse> ExportMovementCategorySeedAsync(EntitySeedExportDTO? body = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<FileResponse> ExportMovementCategoryAsync(EntityExportDTO? body = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public MovementCategoryGetDTO Category { get; } = new()
         {

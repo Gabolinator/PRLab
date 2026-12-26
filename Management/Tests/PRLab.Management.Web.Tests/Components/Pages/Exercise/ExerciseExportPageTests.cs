@@ -69,7 +69,7 @@ public sealed class ExerciseExportPageTests : BunitContext, IAsyncLifetime
         dialogs.WaitForAssertion(() =>
         {
             dialogs.Find(".mud-dialog-title").TextContent.Should().Contain("Export exercise");
-            dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("exercises.seed.json");
+            dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("exercises.import.json");
         });
 
         await dialogs.FindAll(".mud-dialog button").Single(button => button.TextContent.Trim() == "Export").ClickAsync();
@@ -78,7 +78,7 @@ public sealed class ExerciseExportPageTests : BunitContext, IAsyncLifetime
         JSInterop.Setup<bool>("prlabExport.save", _ => true).SetResult(true);
         await dialogs.FindAll(".mud-dialog button").Single(button => button.TextContent.Trim() == "Save").ClickAsync();
         await opening.WaitAsync(TimeSpan.FromSeconds(5));
-        JSInterop.VerifyInvoke("prlabExport.save").Arguments[0].Should().Be("exercises.seed.json");
+        JSInterop.VerifyInvoke("prlabExport.save").Arguments[0].Should().Be("exercises.import.json");
     }
 
     private sealed class ExerciseHttpProbe : HttpMessageHandler
@@ -88,7 +88,7 @@ public sealed class ExerciseExportPageTests : BunitContext, IAsyncLifetime
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            if (request.Method == HttpMethod.Post && request.RequestUri!.AbsolutePath == "/api/management/exercises/export-seed")
+            if (request.Method == HttpMethod.Post && request.RequestUri!.AbsolutePath == "/api/management/exercises/export")
             {
                 using var json = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken));
                 SelectedIds = json.RootElement.GetProperty("entityIds").EnumerateArray().Select(id => id.GetGuid()).ToArray();

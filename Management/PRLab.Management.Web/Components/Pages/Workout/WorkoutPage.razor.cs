@@ -56,7 +56,7 @@ public partial class WorkoutPage
     }
 
     private Task ExportWorkoutAsync(IReadOnlyCollection<WorkoutGetDTO> selection) =>
-        DialogService.ShowSeedExportAsync(PageDefinition, EntityType.Workout, selection.Select(entity => entity.Id), PRLab.Common.Formatting.SeedExportFileNames.Workout);
+        DialogService.ShowEntityExportAsync(PageDefinition, EntityType.Workout, selection.Select(entity => entity.Id), PRLab.Common.Formatting.EntityExportFileNames.Workout);
 
     private void LoadWorkout() => Dispatcher.Dispatch(new LoadWorkoutAction());
 

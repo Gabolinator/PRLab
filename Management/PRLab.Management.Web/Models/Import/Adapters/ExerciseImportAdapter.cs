@@ -5,17 +5,17 @@ using PRLab.Management.Web.Store.Exercise;
 
 namespace PRLab.Management.Web.Models.Import.Adapters;
 
-public sealed class ExerciseImportAdapter(IManagementExercisesClient client) : ISeedImportAdapter
+public sealed class ExerciseImportAdapter(IManagementExercisesClient client) : IEntityImportAdapter
 {
     public EntityType EntityType => EntityType.Exercise;
 
-    public async Task<ImportPreview> PreviewAsync(string json, SeedImportMode mode, CancellationToken ct)
+    public async Task<ImportPreview> PreviewAsync(string json, EntityImportMode mode, CancellationToken ct)
     {
         var result = await client.PreviewExerciseImportAsync(new ExerciseImportPreviewDTO { Json = json, Mode = mode }, ct);
         return new ImportPreview(result.Items.Select(item => Map(item, false)).ToArray(), result.Errors.ToArray());
     }
 
-    public async Task<ImportBatch> ExecuteAsync(string json, SeedImportMode mode, IReadOnlyCollection<string> ids, CancellationToken ct)
+    public async Task<ImportBatch> ExecuteAsync(string json, EntityImportMode mode, IReadOnlyCollection<string> ids, CancellationToken ct)
     {
         var result = await client.ExecuteExerciseImportAsync(
             new ExerciseImportExecuteDTO { Json = json, Mode = mode, SelectedItemIds = ids.ToArray() }, ct);
@@ -36,7 +36,7 @@ public sealed class ExerciseImportAdapter(IManagementExercisesClient client) : I
             item.ItemId, item.Index, name, values?.NameKey ?? string.Empty, item.EffectiveAction?.ToString() ?? "—",
             item.Status, item.Errors?.ToArray() ?? [], item.ChangedFields?.ToArray() ?? [],
             Properties(item.Input), Properties(item.Existing), Properties(item.Resolved), item.SourceJson,
-            committed && item.Status is ImportItemStatus.Create or ImportItemStatus.Update or ImportItemStatus.Unchanged ? item.Resolved?.Id : null);
+            committed && item.Status is ImportItemStatus.Create or ImportItemStatus.Update or ImportItemStatus.Unchanged ? item.Resolved?.Id : null) { Warnings = item.Warnings?.ToArray() ?? [] };
     }
 
     private static IReadOnlyList<ImportProperty> Properties(ExerciseImportValuesDTO? value) => value is null ? [] :
