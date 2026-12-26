@@ -3,6 +3,7 @@ namespace PRLab.Management.Web.Common.Navigation;
 public static class ManagementRoutes
 {
     public const string Home = "/";
+    public const string Export = "/export";
 
     public static class Import
     {

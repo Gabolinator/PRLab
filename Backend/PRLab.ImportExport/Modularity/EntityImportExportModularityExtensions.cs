@@ -26,6 +26,7 @@ public static class EntityImportExportModularityExtensions
 
     public static IServiceCollection AddSelectedEntityExports(this IServiceCollection services) =>
         services
+            .AddScoped<PRLab.Application.Features.EntityExport.IDatasetExportFormat, PRLab.ImportExport.Export.ImportJsonDatasetFormat>()
             .AddScoped<ISelectedEntityExporter<PRLab.Domain.Model.Entity.Equipment>, EquipmentJsonDataExporter>()
             .AddScoped<ISelectedEntityExporter<PRLab.Domain.Model.Entity.MovementCategory>, MovementCategoryJsonDataExporter>()
             .AddScoped<ISelectedEntityExporter<PRLab.Domain.Model.Entity.Muscle>, MuscleJsonDataExporter>()

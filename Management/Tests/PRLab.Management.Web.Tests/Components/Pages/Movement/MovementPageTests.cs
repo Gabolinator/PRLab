@@ -34,6 +34,7 @@ public sealed class MovementPageTests : BunitContext, IAsyncLifetime
         client = new MovementClient(categories.Category, muscles.Muscle, equipment.Equipment);
         Services.AddMudServices();
         Services.AddManagementStore();
+        Services.AddSingleton<IManagementExportsClient>(new ManagementExportsClient(new HttpClient()));
         Services.AddExerciseAndWorkoutTestClients();
         Services.AddSingleton<IManagementMovementsClient>(client);
         Services.AddSingleton<IManagementMovementCategoriesClient>(categories);
@@ -81,7 +82,7 @@ public sealed class MovementPageTests : BunitContext, IAsyncLifetime
         dialogs.WaitForAssertion(() =>
         {
             dialogs.Find(".mud-dialog-title").TextContent.Should().Contain("Export movement");
-            dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("movements.seed.json");
+            dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("movements.import.json");
         });
         await Button(dialogs, "Cancel").ClickAsync();
         await exporting;

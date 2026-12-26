@@ -61,11 +61,32 @@ public sealed class SelectedEntityExportApiTests
 
         using var http = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
         var selectedJson = new Dictionary<EntityType, string>();
+        var datasetClient = new Management.ManagementExportsClient(http);
         foreach (var entity in SeedFileNames.FileNamePerEntity.Keys)
         {
             var allJson = await exporter.ExportJsonAsync(SeedReferences.GetEntityAlias(entity));
             using var all = JsonDocument.Parse(allJson);
             var records = all.RootElement.GetProperty("items").EnumerateArray().ToArray();
+            var datasetRequest = new Management.DatasetExportDTO
+            {
+                EntityType = Enum.Parse<Management.EntityType>(entity.ToString()),
+                Format = "import-json"
+            };
+            (await datasetClient.CountDatasetAsync(datasetRequest)).Count.Should().Be(records.Length);
+            using (var datasetFile = await datasetClient.ExportDatasetAsync(datasetRequest))
+            using (var datasetReader = new StreamReader(datasetFile.Stream))
+            using (var datasetDocument = JsonDocument.Parse(await datasetReader.ReadToEndAsync()))
+            {
+                var datasetRecords = datasetDocument.RootElement.GetProperty("items").EnumerateArray().ToArray();
+                datasetRecords.Should().HaveCount(records.Length);
+                foreach (var record in datasetRecords)
+                {
+                    var expected = records.Single(candidate => candidate.GetProperty("source").GetProperty("id").GetGuid() ==
+                        record.GetProperty("source").GetProperty("id").GetGuid());
+                    JsonElement.DeepEquals(record.GetProperty("data"), expected.GetProperty("data")).Should().BeTrue();
+                }
+            }
+
             // Prefer records with populated relations and nested structures.
             var chosen = records.OrderByDescending(record => record.GetRawText().Length).Take(2).ToArray();
             records.Length.Should().BeGreaterThan(chosen.Length);

@@ -27,6 +27,7 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
     {
         Services.AddMudServices();
         Services.AddManagementStore();
+        Services.AddSingleton<IManagementExportsClient>(new ManagementExportsClient(new HttpClient()));
         Services.AddExerciseAndWorkoutTestClients();
         Services.AddSingleton<IManagementMovementsClient>(new ManagementMovementsClient(new HttpClient()));
         Services.AddSingleton<IManagementMusclesClient>(new ManagementMusclesClient(new HttpClient()));
@@ -99,7 +100,7 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         {
             dialogs.Find(".mud-dialog-title").TextContent.Trim().Should().Be("Export equipment");
             dialogs.Find(".mud-dialog-content").TextContent.Should().Contain("1 selected");
-            dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("equipment.seed.json");
+            dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("equipment.import.json");
         });
 
         await dialogs.Find(".mud-dialog input").InputAsync(new ChangeEventArgs { Value = "selected.json" });

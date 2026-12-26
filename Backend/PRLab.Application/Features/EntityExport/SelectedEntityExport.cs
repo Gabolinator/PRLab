@@ -48,7 +48,7 @@ public static class SelectedEntityExport
         return Result<EntityExportDocument>.SuccessResult(new EntityExportDocument(exporter.ImportFileName, json));
     }
 
-    private static bool CanRead<TEntity>(TEntity entity, User user) =>
+    internal static bool CanRead<TEntity>(TEntity entity, User user) =>
         user.Role == UserRole.Admin ||
         entity is not IOwnedData owned ||
         owned.Ownership.IsOwnedBy(user) ||

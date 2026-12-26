@@ -79,6 +79,33 @@ public sealed class EquipmentSeedExportApiTests
         using var reader = new StreamReader(file.Stream, Encoding.UTF8);
         var json = await reader.ReadToEndAsync();
 
+        var datasets = new Management.ManagementExportsClient(http);
+        var capability = (await datasets.GetExportFormatsAsync()).Should().ContainSingle().Subject;
+        capability.Id.Should().Be("import-json");
+        capability.Extension.Should().Be(".import.json");
+        capability.EntityTypes.Should().HaveCount(6);
+        var dataset = new Management.DatasetExportDTO { EntityType = Management.EntityType.Equipment, Format = capability.Id };
+        (await datasets.CountDatasetAsync(dataset)).Count.Should().Be(2);
+        using (var fullFile = await datasets.ExportDatasetAsync(dataset))
+        using (var fullReader = new StreamReader(fullFile.Stream, Encoding.UTF8))
+        {
+            var exported = JsonEquipmentImportFactory.Deserialize(await fullReader.ReadToEndAsync());
+            exported.Select(dto => dto.Name).Should().Equal("Barbell", "Dumbbell");
+        }
+
+        dataset.Origin = Management.DataOrigin.BuiltIn;
+        dataset.Visibility = Management.VisibilityScope.Public;
+        (await datasets.CountDatasetAsync(dataset)).Count.Should().Be(2);
+        dataset.OwnerUserId = other.Id.Value;
+        (await datasets.CountDatasetAsync(dataset)).Count.Should().Be(0);
+        dataset.Origin = null;
+        dataset.Visibility = Management.VisibilityScope.Private;
+        (await datasets.CountDatasetAsync(dataset)).Count.Should().Be(0);
+        dataset.Format = "unknown";
+        var unsupported = await Assert.ThrowsAsync<Management.ApiException<Management.ValidationProblemDetails>>(
+            () => datasets.CountDatasetAsync(dataset));
+        unsupported.StatusCode.Should().Be(400);
+
         var exporter = new EquipmentJsonDataExporter(database.Db);
         var allJson = await exporter.ExportJsonAsync();
         var selected = JsonEquipmentImportFactory.Deserialize(json);
@@ -114,6 +141,19 @@ public sealed class EquipmentSeedExportApiTests
         (await owner.Handle(privateQuery, default)).Success.Should().BeTrue();
         var administrator = new ExportEquipmentHandler(repository, new CurrentUserProbe(User.New("Admin", UserRole.Admin)), exporter);
         (await administrator.Handle(privateQuery, default)).Success.Should().BeTrue();
+
+        using var scope = app.Services.CreateScope();
+        var mediator = scope.ServiceProvider.GetRequiredService<MediatR.ISender>();
+        var formats = scope.ServiceProvider.GetServices<PRLab.Application.Features.EntityExport.IDatasetExportFormat>();
+        var query = new PRLab.Application.Features.EntityExport.DatasetExportQuery(EntityType.Equipment, capability.Id,
+            null, other.Id.Value, VisibilityScope.Private, true);
+        var notAuthenticated = new PRLab.Application.Features.EntityExport.DatasetExportHandler(mediator, new CurrentUserProbe(null), formats);
+        (await notAuthenticated.Handle(query, default)).Error!.Kind.Should().Be(ApplicationErrorKind.Unauthorized);
+        var authorizedOwner = new PRLab.Application.Features.EntityExport.DatasetExportHandler(mediator, new CurrentUserProbe(other), formats);
+        (await authorizedOwner.Handle(query, default)).Value!.Count.Should().Be(1);
+        var admin = new PRLab.Application.Features.EntityExport.DatasetExportHandler(mediator,
+            new CurrentUserProbe(User.New("Dataset admin", UserRole.Admin)), formats);
+        (await admin.Handle(query, default)).Value!.Count.Should().Be(1);
 
         await app.StopAsync();
     }

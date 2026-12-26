@@ -17,6 +17,14 @@ public static class ManagementPages
         public static readonly string Icon = PRLabIcons.Pages.Home;
     }
 
+    public static class Export
+    {
+        public const string Name = "Export";
+        public const string BrowserTitle = Name + " | " + ManagementTexts.ApplicationName;
+        public const string Route = ManagementRoutes.Export;
+        public static readonly string Icon = PRLabIcons.Actions.Export;
+    }
+
     public static class Import
     {
         public const string Name = "Import";

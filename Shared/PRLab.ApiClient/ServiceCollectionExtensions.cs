@@ -11,6 +11,7 @@ public static class ServiceCollectionExtensions
         var address = NormalizeBaseAddress(baseAddress);
         services.AddHttpClient<IManagementDescriptionsClient, ManagementDescriptionsClient>(client => client.BaseAddress = address);
         services.AddHttpClient<IManagementEquipmentClient, ManagementEquipmentClient>(client => client.BaseAddress = address);
+        services.AddHttpClient<IManagementExportsClient, ManagementExportsClient>(client => client.BaseAddress = address);
         services.AddHttpClient<IManagementExercisesClient, ManagementExercisesClient>(client => client.BaseAddress = address);
         services.AddHttpClient<IManagementMovementCategoriesClient, ManagementMovementCategoriesClient>(client => client.BaseAddress = address);
         services.AddHttpClient<IManagementMovementsClient, ManagementMovementsClient>(client => client.BaseAddress = address);

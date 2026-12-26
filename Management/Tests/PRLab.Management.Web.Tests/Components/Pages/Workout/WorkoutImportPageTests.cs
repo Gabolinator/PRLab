@@ -41,6 +41,7 @@ public sealed class WorkoutExportPageTests : BunitContext, IAsyncLifetime
     {
         Services.AddMudServices();
         Services.AddManagementStore();
+        Services.AddSingleton<IManagementExportsClient>(new ManagementExportsClient(new HttpClient()));
         Services.AddSingleton<IManagementExercisesClient>(new ManagementExercisesClient(http));
         Services.AddSingleton<IManagementEquipmentClient>(new ManagementEquipmentClient(http));
         Services.AddSingleton<IManagementMovementCategoriesClient>(new ManagementMovementCategoriesClient(http));

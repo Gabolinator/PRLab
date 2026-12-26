@@ -1,0 +1,102 @@
+@attribute [Route(ManagementRoutes.Export)]
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Models.Export
+@implements IDisposable
+
+<PageTitle>@ManagementPages.Export.BrowserTitle</PageTitle>
+<MudStack Spacing="3">
+    <MudText Typo="Typo.h4" HtmlTag="h1">@ManagementPages.Export.Name</MudText>
+    @if (error is not null)
+    {
+        <MudAlert Severity="Severity.Error">@error</MudAlert>
+    }
+    @if (busy)
+    {
+        <MudProgressLinear Indeterminate="true" />
+        <MudButton OnClick="Cancel">@ManagementTexts.Actions.Cancel</MudButton>
+    }
+    <MudPaper Class="pa-4" Outlined="true">
+        <MudStack Spacing="3">
+            <MudSelect T="string" Label="@ManagementTexts.Export.Format" Value="@format?.Id" ValueChanged="ChangeFormat" Disabled="busy">
+                @foreach (var capability in formats)
+                {
+                    <MudSelectItem T="string" Value="@capability.Id">@capability.DisplayName</MudSelectItem>
+                }
+            </MudSelect>
+            @foreach (var item in items)
+            {
+                <MudPaper Class="pa-3" Outlined="true" @key="item">
+                    <MudCheckBox T="bool" @bind-Value="item.Selected" @bind-Value:after="InvalidatePreview" Disabled="busy" Label="@item.Target.Page.CollectionName" />
+                    @if (item.Selected)
+                    {
+                        <MudGrid>
+                            @if (item.SupportsFilters)
+                            {
+                                <MudItem xs="12" md="3">
+                                    <MudSelect T="DataOrigin?" Label="@ManagementTexts.Export.Origin" Placeholder="@ManagementTexts.Export.All" @bind-Value="item.Origin" @bind-Value:after="InvalidatePreview" Disabled="busy">
+                                        <MudSelectItem T="DataOrigin?" Value="@null">@ManagementTexts.Export.All</MudSelectItem>
+                                        @foreach (var value in Enum.GetValues<DataOrigin>())
+                                        {
+                                            <MudSelectItem T="DataOrigin?" Value="@((DataOrigin?)value)">@value</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                </MudItem>
+                                <MudItem xs="12" md="3">
+                                    @if (owners.Count > 0)
+                                    {
+                                        <MudSelect T="string" Label="@ManagementTexts.Export.Owner" Placeholder="@ManagementTexts.Export.All" @bind-Value="item.Owner" @bind-Value:after="InvalidatePreview" Disabled="busy">
+                                            <MudSelectItem T="string" Value="@string.Empty">@ManagementTexts.Export.All</MudSelectItem>
+                                            @foreach (var owner in owners)
+                                            {
+                                                <MudSelectItem T="string" Value="@owner.Id.ToString()">@owner.Name</MudSelectItem>
+                                            }
+                                        </MudSelect>
+                                    }
+                                    else
+                                    {
+                                        <MudTextField T="string" Label="Owner user ID (blank for All)" @bind-Value="item.Owner" @bind-Value:after="InvalidatePreview" Error="@(!item.ValidOwner)" ErrorText="Enter a valid user ID." Disabled="busy" />
+                                    }
+                                </MudItem>
+                                <MudItem xs="12" md="3">
+                                    <MudSelect T="VisibilityScope?" Label="@ManagementTexts.Columns.Visibility" Placeholder="@ManagementTexts.Export.All" @bind-Value="item.Visibility" @bind-Value:after="InvalidatePreview" Disabled="busy">
+                                        <MudSelectItem T="VisibilityScope?" Value="@null">@ManagementTexts.Export.All</MudSelectItem>
+                                        @foreach (var value in Enum.GetValues<VisibilityScope>())
+                                        {
+                                            <MudSelectItem T="VisibilityScope?" Value="@((VisibilityScope?)value)">@value</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                </MudItem>
+                            }
+                            <MudItem xs="12" md="3">
+                                <MudTextField T="string" Label="@ManagementTexts.Export.FileName" @bind-Value="item.FileName" Disabled="busy" />
+                            </MudItem>
+                        </MudGrid>
+                        @if (item.Count is int count)
+                        {
+                            <MudText>@count matching records</MudText>
+                        }
+                        @if (item.Result is not null)
+                        {
+                            <MudText>@item.Result</MudText>
+                        }
+                    }
+                </MudPaper>
+            }
+            <MudStack Row="true" AlignItems="AlignItems.Center">
+                <MudButton Variant="Variant.Outlined" Disabled="@(!CanPreview)" OnClick="PreviewAsync">@ManagementTexts.Import.Preview</MudButton>
+                <MudButton Variant="Variant.Outlined" Disabled="busy" OnClick="ChooseDirectoryAsync">@ManagementTexts.Export.ChooseDestination</MudButton>
+                <MudText>@destination</MudText>
+            </MudStack>
+            @if (HasPreview)
+            {
+                <MudText Typo="Typo.h6">@Selected.Count() files, @Selected.Sum(item => item.Count ?? 0) records</MudText>
+                <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="@(!CanExport)" OnClick="ExportAsync">@ManagementTexts.Actions.Export</MudButton>
+                @if (!ValidNames)
+                {
+                    <MudAlert Severity="Severity.Warning">@ManagementTexts.Export.DuplicateFileNames</MudAlert>
+                }
+            }
+        </MudStack>
+    </MudPaper>
+</MudStack>
+

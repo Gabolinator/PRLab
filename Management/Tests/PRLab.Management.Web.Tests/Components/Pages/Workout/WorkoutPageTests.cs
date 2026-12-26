@@ -29,6 +29,7 @@ public sealed class WorkoutPageTests : BunitContext, IAsyncLifetime
         http = new HttpClient(handler) { BaseAddress = new Uri("https://workout.test") };
         Services.AddMudServices();
         Services.AddManagementStore();
+        Services.AddSingleton<IManagementExportsClient>(new ManagementExportsClient(new HttpClient()));
         Services.AddSingleton<IManagementWorkoutsClient>(new ManagementWorkoutsClient(http));
         Services.AddSingleton<IManagementExercisesClient>(new ManagementExercisesClient(http));
         Services.AddSingleton<IManagementMovementsClient>(new ManagementMovementsClient(http));
@@ -64,7 +65,7 @@ public sealed class WorkoutPageTests : BunitContext, IAsyncLifetime
         dialogs.WaitForAssertion(() =>
         {
             dialogs.Find(".mud-dialog-title").TextContent.Should().Contain("Export workout");
-            dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("workouts.seed.json");
+            dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("workouts.import.json");
         });
         await Button(dialogs, "Cancel").ClickAsync();
         await exporting;
