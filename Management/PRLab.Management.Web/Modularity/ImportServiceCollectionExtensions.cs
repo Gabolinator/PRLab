@@ -10,5 +10,6 @@ public static class ImportServiceCollectionExtensions
         services
             .AddScoped<ISeedImportAdapter, EquipmentImportAdapter>()
             .AddScoped<ISeedImportAdapter, MovementCategoryImportAdapter>()
-            .AddScoped<ISeedImportAdapter, MuscleImportAdapter>();
+            .AddScoped<ISeedImportAdapter, MuscleImportAdapter>()
+            .AddScoped<ISeedImportAdapter, MovementImportAdapter>();
 }

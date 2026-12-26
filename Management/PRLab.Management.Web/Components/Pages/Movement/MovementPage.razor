@@ -26,6 +26,7 @@
                OnRowClick="ViewMovement"
                OnEdit="EditMovement"
                OnExport="ExportMovementAsync"
+               OnImport="ImportMovement"
                OnDelete="DeleteMovementAsync">
     <Columns>
         <PropertyColumn Property="movement => movement.Name" Title="@ManagementTexts.Columns.Name" Tag="@("name")" Hideable="false" />

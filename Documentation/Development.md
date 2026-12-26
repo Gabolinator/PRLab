@@ -14,6 +14,14 @@ See the [API route guide](API.md) for the management URLs and consumer Equipment
 
 API builds also regenerate the shared clients. The [API client guide](ApiClient.md) covers the opt-out property, manual regeneration, and dependency injection.
 
+### Movement seed JSON imports
+
+The Management Import page and Movement toolbar use the shared seed preview and selective execution workflow. MovementCategory, Equipment and Muscle dependencies must already exist. Variant parents may be existing movements or valid new movements selected in the same batch. Preview validates the proposed graph; execution revalidates dependencies and cycles against the actual selection before committing the batch. Unselected movements and dependency entities are not modified.
+
+The Management importer applies `VariantOf` only when creating a movement or when its effective action is `CreateOrUpdate`. An omitted parent clears it for `CreateOrUpdate`; existing entries with `Ignore` or `CreateIfMissing` keep their parents. PRTool retains its existing two-pass seeding behavior.
+
+Existing seed identity and ownership rules still apply: creation produces BuiltIn movements, updates preserve ownership and visibility, and fixed IDs are accepted only for BuiltIn seed entries. Empty allowed load targets and an omitted technique retain their existing update semantics; they do not clear existing values. Export/import round trips therefore retain the existing restriction on non-BuiltIn exports carrying fixed IDs.
+
 ### Application request handling
 
 Equipment Management is the reference feature for the mediator pattern. `PRLab.Application` pins [MediatR 12.5.0](https://www.nuget.org/packages/MediatR/12.5.0), which supports .NET 9 and uses the [Apache 2.0 license](https://github.com/LuckyPennySoftware/MediatR/blob/v12.5.0/LICENSE). Version 13 introduced a [different licensing model and license key](https://github.com/LuckyPennySoftware/MediatR/releases/tag/v13.0.0). Review licensing and compatibility before upgrading.

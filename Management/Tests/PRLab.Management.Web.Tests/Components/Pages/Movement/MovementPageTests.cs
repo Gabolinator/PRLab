@@ -53,6 +53,16 @@ public sealed class MovementPageTests : BunitContext, IAsyncLifetime
     Task IAsyncLifetime.DisposeAsync() => DisposeAsync().AsTask();
 
     [Fact]
+    public async Task ListImportOpensTheCentralImporterForMovements()
+    {
+        var page = Render<MovementPage>();
+        page.WaitForAssertion(() => page.Find("tbody").TextContent.Should().Contain(client.Movement.Name));
+        await Button(page, "Import").ClickAsync();
+        Services.GetRequiredService<NavigationManager>().Uri.Should().EndWith(
+            ManagementRoutes.Import.ForEntity(nameof(EntityType.Movement), ManagementRoutes.Movement.List));
+    }
+
+    [Fact]
     public async Task List_ShouldSupportSelectionVisibilityExportAndConfirmedDeletion()
     {
         var dialogs = Render<MudDialogProvider>();

@@ -49,6 +49,8 @@ public partial class MovementPage
         }
     }
 
+    private void ImportMovement() => Navigation.NavigateTo(ManagementRoutes.Import.ForEntity(nameof(EntityType.Movement), ManagementRoutes.Movement.List));
+
     private Task ExportMovementAsync(IReadOnlyCollection<MovementGetDTO> selection) =>
         DialogService.ShowSeedExportAsync(PageDefinition, EntityType.Movement, selection.Select(entity => entity.Id), PRLab.Common.Formatting.SeedExportFileNames.Movement);
 

@@ -45,3 +45,5 @@ public sealed record DeleteMovementAction(Guid MovementId)
 }
 public sealed record DeleteMovementSuccessAction(Guid RequestId, Guid MovementId);
 public sealed record DeleteMovementFailureAction(Guid RequestId, Guid MovementId, ApiErrorResult Error);
+
+public sealed record MovementImportCommittedAction;

@@ -9,6 +9,10 @@ namespace PRLab.Management.Web.Store.Movement;
 public static class MovementReducers
 {
     [ReducerMethod]
+    public static MovementState InvalidateAfterImport(MovementState state, MovementImportCommittedAction action) =>
+        state with { ListLoadingState = LoadingState.Initial(), DetailsLoadingState = LoadingState.Initial(), DetailsId = null, Details = null };
+
+    [ReducerMethod]
     public static MovementState ReduceLoadMovement(MovementState state, LoadMovementAction action)
     {
         var loadingState = state.ListLoadingState;

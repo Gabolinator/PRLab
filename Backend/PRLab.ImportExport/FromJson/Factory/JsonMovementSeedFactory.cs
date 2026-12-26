@@ -18,7 +18,8 @@ namespace PRLab.ImportExport.FromJson.Factory;
 public sealed class JsonMovementSeedFactory(
     ISystemUserProvider userService,
     ISeedJsonSource source,
-    IMovementSeedRelationResolver relationResolver)
+    IMovementSeedRelationResolver relationResolver,
+    MovementSeedCatalogs? catalogs = null)
     : BaseJsonSeedFactory<Movement, MovementSeedJsonDto>(userService, source),
         IMovementSeedFactory, IMovementVariantSeedFactory
 {
@@ -26,6 +27,12 @@ public sealed class JsonMovementSeedFactory(
 
     public override SeedItem<Movement> ToSeedItem(SeedExecutionOptions options, MovementSeedJsonDto seedDto)
     {
+        if (catalogs is not null)
+        {
+            Validate(seedDto);
+            return ToSeedItem(options, seedDto, catalogs);
+        }
+
         throw new NotSupportedException(
             "Movement seeds require equipment, muscle, and movement category catalogs. Use CreateInitialData(...catalogs).");
     }
@@ -214,7 +221,7 @@ public sealed class JsonMovementSeedFactory(
         return relations;
     }
 
-    private static void ValidateVariantRelationships(
+    internal static void ValidateVariantRelationships(
         MovementSeedCatalog catalog,
         IReadOnlyList<SeedRelationItem<MovementId>> relations)
     {
@@ -224,17 +231,23 @@ public sealed class JsonMovementSeedFactory(
             parents[relation.SourceId] = relation.TargetId;
         }
 
-        foreach (var relation in relations)
+        ValidateVariantRelationships(parents, relations.Select(relation => relation.SourceId));
+    }
+
+    internal static void ValidateVariantRelationships(
+        IReadOnlyDictionary<MovementId, MovementId?> parents,
+        IEnumerable<MovementId> sources)
+    {
+        foreach (var source in sources)
         {
-            var visited = new HashSet<MovementId> { relation.SourceId };
-            MovementId? next = relation.TargetId;
+            var visited = new HashSet<MovementId> { source };
+            var next = parents.GetValueOrDefault(source);
             while (next is { } id)
             {
                 if (!visited.Add(id))
                 {
-                    throw new InvalidOperationException($"Movement variant '{relation.SourceId}' creates a cycle.");
+                    throw new InvalidOperationException($"Movement variant '{source}' creates a cycle.");
                 }
-
                 next = parents.GetValueOrDefault(id);
             }
         }
@@ -265,7 +278,7 @@ public sealed class JsonMovementSeedFactory(
             "Movement seed must provide Id, NameKey, or Name.");
     }
 
-    private static Movement ResolveMovementReference(
+    internal static Movement ResolveMovementReference(
         SeedExecutionOptions options,
         SeedEntityReferenceJsonDto reference,
         MovementSeedCatalog movementCatalog)

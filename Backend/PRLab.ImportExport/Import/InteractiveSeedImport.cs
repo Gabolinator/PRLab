@@ -37,6 +37,7 @@ internal abstract class InteractiveSeedImport<TEntity, TDto>(
     protected abstract IReadOnlyList<string> FindEntityChangedFields(TDto before, TDto after);
     protected virtual Task<IReadOnlyList<string>> ResolveRelationsAsync(PRLabPgDBContext db, IReadOnlyList<PreparedItem> items, SeedExecutionOptions options, HashSet<string>? selection, CancellationToken ct) => Task.FromResult<IReadOnlyList<string>>([]);
     protected virtual bool MatchesOperation(SeedImportStatus actual, SeedImportItem<TDto> preview) => actual == preview.Status;
+    protected virtual Task<BaseJsonSeedFactory<TEntity, TDto>> CreateFactoryAsync(PRLabPgDBContext db, ISeedJsonSource source, CancellationToken ct) => Task.FromResult(CreateFactory(source));
     protected ISystemUserProvider UserService => userService;
 
     public async Task<SeedImportPreview<TDto>> PreviewAsync(string json, SeedExecutionOptions options, CancellationToken ct = default)
@@ -170,7 +171,7 @@ internal abstract class InteractiveSeedImport<TEntity, TDto>(
             }
 
             var fingerprint = ContentFingerprintCalculator.Calculate(json);
-            var factory = CreateFactory(new ContentSource(json));
+            var factory = await CreateFactoryAsync(db, new ContentSource(json), ct);
             var items = document.RootElement.EnumerateArray()
                 .Select((element, index) => ParseItem(factory, element, index, fingerprint, options))
                 .ToList();
@@ -184,7 +185,14 @@ internal abstract class InteractiveSeedImport<TEntity, TDto>(
                     continue;
                 }
 
-                await ResolveAsync(db, item, options, ct);
+                try
+                {
+                    await ResolveAsync(db, item, options, ct);
+                }
+                catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
+                {
+                    AddConflict(item, exception.Message);
+                }
             }
 
             var relationErrors = await ResolveRelationsAsync(db, items, options, null, ct);
@@ -315,12 +323,13 @@ internal abstract class InteractiveSeedImport<TEntity, TDto>(
         var equipment = existing is Equipment currentEquipment
             ? db.Equipments.Where(entity => entity.Id != currentEquipment.Id) : db.Equipments;
         var muscles = existing is Muscle currentMuscle ? db.Muscles.Where(entity => entity.Id != currentMuscle.Id) : db.Muscles;
+        var movements = existing is Movement currentMovement ? db.Movements.Where(entity => entity.Id != currentMovement.Id) : db.Movements;
         var categories = existing is MovementCategory currentCategory
             ? db.MovementCategories.Where(entity => entity.Id != currentCategory.Id) : db.MovementCategories;
         return await equipment.AnyAsync(entity => entity.Description.Id == id, ct)
             || await muscles.AnyAsync(entity => entity.Description.Id == id, ct)
             || await categories.AnyAsync(entity => entity.Description.Id == id, ct)
-            || await db.Movements.AnyAsync(entity => entity.Description.Id == id, ct)
+            || await movements.AnyAsync(entity => entity.Description.Id == id, ct)
             || await db.Exercises.AnyAsync(entity => entity.Description.Id == id, ct)
             || await db.Workouts.AnyAsync(entity => entity.Description.Id == id, ct);
     }
@@ -358,7 +367,7 @@ internal abstract class InteractiveSeedImport<TEntity, TDto>(
         return fields;
     }
 
-    private static void AddConflict(PreparedItem item, string error)
+    protected static void AddConflict(PreparedItem item, string error)
     {
         var status = item.Preview.Status == SeedImportStatus.Invalid ? SeedImportStatus.Invalid : SeedImportStatus.Conflict;
         item.Preview = item.Preview with { Status = status, Errors = [..item.Preview.Errors, error] };
