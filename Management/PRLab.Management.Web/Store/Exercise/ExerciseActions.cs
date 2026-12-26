@@ -45,3 +45,5 @@ public sealed record DeleteExerciseAction(Guid ExerciseId)
 }
 public sealed record DeleteExerciseSuccessAction(Guid RequestId, Guid ExerciseId);
 public sealed record DeleteExerciseFailureAction(Guid RequestId, Guid ExerciseId, ApiErrorResult Error);
+
+public sealed record ExerciseImportCommittedAction;

@@ -97,7 +97,7 @@ public sealed class EquipmentApiTests
                     .Select(method => $"{method} /{endpoint.RoutePattern.RawText}"))
                 .ToArray();
         Assert.Equal(routes.Length, routes.Distinct(StringComparer.OrdinalIgnoreCase).Count());
-        Assert.Equal(78, routes.Count(route => route.Contains(" /api/management/", StringComparison.Ordinal)));
+        Assert.Equal(80, routes.Count(route => route.Contains(" /api/management/", StringComparison.Ordinal)));
         Assert.Contains("DELETE /api/management/muscles/{id:guid}", routes);
         Assert.Contains("PUT /api/management/visibility/{entityType}/{id}", routes);
         Assert.Contains("GET /api/management/users/me", routes);

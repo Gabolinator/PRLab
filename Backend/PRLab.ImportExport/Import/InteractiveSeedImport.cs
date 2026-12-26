@@ -38,6 +38,7 @@ internal abstract class InteractiveSeedImport<TEntity, TDto>(
     protected virtual Task<IReadOnlyList<string>> ResolveRelationsAsync(PRLabPgDBContext db, IReadOnlyList<PreparedItem> items, SeedExecutionOptions options, HashSet<string>? selection, CancellationToken ct) => Task.FromResult<IReadOnlyList<string>>([]);
     protected virtual bool MatchesOperation(SeedImportStatus actual, SeedImportItem<TDto> preview) => actual == preview.Status;
     protected virtual Task<BaseJsonSeedFactory<TEntity, TDto>> CreateFactoryAsync(PRLabPgDBContext db, ISeedJsonSource source, CancellationToken ct) => Task.FromResult(CreateFactory(source));
+    protected virtual SeedImportSnapshot<TDto>? ExecutionSnapshot(SeedImportItem<TDto> actual, SeedImportItem<TDto> prepared) => prepared.Resolved;
     protected ISystemUserProvider UserService => userService;
 
     public async Task<SeedImportPreview<TDto>> PreviewAsync(string json, SeedExecutionOptions options, CancellationToken ct = default)
@@ -117,7 +118,7 @@ internal abstract class InteractiveSeedImport<TEntity, TDto>(
                     return Rejected(preparation, selection, relationErrors);
                 }
                 results = results.Select(result => selection.Contains(result.ItemId)
-                    ? result with { Resolved = preparation.Items.Single(item => item.Preview.ItemId == result.ItemId).Preview.Resolved }
+                    ? result with { Resolved = ExecutionSnapshot(result, preparation.Items.Single(item => item.Preview.ItemId == result.ItemId).Preview) }
                     : result).ToList();
                 await db.SaveChangesAsync(ct);
                 try
@@ -324,13 +325,14 @@ internal abstract class InteractiveSeedImport<TEntity, TDto>(
             ? db.Equipments.Where(entity => entity.Id != currentEquipment.Id) : db.Equipments;
         var muscles = existing is Muscle currentMuscle ? db.Muscles.Where(entity => entity.Id != currentMuscle.Id) : db.Muscles;
         var movements = existing is Movement currentMovement ? db.Movements.Where(entity => entity.Id != currentMovement.Id) : db.Movements;
+        var exercises = existing is Exercise currentExercise ? db.Exercises.Where(entity => entity.Id != currentExercise.Id) : db.Exercises;
         var categories = existing is MovementCategory currentCategory
             ? db.MovementCategories.Where(entity => entity.Id != currentCategory.Id) : db.MovementCategories;
         return await equipment.AnyAsync(entity => entity.Description.Id == id, ct)
             || await muscles.AnyAsync(entity => entity.Description.Id == id, ct)
             || await categories.AnyAsync(entity => entity.Description.Id == id, ct)
             || await movements.AnyAsync(entity => entity.Description.Id == id, ct)
-            || await db.Exercises.AnyAsync(entity => entity.Description.Id == id, ct)
+            || await exercises.AnyAsync(entity => entity.Description.Id == id, ct)
             || await db.Workouts.AnyAsync(entity => entity.Description.Id == id, ct);
     }
 

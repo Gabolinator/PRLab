@@ -22,10 +22,23 @@ public sealed class ExerciseExportPageTests : BunitContext, IAsyncLifetime
     Task IAsyncLifetime.DisposeAsync() => DisposeAsync().AsTask();
 
     [Fact]
-    public async Task SelectedExerciseIsExportedThroughGeneratedClientAndSavedWithDefaultFilename()
+    public async Task ImportToolbarOpensTheCentralExerciseImporter()
     {
         using var handler = new ExerciseHttpProbe();
         using var http = new HttpClient(handler) { BaseAddress = new Uri("https://exercise.test") };
+        ConfigureServices(http);
+        await Services.GetRequiredService<IStore>().InitializeAsync();
+        Render<MudPopoverProvider>();
+        var page = Render<ExercisePage>();
+        page.WaitForAssertion(() => page.Find("tbody").TextContent.Should().Contain("Exercise A"));
+        await page.FindAll("button").Single(button => button.TextContent.Trim() == "Import").ClickAsync();
+        Services.GetRequiredService<NavigationManager>().Uri.Should().EndWith(
+            PRLab.Management.Web.Common.Navigation.ManagementRoutes.Import.ForEntity(nameof(EntityType.Exercise),
+                PRLab.Management.Web.Common.Navigation.ManagementRoutes.Exercise.List));
+    }
+
+    private void ConfigureServices(HttpClient http)
+    {
         Services.AddMudServices();
         Services.AddManagementStore();
         Services.AddSingleton<IManagementExercisesClient>(new ManagementExercisesClient(http));
@@ -37,6 +50,14 @@ public sealed class ExerciseExportPageTests : BunitContext, IAsyncLifetime
         Services.AddSingleton<IManagementVisibilityClient>(new ManagementVisibilityClient(http));
         Services.AddSingleton<IAppLogger>(new PRLabLogger());
         JSInterop.Mode = JSRuntimeMode.Loose;
+    }
+
+    [Fact]
+    public async Task SelectedExerciseIsExportedThroughGeneratedClientAndSavedWithDefaultFilename()
+    {
+        using var handler = new ExerciseHttpProbe();
+        using var http = new HttpClient(handler) { BaseAddress = new Uri("https://exercise.test") };
+        ConfigureServices(http);
         await Services.GetRequiredService<IStore>().InitializeAsync();
         Render<MudPopoverProvider>();
 

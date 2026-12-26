@@ -22,6 +22,12 @@ The Management importer applies `VariantOf` only when creating a movement or whe
 
 Existing seed identity and ownership rules still apply: creation produces BuiltIn movements, updates preserve ownership and visibility, and fixed IDs are accepted only for BuiltIn seed entries. Empty allowed load targets and an omitted technique retain their existing update semantics; they do not clear existing values. Export/import round trips therefore retain the existing restriction on non-BuiltIn exports carrying fixed IDs.
 
+### Exercise seed JSON imports
+
+Exercise imports use the shared Management preview and selective execution workflow. Movements, equipment and referenced execution positions must already exist. Preview validates nested prescriptions and the existing workout-override guards without saving changes; execution repeats validation before committing selected entries. Effective seed actions apply to the entire exercise, including its steps and configurations.
+
+The existing factory supports BuiltIn seed entries only. Updates retain the matched exercise's ownership and visibility. New exercises accept supplied step IDs unless FullReseed ignores them; updates use the seeder's movement/sequence matching rules and preserve matching persisted step identities. Omitted or null equipment and assistance collections preserve existing configurations, while empty collections clear them. Omitted execution details, load and rest prescriptions retain their existing clearing semantics. FullReseed requires Named load references rather than ID-based load references; execution position IDs are not remapped.
+
 ### Application request handling
 
 Equipment Management is the reference feature for the mediator pattern. `PRLab.Application` pins [MediatR 12.5.0](https://www.nuget.org/packages/MediatR/12.5.0), which supports .NET 9 and uses the [Apache 2.0 license](https://github.com/LuckyPennySoftware/MediatR/blob/v12.5.0/LICENSE). Version 13 introduced a [different licensing model and license key](https://github.com/LuckyPennySoftware/MediatR/releases/tag/v13.0.0). Review licensing and compatibility before upgrading.
