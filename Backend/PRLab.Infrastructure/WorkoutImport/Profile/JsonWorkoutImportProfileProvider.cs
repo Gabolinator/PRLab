@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
 using PRLab.Application.WorkoutImport.Config;
@@ -39,13 +39,58 @@ public sealed class JsonWorkoutImportProfileProvider(
             nameof(JsonWorkoutImportProfileProvider),
             $"Getting workout import profile {resolvedProfile}");
 
-        var filePath = Path.Combine(
-            AppContext.BaseDirectory,
-            options.ProfileDirectory,
-            $"{resolvedProfile}.json");
+        return (await LoadAsync(resolvedProfile, ct)).Profile;
+    }
 
-        var profile = await ReadProfileAsync(resolvedProfile, filePath, ct);
+    public IReadOnlyList<string> Discover() =>
+        Directory.Exists(ProfileDirectory)
+            ? Directory.EnumerateFiles(ProfileDirectory, "*.json").Select(Path.GetFileNameWithoutExtension).OfType<string>().Order().ToArray()
+            : [];
 
+    public string? DefaultProfile => options.DefaultProfile;
+
+    public async Task<LoadedWorkoutImportProfile> LoadAsync(string profileId, CancellationToken ct)
+    {
+        if (!Discover().Contains(profileId, StringComparer.Ordinal))
+            throw new WorkoutImportInterpretationException($"Unknown workout import profile '{profileId}'.");
+
+        try
+        {
+            var bytes = await File.ReadAllBytesAsync(Path.Combine(ProfileDirectory, profileId + ".json"), ct);
+            return Parse(bytes, profileId);
+        }
+        catch (IOException exception)
+        {
+            throw new WorkoutImportInterpretationException($"Could not read workout import profile '{profileId}'.", exception);
+        }
+    }
+
+    public static LoadedWorkoutImportProfile Parse(byte[] content, string? identifier = null)
+    {
+        WorkoutImportProfile profile;
+        try
+        {
+            using var stream = new MemoryStream(content);
+            profile = JsonSerializer.Deserialize<WorkoutImportProfile>(stream, CreateSerializerOptions())
+                ?? throw new JsonException("Profile is empty.");
+        }
+        catch (JsonException exception)
+        {
+            throw new WorkoutImportInterpretationException($"Invalid analyzer profile '{identifier ?? "uploaded profile"}': {exception.Message}", exception);
+        }
+
+        if (string.IsNullOrWhiteSpace(profile.Name) || !Enum.IsDefined(profile.PreferredMeasurementSystem))
+            throw new WorkoutImportInterpretationException("Profile Name and PreferredMeasurementSystem must be valid.");
+
+        Validate(profile);
+        profile.ContentFingerprint = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(content));
+        return new LoadedWorkoutImportProfile(identifier ?? profile.Name, profile, profile.ContentFingerprint);
+    }
+
+    private string ProfileDirectory => Path.Combine(AppContext.BaseDirectory, options.ProfileDirectory);
+
+    private static void Validate(WorkoutImportProfile profile)
+    {
         if (profile.SourceProfiles is null || profile.Mappings?.Intensities is null)
         {
             throw new WorkoutImportInterpretationException(
@@ -61,11 +106,29 @@ public sealed class JsonWorkoutImportProfileProvider(
             }
         }
 
+        if (profile.Aliases?.Attributes is null || profile.Parsing is null || profile.Execution is null ||
+            profile.Aliases.Equipment is null || profile.Aliases.Exercises is null ||
+            profile.Aliases.PrescriptionHints is null || profile.Aliases.CountedEquipment is null ||
+            profile.Aliases.EquipmentOn is null || profile.Aliases.SelfPaced is null ||
+            profile.Aliases.AssistanceContactLabels is null || profile.Parsing.Separators is null ||
+            profile.Parsing.IgnoredLabels is null || profile.Mappings.BlockTypes is null ||
+            profile.Mappings.BlockTypes.Any(item => !Enum.IsDefined(item.Value)) ||
+            profile.Parsing.CompactPairRepLoadInstruction is { } instruction && !Enum.IsDefined(instruction) ||
+            profile.Aliases.Exercises.Any(item => string.IsNullOrWhiteSpace(item.Key) || item.Value is null ||
+                item.Value.Any(string.IsNullOrWhiteSpace)) ||
+            profile.Aliases.PrescriptionHints.Any(item => !Enum.IsDefined(item.Value)) ||
+            profile.Aliases.Attributes.Any(item => item.Value is null || !Enum.IsDefined(item.Value.MatchMode) ||
+                item.Value.Assignments is null || item.Value.Assignments.Any(assignment => assignment is null || !Enum.IsDefined(assignment.Type))))
+            throw new WorkoutImportInterpretationException("Profile aliases, parsing and execution must be valid objects.");
         ValidateExecution(profile);
         ValidateAssistance(profile);
 
-        logger.Log(nameof(JsonWorkoutImportProfileProvider), $"Found  workout import profile: {profile.Name}");
-        return profile;
+        var excel = profile.SourceProfiles.OfType<Excel.ExcelWorkoutImportSourceProfile>().ToArray();
+        if (excel.Length != 1 || profile.SourceProfiles.Count != 1 ||
+            excel[0].Columns is null || excel[0].Columns.Any(column => column is null || column.CellIndex < 0 || !Enum.IsDefined(column.Property)) ||
+            excel[0].Columns.GroupBy(column => column.Property).Any(group => group.Count() > 1) ||
+            !excel[0].Columns.Any(column => column.Property == WorkoutImportProperty.Exercise))
+            throw new WorkoutImportInterpretationException("Profile requires one Excel source profile with valid, unique column mappings, including Exercise.");
     }
 
     private static void ValidateAssistance(WorkoutImportProfile profile)
@@ -95,7 +158,9 @@ public sealed class JsonWorkoutImportProfileProvider(
                 !Enum.IsDefined(item.Value.Intent) || item.Value.DurationSeconds is <= 0 ||
                 item.Value.Position is not null && string.IsNullOrWhiteSpace(item.Value.Position)) ||
             execution.PositionMappings.Any(item => string.IsNullOrWhiteSpace(item.Key) || item.Value is null ||
-                item.Value.Any(position => string.IsNullOrWhiteSpace(position.Key) || string.IsNullOrWhiteSpace(position.Value))))
+                item.Value.Any(position => string.IsNullOrWhiteSpace(position.Key) || string.IsNullOrWhiteSpace(position.Value)) ||
+                item.Value.Keys.DistinctBy(PRLab.Domain.Utilities.FormatingUtilities.NormalizeNameKey).Count() != item.Value.Count) ||
+            execution.PositionMappings.Keys.DistinctBy(PRLab.Domain.Utilities.FormatingUtilities.NormalizeNameKey).Count() != execution.PositionMappings.Count)
         {
             throw new WorkoutImportInterpretationException($"Workout import profile '{profile.Name}' has invalid execution configuration.");
         }
@@ -118,28 +183,6 @@ public sealed class JsonWorkoutImportProfileProvider(
         if (phrases.DistinctBy(PRLab.Domain.Utilities.FormatingUtilities.NormalizeNameKey).Count() != phrases.Length)
         {
             throw new WorkoutImportInterpretationException($"Workout import profile '{profile.Name}' has duplicate execution qualifier phrases.");
-        }
-    }
-
-    private static async Task<WorkoutImportProfile> ReadProfileAsync(
-        string profileName,
-        string filePath,
-        CancellationToken ct)
-    {
-        try
-        {
-            var json = await File.ReadAllTextAsync(filePath, ct);
-            var profile = JsonSerializer.Deserialize<WorkoutImportProfile>(json, CreateSerializerOptions());
-
-            return profile ?? throw new WorkoutImportInterpretationException(
-                $"Workout import profile '{profileName}' could not be deserialized.");
-        }
-        catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException
-            or UnauthorizedAccessException or PathTooLongException or JsonException)
-        {
-            throw new WorkoutImportInterpretationException(
-                $"Could not load workout import profile '{profileName}': {exception.Message}",
-                exception);
         }
     }
 

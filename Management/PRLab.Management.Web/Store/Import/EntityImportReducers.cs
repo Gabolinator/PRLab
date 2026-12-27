@@ -1,3 +1,4 @@
+using PRLab.ApiClient.Management;
 using System.Collections.Immutable;
 using Fluxor;
 using PRLab.Management.Web.Store.Common;
@@ -90,6 +91,15 @@ public static class EntityImportReducers
         {
             ExecutionLoading = LoadingState.Failure(action.RequestId, action.Error.Message),
             Error = action.Error
+        };
+
+    [ReducerMethod]
+    public static EntityImportState AnalysisHandoff(EntityImportState state, AnalysisImportHandoffAction action) =>
+        state.ExecutionLoading.IsLoading ? state : Invalidate(state) with
+        {
+            EntityType = EntityType.Workout, File = action.File, Mode = EntityImportMode.RespectDocumentOperations,
+            Preview = action.Preview, PreviewLoading = LoadingState.Success(action.RequestId),
+            SelectedIds = action.Preview.Items.Where(row => row.CanSelect).Select(row => row.ItemId).ToImmutableHashSet()
         };
 
     private static EntityImportState Invalidate(EntityImportState state) => state with

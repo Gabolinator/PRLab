@@ -27,6 +27,12 @@ public sealed class WorkoutImportContextFactory(
             profileName,
             ct);
 
+        return await CreateAsync(profile, ct);
+    }
+
+    public async Task<WorkoutImportContext> CreateAsync(WorkoutImportProfile profile, CancellationToken ct = default, bool allowUnresolvedMappings = false)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
         var userId =
             currentUserService.GetRequiredUserId();
 
@@ -53,21 +59,23 @@ public sealed class WorkoutImportContextFactory(
                 .Select(CreateEquipmentReference)
                 .ToList();
 
+        var unresolvedMappings = new List<string>();
         return new WorkoutImportContext
         {
             UserId = userId,
             Profile = profile,
+            UnresolvedCatalogMappings = unresolvedMappings,
             Exercises = exerciseReferences,
             Equipment = equipmentReferences,
             Catalogs = profile.Execution.PositionMappings.Count == 0
                 ? catalogs
-                : catalogs with { ExecutionPositions = ResolveExecutionPositions(profile.Execution, catalogs.PositionMappingMovements) }
+                : catalogs with { ExecutionPositions = ResolveExecutionPositions(profile.Execution, catalogs.PositionMappingMovements, allowUnresolvedMappings, unresolvedMappings) }
         };
     }
 
     private static IReadOnlyDictionary<(MovementId, string), MovementExecutionPositionId> ResolveExecutionPositions(
         WorkoutImportExecutionProfile execution,
-        IReadOnlyList<Movement> catalogMovements)
+        IReadOnlyList<Movement> catalogMovements, bool allowUnresolvedMappings, List<string> unresolvedMappings)
     {
         var movements = catalogMovements.ToLookup(movement => movement.NameKey);
         var positions = new Dictionary<(MovementId, string), MovementExecutionPositionId>();
@@ -76,6 +84,11 @@ public sealed class WorkoutImportContextFactory(
             var candidates = movements[FormatingUtilities.NormalizeNameKey(movementName)].ToArray();
             if (candidates is not [var movement])
             {
+                if (allowUnresolvedMappings)
+                {
+                    unresolvedMappings.Add($"Unresolved catalog movement '{movementName}' in profile execution mappings.");
+                    continue;
+                }
                 throw new WorkoutImportInterpretationException(
                     $"Execution position mappings require a unique catalog movement named '{movementName}'.");
             }
@@ -88,6 +101,11 @@ public sealed class WorkoutImportContextFactory(
                 if (matches is not [var position] ||
                     !positions.TryAdd((movement.Id, FormatingUtilities.NormalizeNameKey(selector)), position.Id))
                 {
+                    if (allowUnresolvedMappings)
+                    {
+                        unresolvedMappings.Add($"Unresolved catalog position '{name}' on movement '{movementName}' for selector '{selector}'.");
+                        continue;
+                    }
                     throw new WorkoutImportInterpretationException(
                         $"Invalid or ambiguous execution position mapping '{selector}' to '{name}' on '{movementName}'.");
                 }

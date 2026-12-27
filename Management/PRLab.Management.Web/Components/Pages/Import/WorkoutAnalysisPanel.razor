@@ -1,0 +1,141 @@
+@using Fluxor.Blazor.Web.Components
+@using Microsoft.AspNetCore.Components.Forms
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Components.Forms.Workout
+@using PRLab.Management.Web.Models.Forms.Workout
+@inherits FluxorComponent
+
+<MudPaper Class="pa-4" Outlined="true">
+    <MudStack Spacing="3">
+        <MudText Typo="Typo.h5">Workout source analysis</MudText>
+        @if (State.Error is { } failure)
+        {
+            <MudAlert Severity="Severity.Error">@failure.Message</MudAlert>
+        }
+        @if (localError is not null)
+        {
+            <MudAlert Severity="Severity.Error">@localError</MudAlert>
+        }
+        @if (State.Loading.IsLoading || reading)
+        {
+            <MudProgressLinear Indeterminate="true" />
+            <MudButton OnClick="Cancel">Cancel</MudButton>
+        }
+        @if (State.Profiles is null && !Busy)
+        {
+            <MudButton OnClick="ReloadProfiles">Reload analyzer profiles</MudButton>
+        }
+        @if (State.Profiles is { } profiles)
+        {
+            <MudGrid>
+                <MudItem xs="12" md="6">
+                    <MudText>Workout source (@string.Join(", ", profiles.SupportedExtensions))</MudText>
+                    <InputFile OnChange="SetSource" accept="@string.Join(",", profiles.SupportedExtensions)" disabled="@Busy" />
+                    <MudText Typo="Typo.caption">Maximum @(profiles.MaxWorkbookBytes / 1048576) MiB</MudText>
+                </MudItem>
+                <MudItem xs="12" md="6">
+                    <MudCheckBox T="bool" @bind-Value="uploadProfile" Label="Upload local analyzer profile" Disabled="Busy" />
+                    @if (uploadProfile)
+                    {
+                        <InputFile OnChange="SetProfile" accept=".json" disabled="@Busy" />
+                        <MudText Typo="Typo.caption">Maximum @(profiles.MaxProfileBytes / 1048576) MiB</MudText>
+                    }
+                    else
+                    {
+                        <MudSelect T="string" Label="Server profile" @bind-Value="profileId" Disabled="Busy">
+                            @foreach (var profile in profiles.Profiles)
+                            {
+                                <MudSelectItem T="string" Value="@profile.Id" Disabled="@(profile.Error is not null)">@profile.DisplayName (@profile.Id)</MudSelectItem>
+                            }
+                        </MudSelect>
+                        @foreach (var profile in profiles.Profiles.Where(item => item.Error is not null))
+                        {
+                            <MudAlert Severity="Severity.Warning">@profile.Id: @profile.Error</MudAlert>
+                        }
+                    }
+                </MudItem>
+            </MudGrid>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(!CanAnalyze)" OnClick="AnalyzeAsync">Analyze</MudButton>
+        }
+        @if (State.Review is { } review)
+        {
+            <MudText Typo="Typo.h6">Review workouts</MudText>
+            <MudStack Row="true" Wrap="Wrap.Wrap">
+                @foreach (var item in review.Workouts)
+                {
+                    <MudButton Variant="@(activeId == item.Id ? Variant.Filled : Variant.Outlined)" Disabled="Busy"
+                               OnClick="@(() => activeId = item.Id)">
+                        @item.Name · @Status(item.Id)
+                    </MudButton>
+                }
+            </MudStack>
+            @if (Active is { } workout)
+            {
+                <MudPaper Class="pa-3" Outlined="true">
+                    <CascadingValue Value="EditorContext">
+                        <MudStack Spacing="2">
+                            <MudText Typo="Typo.caption">@workout.Provenance.SourceName · @workout.Provenance.SourceItemDate · @workout.Provenance.ImportProfile</MudText>
+                            <MudTextField T="string" Label="Workout name" @bind-Value="workout.Name" @bind-Value:after="Changed" Immediate="true" Disabled="Busy" />
+                            <MudTextField T="string" Label="Description" @bind-Value="workout.Description" @bind-Value:after="Changed" Immediate="true" Lines="3" Disabled="Busy" />
+                            <WorkoutDurationFields Label="Estimated workout duration" @bind-Value="workout.EstimatedDuration" />
+                            <WorkoutReferenceSelect Label="Update existing workout (optional)" Value="workout.UpdateTargetId"
+                                ValueChanged="@(id => SetTarget(workout, id))" Options="ExistingWorkouts" />
+                            @if (workout.UpdateTargetId is null)
+                            {
+                                <WorkoutEnum T="DataOrigin" Label="Origin" @bind-Value="workout.Origin" />
+                                @if (workout.Origin != DataOrigin.BuiltIn)
+                                {
+                                    <WorkoutReferenceSelect Label="Destination owner (current user if blank)" Value="workout.OwnerUserId"
+                                        ValueChanged="@(id => SetOwner(workout, id))" Options="OwnerOptions" />
+                                    <WorkoutEnum T="VisibilityScope" Label="Visibility" @bind-Value="workout.Visibility" />
+                                }
+                            }
+                            @foreach (var issue in ActiveIssues(workout.Id).Where(issue => issue.ElementId is null))
+                            {
+                                <MudAlert Severity="@(issue.IsError ? Severity.Error : Severity.Warning)">@issue.Message</MudAlert>
+                            }
+                            @foreach (var issue in workout.PendingCorrections ?? [])
+                            {
+                                <MudAlert Severity="Severity.Warning">
+                                    @issue.Message @issue.SourceReference @issue.SourceText
+                                    <MudButton Disabled="Busy" OnClick="@(() => ResolveCorrection(workout, issue))">Confirm correction</MudButton>
+                                </MudAlert>
+                            }
+                            <WorkoutCollection T="WorkoutBlockAssignmentPutDTO" Label="Block" Items="workout.Blocks"
+                                Create="NewBlock" PanelTitle="@(assignment => assignment.Block?.Name ?? "Block")" Context="assignment">
+                                <WorkoutBlockFields Assignment="assignment" />
+                            </WorkoutCollection>
+                            <MudExpansionPanels>
+                                <MudExpansionPanel Text="Analyzer message history">
+                                    @foreach (var issue in State.Historical.Where(issue => issue.WorkoutId == workout.Id))
+                                    {
+                                        <MudText Typo="Typo.body2">@issue.Message @issue.SourceReference @issue.SourceText</MudText>
+                                    }
+                                </MudExpansionPanel>
+                            </MudExpansionPanels>
+                        </MudStack>
+                    </CascadingValue>
+                </MudPaper>
+            }
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy" OnClick="Validate">Validate corrections</MudButton>
+            @if (State.Validation is { } validation)
+            {
+                <MudText Typo="Typo.h6">Select validated workouts</MudText>
+                @foreach (var item in review.Workouts)
+                {
+                    <MudCheckBox T="bool" Label="@item.Name" Disabled="@(Busy || !IsValid(item.Id))" Value="selected.Contains(item.Id)"
+                        ValueChanged="@(value => Select(item.Id, value))" />
+                }
+                <MudText>@selected.Count selected · @validation.Diagnostics.Count(issue => issue.IsError) errors · @validation.Diagnostics.Count(issue => !issue.IsError) warnings</MudText>
+                <MudTextField T="string" Label="Import JSON filename" @bind-Value="fileName" Disabled="Busy" />
+                <MudStack Row="true" Wrap="Wrap.Wrap">
+                    <MudButton Variant="Variant.Outlined" Disabled="@(!CanGenerate)" OnClick="@(() => Generate(false))">Download Import JSON</MudButton>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(!CanGenerate)" OnClick="@(() => Generate(true))">Continue to import preview</MudButton>
+                </MudStack>
+            }
+        }
+    </MudStack>
+</MudPaper>
+
+
+

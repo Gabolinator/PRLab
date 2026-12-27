@@ -13,6 +13,16 @@
         <MudSpacer />
         <MudButton StartIcon="@PRLabIcons.Actions.Back" Disabled="State.ExecutionLoading.IsLoading" OnClick="Back">@ManagementTexts.Actions.Back</MudButton>
     </MudStack>
+    @if (State.EntityType == EntityType.Workout)
+    {
+        <MudButton Variant="Variant.Outlined" Disabled="State.ExecutionLoading.IsLoading" OnClick="@(() => analysisOpen = !analysisOpen)">
+            @(analysisOpen ? "Hide workout analysis" : "Analyze source file")
+        </MudButton>
+        @if (analysisOpen)
+        {
+            <WorkoutAnalysisPanel Disabled="@(State.ExecutionLoading.IsLoading || confirming)" Handoff="AnalysisHandoff" ReviewChanged="AnalysisChanged" />
+        }
+    }
     <MudPaper Class="pa-4" Outlined="true">
         <MudGrid>
             <MudItem xs="12" md="4">

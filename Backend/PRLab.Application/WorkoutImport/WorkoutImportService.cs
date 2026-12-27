@@ -1,4 +1,4 @@
-﻿using PRLab.Application.WorkoutImport.Interfaces;
+using PRLab.Application.WorkoutImport.Interfaces;
 using PRLab.Common.Logging;
 using PRLab.Common.Utilities;
 using PRLab.Application.WorkoutImport.Context;
@@ -41,7 +41,7 @@ public sealed class WorkoutImportService(
             sourceType: extractedSource.SourceType,
             importedAt: clock.UtcNow,
             sourceName: sourceName,
-            importProfile: context.Profile.Name);
+            importProfile: context.Profile.Name).WithProfileFingerprint(context.Profile.ContentFingerprint);
 
         var interpretedDrafts = await interpreter.InterpretAsync(
             extractedSource,
@@ -103,5 +103,15 @@ public sealed class WorkoutImportService(
             extractedSource,
             context,
             ct);
+    }
+
+    public async Task<WorkoutImportResult> ExtractAndInterpretAsync(
+        WorkoutImportSource source, WorkoutImportContext context, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(context);
+        var extracted = await extractor.ExtractAsync(source, ct);
+        logger.Log(nameof(WorkoutImportService), "Workout source extracted successfully.");
+        return await InterpretAsync(extracted, context, ct);
     }
 }

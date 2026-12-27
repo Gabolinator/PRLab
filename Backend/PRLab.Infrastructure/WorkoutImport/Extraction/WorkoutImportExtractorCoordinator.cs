@@ -1,4 +1,4 @@
-﻿using PRLab.Application.WorkoutImport.Interfaces;
+using PRLab.Application.WorkoutImport.Interfaces;
 using PRLab.Common.Logging;
 using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Model.Source;
@@ -30,6 +30,13 @@ public class WorkoutImportExtractorCoordinator(
             content,
             sourceReference: Path.GetFullPath(filePath));
         
+        return await ExtractAsync(source, ct);
+    }
+
+    public async Task<IExtractedWorkoutSource> ExtractAsync(WorkoutImportSource source, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ct.ThrowIfCancellationRequested();
         var extractor = sourceExtractors
             .FirstOrDefault(sourceExtractor =>
                 sourceExtractor.CanHandle(source));

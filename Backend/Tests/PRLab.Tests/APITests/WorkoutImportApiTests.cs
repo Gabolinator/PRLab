@@ -45,6 +45,8 @@ public sealed class WorkoutImportApiTests
         builder.Services.AddSwagger();
         builder.Services.AddPRLabApplication();
         builder.Services.AddInteractiveEntitiesImport();
+        builder.Services.AddWorkoutImport(builder.Configuration);
+        builder.Services.AddSingleton<PRLab.Common.Utilities.IClock, PRLab.Common.Utilities.Clock>();
         builder.Services.AddSelectedEntityExports();
         builder.Services.AddDbContext<PRLabPgDBContext>(options => options.UseSqlite(database.Db.Database.GetDbConnection()));
         builder.Services.AddEntitiesRepositories();

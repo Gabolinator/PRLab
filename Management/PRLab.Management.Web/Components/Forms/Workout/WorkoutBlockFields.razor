@@ -1,6 +1,12 @@
 @using PRLab.Management.Web.Components.Common
 @inherits WorkoutEditorComponent
 
+@foreach (var issue in Editor.ReviewDiagnostics?.Invoke(Assignment.Id) ?? [])
+{
+    <MudAlert Severity="@(issue.IsError ? Severity.Error : Severity.Warning)">@issue.Message</MudAlert>
+}
+
+
 @if (Assignment.Block is { } block)
 {
     <MudTextField T="string" Label="Block name" @bind-Value="block.Name" @bind-Value:after="Notify" Immediate="true"

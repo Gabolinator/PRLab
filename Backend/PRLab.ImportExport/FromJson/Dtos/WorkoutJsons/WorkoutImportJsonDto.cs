@@ -12,6 +12,8 @@ namespace PRLab.ImportExport.FromJson.Dtos.WorkoutJsons;
 public sealed record WorkoutImportJsonDto : EntityImportData
 {
 
+    public bool? CheckForEquivalentContent { get; init; }
+
     public DescriptionImportJsonDto? Description { get; init; }
 
     public EstimatedDurationImportJsonDto? EstimatedDuration { get; init; }
@@ -50,7 +52,7 @@ public sealed record WorkoutImportJsonDto : EntityImportData
                     provenance.SourceItemDate,
                     provenance.ImportProfile,
                     provenance.ContentFingerprint,
-                    provenance.ImportedAt)
+                    provenance.ImportedAt, provenance.ImportProfileFingerprint)
                 : null,
             Action = ImportOperation.Ignore,
             VisibilityScope = workout.Visibility.Scope
@@ -65,4 +67,5 @@ public sealed record ImportProvenanceJsonDto(
     DateOnly? SourceDate,
     string? ImportProfile,
     string? SourceFingerprint,
-    DateTimeOffset ImportedAt);
+    DateTimeOffset ImportedAt,
+    string? ImportProfileFingerprint = null);

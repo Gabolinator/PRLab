@@ -1,4 +1,4 @@
-﻿namespace PRLab.Application.WorkoutImport.Config;
+namespace PRLab.Application.WorkoutImport.Config;
 
 public sealed class WorkoutImportOptions
 {
@@ -8,4 +8,6 @@ public sealed class WorkoutImportOptions
         = "WorkoutImport/Profiles";
 
     public string? DefaultProfile { get; init; }
+    public long MaxWorkbookBytes { get; init; } = 20 * 1024 * 1024;
+    public long MaxProfileBytes { get; init; } = 1024 * 1024;
 }

@@ -30,6 +30,8 @@ public sealed class ApiErrorsTests
         builder.Services.AddPRLabControllers();
         builder.Services.AddPRLabApplication();
         builder.Services.AddSelectedEntityExports().AddInteractiveEntitiesImport();
+        builder.Services.AddWorkoutImport(builder.Configuration);
+        builder.Services.AddSingleton<PRLab.Common.Utilities.IClock, PRLab.Common.Utilities.Clock>();
         builder.Services.AddSingleton<ISystemUserProvider, DevSystemUserProvider>();
         builder.Services.AddSingleton<PRLab.Common.Logging.IAppLogger, PRLab.Common.Logging.PRLabLogger>();
         builder.Services.AddSwagger();

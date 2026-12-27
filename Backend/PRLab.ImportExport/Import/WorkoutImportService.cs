@@ -21,7 +21,7 @@ public sealed class WorkoutImportService(WorkoutInteractiveImport importer) : IW
         return new WorkoutImportBatchResult(result.Committed, result.Items.Select(Map).ToArray(), result.Errors);
     }
 
-    private static WorkoutImportEntry Map(EntityImportItem<WorkoutImportJsonDto> item) => new(
+    internal static WorkoutImportEntry Map(EntityImportItem<WorkoutImportJsonDto> item) => new(
         item.ItemId, item.Index, item.SourceJson, MapValues(item.Input), item.EffectiveAction,
         Enum.Parse<ImportItemStatus>(item.Status.ToString()), MapValues(item.Existing?.Entity, item.Existing?.Translations),
         MapValues(item.Resolved?.Entity, item.Resolved?.Translations), item.ChangedFields, item.Errors) { Warnings = item.Warnings };

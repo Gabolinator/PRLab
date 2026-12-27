@@ -1,4 +1,4 @@
-﻿using PRLab.Domain.Model.Value.Enum.System;
+using PRLab.Domain.Model.Value.Enum.System;
 
 namespace PRLab.Domain.Model.Value.Provenance;
 
@@ -15,6 +15,8 @@ public sealed record ImportProvenance
     public DateOnly? SourceItemDate { get; private set; }
 
     public string? ImportProfile { get; private set; }
+
+    public string? ImportProfileFingerprint { get; private set; }
 
     public string? ContentFingerprint { get; private set; }
 
@@ -65,6 +67,9 @@ public sealed record ImportProvenance
             sourceIdentifier,
             importProfile);
     }
+
+    public ImportProvenance WithProfileFingerprint(string? fingerprint) =>
+        this with { ImportProfileFingerprint = NormalizeOptional(fingerprint) };
 
     public ImportProvenance WithSourceItem(
         string? sourceItemIdentifier,

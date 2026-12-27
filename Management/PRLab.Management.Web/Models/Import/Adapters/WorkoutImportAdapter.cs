@@ -28,6 +28,9 @@ public sealed class WorkoutImportAdapter(IManagementWorkoutsClient client) : IEn
         dispatcher.Dispatch(new LoadWorkoutAction());
     }
 
+    public static ImportPreview MapPreview(WorkoutImportPreviewResultDTO result) =>
+        new(result.Items.Select(item => Map(item, false)).ToArray(), result.Errors.ToArray());
+
     private static ImportRow Map(WorkoutImportEntryDTO item, bool committed)
     {
         var values = item.Resolved ?? item.Existing ?? item.Input;

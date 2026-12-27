@@ -1,4 +1,4 @@
-﻿using PRLab.Application.WorkoutImport.Context;
+using PRLab.Application.WorkoutImport.Context;
 using PRLab.Application.WorkoutImport.Model.Source;
 using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Result;
@@ -25,4 +25,6 @@ public interface IWorkoutImportService
         WorkoutImportContext context,
         CancellationToken ct = default);
 
+    Task<WorkoutImportResult> ExtractAndInterpretAsync(
+        WorkoutImportSource source, WorkoutImportContext context, CancellationToken ct = default);
 }

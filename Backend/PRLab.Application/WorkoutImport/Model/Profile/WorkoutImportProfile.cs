@@ -1,4 +1,4 @@
-﻿using PRLab.Domain.Model.Value.Enum;
+using PRLab.Domain.Model.Value.Enum;
 
 using PRLab.Application.WorkoutImport.Exceptions;
 
@@ -7,6 +7,9 @@ namespace PRLab.Application.WorkoutImport.Model.Profile;
 public sealed class WorkoutImportProfile
 {
     public required string Name { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? ContentFingerprint { get; set; }
 
     public MeasurementSystem PreferredMeasurementSystem { get; init; }
         = MeasurementSystem.Metric;

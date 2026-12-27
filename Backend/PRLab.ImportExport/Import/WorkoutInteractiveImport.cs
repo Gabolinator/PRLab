@@ -45,6 +45,8 @@ public sealed class WorkoutInteractiveImport(DbContextOptions<PRLabPgDBContext> 
         private HashSet<WorkoutBlockId> sharedBlocks = [];
         private readonly Dictionary<Workout, (WorkoutImportJsonDto Input, ImportExecutionOptions Options)> sources = new(ReferenceEqualityComparer.Instance);
 
+        private readonly Dictionary<Workout, Workout> applied = new(ReferenceEqualityComparer.Instance);
+
         protected override string EntityName => "Workout";
         protected override bool MatchByName => false;
         protected override BaseJsonImportFactory<Workout, WorkoutImportJsonDto> CreateFactory() =>
@@ -118,6 +120,7 @@ public sealed class WorkoutInteractiveImport(DbContextOptions<PRLabPgDBContext> 
                 await EquipmentConfigurationReferences.ValidateWorkoutAsync(db, existing ?? item.Entity, ct);
                 await ValidateLoadReferencesAsync(db, existing ?? item.Entity, ct);
             }
+            applied[item.Entity] = existing ?? item.Entity;
             return status;
         }
 
@@ -138,8 +141,18 @@ public sealed class WorkoutInteractiveImport(DbContextOptions<PRLabPgDBContext> 
         protected override async Task<IReadOnlyList<string>> ResolveRelationsAsync(PRLabPgDBContext db,
             IReadOnlyList<PreparedItem> items, ImportExecutionOptions options, HashSet<string>? selection, CancellationToken ct)
         {
-            if (selection is not null) return [];
-            var eligible = items.Where(item => item.Preview.Status is EntityImportStatus.Create or EntityImportStatus.Update).ToArray();
+            if (selection is not null)
+            {
+                var selected = items.Where(item => item.Seed is not null && selection.Contains(item.Preview.ItemId) && applied.ContainsKey(item.Seed.Entity))
+                    .Select(item => (Item: item, Workout: applied[item.Seed!.Entity])).ToArray();
+                await CheckDuplicatesAsync(db, selected, ct);
+                return selected.Where(pair => pair.Item.Preview.Status == EntityImportStatus.Conflict)
+                    .SelectMany(pair => pair.Item.Preview.Errors).ToArray();
+            }
+
+            var resolvedWorkouts = new List<(PreparedItem Item, Workout Workout)>();
+            var eligible = items.Where(item => item.Preview.Status is EntityImportStatus.Create or EntityImportStatus.Update ||
+                item.Preview.Status == EntityImportStatus.Unchanged && item.Preview.Input?.CheckForEquivalentContent == true).ToArray();
             foreach (var item in eligible)
             {
                 try
@@ -158,6 +171,7 @@ public sealed class WorkoutInteractiveImport(DbContextOptions<PRLabPgDBContext> 
                     await ValidateLoadReferencesAsync(validationDb, existing ?? item.Seed.Entity, ct);
                     await WorkoutImportUpsert.ValidatePersistedIdentitiesAsync(validationDb, item.Preview.Resolved!.Entity,
                         item.Preview.Existing?.Entity, ct);
+                    resolvedWorkouts.Add((item, existing ?? item.Seed!.Entity));
                 }
                 catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
                 {
@@ -166,9 +180,49 @@ public sealed class WorkoutInteractiveImport(DbContextOptions<PRLabPgDBContext> 
             }
             WorkoutImportUpsert.ValidateBatchIdentities(eligible.Select(item => (Resolved: item.Preview.Resolved!.Entity, Existing: item.Preview.Existing?.Entity)).ToArray(),
                 (id, message) => AddConflict(eligible.Single(item => item.Preview.Resolved!.Entity.Id == id), message));
+            await CheckDuplicatesAsync(db, resolvedWorkouts, ct);
             return [];
         }
 
+        private async Task CheckDuplicatesAsync(PRLabPgDBContext db, IReadOnlyCollection<(PreparedItem Item, Workout Workout)> proposed, CancellationToken ct)
+        {
+            var analyzed = proposed.Where(pair => pair.Item.Preview.Input?.CheckForEquivalentContent == true &&
+                pair.Item.Preview.Status is EntityImportStatus.Create or EntityImportStatus.Update or EntityImportStatus.Unchanged).ToArray();
+            if (analyzed.Length == 0) return;
+
+            var fingerprints = new PRLab.Application.WorkoutFingerprinting.WorkoutFingerprintService();
+            foreach (var group in analyzed.GroupBy(pair => pair.Workout.Ownership.OwnerUserId))
+            {
+                var owner = group.Key;
+                var current = await db.Workouts.ForFullRead()
+                    .Where(workout => workout.Ownership.OwnerUserId == owner).ToListAsync(ct);
+                foreach (var pair in group)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    try
+                    {
+                        var fingerprint = fingerprints.CalculateFingerprint(pair.Workout);
+                        var targetId = pair.Item.Preview.Existing?.Entity.Id;
+                        var existing = current.Where(workout => workout.Id.Value != targetId && SameScope(workout, pair.Workout))
+                            .FirstOrDefault(workout => fingerprints.CalculateFingerprint(workout) == fingerprint);
+                        if (existing is not null)
+                            AddConflict(pair.Item, $"Equivalent workout content already exists (workout {existing.Id.Value}).");
+
+                        if (proposed.Any(other => !ReferenceEquals(other.Item, pair.Item) && SameScope(other.Workout, pair.Workout) &&
+                            fingerprints.CalculateFingerprint(other.Workout) == fingerprint))
+                            AddConflict(pair.Item, "Equivalent workout content occurs in another import entry.");
+                    }
+                    catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
+                    {
+                        AddConflict(pair.Item, $"Corrected workout content could not be compared: {exception.Message}");
+                    }
+                }
+            }
+        }
+
+        private static bool SameScope(Workout first, Workout second) =>
+            first.Ownership.OwnerUserId == second.Ownership.OwnerUserId &&
+            (first.Ownership.OwnerUserId.HasValue || first.Ownership.IsBuiltIn && second.Ownership.IsBuiltIn);
         private static async Task ValidateLoadReferencesAsync(PRLabPgDBContext db, Workout workout, CancellationToken ct)
         {
             var references = workout.Blocks.SelectMany(assignment => assignment.WorkoutBlock.Segments)

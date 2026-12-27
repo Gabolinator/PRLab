@@ -11,5 +11,6 @@ public sealed record WorkoutEditorContext(
     IReadOnlyCollection<EquipmentGetDTO> Equipment,
     IReadOnlyCollection<WorkoutGetDTO> Workouts)
 {
+    public Func<Guid?, IReadOnlyList<WorkoutReviewDiagnostic>>? ReviewDiagnostics { get; init; }
     public WorkoutFormExpansionOptions ExpansionDefaults { get; init; } = new();
 }

@@ -490,6 +490,7 @@ public sealed class CatalogAliasTests
 
     private sealed class ExtractedSourceStub(IExtractedWorkoutSource source) : IWorkoutImportExtractorCoordinator
     {
+        public Task<IExtractedWorkoutSource> ExtractAsync(WorkoutImportSource input, CancellationToken ct = default) => Task.FromResult(source);
         public Task<IExtractedWorkoutSource> ExtractAsync(string? filePath, CancellationToken ct = default) =>
             Task.FromResult(source);
     }

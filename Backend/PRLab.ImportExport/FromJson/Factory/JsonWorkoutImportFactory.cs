@@ -127,7 +127,8 @@ public sealed class JsonWorkoutImportFactory(
             return ImportProvenance.New(ImportSourceType.JsonFile, DateTimeOffset.UtcNow, options.SourceName)
                 .WithSourceItem(null, options.SourceFingerprint);
         return ImportProvenance.New(source.SourceType, source.ImportedAt, source.SourceName, source.SourceIdentifier, source.ImportProfile)
-            .WithSourceItem(source.SourceItemIdentifier, source.SourceFingerprint, source.SourceDate);
+            .WithSourceItem(source.SourceItemIdentifier, source.SourceFingerprint, source.SourceDate)
+            .WithProfileFingerprint(source.ImportProfileFingerprint);
     }
 
     private static void ApplyEstimatedDuration(

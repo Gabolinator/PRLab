@@ -239,6 +239,11 @@ internal abstract class InteractiveEntityImport<TEntity, TDto>(
         {
             var operation = options.ResolveAction(entry.Operation ?? defaults?.Operation ?? ImportOperation.Create);
             if (!Enum.IsDefined(operation)) throw new InvalidOperationException("Unknown import operation.");
+            if (entry.Data is PRLab.ImportExport.FromJson.Dtos.WorkoutJsons.WorkoutImportJsonDto { CheckForEquivalentContent: true } &&
+                (operation is not (ImportOperation.Create or ImportOperation.Update) ||
+                 operation == ImportOperation.Update && entry.UpdateTargetId is null ||
+                 operation == ImportOperation.Create && entry.UpdateTargetId is not null))
+                throw new InvalidOperationException("Analyzed workouts require Create or an explicit Update target.");
             if (operation == ImportOperation.Update && entry.UpdateTargetId is null)
                 throw new InvalidOperationException("An update requires an explicit destination target.");
             if (operation == ImportOperation.Create && entry.UpdateTargetId is not null)

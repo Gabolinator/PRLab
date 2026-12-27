@@ -26,6 +26,8 @@ public partial class ImportPage
     private EntityImportState State => ImportState.Value;
     private CancellationTokenSource? previewCancellation;
     private bool confirming;
+    private bool analysisOpen;
+    private bool analysisHandoff;
 
     protected override void OnInitialized()
     {
@@ -33,6 +35,22 @@ public partial class ImportPage
         var entity = Enum.TryParse<EntityType>(Entity, true, out var selected) && ImportTargets.Find(selected) is not null
             ? selected : ImportTargets.All.First().EntityType;
         Dispatcher.Dispatch(new InitializeImportAction(entity));
+    }
+
+    private void AnalysisHandoff(WorkoutReviewGenerationDTO generation)
+    {
+        if (generation.Json is null || generation.Preview is null) return;
+        CancelPreview();
+        analysisHandoff = true;
+        Dispatcher.Dispatch(new AnalysisImportHandoffAction(new EntityImportFile("workouts.import.json", generation.Json),
+            PRLab.Management.Web.Models.Import.Adapters.WorkoutImportAdapter.MapPreview(generation.Preview), Guid.NewGuid()));
+    }
+
+    private void AnalysisChanged()
+    {
+        if (!analysisHandoff) return;
+        analysisHandoff = false;
+        SetFile(null);
     }
 
     private void SetEntity(EntityType? entity)

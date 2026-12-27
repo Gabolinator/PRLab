@@ -1,4 +1,4 @@
-﻿using PRLab.API.DTO.Management.Description;
+using PRLab.API.DTO.Management.Description;
 using PRLab.API.DTO.Management.Workout.WorkoutBlockAssignment;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Prescription.Common;
@@ -24,4 +24,5 @@ public sealed record WorkoutImportProvenanceGetDTO(
     DateOnly? SourceItemDate,
     string? ImportProfile,
     string? ContentFingerprint,
-    DateTimeOffset ImportedAt);
+    DateTimeOffset ImportedAt,
+    string? ImportProfileFingerprint = null);

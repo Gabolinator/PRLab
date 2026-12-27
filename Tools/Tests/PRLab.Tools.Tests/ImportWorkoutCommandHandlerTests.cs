@@ -309,6 +309,8 @@ public sealed class ImportWorkoutCommandHandlerTests
 
     private sealed class ImportServiceStub(Func<Task<WorkoutImportResult>> execute) : IWorkoutImportService
     {
+        public Task<WorkoutImportResult> ExtractAndInterpretAsync(WorkoutImportSource source, WorkoutImportContext context, CancellationToken ct = default) => execute();
+
         public WorkoutImportContext? ReceivedContext { get; private set; }
 
         public Task<WorkoutImportResult> ExtractAndInterpretAsync(

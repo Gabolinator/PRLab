@@ -1522,6 +1522,9 @@ namespace PRLab.Infrastructure.DB.Migrations
                             b1.Property<string>("ImportProfile")
                                 .HasColumnType("text");
 
+                            b1.Property<string>("ImportProfileFingerprint")
+                                .HasColumnType("text");
+
                             b1.Property<DateTimeOffset>("ImportedAt")
                                 .HasColumnType("timestamp with time zone");
 

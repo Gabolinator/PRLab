@@ -26,6 +26,10 @@
       <PackageReference Include="System.Text.Encoding.CodePages" Version="9.0.23" />
     </ItemGroup>
 
+    <ItemGroup>
+        <Content Include="../PRLab.Infrastructure/WorkoutImport/Profiles/**/*.json" Link="WorkoutImport/Profiles/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+
     <Target Name="GeneratePRLabApiClient"
             AfterTargets="Build"
             Condition="'$(GenerateApiClient)' == 'true' and '$(DesignTimeBuild)' != 'true'">

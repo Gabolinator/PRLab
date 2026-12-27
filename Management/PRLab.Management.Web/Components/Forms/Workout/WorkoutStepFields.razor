@@ -1,4 +1,10 @@
 @inherits WorkoutEditorComponent
+
+@foreach (var issue in Editor.ReviewDiagnostics?.Invoke(Step.Id) ?? [])
+{
+    <MudAlert Severity="@(issue.IsError ? Severity.Error : Severity.Warning)">@issue.Message</MudAlert>
+}
+
 @using PRLab.Management.Web.Components.Pages.Workout
 
 <WorkoutEnum T="WorkoutStepKind" Label="Step kind" Value="Step.StepKind" ValueChanged="ChangeKind" Options="SupportedKinds" />

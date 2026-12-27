@@ -12,6 +12,8 @@ public static class EntityImportExportModularityExtensions
     public static IServiceCollection AddInteractiveEntitiesImport(this IServiceCollection services) =>
         services.AddEquipmentInteractiveImport()
             .AddMovementCategoryInteractiveImport()
+            .AddScoped<PRLab.Infrastructure.WorkoutImport.Materialization.WorkoutReviewProjector>()
+            .AddScoped<PRLab.Application.Features.Workout.IWorkoutAnalysisService, WorkoutAnalysisService>()
             .AddScoped<WorkoutInteractiveImport>().AddScoped<PRLab.Application.Features.Workout.IWorkoutImportService, WorkoutImportService>()
             .AddScoped<ExerciseInteractiveImport>().AddScoped<PRLab.Application.Features.Exercise.IExerciseImportService, ExerciseImportService>()
             .AddScoped<MovementInteractiveImport>().AddScoped<PRLab.Application.Features.Movement.IMovementImportService, MovementImportService>()

@@ -17,4 +17,4 @@ public sealed record PreviewImportSuccessAction(Guid RequestId, ImportPreview Pr
 public sealed record PreviewImportFailureAction(Guid RequestId, ApiErrorResult Error);
 public sealed record ExecuteImportAction(Guid RequestId, Guid PreviewRequestId, ImmutableArray<string> SelectedIds);
 public sealed record ExecuteImportSuccessAction(Guid RequestId, ImportBatch Batch);
-public sealed record ExecuteImportFailureAction(Guid RequestId, ApiErrorResult Error);
+public sealed record ExecuteImportFailureAction(Guid RequestId, ApiErrorResult Error);public sealed record AnalysisImportHandoffAction(EntityImportFile File, ImportPreview Preview, Guid RequestId);

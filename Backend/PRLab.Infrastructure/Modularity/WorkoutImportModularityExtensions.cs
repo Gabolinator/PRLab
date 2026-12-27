@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PRLab.Application.WorkoutFingerprinting;
 using PRLab.Application.WorkoutImport;
@@ -27,9 +27,11 @@ public static class WorkoutImportModularityExtensions
                 WorkoutImportOptions.SectionName));
 
         return services
-            .AddScoped<IWorkoutImportProfileProvider, JsonWorkoutImportProfileProvider>()
+            .AddScoped<JsonWorkoutImportProfileProvider>()
+            .AddScoped<IWorkoutImportProfileProvider>(services => services.GetRequiredService<JsonWorkoutImportProfileProvider>())
             .AddScoped<IWorkoutImportCatalogProvider, WorkoutImportCatalogProvider>()
-            .AddScoped<IWorkoutImportContextFactory, WorkoutImportContextFactory>()
+            .AddScoped<WorkoutImportContextFactory>()
+            .AddScoped<IWorkoutImportContextFactory>(services => services.GetRequiredService<WorkoutImportContextFactory>())
             .AddScoped<IWorkoutImportDraftNormalizer, WorkoutImportDraftNormalizer>()
             .AddScoped<IWorkoutImportDraftValidator, DeterministicWorkoutImportDraftValidator>()
             .AddScoped<IWorkoutImportMaterializer, WorkoutImportMaterializer>()

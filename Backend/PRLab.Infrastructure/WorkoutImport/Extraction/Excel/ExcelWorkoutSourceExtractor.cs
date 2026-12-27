@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Text;
 using System.Xml;
 using ExcelDataReader;
@@ -17,12 +17,9 @@ public sealed class ExcelWorkoutSourceExtractor(
     IAppLogger logger)
     : IWorkoutSourceExtractor
 {
-    private static readonly HashSet<string> SupportedExtensions =
-    [
-        ".xls",
+    public static IReadOnlyList<string> SupportedExtensions { get; } = Array.AsReadOnly<string>([".xls",
         ".xlsx",
-        ".xlsb"
-    ];
+        ".xlsb"]);
 
     static ExcelWorkoutSourceExtractor()
     {
