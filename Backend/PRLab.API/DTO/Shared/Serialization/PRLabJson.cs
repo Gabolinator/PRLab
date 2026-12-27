@@ -15,7 +15,7 @@ public static class PRLabJson
         options.Converters.Add(new UtcTimestampConverter());
         options.Converters.Add(new DurationConverter());
         options.Converters.Add(new EstimatedDurationJsonConverter());
-        options.Converters.Add(new TargetIntensityJsonConverter());
+        options.Converters.Add(new MeasurementTargetJsonConverter());
 
         // Prescription value objects retain their domain factories and use UUIDs on the wire.
         options.Converters.Add(new IdentifierConverter<EquipmentId>(IdentifierMapper.ToEquipmentId, IdentifierMapper.ToGuid));

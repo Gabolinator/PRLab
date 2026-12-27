@@ -10,14 +10,14 @@ public sealed record WorkRepeatPrescriptionImportJsonDto
 
     public LoadTargetImportJsonDto? LoadTarget { get; init; }
 
-    public TargetIntensityImportJsonDto? TargetIntensity { get; init; }
+    public IReadOnlyList<MeasurementOverrideImportJsonDto>? MeasurementOverrides { get; init; }
 
     public RestTargetImportJsonDto? RestAfterRepeat { get; init; }
 
     public string? Notes { get; init; }
 
     public static WorkRepeatPrescriptionImportJsonDto FromRepeat(
-        WorkRepeatPrescription repeat)
+        WorkRepeatPrescription repeat, PRLab.Domain.Model.Entity.Exercise? exercise = null)
     {
         ArgumentNullException.ThrowIfNull(repeat);
 
@@ -26,8 +26,7 @@ public sealed record WorkRepeatPrescriptionImportJsonDto
             Sequence = repeat.Sequence,
             WorkTarget = WorkTargetImportJsonDto.FromWorkTarget(repeat.WorkTarget),
             LoadTarget = LoadTargetImportJsonDto.FromLoadTarget(repeat.LoadTarget),
-            TargetIntensity = TargetIntensityImportJsonDto.FromTargetIntensity(
-                repeat.TargetIntensity),
+            MeasurementOverrides = repeat.MeasurementOverrides.Select(item => MeasurementOverrideImportJsonDto.FromDomain(item, exercise)).ToArray(),
             RestAfterRepeat = RestTargetImportJsonDto.FromRestTarget(repeat.RestAfterRepeat),
             Notes = repeat.Notes
         };

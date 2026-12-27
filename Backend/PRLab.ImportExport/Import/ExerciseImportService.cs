@@ -34,7 +34,7 @@ public sealed class ExerciseImportService(ExerciseInteractiveImport importer) : 
             Serialize(step.LoadTarget), Serialize(step.RestBetweenReps), Serialize(step.TransitionAfterStep),
             step.EquipmentConfigurations?.Select(configuration => Serialize(configuration)!).ToArray() ?? [],
             step.AssistanceConfigurations?.Select(configuration => Serialize(configuration)!).ToArray() ?? [],
-            Serialize(step.ExecutionDetails))).ToArray(),
+            Serialize(step.ExecutionDetails), step.SideExecution?.ToString(), Serialize(step.MeasurementTargets))).ToArray(),
         translations?.Select(translation => new ExerciseImportTranslation(translation.LanguageCode, translation.Content)).ToArray() ?? []);
 
     private static readonly System.Text.Json.JsonSerializerOptions PreviewJsonOptions = new()

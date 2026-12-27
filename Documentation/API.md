@@ -113,7 +113,9 @@ The Workout Management controller dispatches list, details, mine, create, update
 
 The summary exposes `id` and `name`. The consumer list and detail show public, active equipment. A missing, deleted, private, or shared item returns `404` on the detail route. An all-zero GUID returns `400`.
 
-Detailed DTOs and write contracts live under `DTO.Management`. Shared contracts include the Equipment, Movement, MovementCategory, and Muscle summaries, as well as embedded equipment configurations and repetition execution details. The shared intensity JSON converter remains registered for the API. The equipment summary mapper serves both consumer Equipment and equipment options in management Movement responses.
+Detailed DTOs and write contracts live under `DTO.Management`. Shared contracts include the Equipment, Movement, MovementCategory, and Muscle summaries, as well as embedded equipment configurations and repetition execution details. The shared measurement-target JSON converter validates numeric, range, pace and qualitative representations. The equipment summary mapper serves both consumer Equipment and equipment options in management Movement responses.
+
+Exercise steps and workout segments expose `measurementTargets`. Workout exercise prescriptions and repeat details expose `measurementOverrides`, identifying a measurement type, aggregation and optional exercise-step scope. A null target on an override explicitly suppresses inheritance. An omitted or null collection preserves existing overrides on update, and an empty collection removes them. Segment targets retain their segment scope. Portable workout import and export identify movement-step overrides by sequence.
 
 ## Authorization
 
@@ -127,7 +129,7 @@ Consumer Equipment filters by public visibility and relies on the repository to 
 - JSON enums use their declared names, such as `"Public"` or `"Repetitions"`. Send names in request bodies.
 - Dates use ISO 8601 calendar dates, such as `2026-12-17`. Timestamps are returned in UTC, such as `2026-12-17T09:00:00Z`. Offset timestamps are normalized to UTC.
 - `TimeSpan` values use ISO 8601 durations, such as `PT5M` or `PT30S`. Numeric fields with units in their names, such as `durationSeconds`, retain those units.
-- Response collections use arrays, including empty arrays. For optional collection replacement updates, including Equipment aliases and Exercise step equipment and assistance configurations, omitted or null collections preserve existing values, empty arrays clear them, and non-empty arrays replace them. Exercise step replacements must contain at least one step. Presence-sensitive fields retain their existing behavior. For example, omitting `executionDetails` preserves it and explicitly sending null clears it.
+- Response collections use arrays, including empty arrays. For optional collection replacement updates, including Equipment aliases and Exercise step equipment and assistance configurations, omitted or null collections preserve existing values, empty arrays clear them, and non-empty arrays replace them. Exercise step replacements must contain at least one step. Presence-sensitive fields retain their existing behavior. Omitting `executionDetails` or `sideExecution` preserves the existing value and explicitly sending null clears it. Exercise step side execution uses `LateralityExecution` and must be compatible with the movement and work target scope. Single-step workouts inherit the exercise value unless they prescribe an explicit side execution. A workout target scope incompatible with that inherited value requires an explicit compatible side execution. Multi-step exercises retain their component defaults.
 
 UUID objects, numeric JSON enum values, and clock-formatted `TimeSpan` strings from older clients need to be migrated to the formats above.
 

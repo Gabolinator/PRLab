@@ -1,0 +1,88 @@
+@using PRLab.ApiClient.Management
+@using PRLab.Management.Web.Common.Formatting
+
+<MudText Typo="Typo.subtitle1">Measurement overrides</MudText>
+@foreach (var step in Exercise?.Blocks ?? [])
+{
+    @foreach (var target in step.MeasurementTargets ?? [])
+    {
+        <MudStack Row="true" AlignItems="AlignItems.Center">
+            <MudText Typo="Typo.body2">Inherited from @step.Movement.Name · @WorkoutPrescriptionText.Measurement(target)</MudText>
+            <MudButton Disabled="Disabled" OnClick="@(() => AddInherited(step, target, false))">Override</MudButton>
+            <MudButton Disabled="Disabled" OnClick="@(() => AddInherited(step, target, true))">Suppress</MudButton>
+        </MudStack>
+    }
+}
+@foreach (var inherited in ParentOverrides ?? [])
+{
+    @if (inherited.Target is { } target)
+    {
+        <MudStack Row="true" AlignItems="AlignItems.Center">
+            <MudText Typo="Typo.body2">Exercise target · @WorkoutPrescriptionText.Measurement(target)</MudText>
+            <MudButton Disabled="Disabled" OnClick="@(() => AddOverride(inherited.ExerciseStepId, target, false))">Override</MudButton>
+            <MudButton Disabled="Disabled" OnClick="@(() => AddOverride(inherited.ExerciseStepId, target, true))">Suppress</MudButton>
+        </MudStack>
+    }
+}
+@foreach (var item in Items.ToArray())
+{
+    <MudPaper Outlined="true" Class="pa-3" @key="item">
+        <MudSelect T="Guid?" Label="Measurement scope" @bind-Value="item.ExerciseStepId" @bind-Value:after="Notify" Disabled="Disabled" Variant="Variant.Outlined">
+            <MudSelectItem T="Guid?" Value="@((Guid?)null)">Whole exercise</MudSelectItem>
+            @foreach (var step in Exercise?.Blocks ?? [])
+            {
+                <MudSelectItem T="Guid?" Value="@((Guid?)step.Id)">@step.Sequence. @step.Movement.Name</MudSelectItem>
+            }
+        </MudSelect>
+        @if (item.Target is { } target)
+        {
+            <MeasurementTargetFields Target="target" Disabled="Disabled" OnChanged="@(() => ChangedTarget(item, target))" />
+            <MudButton Disabled="Disabled" OnClick="@(() => Suppress(item))">Suppress instead</MudButton>
+        }
+        else
+        {
+            <MudText>Suppressed @item.Type (@item.Aggregation)</MudText>
+        }
+        <MudButton Disabled="Disabled" Color="Color.Error" OnClick="@(() => Remove(item))">Remove override / restore inheritance</MudButton>
+    </MudPaper>
+}
+<MudButton Disabled="Disabled" OnClick="Add">Add measurement override</MudButton>
+
+@code {
+    [Parameter, EditorRequired] public ICollection<MeasurementOverride> Items { get; set; } = default!;
+    [Parameter] public ExerciseGetDTO? Exercise { get; set; }
+    [Parameter] public ICollection<MeasurementOverride>? ParentOverrides { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private Task Notify() => OnChanged.InvokeAsync();
+
+    private Task Add()
+    {
+        var target = MeasurementTargetFields.CreateAvailableTarget(Items
+            .Where(item => item.ExerciseStepId is null).Select(item => (item.Type, item.Aggregation)));
+        return target is null ? Task.CompletedTask : AddOverride(null, target, false);
+    }
+
+    private Task AddInherited(ExerciseStepGetDTO step, MeasurementTarget target, bool suppress) =>
+        AddOverride(Exercise?.Blocks.Count == 1 ? null : step.Id, target, suppress);
+
+    private Task AddOverride(Guid? stepId, MeasurementTarget target, bool suppress)
+    {
+        var previous = Items.FirstOrDefault(item => item.ExerciseStepId == stepId && item.Type == target.Type && item.Aggregation == target.Aggregation);
+        if (previous is not null) Items.Remove(previous);
+        Items.Add(new MeasurementOverride { ExerciseStepId = stepId, Type = target.Type, Aggregation = target.Aggregation,
+            Target = suppress ? null : System.Text.Json.JsonSerializer.Deserialize<MeasurementTarget>(System.Text.Json.JsonSerializer.Serialize(target)) });
+        return Notify();
+    }
+
+    private Task ChangedTarget(MeasurementOverride item, MeasurementTarget target)
+    {
+        item.Type = target.Type;
+        item.Aggregation = target.Aggregation;
+        return Notify();
+    }
+
+    private Task Suppress(MeasurementOverride item) { item.Target = null; return Notify(); }
+    private Task Remove(MeasurementOverride item) { Items.Remove(item); return Notify(); }
+}

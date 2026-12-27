@@ -1,3 +1,5 @@
+using PRLab.Domain.Model.Value.Enum.Prescription.Measurement;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 using FluentAssertions;
 using MediatR;
 using Microsoft.AspNetCore.Builder;
@@ -37,7 +39,7 @@ public sealed class ExerciseManagementApiTests
     public async Task GeneratedClient_ShouldPersistAndReturnAllStepPropertiesAndReplacementMovement()
     {
         await using var database = await RepositoryTestDatabase.CreateAsync();
-        var (first, second) = await CreateMovementsAsync(database);
+        var (first, second) = await CreateMovementsAsync(database, firstLaterality: MovementLaterality.Unilateral);
         var equipment = Equipment.NewBuiltIn("Bench", "Fixture");
         var owner = User.New("Owner");
         database.Db.AddRange(owner, equipment);
@@ -66,6 +68,8 @@ public sealed class ExerciseManagementApiTests
                 {
                     MovementId = first.Id, Sequence = 1,
                     Target = new() { Value = 5, TargetType = Client.WorkTargetType.Repetitions, Scope = Client.WorkTargetScope.PerSide },
+                    SideExecution = Client.LateralityExecution.Alternating,
+                    MeasurementTargets = [new() { Type = Client.MeasurementType.CyclingCadence, Value = 50 }],
                     LoadTarget = new()
                     {
                         Value = 80, Type = Client.LoadTargetType.RepMax, Unit = Client.LoadUnit.Percent,
@@ -97,6 +101,8 @@ public sealed class ExerciseManagementApiTests
         loaded.Blocks.Select(step => step.Movement.Id).Should().Equal(first.Id.Value, second.Id.Value);
         var step = loaded.Blocks.First();
         step.Target.Scope.Should().Be(Client.WorkTargetScope.PerSide);
+        step.SideExecution.Should().Be(Client.LateralityExecution.Alternating);
+        step.MeasurementTargets!.Single().Value.Should().Be(50);
         step.LoadTarget.ReferenceRepMax.Should().Be(3);
         step.LoadTarget.LoadReference!.MovementId.Should().Be(second.Id.Value);
         step.LoadTarget.Value.Should().Be(80);
@@ -127,6 +133,7 @@ public sealed class ExerciseManagementApiTests
         database.Db.ChangeTracker.Clear();
         (await client.GetExerciseAsync(created.Id)).Name.Should().Be("Tempo exercise");
 
+        updateStep.ClearSideExecution();
         updateStep.ExecutionDetails = new()
         {
             PositionExecutions = [new() { PositionId = secondPosition, Intent = Client.RepPositionExecutionIntent.Pause, DurationSeconds = 4 }]
@@ -148,6 +155,8 @@ public sealed class ExerciseManagementApiTests
         changed.Id.Should().Be(step.Id);
         changed.Movement.Id.Should().Be(second.Id.Value);
         changed.Target.Scope.Should().Be(Client.WorkTargetScope.Left);
+        changed.SideExecution.Should().BeNull();
+        changed.MeasurementTargets!.Single().Value.Should().Be(50);
         changed.LoadTarget.ReferenceRepMax.Should().BeNull();
         changed.LoadTarget.Value.Should().Be(5);
         changed.RestBetweenReps.Policy.Should().Be(Client.RestPolicy.Fixed);
@@ -336,10 +345,11 @@ public sealed class ExerciseManagementApiTests
         probe.Token.Should().Be(cancellation.Token);
     }
 
-    private static async Task<(Movement First, Movement Second)> CreateMovementsAsync(RepositoryTestDatabase database)
+    private static async Task<(Movement First, Movement Second)> CreateMovementsAsync(RepositoryTestDatabase database,
+        MovementLaterality firstLaterality = MovementLaterality.Bilateral)
     {
         var category = MovementCategory.NewBuiltIn("Strength", "Fixture", BaseMovementCategory.Resistance);
-        var first = Movement.NewBuiltIn("First movement", category.Id, "Fixture", WorkTargetType.Repetitions, MovementLaterality.Bilateral);
+        var first = Movement.NewBuiltIn("First movement", category.Id, "Fixture", WorkTargetType.Repetitions, firstLaterality);
         var second = Movement.NewBuiltIn("Second movement", category.Id, "Fixture", WorkTargetType.Repetitions, MovementLaterality.Bilateral);
         first.AddExecutionPosition("First position", MovementPositionType.Intermediate, true, false);
         second.AddExecutionPosition("Second position", MovementPositionType.Intermediate, true, false);

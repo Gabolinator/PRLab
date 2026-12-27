@@ -4,6 +4,7 @@ using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription.Common;
 using PRLab.Domain.Model.Value.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Domain.Model.Value.Prescription.Time;
 using PRLab.Domain.Model.Value.Prescription.Work;
@@ -16,7 +17,7 @@ public sealed partial record WorkoutBlockSegment
         WorkoutBlockId workoutBlockId,
         string name,
         int sequence,
-        TargetIntensity? targetIntensity = null,
+        IReadOnlyList<MeasurementTarget>? measurementTargets = null,
         EstimatedDuration? estimatedDuration = null,
         RestTarget? restAfterSegment = null,
         RestTarget? restAfterStep = null)
@@ -27,7 +28,7 @@ public sealed partial record WorkoutBlockSegment
             name,
             sequence,
             WorkMode.ForTime,
-            WorkIntentPrescription.ForTime(targetIntensity),
+            WorkIntentPrescription.ForTime(measurementTargets),
             WorkoutScoreType.TimeToComplete,
             timeConstraint: null,
             intervalPrescription: null,
@@ -41,7 +42,7 @@ public sealed partial record WorkoutBlockSegment
         string name,
         int sequence,
         TimeSpan cap,
-        TargetIntensity? targetIntensity = null,
+        IReadOnlyList<MeasurementTarget>? measurementTargets = null,
         EstimatedDuration? estimatedDuration = null,
         RestTarget? restAfterSegment = null,
         RestTarget? restAfterStep = null)
@@ -52,7 +53,7 @@ public sealed partial record WorkoutBlockSegment
             name,
             sequence,
             WorkMode.ForTimeWithCap,
-            WorkIntentPrescription.ForTime(targetIntensity),
+            WorkIntentPrescription.ForTime(measurementTargets),
             WorkoutScoreType.TimeToComplete,
             TimeConstraint.Cap(cap),
             intervalPrescription: null,
@@ -67,7 +68,7 @@ public sealed partial record WorkoutBlockSegment
         int sequence,
         TimeSpan duration,
         WorkIntent intent = WorkIntent.MaxEffort,
-        TargetIntensity? targetIntensity = null,
+        IReadOnlyList<MeasurementTarget>? measurementTargets = null,
         WorkoutScoreType scoreType = WorkoutScoreType.CompletedRoundsAndExtraReps,
         EstimatedDuration? estimatedDuration = null,
         RestTarget? restAfterSegment = null,
@@ -79,7 +80,7 @@ public sealed partial record WorkoutBlockSegment
             name,
             sequence,
             WorkMode.MaxWorkInTime,
-            WorkIntentPrescription.New(intent, targetIntensity),
+            WorkIntentPrescription.New(intent, measurementTargets),
             scoreType,
             TimeConstraint.Window(duration),
             intervalPrescription: null,
@@ -94,7 +95,7 @@ public sealed partial record WorkoutBlockSegment
         int sequence,
         TimeSpan duration,
         WorkIntent intent = WorkIntent.MaxEffort,
-        TargetIntensity? targetIntensity = null,
+        IReadOnlyList<MeasurementTarget>? measurementTargets = null,
         RestTarget? restAfterSegment = null,
         RestTarget? restAfterStep = null)
     {
@@ -105,7 +106,7 @@ public sealed partial record WorkoutBlockSegment
             duration,
             WorkoutScoreType.Calories,
             intent,
-            targetIntensity,
+            measurementTargets,
             restAfterSegment,
             restAfterStep);
     }
@@ -116,7 +117,7 @@ public sealed partial record WorkoutBlockSegment
         int sequence,
         TimeSpan duration,
         WorkIntent intent = WorkIntent.MaxEffort,
-        TargetIntensity? targetIntensity = null,
+        IReadOnlyList<MeasurementTarget>? measurementTargets = null,
         RestTarget? restAfterSegment = null,
         RestTarget? restAfterStep = null)
     {
@@ -127,7 +128,7 @@ public sealed partial record WorkoutBlockSegment
             duration,
             WorkoutScoreType.Distance,
             intent,
-            targetIntensity,
+            measurementTargets,
             restAfterSegment,
             restAfterStep);
     }
@@ -138,7 +139,7 @@ public sealed partial record WorkoutBlockSegment
         int sequence,
         TimeSpan duration,
         WorkIntent intent = WorkIntent.MaxEffort,
-        TargetIntensity? targetIntensity = null,
+        IReadOnlyList<MeasurementTarget>? measurementTargets = null,
         RestTarget? restAfterSegment = null,
         RestTarget? restAfterStep = null)
     {
@@ -149,7 +150,7 @@ public sealed partial record WorkoutBlockSegment
             duration,
             WorkoutScoreType.TotalReps,
             intent,
-            targetIntensity,
+            measurementTargets,
             restAfterSegment,
             restAfterStep);
     }
@@ -161,7 +162,7 @@ public sealed partial record WorkoutBlockSegment
         TimeSpan duration,
         WorkoutScoreType scoreType,
         WorkIntent intent = WorkIntent.MaxEffort,
-        TargetIntensity? targetIntensity = null,
+        IReadOnlyList<MeasurementTarget>? measurementTargets = null,
         RestTarget? restAfterSegment = null,
         RestTarget? restAfterStep = null)
     {
@@ -171,7 +172,7 @@ public sealed partial record WorkoutBlockSegment
             name,
             sequence,
             WorkMode.MaxWorkInTime,
-            WorkIntentPrescription.New(intent, targetIntensity),
+            WorkIntentPrescription.New(intent, measurementTargets),
             scoreType,
             TimeConstraint.Window(duration),
             intervalPrescription: null,
@@ -186,7 +187,7 @@ public sealed partial record WorkoutBlockSegment
         int sequence,
         WorkMode workMode = WorkMode.FixedWork,
         WorkoutScoreType scoreType = WorkoutScoreType.Quality,
-        TargetIntensity? targetIntensity = null,
+        IReadOnlyList<MeasurementTarget>? measurementTargets = null,
         EstimatedDuration? estimatedDuration = null,
         RestTarget? restAfterSegment = null,
         RestTarget? restAfterStep = null)
@@ -197,7 +198,7 @@ public sealed partial record WorkoutBlockSegment
             name,
             sequence,
             workMode,
-            WorkIntentPrescription.ForQuality(targetIntensity),
+            WorkIntentPrescription.ForQuality(measurementTargets),
             scoreType,
             timeConstraint: null,
             intervalPrescription: null,
@@ -211,7 +212,7 @@ public sealed partial record WorkoutBlockSegment
         string name,
         int sequence,
         WorkIntent intent,
-        TargetIntensity? targetIntensity = null,
+        IReadOnlyList<MeasurementTarget>? measurementTargets = null,
         WorkoutScoreType scoreType = WorkoutScoreType.Completed,
         EstimatedDuration? estimatedDuration = null,
         RestTarget? restAfterSegment = null,
@@ -223,7 +224,7 @@ public sealed partial record WorkoutBlockSegment
             name,
             sequence,
             WorkMode.FixedWork,
-            WorkIntentPrescription.New(intent, targetIntensity),
+            WorkIntentPrescription.New(intent, measurementTargets),
             scoreType,
             timeConstraint: null,
             intervalPrescription: null,
@@ -237,7 +238,7 @@ public sealed partial record WorkoutBlockSegment
         string name,
         int sequence,
         WorkIntent intent,
-        TargetIntensity? targetIntensity,
+        IReadOnlyList<MeasurementTarget>? measurementTargets,
         int stepIntervalSeconds,
         RestTarget? restAfterStepInterval = null,
         WorkoutScoreType scoreType = WorkoutScoreType.Completed,
@@ -257,7 +258,7 @@ public sealed partial record WorkoutBlockSegment
             name,
             sequence,
             WorkMode.Intervals,
-            WorkIntentPrescription.New(intent, targetIntensity),
+            WorkIntentPrescription.New(intent, measurementTargets),
             scoreType,
             timeConstraint: null,
             intervalPrescription: NewIntervalPrescription(
@@ -273,7 +274,7 @@ public sealed partial record WorkoutBlockSegment
         string name,
         int sequence,
         WorkIntent intent,
-        TargetIntensity? targetIntensity,
+        IReadOnlyList<MeasurementTarget>? measurementTargets,
         TimeSpan interval,
         IntervalScope scope = IntervalScope.PerStep,
         RestTarget? restAfterStepInterval = null,
@@ -288,7 +289,7 @@ public sealed partial record WorkoutBlockSegment
             name,
             sequence,
             WorkMode.Intervals,
-            WorkIntentPrescription.New(intent, targetIntensity),
+            WorkIntentPrescription.New(intent, measurementTargets),
             scoreType,
             timeConstraint: null,
             intervalPrescription: NewIntervalPrescription(
@@ -305,7 +306,7 @@ public sealed partial record WorkoutBlockSegment
         string name,
         int sequence,
         WorkIntent intent,
-        TargetIntensity? targetIntensity,
+        IReadOnlyList<MeasurementTarget>? measurementTargets,
         TimeSpan interval,
         WorkoutScoreType scoreType = WorkoutScoreType.Completed,
         EstimatedDuration? estimatedDuration = null,
@@ -317,7 +318,7 @@ public sealed partial record WorkoutBlockSegment
             name,
             sequence,
             intent,
-            targetIntensity,
+            measurementTargets,
             interval,
             scope: IntervalScope.PerBlockRepeat,
             restAfterStepInterval: null,
@@ -332,7 +333,7 @@ public sealed partial record WorkoutBlockSegment
         string name,
         int sequence,
         WorkIntent intent,
-        TargetIntensity? targetIntensity,
+        IReadOnlyList<MeasurementTarget>? measurementTargets,
         WorkoutScoreType scoreType = WorkoutScoreType.Completed,
         EstimatedDuration? estimatedDuration = null,
         RestTarget? restAfterSegment = null)
@@ -342,7 +343,7 @@ public sealed partial record WorkoutBlockSegment
             name,
             sequence,
             intent,
-            targetIntensity,
+            measurementTargets,
             TimeSpan.FromMinutes(1),
             scope: IntervalScope.PerStep,
             restAfterStepInterval: null,

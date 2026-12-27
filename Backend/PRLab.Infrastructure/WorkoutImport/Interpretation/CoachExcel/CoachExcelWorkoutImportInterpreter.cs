@@ -5,6 +5,7 @@ using PRLab.Common.Logging;
 using PRLab.Application.WorkoutImport.Context;
 using PRLab.Application.WorkoutImport.Interpretation;
 using PRLab.Application.WorkoutImport.Model.Draft;
+using PRLab.Application.WorkoutImport.Model.Semantic;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Infrastructure.WorkoutImport.Extraction.Excel.Model;
 using PRLab.Infrastructure.WorkoutImport.Interpretation.CoachExcel.Extensions;
@@ -54,6 +55,7 @@ public sealed class CoachExcelWorkoutImportInterpreter(
         new()
         {
             Date = date,
+            Description = CollectCircuitNotes(rows),
             SourceReference = sourceName,
             SourceItemIdentifier = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             SourceItemDate = DateOnly.FromDateTime(date),
@@ -62,6 +64,18 @@ public sealed class CoachExcelWorkoutImportInterpreter(
             Rows = rows,
             Warnings = CollectImportWarnings(rows)
         };
+
+    private static string? CollectCircuitNotes(IReadOnlyList<WorkoutImportRowDraft> rows)
+    {
+        var notes = rows
+            .Where(row => row.StandaloneBlockHeading is not null || row.RowSemanticItems.OfType<WorkoutCircuitRepeatSemantic>().Any())
+            .SelectMany(row => row.UnconsumedText
+                .Where(fragment => fragment.Text.Any(char.IsLetterOrDigit))
+                .Select(fragment => $"{row.StandaloneBlockHeading ?? row.SourceText} ({fragment.SourceReference}): {fragment.Text.Trim()}"))
+            .ToList();
+
+        return notes.Count == 0 ? null : string.Join(Environment.NewLine, notes);
+    }
 
     private static IReadOnlyList<WorkoutImportWarning> CollectImportWarnings(
         IReadOnlyList<WorkoutImportRowDraft> rows)

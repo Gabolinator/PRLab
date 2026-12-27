@@ -162,7 +162,7 @@ public sealed class EquipmentConfigurationTests
         Assert.Equal(storedExercise.Steps.First().EquipmentConfigurations, importedExercise.Steps.First().EquipmentConfigurations);
         Assert.NotEqual(firstId, importedExercise.Steps.First().Id);
 
-        var exportedWorkout = ThroughJson(WorkoutImportJsonDto.FromWorkout(stored));
+        var exportedWorkout = ThroughJson(WorkoutImportJsonDto.FromWorkout(stored, equipmentCatalog));
         var importedWorkout = Workout.NewBuiltIn("Imported fixture", "Fixture");
         var exerciseCatalog = new ExerciseSeedCatalog(new EntityCatalog<ExerciseId, Exercise>(
             [importedExercise], item => item.Id, item => item.NameKey));

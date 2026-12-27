@@ -136,7 +136,7 @@ public sealed class DeterministicWorkoutImportDraftValidator : IWorkoutImportDra
             prescription.ExerciseId ?? prescription.Step.ExerciseId;
 
         private static bool NeedsWorkTarget(WorkoutStepImportDraft step) =>
-            step.StepKind == WorkoutStepKind.Exercise && (step.Load is not null || step.Rate is not null);
+            step.StepKind == WorkoutStepKind.Exercise && (step.Load is not null || step.MeasurementTargets.Count > 0);
 
         private static IEnumerable<(ExerciseId Id, string? Reference, int? Offset)> GetExerciseClaims(
             WorkoutImportRowDraft row)
@@ -226,6 +226,11 @@ public sealed class DeterministicWorkoutImportDraftValidator : IWorkoutImportDra
                     }
 
                     ValidateLoadConflicts(target, target.Key.Reference ?? row.SourceReference);
+                    if (target.SelectMany(item => item.Step.MeasurementTargets).Distinct()
+                        .GroupBy(measurement => (measurement.Type, measurement.Aggregation)).Any(group => group.Count() > 1))
+                    {
+                        Report(MissingRequiredData, "Conflicting measurement targets require review.", target.Key.Reference ?? row.SourceReference);
+                    }
                 }
             }
 
@@ -266,9 +271,9 @@ public sealed class DeterministicWorkoutImportDraftValidator : IWorkoutImportDra
 
         private void ValidateMissingExercise(WorkoutStepImportDraft step, string? source)
         {
-            if (step.Work is not null || step.Rate is not null)
+            if (step.Work is not null || step.MeasurementTargets.Count > 0)
             {
-                Report(MissingExercise, "A work or rate prescription has no resolved exercise.", source);
+                Report(MissingExercise, "A work or measurement prescription has no resolved exercise.", source);
             }
             else if (step.Load is not null)
             {
@@ -361,7 +366,8 @@ public sealed class DeterministicWorkoutImportDraftValidator : IWorkoutImportDra
                     .ToHashSet();
             var rowWork = rowPrescriptions.Select(prescription => (GetExerciseId(prescription), prescription.Step.Work)).ToHashSet();
             var rowLoads = rowPrescriptions.Select(prescription => (GetExerciseId(prescription), prescription.Step.Load)).ToHashSet();
-            var rowRates = rowPrescriptions.Select(prescription => (GetExerciseId(prescription), prescription.Step.Rate)).ToHashSet();
+            var rowMeasurements = rowPrescriptions.SelectMany(prescription => prescription.Step.MeasurementTargets
+                .Select(target => (GetExerciseId(prescription), target))).ToHashSet();
             var steps =
                 draft.Blocks
                     .SelectMany(block => block.Segments.SelectMany(segment => segment.Steps.Select(step => (Block: block, Segment: segment, Step: step))));
@@ -381,12 +387,12 @@ public sealed class DeterministicWorkoutImportDraftValidator : IWorkoutImportDra
                 targetOffset = null;
                 var hasNewWork = step.Work is not null && !rowWork.Contains((id, step.Work));
                 var hasNewLoad = step.Load is not null && !rowLoads.Contains((id, step.Load));
-                var hasNewRate = step.Rate is not null && !rowRates.Contains((id, step.Rate));
+                var hasNewMeasurements = step.MeasurementTargets.Any(target => !rowMeasurements.Contains((id, target)));
                 if (id is { } blockExerciseId && rowExerciseIds.Add(blockExerciseId))
                 {
                     ValidateExercise(blockExerciseId, draft.SourceReference);
                 }
-                else if (id is null && (hasNewWork || hasNewLoad || hasNewRate))
+                else if (id is null && (hasNewWork || hasNewLoad || hasNewMeasurements))
                 {
                     ValidateMissingExercise(step, draft.SourceReference);
                 }
@@ -406,7 +412,7 @@ public sealed class DeterministicWorkoutImportDraftValidator : IWorkoutImportDra
                     }
                 }
 
-                if (exercise is not null && step.Work is null && NeedsWorkTarget(step) && (hasNewLoad || hasNewRate))
+                if (exercise is not null && step.Work is null && NeedsWorkTarget(step) && (hasNewLoad || hasNewMeasurements))
                 {
                     ReportMissingWork(draft.SourceReference);
                 }

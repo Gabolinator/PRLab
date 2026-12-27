@@ -267,8 +267,10 @@ public sealed class GeneratedApiClientTests
         var omittedExercise = JsonSerializer.Deserialize<PRLab.API.DTO.Management.Exercise.ExercisePutDTO>(
             handler.Body, ApiTestJson.Options)!;
         Assert.False(Assert.Single(omittedExercise.Blocks!).WasExecutionDetailsProvided);
+        Assert.False(Assert.Single(omittedExercise.Blocks!).WasSideExecutionProvided);
 
         step.ClearExecutionDetails();
+        step.ClearSideExecution();
         step.EquipmentConfigurations = [];
         await Assert.ThrowsAsync<Management.ApiException<Management.ValidationProblemDetails>>(
             () => exerciseClient.UpdateExerciseAsync(exerciseId, exercise));
@@ -277,6 +279,8 @@ public sealed class GeneratedApiClientTests
         var clearedStep = Assert.Single(clearedExercise.Blocks!);
         Assert.True(clearedStep.WasExecutionDetailsProvided);
         Assert.Null(clearedStep.ExecutionDetails);
+        Assert.True(clearedStep.WasSideExecutionProvided);
+        Assert.Null(clearedStep.SideExecution);
         Assert.Empty(clearedStep.EquipmentConfigurations!);
     }
 

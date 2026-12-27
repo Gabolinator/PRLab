@@ -9,6 +9,7 @@ namespace PRLab.ImportExport.FromJson.Dtos.WorkoutJsons.Prescription;
 public sealed record WorkoutStepPrescriptionImportJsonDto
 {
     public WorkTargetImportJsonDto? WorkTarget { get; init; }
+    public IReadOnlyList<MeasurementOverrideImportJsonDto>? MeasurementOverrides { get; init; }
 
     public LoadTargetImportJsonDto? LoadTarget { get; init; }
 
@@ -45,6 +46,7 @@ public sealed record WorkoutStepPrescriptionImportJsonDto
         return new WorkoutStepPrescriptionImportJsonDto
         {
             WorkTarget = WorkTargetImportJsonDto.FromWorkTarget(prescription.WorkTarget),
+            MeasurementOverrides = prescription.MeasurementOverrides.Select(item => MeasurementOverrideImportJsonDto.FromDomain(item, exercise)).ToArray(),
             LoadTarget = LoadTargetImportJsonDto.FromLoadTarget(prescription.LoadTarget),
             RestAfterStep = RestTargetImportJsonDto.FromRestTarget(prescription.RestAfterStep),
             TimeConstraint = TimeConstraintImportJsonDto.FromTimeConstraint(
@@ -54,7 +56,7 @@ public sealed record WorkoutStepPrescriptionImportJsonDto
             IntentOverride = WorkIntentPrescriptionImportJsonDto.FromNullableWorkIntentPrescription(
                 prescription.IntentOverride),
             Partition = WorkPartitionPrescriptionImportJsonDto.FromPartition(
-                prescription.Partition),
+                prescription.Partition, exercise),
             SideExecution = prescription.SideExecution,
             EquipmentConfigurationOverrides = prescription.EquipmentConfigurationOverrides
                 .Select(item => EquipmentConfigurationImportJsonDto.FromConfiguration(item.Configuration, equipment) with

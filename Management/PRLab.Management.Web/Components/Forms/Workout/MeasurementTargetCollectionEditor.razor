@@ -1,0 +1,31 @@
+@using PRLab.ApiClient.Management
+
+<MudText Typo="Typo.subtitle1">Measurement targets</MudText>
+@foreach (var target in Items.ToArray())
+{
+    <MudPaper Outlined="true" Class="pa-3" @key="target">
+        <MeasurementTargetFields Target="target" Disabled="Disabled" OnChanged="OnChanged" />
+        <MudButton OnClick="@(() => Remove(target))" Disabled="Disabled" Color="Color.Error">Remove target</MudButton>
+    </MudPaper>
+}
+<MudButton OnClick="Add" Disabled="Disabled">Add measurement target</MudButton>
+
+@code {
+    [Parameter, EditorRequired] public ICollection<MeasurementTarget> Items { get; set; } = default!;
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private Task Add()
+    {
+        var target = MeasurementTargetFields.CreateAvailableTarget(Items.Select(item => (item.Type, item.Aggregation)));
+        if (target is null) return Task.CompletedTask;
+        Items.Add(target);
+        return OnChanged.InvokeAsync();
+    }
+
+    private Task Remove(MeasurementTarget target)
+    {
+        Items.Remove(target);
+        return OnChanged.InvokeAsync();
+    }
+}

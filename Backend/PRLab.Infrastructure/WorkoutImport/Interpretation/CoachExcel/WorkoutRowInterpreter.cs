@@ -38,7 +38,18 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
             .Where(separator => !string.IsNullOrEmpty(separator))
             .ToArray();
 
+    private readonly string[] circuitSeparators = context.Profile.Parsing.Separators
+        .Concat(context.Profile.Parsing.CircuitSeparators)
+        .Where(separator => !string.IsNullOrEmpty(separator))
+        .Distinct()
+        .OrderByDescending(separator => separator.Length)
+        .ToArray();
+
     private readonly Regex[] ignoredLabels = BuildIgnoredLabelPatterns(context.Profile);
+
+    private readonly Regex[] circuitNotePatterns = context.Profile.Parsing.CircuitNotePrefixes
+        .Select(prefix => WorkoutTextMatching.CreatePhrasePattern(prefix, @"\(\s*", @"\b[^)]*\)"))
+        .ToArray();
 
     private readonly IReadOnlyDictionary<string, WorkTargetType> prescriptionHints =
         context.Profile.Aliases.PrescriptionHints
@@ -68,22 +79,40 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
         var orderCell = row.GetExpectedCell(WorkoutImportProperty.Order);
         int? order = orderCell.TryConsumeOrder(out var foundOrder) ? foundOrder : null;
         var semanticItems = new List<WorkoutImportSemanticItem>();
+        var configuredHeading = expectedExerciseCell is null ? null : FindStandaloneHeading(expectedExerciseCell.Text);
         var blockHeading = RecognizeBlockHeading(expectedExerciseCell);
         semanticItems.AddRange(blockHeading);
 
         var notesCell = row.GetExpectedCell(WorkoutImportProperty.Notes);
+        var detailsCell = row.GetExpectedCell(WorkoutImportProperty.Details);
+        var repeat = RecognizeCircuitRepeat(expectedExerciseCell, detailsCell);
+        if (repeat is not null)
+        {
+            semanticItems.Add(repeat);
+        }
+
+        var isCircuit = configuredHeading is not null || repeat is not null;
+        var circuitNotes = isCircuit ? RetainCircuitNotes(detailsCell) : [];
         var equipmentInputs =
             row.GetUnconsumedText()
                 .Where(input => input.Cell != notesCell)
-                .SelectMany(SplitInput)
+                .SelectMany(input => SplitInput(input, isCircuit))
                 .ToList();
-        var exercise = FindRowExercise(row, expectedExerciseCell);
-        var detailsCell = row.GetExpectedCell(WorkoutImportProperty.Details);
+        var exercise = FindRowExercise(row, configuredHeading is not null ? detailsCell : expectedExerciseCell, isCircuit,
+            restrictToExpectedCell: configuredHeading is not null);
         var exerciseParts = exercise is null ? [] : RecognizeExerciseQualifiers(exercise.Fragments, detailsCell, semanticItems);
         var workWindows = RecognizeWorkWindows(row);
         semanticItems.AddRange(workWindows);
 
         var warnings = new List<WorkoutImportWarning>();
+        if (repeat is not null && workWindows.Count > 0)
+        {
+            warnings.Add(new WorkoutImportWarning
+            {
+                Severity = WorkoutImportIssueSeverity.Error,
+                Message = $"{repeat.Origin.Source.Reference}: Fixed rounds and timed work windows in the same circuit require review."
+            });
+        }
         var exerciseTargets = GetExerciseTargets(exercise?.Fragments ?? []);
         RecognizeEquipment(equipmentInputs, exercise?.Input.Cell, detailsCell, exerciseTargets, semanticItems, warnings);
         RecognizeEquipmentHeights(equipmentInputs, exercise?.Input.Cell, detailsCell, exerciseTargets, semanticItems, warnings);
@@ -102,7 +131,7 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
                     .ToList();
         }
 
-        warnings.AddRange(RecognizePrescriptions(row, exercise, semanticItems));
+        warnings.AddRange(RecognizePrescriptions(row, exercise, semanticItems, isCircuit));
         if (semanticItems.Count == 0 && exercise is null && warnings.Count == 0)
         {
             return null;
@@ -120,7 +149,30 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
                 {
                     SourceOffset = input.Span.Start
                 })
+                .Concat(circuitNotes)
                 .ToList();
+
+        if (isCircuit)
+        {
+            foreach (var fragment in unconsumedText.Where(fragment => fragment.SourceReference != notesCell?.SourceReference &&
+                fragment.Text.Any(char.IsLetterOrDigit)))
+            {
+                warnings.Add(new WorkoutImportWarning
+                {
+                    Severity = WorkoutImportIssueSeverity.Warning,
+                    Message = $"{fragment.SourceReference}: Unresolved circuit text retained in workout notes: '{fragment.Text.Trim()}'."
+                });
+            }
+
+            foreach (var part in exerciseParts.Where(part => part.ExerciseId is null))
+            {
+                warnings.Add(new WorkoutImportWarning
+                {
+                    Severity = WorkoutImportIssueSeverity.Error,
+                    Message = $"{exercise?.Input.Cell.SourceReference}: Unresolved circuit entry '{part.SourceText.Trim()}' requires review."
+                });
+            }
+        }
 
         var details = GetCellText(row, WorkoutImportProperty.Details);
         var notes = GetCellText(row, WorkoutImportProperty.Notes);
@@ -137,6 +189,7 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
             SourceReference = sourceReference ?? string.Empty,
             OriginalSourceText = string.Join(" | ", row.Cells.Select(cell => cell.Text)),
             Order = order,
+            StandaloneBlockHeading = configuredHeading is null ? null : expectedExerciseCell!.Text.Trim(),
             Details = details,
             Notes = notes,
             ExerciseParts = exerciseParts,
@@ -155,6 +208,15 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
         }
 
         var source = new WorkoutSemanticSource(cell.Text, cell.SourceReference, 0, cell.ColumnIndex);
+        if (FindStandaloneHeading(cell.Text) is { } heading)
+        {
+            var origin = new WorkoutSemanticOrigin(source, new WorkoutScopeSemanticTarget(WorkoutSemanticScope.Block));
+            cell.Consume(new TextSpan(0, cell.Text.Length), ConsumptionKind.Attribute);
+            return heading.Intensity is { } intensity
+                ? [new WorkoutBlockTypeSemantic(origin, heading.BlockType), new WorkoutIntensitySemantic(origin, intensity)]
+                : [new WorkoutBlockTypeSemantic(origin, heading.BlockType)];
+        }
+
         var items = setup.RecognizeBlockHeading(source);
         foreach (var item in items)
         {
@@ -163,6 +225,52 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
         }
 
         return items;
+    }
+
+    private WorkoutImportBlockHeading? FindStandaloneHeading(string text) =>
+        context.Profile.Mappings.StandaloneBlockHeadings
+            .FirstOrDefault(entry => WorkoutTextMatching.CreatePhrasePattern(entry.Key, @"^\s*", @"\s*$").IsMatch(text)).Value;
+
+    private WorkoutCircuitRepeatSemantic? RecognizeCircuitRepeat(params WorkoutRowCell?[] cells)
+    {
+        foreach (var cell in cells.OfType<WorkoutRowCell>())
+        {
+            foreach (var input in cell.GetUnconsumedText().ToList())
+            {
+                if (prescriptions.RecognizeCircuitRepeat(CreateSemanticSource(input)) is { } repeat)
+                {
+                    cell.Consume(new TextSpan(repeat.Origin.Source.Offset, repeat.Origin.Source.Length), ConsumptionKind.Prescription);
+                    return repeat;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private IReadOnlyList<WorkoutImportTextFragment> RetainCircuitNotes(WorkoutRowCell? cell)
+    {
+        if (cell is null)
+        {
+            return [];
+        }
+
+        var notes = new List<WorkoutImportTextFragment>();
+        foreach (var pattern in circuitNotePatterns)
+        {
+            foreach (Match match in pattern.Matches(cell.Text))
+            {
+                if (cell.Consumption.Any(entry => entry.Span.Start < match.Index + match.Length && entry.Span.End > match.Index))
+                {
+                    continue;
+                }
+
+                cell.Consume(new TextSpan(match.Index, match.Length), ConsumptionKind.Ignored);
+                notes.Add(new WorkoutImportTextFragment(cell.SourceReference, match.Value) { SourceOffset = match.Index });
+            }
+        }
+
+        return notes;
     }
 
     private static Regex[] BuildIgnoredLabelPatterns(WorkoutImportProfile profile) =>
@@ -190,16 +298,19 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
     private static WorkoutSemanticSource CreateSemanticSource(UnconsumedCellText input) =>
         new(input.Text, input.Cell.SourceReference, input.Span.Start, input.Cell.ColumnIndex);
 
-    private RowExercise? FindRowExercise(WorkoutRowCells row, WorkoutRowCell? expectedExerciseCell)
+    private RowExercise? FindRowExercise(
+        WorkoutRowCells row, WorkoutRowCell? expectedExerciseCell, bool isCircuit, bool restrictToExpectedCell)
     {
         var exerciseInputsInPriorityOrder =
             row.GetUnconsumedText()
+                .Where(input => !restrictToExpectedCell || input.Cell == expectedExerciseCell)
+                .Where(input => !isCircuit || input.Cell != row.GetExpectedCell(WorkoutImportProperty.Notes))
                 .OrderByDescending(input => input.Cell == expectedExerciseCell);
         RowExercise? unresolved = null;
 
         foreach (var input in exerciseInputsInPriorityOrder)
         {
-            if (TryGetExercisePart(input, out var exerciseResult))
+            if (TryGetExercisePart(input, out var exerciseResult, isCircuit))
             {
                 return exerciseResult;
             }
@@ -213,11 +324,11 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
         return unresolved;
     }
 
-    private bool TryGetExercisePart(UnconsumedCellText input, out RowExercise? exerciseResult)
+    private bool TryGetExercisePart(UnconsumedCellText input, out RowExercise? exerciseResult, bool isCircuit)
     {
         exerciseResult = null;
         var fragments = new List<ExerciseFragment>();
-        foreach (var fragment in SplitInput(input))
+        foreach (var fragment in SplitInput(input, isCircuit))
         {
             var text = fragment.Text;
             var matches = exercises.Interpret(text);
@@ -253,7 +364,11 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
                     : RecognizeStandaloneAttributes(fragment.Input.Cell, fragment.Input.Span, singleTarget);
                 if (cues.Count == 0)
                 {
-                    parts.Add(CreateUnresolvedPart(text));
+                    parts.Add(CreateUnresolvedPart(text) with
+                    {
+                        SourceReference = fragment.Input.Cell.SourceReference,
+                        SourceOffset = fragment.Input.Span.Start
+                    });
                 }
                 else
                 {
@@ -267,7 +382,11 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
                 var match = fragment.Matches[index];
                 if (!match.Part.ExerciseId.HasValue)
                 {
-                    parts.Add(match.Part);
+                    parts.Add(match.Part with
+                    {
+                        SourceReference = fragment.Input.Cell.SourceReference,
+                        SourceOffset = fragment.Input.Span.Start + match.Span.Start
+                    });
                     continue;
                 }
 
@@ -574,7 +693,8 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
     private IReadOnlyList<WorkoutImportWarning> RecognizePrescriptions(
         WorkoutRowCells row,
         RowExercise? exercise,
-        List<WorkoutImportSemanticItem> semanticItems)
+        List<WorkoutImportSemanticItem> semanticItems,
+        bool isCircuit)
     {
         var warnings = new List<WorkoutImportWarning>();
         var fragments = exercise?.Fragments ?? [];
@@ -590,7 +710,7 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
         var remainingInputs =
             row.GetUnconsumedText()
                 .Where(input => input.Cell != notesCell && (input.Cell == detailsCell || input.Cell == exercise?.Input.Cell))
-                .SelectMany(SplitInput)
+                .SelectMany(input => SplitInput(input, isCircuit))
                 .ToList();
 
         foreach (var input in remainingInputs)
@@ -613,6 +733,27 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
             foreach (var token in tokens)
             {
                 var prescriptionSpan = token.Span.OffsetBy(input.Span.Start);
+                if (isCircuit && token is RawDurationToken { Role: DurationRole.Rest or DurationRole.MinimumRest })
+                {
+                    if (token is RawDurationToken { Role: DurationRole.Rest } rest &&
+                        context.Profile.Parsing.TrailingCircuitRestScope == WorkoutCircuitRestScope.BetweenBlockRepeats &&
+                        semanticItems.OfType<WorkoutCircuitRepeatSemantic>().Any() &&
+                        IsTrailingParenthesizedRest(input.Cell, prescriptionSpan))
+                    {
+                        var restSource = source with { Text = prescriptionSpan.Read(input.Cell.Text), Offset = prescriptionSpan.Start };
+                        var origin = new WorkoutSemanticOrigin(restSource, new WorkoutScopeSemanticTarget(WorkoutSemanticScope.Block));
+                        semanticItems.Add(new WorkoutCircuitRestSemantic(origin, rest.Seconds));
+                        input.Cell.Consume(prescriptionSpan, ConsumptionKind.Prescription);
+                        continue;
+                    }
+
+                    warnings.Add(new WorkoutImportWarning
+                    {
+                        Severity = WorkoutImportIssueSeverity.Warning,
+                        Message = $"{input.Cell.SourceReference}: '{prescriptionSpan.Read(input.Cell.Text)}' — Circuit rest scope is ambiguous and requires review."
+                    });
+                    continue;
+                }
                 var requiresFollowingExercise = token is RawWorkToken { RequiresFollowingExercise: true };
                 var exerciseContext = fragment is not null
                     ? FindFragmentExercise(fragment, prescriptionSpan, token)
@@ -643,6 +784,23 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
         }
 
         return warnings;
+    }
+
+    private static bool IsTrailingParenthesizedRest(WorkoutRowCell cell, TextSpan span)
+    {
+        if (!cell.Text[..span.Start].TrimEnd().EndsWith('('))
+        {
+            return false;
+        }
+
+        var trailingText = cell.Text[span.End..];
+        foreach (var note in cell.Consumption.Where(entry => entry.Kind == ConsumptionKind.Ignored && entry.Span.Start >= span.End)
+            .OrderByDescending(entry => entry.Span.Start))
+        {
+            trailingText = trailingText.Remove(note.Span.Start - span.End, note.Span.Length);
+        }
+
+        return trailingText.Trim() == ")";
     }
 
     private IReadOnlyList<WorkoutImportExerciseInterpretation> CreateExerciseInterpretations(
@@ -706,7 +864,7 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
         }
 
         var precedingMatch = fragment.Matches.LastOrDefault(match => match.Span.End <= tokenStart);
-        if (token is RawCalorieRateToken && precedingMatch is not null)
+        if (token is RawMeasurementToken && precedingMatch is not null)
         {
             var prefix = fragment.Input.Text[precedingMatch.Span.End..tokenStart].Trim();
             if (prefix is "" or "(")
@@ -739,9 +897,12 @@ internal sealed class WorkoutRowInterpreter(WorkoutImportContext context, IAppLo
     }
 
     private IEnumerable<UnconsumedCellText> SplitInput(UnconsumedCellText input)
+        => SplitInput(input, false);
+
+    private IEnumerable<UnconsumedCellText> SplitInput(UnconsumedCellText input, bool isCircuit)
     {
         var text = input.Text;
-        var fragments = WorkoutTextMatching.Split(text, separators);
+        var fragments = WorkoutTextMatching.Split(text, isCircuit ? circuitSeparators : separators);
         foreach (var span in fragments)
         {
             var fragmentText = span.Read(text);

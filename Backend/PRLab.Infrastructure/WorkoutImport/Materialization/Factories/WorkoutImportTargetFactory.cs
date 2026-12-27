@@ -5,6 +5,7 @@ using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
 using PRLab.Domain.Model.Value.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Prescription.Load;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Domain.Model.Value.Prescription.Work;
@@ -13,14 +14,6 @@ namespace PRLab.Infrastructure.WorkoutImport.Materialization.Factories;
 
 internal static class WorkoutImportTargetFactory
 {
-    public static TargetIntensity CreateRateIntensity(WorkoutRateImportDraft rate) =>
-        (rate.Metric, rate.Period) switch
-        {
-            (WorkoutRateMetric.Calories, WorkoutRatePeriod.Hour) => rate.ToTargetIntensity(),
-            _ => throw WorkoutImportMaterializationException.NotImplemented(
-                $"No domain intensity mapping exists for {rate.Metric} per {rate.Period}.")
-        };
-
     public static LoadTarget? CreateExerciseLoadTarget(WorkoutStepImportDraft step)
     {
         var flags =

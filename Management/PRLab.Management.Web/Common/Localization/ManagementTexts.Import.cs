@@ -31,6 +31,7 @@ public static partial class ManagementTexts
         public const string Steps = "Steps";
         public const string WorkTarget = "Work target";
         public const string WorkTargetScope = "Work target scope";
+        public const string SideExecution = "Side execution";
         public const string LoadTarget = "Load target";
         public const string LoadReference = "Load reference";
         public const string RestBetweenReps = "Rest between repetitions";

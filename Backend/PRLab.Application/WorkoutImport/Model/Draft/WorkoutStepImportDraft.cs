@@ -27,9 +27,9 @@ public sealed record WorkoutStepImportDraft
 
     public WorkoutCadenceImportDraft? Cadence { get; init; }
 
-    public WorkoutExecutionImportDraft? Execution { get; init; }
+    public IReadOnlyList<PRLab.Domain.Model.Value.Prescription.Measurement.MeasurementTarget> MeasurementTargets { get; init; } = [];
 
-    public WorkoutRateImportDraft? Rate { get; init; }
+    public WorkoutExecutionImportDraft? Execution { get; init; }
 
     public string? Notes { get; init; }
 

@@ -24,12 +24,14 @@ internal static class WorkoutPrescriptionText
     };
 
     public static string? Intent(WorkIntentPrescription? value) => value is null ? null :
-        Join(value.WorkIntent.ToString(), Intensity(value.TargetIntensity));
+        Join(value.WorkIntent.ToString(), string.Join(" · ", (value.MeasurementTargets ?? []).Select(Measurement)));
 
     public static IEnumerable<(string Label, string? Value)> Prescription(WorkoutStepPrescription value)
     {
         yield return ("Work target", Work(value.WorkTarget));
         yield return ("Load target", Load(value.LoadTarget));
+        foreach (var item in value.MeasurementOverrides ?? [])
+            yield return ("Measurement override", item.Target is { } target ? Measurement(target) : $"Suppress {item.Type} ({item.Aggregation})");
         yield return ("Rest after step", Rest(value.RestAfterStep));
         yield return ("Time constraint", Constraint(value.TimeConstraint));
         yield return ("Estimated duration", Duration(value.EstimatedStepDuration));
@@ -43,11 +45,25 @@ internal static class WorkoutPrescriptionText
                 Rest(partition.RestBetweenRepeats)));
             foreach (var repeat in (partition.RepeatDetails ?? []).OrderBy(repeat => repeat.Sequence))
                 yield return ($"Repeat {repeat.Sequence}", Join(Work(repeat.WorkTarget), Load(repeat.LoadTarget),
-                    Intensity(repeat.TargetIntensity), Rest(repeat.RestAfterRepeat), repeat.Notes));
+                    string.Join(" · ", (repeat.MeasurementOverrides ?? []).Select(item => item.Target is { } target ? Measurement(target) : $"Suppress {item.Type}")), Rest(repeat.RestAfterRepeat), repeat.Notes));
         }
     }
 
     private static string? Work(WorkTarget? value) => value is null ? null : $"{value.Value} {value.TargetType} · {value.Scope}";
+
+    public static string MeasurementUnit(MeasurementType type) => type switch
+    {
+        MeasurementType.HeartRate => "(bpm)", MeasurementType.CyclingCadence => "(rpm)",
+        MeasurementType.RunningCadence => "(steps/min)", MeasurementType.StrokeRate => "(strokes/min)",
+        MeasurementType.Speed => "(m/s)", MeasurementType.Watts => "(W)", MeasurementType.CaloriesPerHour => "(cal/h)",
+        MeasurementType.PercentMaxHeartRate => "(%)", _ => ""
+    };
+
+    public static string Measurement(MeasurementTarget value) => Join(value.Type.ToString(),
+        value.Aggregation == MeasurementAggregation.Unspecified ? null : value.Aggregation.ToString(),
+        value.Value?.ToString("G"), value.Level?.ToString(),
+        value.Range is { } range ? $"{range.MinValue}–{range.MaxValue}" : null,
+        value.PaceTarget is { } pace ? $"{Seconds(pace.Duration)} {pace.Unit}" : null, MeasurementUnit(value.Type));
 
     private static string? Load(LoadTarget? value)
     {
@@ -57,11 +73,6 @@ internal static class WorkoutPrescriptionText
             value.ReferenceRepMax is { } repMax ? $"{repMax} RM reference" : null,
             reference is null ? null : $"{reference.Kind}: {reference.Name ?? reference.ExerciseId?.ToString() ?? reference.MovementId?.ToString()}");
     }
-
-    private static string? Intensity(TargetIntensity? value) => value is null ? null :
-        Join(value.Type.ToString(), value.Value?.ToString("G"), value.Level?.ToString(),
-            value.Range is { } range ? $"{range.MinValue}–{range.MaxValue}" : null,
-            value.PaceTarget is { } pace ? $"{Seconds(pace.Duration)} {pace.Unit}" : null);
 
     public static string? Phase(RepPhaseExecutionDetails? value) => value is null ? null :
         Join(value.Intent?.ToString(), value.DurationSeconds is { } duration ? $"{duration} s" : null);

@@ -14,7 +14,7 @@ public sealed record WorkPartitionPrescriptionImportJsonDto
     public IReadOnlyList<WorkRepeatPrescriptionImportJsonDto> RepeatDetails { get; init; } = [];
 
     public static WorkPartitionPrescriptionImportJsonDto? FromPartition(
-        WorkPartitionPrescription? partition)
+        WorkPartitionPrescription? partition, PRLab.Domain.Model.Entity.Exercise? exercise = null)
     {
         if (partition is null)
         {
@@ -29,7 +29,7 @@ public sealed record WorkPartitionPrescriptionImportJsonDto
                 partition.RestBetweenRepeats),
             RepeatDetails = partition.RepeatDetails
                 .OrderBy(repeat => repeat.Sequence)
-                .Select(WorkRepeatPrescriptionImportJsonDto.FromRepeat)
+                .Select(repeat => WorkRepeatPrescriptionImportJsonDto.FromRepeat(repeat, exercise))
                 .ToList()
         };
     }

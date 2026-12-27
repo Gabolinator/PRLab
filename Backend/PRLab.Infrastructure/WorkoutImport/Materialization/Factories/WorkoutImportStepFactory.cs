@@ -82,7 +82,7 @@ internal sealed class WorkoutImportStepFactory(
 
     private static void ValidateInstructionPrescription(WorkoutStepImportDraft draftStep)
     {
-        if (draftStep.Partition is not null || draftStep.Execution is not null || draftStep.Cadence is not null ||
+        if (draftStep.Partition is not null || draftStep.Execution is not null || draftStep.Cadence is not null || draftStep.MeasurementTargets.Count > 0 ||
             draftStep.AssistanceRequirements.Count > 0)
         {
             throw WorkoutImportMaterializationException.NotImplemented(

@@ -1,3 +1,5 @@
+using PRLab.Domain.Model.Value.Enum.Prescription.Measurement;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 using FluentAssertions;
 using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
@@ -21,7 +23,7 @@ public sealed class WorkoutImportDraftDiagnosticTests
     {
         var bike = CreateExerciseStep(ExerciseId.New(), "C2 Bike", 30, WorkTargetType.Calories) with
         {
-            Rate = new WorkoutRateImportDraft { Value = 650, Metric = WorkoutRateMetric.Calories, Period = WorkoutRatePeriod.Hour }
+            MeasurementTargets = [MeasurementTarget.CaloriesPerHour(650)]
         };
         var skierg = CreateExerciseStep(ExerciseId.New(), "Ski Erg", 20, WorkTargetType.Calories);
         var row = new WorkoutImportRowDraft
@@ -69,7 +71,7 @@ public sealed class WorkoutImportDraftDiagnosticTests
         Assert.Contains("Work mode: AMRAP", diagnostic);
         Assert.Contains("Work window: 40 min", diagnostic);
         Assert.Contains("Draft step count: 2", diagnostic);
-        Assert.Contains("Step #1 · Exercise · C2 Bike · 30 Calories · Intensity: 650 cal/h", diagnostic);
+        Assert.Contains("Step #1 · Exercise · C2 Bike · 30 Calories · 650 cal/h", diagnostic);
         Assert.Contains("Step #2 · Exercise · Ski Erg · 20 Calories", diagnostic);
         Assert.DoesNotContain("Unassigned source rows", diagnostic);
         Assert.DoesNotContain(row.SourceText, diagnostic);

@@ -66,7 +66,9 @@
       "Deep Lateral Box Step Up": [],
       "Double Dumbbell Hang Power Clean": ["DB HPC"],
       "Double Dumbbell Shoulder Press": ["DB shoulder presses"],
-      "Double Under": ["double unders"],
+      "Double Under": ["double unders", "du"],
+      "Burpee Broad Jump": ["mbbj"],
+      "Alternating Box Step Up": ["altbsu51cm", "altbsu"],
       "Dumbbell Deadlift": ["DB deadlifts"],
       "Frontal Burpee Box Jump Over": ["frontal burpee box jump overs"],
       "Frontal Burpee Over Bar": ["FBOB", "frontal burpees over bar"],
@@ -106,7 +108,7 @@
       "Toes To Bar": ["TTB", "Toes-to-Bar"],
       "V-Up": ["vups"],
       "Wall Ball": ["wall balls", "kraftausdauer wall ball"],
-      "Air Squat": ["kraftausdauer air squat"],
+      "Air Squat": ["kraftausdauer air squat", "as"],
       "Wall Walk": ["ww", "wall walks"]
     },
     "PrescriptionHints": {
@@ -122,6 +124,7 @@
       "mlunges": "DistanceMeters"
     },
     "Equipment": {
+      "mb": "Medicine Ball",
       "stick": "Stick",
       "belt": "Weightlifting Belt",
       "oly shoes": "Weightlifting Shoes"
@@ -191,10 +194,43 @@
             "Value": "cm"
           }
         ]
+      },
+      "altbsu51cm": {
+        "MatchMode": "MatchedAlias",
+        "Assignments": [
+          { "Type": "Equipment", "Value": "Plyometric Box" },
+          { "Type": "EquipmentHeight", "Value": "51" },
+          { "Type": "EquipmentUnit", "Value": "cm" }
+        ]
       }
     }
   },
   "Parsing": {
+    "CircuitSeparators": ["+"],
+    "CircuitNotePrefixes": ["note"],
+    "TrailingCircuitRestScope": "BetweenBlockRepeats",
+    "MeasurementAliases": {
+      "rpm": { "Type": "CyclingCadence" },
+      "steps/min": { "Type": "RunningCadence" },
+      "strokes/min": { "Type": "StrokeRate" },
+      "bpm": { "Type": "HeartRate" },
+      "w": { "Type": "Watts" },
+      "watts": { "Type": "Watts" },
+      "cal/h": { "Type": "CaloriesPerHour" },
+      "m/s": { "Type": "Speed" },
+      "km/h": { "Type": "Speed", "Divisor": 3.6 },
+      "mph": { "Type": "Speed", "Scale": 0.44704 }
+    },
+    "RoundPrescriptions": {
+      "rfq": "ForQuality",
+      "rfq of": "ForQuality",
+      "rounds for quality": "ForQuality",
+      "rounds for quality of": "ForQuality",
+      "rounds": "Normal",
+      "rounds of": "Normal",
+      "round": "Normal",
+      "round of": "Normal"
+    },
     "UseCompactRepLoadSyntax": true,
     "UseRepLoadSeries": true,
     "UseZeroLoadPerSide": true,
@@ -208,6 +244,12 @@
     ]
   },
   "Mappings": {
+    "StandaloneBlockHeadings": {
+      "metcon": { "BlockType": "Metcon" },
+      "low intensity metcon": { "BlockType": "Metcon", "Intensity": "Low" },
+      "grundlagenausdauer": { "BlockType": "Endurance" },
+      "metcon squat": { "BlockType": "Metcon" }
+    },
     "Intensities": {
       "low intensity": "Low"
     },

@@ -1,0 +1,114 @@
+@using PRLab.ApiClient.Management
+
+<MudStack Spacing="2">
+    <MudSelect T="MeasurementType" Label="Measurement" Value="Target.Type" ValueChanged="ChangeType" Disabled="Disabled" Variant="Variant.Outlined">
+        @foreach (var type in Enum.GetValues<MeasurementType>())
+        {
+            <MudSelectItem T="MeasurementType" Value="type">@type</MudSelectItem>
+        }
+    </MudSelect>
+    <MudSelect T="MeasurementAggregation" Label="Aggregation" @bind-Value="Target.Aggregation" @bind-Value:after="Notify" Disabled="Disabled" Variant="Variant.Outlined">
+        @foreach (var aggregation in Enum.GetValues<MeasurementAggregation>())
+        {
+            <MudSelectItem T="MeasurementAggregation" Value="aggregation">@aggregation</MudSelectItem>
+        }
+    </MudSelect>
+    @if (Target.Type == MeasurementType.Qualitative)
+    {
+        <MudSelect T="IntensityLevel?" Label="Intensity level" @bind-Value="Target.Level" @bind-Value:after="Notify" Disabled="Disabled" Variant="Variant.Outlined">
+            @foreach (var level in Enum.GetValues<IntensityLevel>())
+            {
+                <MudSelectItem T="IntensityLevel?" Value="@((IntensityLevel?)level)">@level</MudSelectItem>
+            }
+        </MudSelect>
+    }
+    else if (Target.PaceTarget is { } pace)
+    {
+        <MudSelect T="PaceUnit" Label="Reference distance" @bind-Value="pace.Unit" @bind-Value:after="Notify" Disabled="Disabled" Variant="Variant.Outlined">
+            @foreach (var unit in Enum.GetValues<PaceUnit>())
+            {
+                <MudSelectItem T="PaceUnit" Value="unit">@unit</MudSelectItem>
+            }
+        </MudSelect>
+        <MudNumericField T="double" Label="Pace duration (seconds)" Value="pace.Duration.TotalSeconds"
+                         ValueChanged="@(seconds => SetPaceDuration(pace, seconds))" Disabled="Disabled" Immediate="true" Variant="Variant.Outlined" />
+    }
+    else
+    {
+        <MudSwitch T="bool" Label="Use range" Value="@(Target.Range is not null)" ValueChanged="ChangeRange" Disabled="Disabled" />
+        @if (Target.Range is { } range)
+        {
+            <MudNumericField T="double" Label="@($"Minimum {Unit}")" @bind-Value="range.MinValue" @bind-Value:after="Notify" Immediate="true" Disabled="Disabled" Variant="Variant.Outlined" />
+            <MudNumericField T="double" Label="@($"Maximum {Unit}")" @bind-Value="range.MaxValue" @bind-Value:after="Notify" Immediate="true" Disabled="Disabled" Variant="Variant.Outlined" />
+        }
+        else
+        {
+            <MudNumericField T="double?" Label="@($"Value {Unit}")" @bind-Value="Target.Value" @bind-Value:after="Notify" Immediate="true" Disabled="Disabled" Variant="Variant.Outlined" />
+        }
+    }
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired] public MeasurementTarget Target { get; set; } = default!;
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private string Unit => PRLab.Management.Web.Common.Formatting.WorkoutPrescriptionText.MeasurementUnit(Target.Type);
+
+    private Task Notify() => OnChanged.InvokeAsync();
+
+    public static MeasurementTarget? CreateAvailableTarget(IEnumerable<(MeasurementType Type, MeasurementAggregation Aggregation)> occupied)
+    {
+        var keys = occupied.ToHashSet();
+        foreach (var aggregation in Enum.GetValues<MeasurementAggregation>())
+        {
+            foreach (var type in Enum.GetValues<MeasurementType>())
+            {
+                if (keys.Contains((type, aggregation))) continue;
+                var target = new MeasurementTarget { Type = type, Aggregation = aggregation };
+                SetDefaultRepresentation(target);
+                return target;
+            }
+        }
+        return null;
+    }
+
+    private Task ChangeType(MeasurementType type)
+    {
+        Target.Type = type;
+        SetDefaultRepresentation(Target);
+        return Notify();
+    }
+
+    private static void SetDefaultRepresentation(MeasurementTarget target)
+    {
+        target.Range = null;
+        target.Level = target.Type == MeasurementType.Qualitative ? IntensityLevel.Low : null;
+        target.PaceTarget = target.Type == MeasurementType.Pace
+            ? new PaceTarget { Duration = TimeSpan.FromMinutes(1), Unit = PaceUnit.PerKilometer } : null;
+        target.Value = target.Level is null && target.PaceTarget is null ? 1 : null;
+    }
+
+    private Task ChangeRange(bool enabled)
+    {
+        if (enabled)
+        {
+            var value = Target.Value ?? 1;
+            Target.Range = new MeasurementTargetRange { MinValue = value, MaxValue = value };
+            Target.Value = null;
+        }
+        else
+        {
+            Target.Value = Target.Range?.MinValue ?? 1;
+            Target.Range = null;
+        }
+        return Notify();
+    }
+
+    private Task SetPaceDuration(PaceTarget pace, double seconds)
+    {
+        pace.Duration = double.IsFinite(seconds) && seconds > 0 && seconds <= TimeSpan.MaxValue.TotalSeconds
+            ? TimeSpan.FromSeconds(seconds) : TimeSpan.Zero;
+        return Notify();
+    }
+}

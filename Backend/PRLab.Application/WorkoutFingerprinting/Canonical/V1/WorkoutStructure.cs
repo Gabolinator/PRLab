@@ -48,4 +48,5 @@ internal sealed record CanonicalStep(
     [property: JsonPropertyOrder(8)] CanonicalPartition? Partition,
     [property: JsonPropertyOrder(9)] LateralityExecution? SideExecution,
     [property: JsonPropertyOrder(10)] IReadOnlyList<string> Notes,
-    [property: JsonPropertyOrder(11)] CanonicalExercise? Exercise);
+    [property: JsonPropertyOrder(11)] CanonicalExercise? Exercise,
+    [property: JsonPropertyOrder(12), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<CanonicalMeasurement>? Measurements = null);

@@ -19,7 +19,7 @@ namespace PRLab.Application.WorkoutImport.Model.Semantic;
 [JsonDerivedType(typeof(WorkoutDistanceUnitSemantic), "distanceUnit")]
 [JsonDerivedType(typeof(WorkoutPauseSemantic), "pause")]
 [JsonDerivedType(typeof(WorkoutSetCadenceSemantic), "setCadence")]
-[JsonDerivedType(typeof(WorkoutCalorieRateSemantic), "calorieRate")]
+[JsonDerivedType(typeof(WorkoutMeasurementSemantic), "measurement")]
 [JsonDerivedType(typeof(WorkoutSelfPacedSemantic), "selfPaced")]
 [JsonDerivedType(typeof(WorkoutHoldSemantic), "hold")]
 [JsonDerivedType(typeof(WorkoutBlockTypeSemantic), "blockType")]

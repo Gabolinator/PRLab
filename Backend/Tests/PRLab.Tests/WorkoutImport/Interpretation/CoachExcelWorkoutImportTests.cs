@@ -13,6 +13,7 @@ using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 using PRLab.Domain.Utilities;
 using PRLab.ImportExport.FromJson.Dtos;
 using PRLab.Common.Logging;
@@ -23,6 +24,7 @@ using PRLab.Application.WorkoutImport.Model.Reference;
 using PRLab.Application.WorkoutImport.Model.Semantic;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Enum.Prescription.Measurement;
 using PRLab.Infrastructure.WorkoutImport.Extraction.Excel.Model;
 using PRLab.Infrastructure.WorkoutImport.Interpretation.CoachExcel;
 using PRLab.Infrastructure.WorkoutImport.Profile;
@@ -104,7 +106,7 @@ public sealed class CoachExcelWorkoutImportTests
         Assert.Equal(new WorkoutLoadImportDraft { Value = 90, Unit = LoadUnit.Kilogram }, step.Load);
         Assert.Equal(new WorkoutCadenceImportDraft { Type = WorkoutCadenceType.FixedInterval, IntervalSeconds = 50 }, step.Cadence);
         Assert.Null(step.Execution);
-        Assert.Null(step.Rate);
+        Assert.Empty(step.MeasurementTargets);
         Assert.Null(step.Rest);
         var resolved = Assert.Single(row.Steps);
         Assert.Contains(resolved.EquipmentConfigurations, item => item is
@@ -325,11 +327,15 @@ public sealed class CoachExcelWorkoutImportTests
         Assert.Contains("does not specify a position for IsometricHold", unresolved.Message);
     }
 
-    [Fact]
-    public async Task UsesRequiredEquipmentCapabilityForHeightAndPreservesZeroLoad()
+    [Theory]
+    [InlineData("16x0 each side", 16, WorkTargetScope.PerSide, new int[] { 0 })]
+    [InlineData("12x0-5 each side", 12, WorkTargetScope.PerSide, new int[] { 0, 5 })]
+    [InlineData("12x0-5", 12, WorkTargetScope.Total, new int[] { 0, 5 })]
+    public async Task PreservesBoxStepUpEquipmentLoadSeriesAndWorkScope(
+        string workText, int reps, WorkTargetScope scope, int[] loads)
     {
         const string exercise = "Deep Lateral Box Step Up";
-        const string details = "61cm | 1db | 16x0 each side, own time";
+        var details = $"61cm | 1db | {workText}, own time";
         var catalog = ReadEquipmentCatalog();
         var box = catalog.Single(equipment => equipment.Name == "Plyometric Box");
         var domainExercise = Exercise.NewBuiltIn(exercise, "Fixture");
@@ -345,30 +351,44 @@ public sealed class CoachExcelWorkoutImportTests
         Assert.Equal(61m, height.HeightCentimeters);
         Assert.Equal("61cm", height.Origin.Source.Text);
         Assert.Contains(equipment, item => item is { Name: "Dumbbell", Quantity: 1 });
-        Assert.Contains(row.Prescriptions, entry => entry.Step is
+        var workItems = Assert.Single(row.ExerciseInterpretations).SemanticItems.OfType<WorkoutWorkSemantic>().ToArray();
+        Assert.Equal(loads.Length, workItems.Length);
+        Assert.All(workItems, item =>
         {
-            Work: { Value: 16, Scope: WorkTargetScope.PerSide },
-            Load: { Value: 0, Unit: LoadUnit.Kilogram }
+            Assert.Equal(reps, item.Value);
+            Assert.Equal(scope, item.Scope);
+            Assert.Equal(workText, item.Origin.Source.Text);
         });
+        Assert.DoesNotContain(row.UnconsumedText, fragment => fragment.Text.Contains("each side", StringComparison.OrdinalIgnoreCase));
         Assert.Contains(row.Prescriptions, entry => entry.Step.Cadence?.Type == WorkoutCadenceType.SelfPaced);
 
-        var resolved = Assert.Single(row.Steps);
-        Assert.Contains(resolved.EquipmentConfigurations, item => item is { Name: "Dumbbell", Quantity: 1, Height: null });
-        Assert.Contains(resolved.EquipmentConfigurations, item => item is { Name: "Plyometric Box", Height: 61, HeightUnit: EquipmentMeasurementUnit.Centimeters, Quantity: null });
+        Assert.Equal(loads.Select(load => (decimal?)load), row.Steps.Select(step => step.Load?.Value));
+        Assert.All(row.Steps, resolved =>
+        {
+            Assert.Equal(reps, resolved.Work!.Value);
+            Assert.Equal(scope, resolved.Work.Scope);
+            Assert.Equal(WorkoutCadenceType.SelfPaced, resolved.Cadence?.Type);
+            Assert.Contains(resolved.EquipmentConfigurations, item => item is { Name: "Dumbbell", Quantity: 1, Height: null });
+            Assert.Contains(resolved.EquipmentConfigurations, item => item is { Name: "Plyometric Box", Height: 61, HeightUnit: EquipmentMeasurementUnit.Centimeters, Quantity: null });
+        });
         var equipmentEntities = catalog.Select(reference => Equipment.NewBuiltInWithId(
             reference.Id, reference.Name, Description.New("Fixture"),
             supportedConfigurationTypes: reference.SupportedConfigurationTypes)).ToArray();
         var factory = new WorkoutImportBlockFactory(WorkoutImportTestCatalogs.Create([domainExercise], equipmentEntities));
-        var materialized = Assert.Single(Assert.Single(factory.CreateFromDraftRows([row], User.Admin()).Segments).Steps);
-        var prescription = materialized.Prescription!;
-        Assert.Equal(0, prescription.LoadTarget?.Value);
-        Assert.Equal(WorkTargetScope.PerSide, prescription.WorkTarget?.Scope);
-        Assert.Contains(prescription.EquipmentConfigurationOverrides,
-            item => item.Configuration.EquipmentId == box.Id && item.Configuration.Measurement?.Value == 61
-                && item.Configuration.Quantity is null);
-        Assert.Contains(prescription.EquipmentConfigurationOverrides,
-            item => item.Configuration.EquipmentId == catalog.Single(reference => reference.Name == "Dumbbell").Id
-                && item.Configuration.Quantity == 1 && item.Configuration.Measurement is null);
+        var materialized = Assert.Single(factory.CreateFromDraftRows([row], User.Admin()).Segments).Steps.OrderBy(step => step.Sequence).ToArray();
+        Assert.Equal(loads.Select(load => (decimal?)load), materialized.Select(step => step.Prescription!.LoadTarget?.Value));
+        Assert.All(materialized, step =>
+        {
+            var prescription = step.Prescription!;
+            Assert.Equal(WorkTarget.New(reps, WorkTargetType.Repetitions, scope), prescription.WorkTarget);
+            Assert.Null(prescription.SideExecution);
+            Assert.Contains(prescription.EquipmentConfigurationOverrides,
+                item => item.Configuration.EquipmentId == box.Id && item.Configuration.Measurement?.Value == 61
+                    && item.Configuration.Quantity is null);
+            Assert.Contains(prescription.EquipmentConfigurationOverrides,
+                item => item.Configuration.EquipmentId == catalog.Single(reference => reference.Name == "Dumbbell").Id
+                    && item.Configuration.Quantity == 1 && item.Configuration.Measurement is null);
+        });
         Assert.Null(Assert.Single(Assert.Single(domainExercise.Steps).EquipmentConfigurations).Measurement);
 
         var withoutBox = await ImportAsync(exercise, "61cm", null, [boxStep with { EquipmentIds = [] }]);
@@ -525,14 +545,14 @@ public sealed class CoachExcelWorkoutImportTests
         Assert.Equal(IntensityLevel.Low, block.Intensity);
         Assert.Equal(2400, segment.WorkWindowSeconds);
         Assert.Equal(new decimal?[] { 30, 20 }, segment.Steps.Select(step => step.Work?.Value));
-        Assert.Equal(new decimal?[] { 650, 600 }, segment.Steps.Select(step => step.Rate?.Value));
+        Assert.Equal(new decimal?[] { 650, 600 }, segment.Steps.Select(step => step.MeasurementTargets.Single().Value));
         Assert.Equal(
-            new[] { TargetIntensity.CaloriesPerHour(650), TargetIntensity.CaloriesPerHour(600) },
-            segment.Steps.Select(step => step.Rate?.ToTargetIntensity()));
+            new[] { MeasurementTarget.CaloriesPerHour(650), MeasurementTarget.CaloriesPerHour(600) },
+            segment.Steps.Select(step => step.MeasurementTargets.Single()));
         Assert.All(segment.Steps, step =>
         {
             Assert.Equal(WorkTargetType.Calories, step.Work?.TargetType);
-            Assert.True(step.Rate is { Metric: WorkoutRateMetric.Calories, Period: WorkoutRatePeriod.Hour });
+            Assert.True(step.MeasurementTargets.Single().Type == MeasurementType.CaloriesPerHour);
         });
         var bike = draft.Rows.Single().ExerciseInterpretations.First();
         var bikeEquipment = Assert.Single(bike.SemanticItems.OfType<WorkoutEquipmentSemantic>());
@@ -552,14 +572,14 @@ public sealed class CoachExcelWorkoutImportTests
         Assert.Equal(WorkMode.MaxWorkInTime, materializedSegment.WorkMode);
         Assert.Equal(TimeSpan.FromMinutes(40), materializedSegment.TimeConstraint?.Duration);
         Assert.Equal(WorkoutScoreType.CompletedRoundsAndExtraReps, materializedSegment.ScoreType);
-        Assert.Equal(TargetIntensity.Qualitative(IntensityLevel.Low), materializedSegment.Intent.TargetIntensity);
+        Assert.Equal(MeasurementTarget.Qualitative(IntensityLevel.Low), materializedSegment.Intent.MeasurementTargets.Single());
         var steps = materializedSegment.Steps.ToArray();
         Assert.Equal(new[] { 1, 2 }, steps.Select(step => step.Sequence));
         Assert.Equal(new[] { bikeExercise.Id, skiExercise.Id }, steps.Select(step => step.ExerciseId!.Value));
         Assert.Equal(new[] { WorkTarget.ForCalories(30), WorkTarget.ForCalories(20) },
             steps.Select(step => step.Prescription?.WorkTarget));
-        Assert.Equal(new[] { TargetIntensity.CaloriesPerHour(650), TargetIntensity.CaloriesPerHour(600) },
-            steps.Select(step => step.Prescription?.IntentOverride?.TargetIntensity));
+        Assert.Equal(new[] { MeasurementTarget.CaloriesPerHour(650), MeasurementTarget.CaloriesPerHour(600) },
+            steps.Select(step => step.Prescription?.MeasurementOverrides.Single().Target));
         foreach (var (step, erg) in steps.Zip(new[] { bikeExercise, skiExercise }))
         {
             Assert.Same(erg, step.Exercise);
@@ -575,6 +595,187 @@ public sealed class CoachExcelWorkoutImportTests
         exercise.AddStep(MovementId.New(), WorkTarget.ForCalories(1),
             equipmentConfigurations: [EquipmentConfiguration.New(equipment.Id)]);
         return exercise;
+    }
+
+    [Theory]
+    [InlineData("5rfq", 5, WorkIntent.ForQuality)]
+    [InlineData("5 rfq", 5, WorkIntent.ForQuality)]
+    [InlineData("5rfq of", 5, WorkIntent.ForQuality)]
+    [InlineData("10rfq of", 10, WorkIntent.ForQuality)]
+    [InlineData("5 rounds of", 5, WorkIntent.Normal)]
+    public async Task RepeatsWholeCircuitWithIndependentWorkIntent(string prefix, int repeats, WorkIntent intent)
+    {
+        var first = Exercise.NewBuiltIn("Double Under", "Fixture");
+        first.AddStep(MovementId.New(), WorkTarget.ForReps(1));
+        var second = Exercise.NewBuiltIn("Air Squat", "Fixture");
+        second.AddStep(MovementId.New(), WorkTarget.ForReps(1));
+        var draft = await ImportAsync("metcon squat", $"{prefix} 20*du + 15*as (rest 4') (note total time)", null,
+            [Reference(first.Name, WorkTargetType.Repetitions) with { Id = first.Id },
+             Reference(second.Name, WorkTargetType.Repetitions) with { Id = second.Id }]);
+
+        var block = Assert.Single(draft.Blocks);
+        var segment = Assert.Single(block.Segments);
+        Assert.Equal(repeats, block.RepeatCount);
+        Assert.Equal(240, block.RestBetweenRepeatsSeconds);
+        Assert.Equal(WorkMode.FixedWork, segment.WorkMode);
+        Assert.Equal(intent, segment.WorkIntent);
+        Assert.Equal(new decimal?[] { 20, 15 }, segment.Steps.Select(step => step.Work?.Value));
+        Assert.All(segment.Steps, step => Assert.Null(step.Work?.SetCount));
+        Assert.DoesNotContain(Assert.Single(draft.Rows).UnconsumedText, fragment => fragment.Text.Contains(prefix));
+        Assert.Contains("note total time", draft.Description);
+
+        var factory = new WorkoutImportBlockFactory(WorkoutImportTestCatalogs.Create([first, second], []));
+        var materialized = factory.CreateFromBlockDraft(block, User.Admin());
+        Assert.Equal(repeats, materialized.BlockRepeatPrescription.RepeatCount);
+        Assert.Equal(RestTarget.SecondsDuration(240), materialized.BlockRepeatPrescription.RestBetweenRepeats);
+        Assert.Null(materialized.BlockRepeatPrescription.RestAfterBlock);
+        var actual = Assert.Single(materialized.Segments);
+        Assert.Equal(intent, actual.Intent.WorkIntent);
+        Assert.Equal(2, actual.Steps.Count);
+    }
+
+    [Theory]
+    [InlineData("grundlagenausdauer", "10rfq of 20*calab(50rpm) + 25*calskierg(650cal/h) + 5*mbbj (note avg hr, total time and time per exercise in the last round)", 10, 20, 25, 5)]
+    [InlineData("metcon", "5rfq of 20*calc2bike + 50*du (note times in last round)", 5, 20, 50, null)]
+    [InlineData("grundlagenausdauer", "5rfq of 60*calrow + 50*calskierg + 10*lbob (note avg hr, total time and time per exercise in the last round)", 5, 60, 50, 10)]
+    [InlineData("metcon squat", "5 rounds of 15*calc2bike + 15*as(mb) + 14*altbsu51cm (rest 4')", 5, 15, 15, 14)]
+    public async Task InterpretsDecemberWorkbookCircuits(string heading, string details, int repeats, int first, int second, int? third)
+    {
+        var draft = await ImportAsync(heading, details, null,
+            [Reference("Assault Bike", WorkTargetType.Calories), Reference("SkiErg", WorkTargetType.Calories),
+             Reference("C2 Bike", WorkTargetType.Calories), Reference("Row", WorkTargetType.Calories),
+             Reference("Burpee Broad Jump", WorkTargetType.Repetitions), Reference("Double Under", WorkTargetType.Repetitions),
+             Reference("Lateral Burpee Over Barbell", WorkTargetType.Repetitions), Reference("Air Squat", WorkTargetType.Repetitions),
+             Reference("Alternating Box Step Up", WorkTargetType.Repetitions), Reference("Back Squat", WorkTargetType.Repetitions)]);
+
+        var block = Assert.Single(draft.Blocks);
+        var segment = Assert.Single(block.Segments);
+        Assert.Equal(repeats, block.RepeatCount);
+        Assert.Equal(third.HasValue ? new decimal?[] { first, second, third } : [first, second], segment.Steps.Select(step => step.Work?.Value));
+        Assert.DoesNotContain(segment.Steps, step => step.ExerciseName == "Back Squat");
+        Assert.All(segment.Steps, step => Assert.Equal(WorkoutStepKind.Exercise, step.StepKind));
+        if (heading == "metcon squat")
+        {
+            Assert.Equal(WorkIntent.Normal, segment.WorkIntent);
+            Assert.Equal(240, block.RestBetweenRepeatsSeconds);
+            Assert.DoesNotContain(draft.Warnings, warning => warning.Message.Contains("rest scope is ambiguous"));
+            Assert.DoesNotContain(draft.Rows.Single().UnconsumedText, fragment => fragment.Text.Contains("rest 4'"));
+        }
+        else
+        {
+            Assert.Equal(WorkIntent.ForQuality, segment.WorkIntent);
+            if (details.Contains("50rpm"))
+            {
+                Assert.Equal(MeasurementTarget.New(MeasurementType.CyclingCadence, 50), segment.Steps[0].MeasurementTargets.Single());
+                Assert.Equal(650, segment.Steps[1].MeasurementTargets.Single().Value);
+                Assert.DoesNotContain(segment.Steps[1].MeasurementTargets, target => target.Type == MeasurementType.CyclingCadence);
+                Assert.DoesNotContain(draft.Rows.Single().UnconsumedText, fragment => fragment.Text.Contains("50rpm"));
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("50rpm")]
+    [InlineData("50 rpm")]
+    [InlineData("(50rpm)")]
+    [InlineData("(50 rpm)")]
+    public async Task MaterializesNumericCadenceAlongsideCaloriesAndCircuitRest(string cadence)
+    {
+        var equipment = ReadEquipmentCatalog().Single(item => item.Name == "Assault Bike");
+        var bikeEquipment = Equipment.NewBuiltInWithId(equipment.Id, equipment.Name, Description.New("Fixture"));
+        var bike = CreateErgExercise(bikeEquipment);
+        var draft = await ImportAsync("metcon", $"3rfq of 20*calab {cadence} (rest 2')", null,
+            [Reference(bike.Name, WorkTargetType.Calories) with { Id = bike.Id }]);
+        var materialized = new WorkoutImportBlockFactory(WorkoutImportTestCatalogs.Create([bike], [bikeEquipment]))
+            .CreateFromBlockDraft(Assert.Single(draft.Blocks), User.Admin());
+        Assert.Equal(3, materialized.BlockRepeatPrescription.RepeatCount);
+        Assert.Equal(RestTarget.SecondsDuration(120), materialized.BlockRepeatPrescription.RestBetweenRepeats);
+        Assert.Null(materialized.BlockRepeatPrescription.RestAfterBlock);
+        var segment = Assert.Single(materialized.Segments);
+        Assert.Equal(WorkIntent.ForQuality, segment.Intent.WorkIntent);
+        var step = Assert.Single(segment.Steps);
+        Assert.Equal(WorkTarget.ForCalories(20), step.Prescription!.WorkTarget);
+        Assert.Equal(MeasurementTarget.New(MeasurementType.CyclingCadence, 50), step.Prescription.MeasurementOverrides.Single().Target);
+        Assert.Null(step.Prescription.RestAfterStep);
+        Assert.Empty(draft.Warnings);
+        var workout = Workout.NewBuiltIn("Cadence circuit", "Fixture");
+        workout.AddBlock(PRLab.Domain.Model.Join.WorkoutBlockAssignment.New(workout.Id, materialized, 1));
+        var formatted = new PRLab.Application.WorkoutFormatting.PlainTextWorkoutFormatter().FormatWorkout(workout);
+        Assert.Contains("Target: 50 rpm", formatted);
+        Assert.Contains("Rest between block repeats: 2 min", formatted);
+        Assert.DoesNotContain("Rest after block", formatted);
+    }
+
+    [Theory]
+    [InlineData("0rpm")]
+    [InlineData("50spm")]
+    public async Task UnsupportedCadenceRemainsVisibleForReview(string cadence)
+    {
+        var draft = await ImportAsync("metcon", $"5rfq of 20*calab ({cadence})", null,
+            [Reference("Assault Bike", WorkTargetType.Calories)]);
+        Assert.Empty(Assert.Single(Assert.Single(draft.Blocks).Segments).Steps.Single().MeasurementTargets);
+        Assert.Contains(draft.Warnings, warning => warning.Message.Contains(cadence));
+        Assert.Contains(draft.Rows.Single().UnconsumedText, fragment => fragment.Text.Contains(cadence));
+    }
+
+    [Fact]
+    public async Task RecognizesSimultaneousMeasurementsAndConvertsSpeedUnits()
+    {
+        var draft = await ImportAsync("metcon",
+            "5rfq of 20*calab(50rpm 200w 140-150bpm 18km/h) + 25*calskierg(600-650cal/h)", null,
+            [Reference("Assault Bike", WorkTargetType.Calories), Reference("SkiErg", WorkTargetType.Calories)]);
+        var steps = Assert.Single(Assert.Single(draft.Blocks).Segments).Steps;
+        Assert.Equal(2, steps.Count);
+        Assert.Equal(20, steps[0].Work!.Value);
+        Assert.Contains(MeasurementTarget.New(MeasurementType.CyclingCadence, 50), steps[0].MeasurementTargets);
+        Assert.Contains(MeasurementTarget.Watts(200), steps[0].MeasurementTargets);
+        Assert.Contains(MeasurementTarget.HeartRateRange(140, 150), steps[0].MeasurementTargets);
+        Assert.Contains(MeasurementTarget.New(MeasurementType.Speed, 5), steps[0].MeasurementTargets);
+        Assert.Equal(MeasurementTarget.CaloriesPerHourRange(600, 650), Assert.Single(steps[1].MeasurementTargets));
+    }
+
+    [Fact]
+    public async Task CircuitRestWithoutTrailingRoundScopeRemainsAmbiguous()
+    {
+        var draft = await ImportAsync("metcon", "5rfq of 20*calab (rest 4') + 50*du", null,
+            [Reference("Assault Bike", WorkTargetType.Calories), Reference("Double Under", WorkTargetType.Repetitions)]);
+        Assert.Null(Assert.Single(draft.Blocks).RestBetweenRepeatsSeconds);
+        Assert.Contains(draft.Warnings, warning => warning.Message.Contains("rest scope is ambiguous"));
+        Assert.Equal(2, Assert.Single(draft.Blocks.Single().Segments).Steps.Count);
+    }
+
+    [Fact]
+    public async Task StandaloneHeadingSeparatesAdjacentTrainingRowsThroughMaterialization()
+    {
+        var logger = new PRLabLogger();
+        logger.ToggleLogging(false);
+        var profile = await new JsonWorkoutImportProfileProvider(Options.Create(new WorkoutImportOptions()), logger)
+            .GetAsync("crossfit-coach");
+        var squat = Exercise.NewBuiltIn("Back Squat", "Fixture");
+        squat.AddStep(MovementId.New(), WorkTarget.ForReps(1));
+        var doubleUnder = Exercise.NewBuiltIn("Double Under", "Fixture");
+        doubleUnder.AddStep(MovementId.New(), WorkTarget.ForReps(1));
+        var catalogs = WorkoutImportTestCatalogs.Create([squat, doubleUnder], []);
+        var context = new WorkoutImportContext
+        {
+            Profile = profile,
+            UserId = UserId.New(),
+            Catalogs = catalogs,
+            Exercises = [Reference(squat.Name, WorkTargetType.Repetitions) with { Id = squat.Id },
+                Reference(doubleUnder.Name, WorkTargetType.Repetitions) with { Id = doubleUnder.Id }]
+        };
+        var circuit = PrescriptionRow(3, "2026-12-24", "20*du", "") with
+        {
+            Cells = [Cell(0, "2026-12-24"), Cell(2, "metcon squat"), Cell(3, "20*du")]
+        };
+        var draft = Assert.Single(await new CoachExcelWorkoutImportInterpreter(logger).InterpretAsync(
+            FingerprintSource(PrescriptionRow(2, "2026-12-24", "5 reps", ""), circuit,
+                PrescriptionRow(4, "2026-12-24", "7 reps", "")), context));
+
+        var blocks = WorkoutImportMaterializer.CreateWorkoutBlocks(draft, User.Admin(), new WorkoutImportBlockFactory(catalogs), default);
+        Assert.Equal(new[] { WorkoutBlockType.Custom, WorkoutBlockType.Metcon, WorkoutBlockType.Custom }, blocks.Select(block => block.BlockType));
+        Assert.Equal(new[] { squat.Id, doubleUnder.Id, squat.Id }, blocks.Select(block => Assert.Single(Assert.Single(block.Segments).Steps).ExerciseId!.Value));
+        Assert.Equal(1, blocks[1].BlockRepeatPrescription.RepeatCount);
     }
 
     [Fact]

@@ -45,6 +45,9 @@ public abstract class PRLabClientBase
             var details = type.Properties.Single(property => property.Name == "executionDetails");
             details.ShouldSerialize = (instance, value) =>
                 value is not null || ((ExerciseStepPutDTO)instance).ClearsExecutionDetails;
+            var sideExecution = type.Properties.Single(property => property.Name == "sideExecution");
+            sideExecution.ShouldSerialize = (instance, value) =>
+                value is not null || ((ExerciseStepPutDTO)instance).ClearsSideExecution;
         }
     }
 

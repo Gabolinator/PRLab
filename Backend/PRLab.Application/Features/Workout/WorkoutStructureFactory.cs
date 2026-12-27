@@ -72,7 +72,9 @@ public static class WorkoutStructureFactory
 
         var segment = WorkoutBlockSegment.NewWithId(
             existing is not null && !clone ? existing.Id : WorkoutBlockSegmentId.New(),
-            blockId, input.Name, input.Sequence, input.WorkMode, WorkoutStructureCopy.CopyIntent(input.Intent)!, input.ScoreType,
+            blockId, input.Name, input.Sequence, input.WorkMode,
+            WorkIntentPrescription.New(input.Intent.WorkIntent, input.Intent.MeasurementTargetsSpecified
+                ? input.Intent.MeasurementTargets : existing?.Intent.MeasurementTargets ?? []), input.ScoreType,
             input.TimeConstraint is { } time ? time with { } : null,
             input.IntervalPrescription is { } interval ? new(interval.Duration, interval.Scope, interval.StartsOnClock) : null,
             input.EstimatedSegmentDuration is { } duration ? duration with { } : null,
@@ -110,7 +112,9 @@ public static class WorkoutStructureFactory
                 var prescription = WorkoutStructureCopy.CopyPrescription(input.Prescription,
                     input.PreserveEquipmentOverrides ? existing?.Prescription?.EquipmentConfigurationOverrides : null,
                     input.PreserveExecutionOverrides ? existing?.Prescription?.ExecutionOverrides : null,
-                    input.PreserveAssistanceOverrides ? existing?.Prescription?.AssistanceOverrides : null);
+                    input.PreserveAssistanceOverrides ? existing?.Prescription?.AssistanceOverrides : null,
+                    input.PreserveMeasurementOverrides ? existing?.Prescription?.MeasurementOverrides : null,
+                    existing?.Prescription?.Partition);
                 if (resolveExercise is null)
                     return WorkoutBlockSegmentStep.NewExerciseStep(segmentId, id, input.Sequence, prescription, input.Notes);
                 var exercise = resolveExercise(id) ?? throw new ArgumentException($"Exercise '{id.Value}' was not found.");

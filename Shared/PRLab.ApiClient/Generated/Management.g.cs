@@ -3048,6 +3048,16 @@ namespace PRLab.ApiClient.Management
                             return objectResponse_.Object;
                         }
                         else
+                        if (status_ == 500)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("Internal Server Error", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
                         {
                             var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
                             throw new ApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
@@ -3143,6 +3153,16 @@ namespace PRLab.ApiClient.Management
                             throw new ApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
                         }
                         else
+                        if (status_ == 500)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("Internal Server Error", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
                         {
                             var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
                             throw new ApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
@@ -3234,6 +3254,16 @@ namespace PRLab.ApiClient.Management
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
                             throw new ApiException<ProblemDetails>("Unauthorized", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 500)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("Internal Server Error", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
                         }
                         else
                         {
@@ -10561,6 +10591,16 @@ namespace PRLab.ApiClient.Management
                             throw new ApiException<ProblemDetails>("Forbidden", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
                         }
                         else
+                        if (status_ == 500)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("Internal Server Error", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
                         {
                             var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
                             throw new ApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
@@ -12623,6 +12663,37 @@ namespace PRLab.ApiClient.Management
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class EffectiveMeasurementTarget
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("target")]
+        public MeasurementTarget Target { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("scope")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MeasurementTargetScope>))]
+        public MeasurementTargetScope Scope { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("exerciseStepId")]
+        public System.Guid? ExerciseStepId { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("inherited")]
+        public bool Inherited { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class EffectiveRepeatMeasurementsDTO
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("sequence")]
+        public int Sequence { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("measurements")]
+        public System.Collections.Generic.ICollection<EffectiveMeasurementTarget> Measurements { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class EntityExportDTO
     {
 
@@ -13244,6 +13315,12 @@ namespace PRLab.ApiClient.Management
         [System.Text.Json.Serialization.JsonPropertyName("executionDetails")]
         public string? ExecutionDetails { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("sideExecution")]
+        public string? SideExecution { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("measurementTargets")]
+        public string? MeasurementTargets { get; set; } = default!;
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -13376,6 +13453,13 @@ namespace PRLab.ApiClient.Management
         [System.Text.Json.Serialization.JsonPropertyName("assistanceConfigurations")]
         public System.Collections.Generic.ICollection<AssistanceConfiguration> AssistanceConfigurations { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("sideExecution")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<LateralityExecution>))]
+        public LateralityExecution? SideExecution { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("measurementTargets")]
+        public System.Collections.Generic.ICollection<MeasurementTarget>? MeasurementTargets { get; set; } = default!;
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -13398,6 +13482,13 @@ namespace PRLab.ApiClient.Management
         [System.Text.Json.Serialization.JsonPropertyName("target")]
         [System.ComponentModel.DataAnnotations.Required]
         public WorkTargetPostDTO Target { get; set; } = new WorkTargetPostDTO();
+
+        [System.Text.Json.Serialization.JsonPropertyName("sideExecution")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<LateralityExecution>))]
+        public LateralityExecution? SideExecution { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("measurementTargets")]
+        public System.Collections.Generic.ICollection<MeasurementTarget>? MeasurementTargets { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("loadTarget")]
         public LoadTargetPostDTO? LoadTarget { get; set; } = default!;
@@ -13436,6 +13527,13 @@ namespace PRLab.ApiClient.Management
         [System.Text.Json.Serialization.JsonPropertyName("target")]
         [System.ComponentModel.DataAnnotations.Required]
         public WorkTargetPutDTO Target { get; set; } = new WorkTargetPutDTO();
+
+        [System.Text.Json.Serialization.JsonPropertyName("sideExecution")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<LateralityExecution>))]
+        public LateralityExecution? SideExecution { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("measurementTargets")]
+        public System.Collections.Generic.ICollection<MeasurementTarget>? MeasurementTargets { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("loadTarget")]
         public LoadTargetPutDTO? LoadTarget { get; set; } = default!;
@@ -13584,51 +13682,6 @@ namespace PRLab.ApiClient.Management
 
         [System.Runtime.Serialization.EnumMember(Value = @"VeryHigh")]
         VeryHigh = 4,
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
-    public enum IntensityMeasureType
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"Rpe")]
-        Rpe = 0,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"HeartRate")]
-        HeartRate = 1,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"RepsInTheTank")]
-        RepsInTheTank = 2,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"PercentMaxHeartRate")]
-        PercentMaxHeartRate = 3,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"Pace")]
-        Pace = 4,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"Watts")]
-        Watts = 5,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"Cadence")]
-        Cadence = 6,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"CaloriesPerHour")]
-        CaloriesPerHour = 7,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"Speed")]
-        Speed = 8,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"StrokeRate")]
-        StrokeRate = 9,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"SplitTime")]
-        SplitTime = 10,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"Zone")]
-        Zone = 11,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"Qualitative")]
-        Qualitative = 12,
 
     }
 
@@ -13915,6 +13968,149 @@ namespace PRLab.ApiClient.Management
 
         [System.Runtime.Serialization.EnumMember(Value = @"RM")]
         RM = 4,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
+    public enum MeasurementAggregation
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Unspecified")]
+        Unspecified = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Instantaneous")]
+        Instantaneous = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Average")]
+        Average = 2,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Minimum")]
+        Minimum = 3,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Maximum")]
+        Maximum = 4,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MeasurementOverride
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MeasurementType>))]
+        public MeasurementType Type { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("aggregation")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MeasurementAggregation>))]
+        public MeasurementAggregation Aggregation { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("exerciseStepId")]
+        public System.Guid? ExerciseStepId { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("target")]
+        public MeasurementTarget? Target { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MeasurementTarget
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MeasurementType>))]
+        public MeasurementType Type { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("aggregation")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MeasurementAggregation>))]
+        public MeasurementAggregation Aggregation { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("value")]
+        public double? Value { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("range")]
+        public MeasurementTargetRange? Range { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("paceTarget")]
+        public PaceTarget? PaceTarget { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("level")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<IntensityLevel>))]
+        public IntensityLevel? Level { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MeasurementTargetRange
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("minValue")]
+        public double MinValue { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("maxValue")]
+        public double MaxValue { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
+    public enum MeasurementTargetScope
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Segment")]
+        Segment = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Exercise")]
+        Exercise = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Movement")]
+        Movement = 2,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"WorkRepeat")]
+        WorkRepeat = 3,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
+    public enum MeasurementType
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Rpe")]
+        Rpe = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"HeartRate")]
+        HeartRate = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"RepsInTheTank")]
+        RepsInTheTank = 2,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"PercentMaxHeartRate")]
+        PercentMaxHeartRate = 3,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Pace")]
+        Pace = 4,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Watts")]
+        Watts = 5,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"CyclingCadence")]
+        CyclingCadence = 6,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"CaloriesPerHour")]
+        CaloriesPerHour = 7,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Speed")]
+        Speed = 8,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"StrokeRate")]
+        StrokeRate = 9,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Zone")]
+        Zone = 10,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Qualitative")]
+        Qualitative = 11,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"RunningCadence")]
+        RunningCadence = 12,
 
     }
 
@@ -15543,41 +15739,6 @@ namespace PRLab.ApiClient.Management
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class TargetIntensity
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("type")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<IntensityMeasureType>))]
-        public IntensityMeasureType Type { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("value")]
-        public double? Value { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("range")]
-        public TargetIntensityRange? Range { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("paceTarget")]
-        public PaceTarget? PaceTarget { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("level")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<IntensityLevel>))]
-        public IntensityLevel? Level { get; set; } = default!;
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class TargetIntensityRange
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("minValue")]
-        public double MinValue { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("maxValue")]
-        public double MaxValue { get; set; } = default!;
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.0.0 (NJsonSchema v11.6.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class TimeConstraint
     {
 
@@ -15766,8 +15927,8 @@ namespace PRLab.ApiClient.Management
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<WorkIntent>))]
         public WorkIntent WorkIntent { get; set; } = default!;
 
-        [System.Text.Json.Serialization.JsonPropertyName("targetIntensity")]
-        public TargetIntensity? TargetIntensity { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("measurementTargets")]
+        public System.Collections.Generic.ICollection<MeasurementTarget> MeasurementTargets { get; set; } = default!;
 
     }
 
@@ -15842,8 +16003,8 @@ namespace PRLab.ApiClient.Management
         [System.Text.Json.Serialization.JsonPropertyName("loadTarget")]
         public LoadTarget? LoadTarget { get; set; } = default!;
 
-        [System.Text.Json.Serialization.JsonPropertyName("targetIntensity")]
-        public TargetIntensity? TargetIntensity { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("measurementOverrides")]
+        public System.Collections.Generic.ICollection<MeasurementOverride> MeasurementOverrides { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("restAfterRepeat")]
         public RestTarget? RestAfterRepeat { get; set; } = default!;
@@ -16363,6 +16524,12 @@ namespace PRLab.ApiClient.Management
 
         [System.Text.Json.Serialization.JsonPropertyName("notes")]
         public string? Notes { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("effectiveMeasurements")]
+        public System.Collections.Generic.ICollection<EffectiveMeasurementTarget>? EffectiveMeasurements { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("effectiveRepeatMeasurements")]
+        public System.Collections.Generic.ICollection<EffectiveRepeatMeasurementsDTO>? EffectiveRepeatMeasurements { get; set; } = default!;
 
     }
 
@@ -16934,6 +17101,9 @@ namespace PRLab.ApiClient.Management
         [System.Text.Json.Serialization.JsonPropertyName("intentOverride")]
         public WorkIntentPrescription? IntentOverride { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("measurementOverrides")]
+        public System.Collections.Generic.ICollection<MeasurementOverride> MeasurementOverrides { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("partition")]
         public WorkPartitionPrescription? Partition { get; set; } = default!;
 
@@ -16976,6 +17146,9 @@ namespace PRLab.ApiClient.Management
 
         [System.Text.Json.Serialization.JsonPropertyName("intentOverride")]
         public WorkIntentPrescription? IntentOverride { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("measurementOverrides")]
+        public System.Collections.Generic.ICollection<MeasurementOverride>? MeasurementOverrides { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("partition")]
         public WorkPartitionPrescription? Partition { get; set; } = default!;

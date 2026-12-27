@@ -251,6 +251,10 @@ internal static class WorkoutImportUpsert
         return segment with
         {
             Id = previous?.Id ?? (ignoreIds ? null : segment.Id),
+            Intent = segment.Intent with
+            {
+                MeasurementTargets = segment.Intent.MeasurementTargets ?? previous?.Intent.MeasurementTargets
+            },
             Steps = segment.Steps.Select(step => NormalizeStep(step, previous, ignoreIds)).ToArray()
         };
     }
@@ -268,7 +272,17 @@ internal static class WorkoutImportUpsert
             {
                 EquipmentConfigurationOverrides = prescription.EquipmentConfigurationOverrides ?? original?.Prescription?.EquipmentConfigurationOverrides,
                 ExecutionOverrides = prescription.ExecutionOverrides ?? original?.Prescription?.ExecutionOverrides,
-                AssistanceOverrides = prescription.AssistanceOverrides ?? original?.Prescription?.AssistanceOverrides
+                AssistanceOverrides = prescription.AssistanceOverrides ?? original?.Prescription?.AssistanceOverrides,
+                MeasurementOverrides = prescription.MeasurementOverrides ?? original?.Prescription?.MeasurementOverrides,
+                Partition = prescription.Partition is { } partition ? partition with
+                {
+                    RepeatDetails = partition.RepeatDetails.Select(repeat => repeat with
+                    {
+                        MeasurementOverrides = repeat.MeasurementOverrides ??
+                            original?.Prescription?.Partition?.RepeatDetails
+                                .SingleOrDefault(previousRepeat => previousRepeat.Sequence == repeat.Sequence)?.MeasurementOverrides
+                    }).ToArray()
+                } : null
             } : null
         };
     }

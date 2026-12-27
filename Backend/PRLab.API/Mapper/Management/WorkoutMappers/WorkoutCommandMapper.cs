@@ -80,16 +80,19 @@ public static partial class WorkoutCommandMapper
             Prescription = prescription is null ? null : WorkoutStepPrescription.New(
                 prescription.WorkTarget, prescription.LoadTarget, prescription.RestAfterStep, prescription.TimeConstraint,
                 prescription.EstimatedStepDuration, prescription.Partition, prescription.IntentOverride, prescription.SideExecution,
-                prescription.Notes, prescription.EquipmentConfigurationOverrides, prescription.ExecutionOverrides, prescription.AssistanceOverrides),
+                prescription.Notes, prescription.EquipmentConfigurationOverrides, prescription.ExecutionOverrides, prescription.AssistanceOverrides,
+                prescription.MeasurementOverrides),
             PreserveEquipmentOverrides = prescription is not null && prescription.EquipmentConfigurationOverrides is null,
             PreserveExecutionOverrides = prescription is not null && prescription.ExecutionOverrides is null,
-            PreserveAssistanceOverrides = prescription is not null && prescription.AssistanceOverrides is null
+            PreserveAssistanceOverrides = prescription is not null && prescription.AssistanceOverrides is null,
+            PreserveMeasurementOverrides = prescription is not null && prescription.MeasurementOverrides is null
         };
     }
 
     [MapperIgnoreTarget(nameof(WorkoutStepInput.PreserveEquipmentOverrides))]
     [MapperIgnoreTarget(nameof(WorkoutStepInput.PreserveExecutionOverrides))]
     [MapperIgnoreTarget(nameof(WorkoutStepInput.PreserveAssistanceOverrides))]
+    [MapperIgnoreTarget(nameof(WorkoutStepInput.PreserveMeasurementOverrides))]
     private static partial WorkoutStepInput MapStep(WorkoutBlockSegmentStepPostDTO payload, WorkoutBlockSegmentStepId? id, ExerciseId? exerciseId);
 
     private static IReadOnlyList<TResult> MapRequired<T, TResult>(IReadOnlyList<T>? items, Func<T, TResult> map, string field) where T : class

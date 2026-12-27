@@ -8,6 +8,7 @@ using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Domain.Model.Value.WorkoutValue;
 
@@ -19,7 +20,7 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
         WorkoutBlockId blockId,
         int sequence,
         WorkoutSegmentImportDraft draftSegment,
-        TargetIntensity? defaultIntensity = null)
+        IReadOnlyList<MeasurementTarget>? defaultIntensity = null)
     {
         var workMode = ResolveWorkMode(draftSegment);
         ValidateScheduling(draftSegment, workMode);
@@ -27,7 +28,7 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
         var workIntent =
             draftSegment.WorkIntent ?? WorkIntent.Normal;
 
-        var intensity = draftSegment.DraftIntensity ?? defaultIntensity;
+        var intensity = (defaultIntensity ?? []).Where(target => !draftSegment.MeasurementTargets.Any(item => item.Type == target.Type && item.Aggregation == target.Aggregation)).Concat(draftSegment.MeasurementTargets).ToArray();
         var scoreType = ResolveScoreType(draftSegment, workMode);
         var restAfterSegment = workMode is WorkMode.FixedWork or WorkMode.MaxWorkInTime or WorkMode.Intervals
             ? CreateRestAfterSegment(draftSegment)
@@ -85,7 +86,7 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
         WorkoutSegmentImportDraft draftSegment,
         WorkMode workMode,
         WorkIntent workIntent,
-        TargetIntensity? intensity,
+        IReadOnlyList<MeasurementTarget> intensity,
         WorkoutScoreType scoreType,
         RestTarget? restAfterSegment) =>
         workMode switch
@@ -141,7 +142,7 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
         int sequence,
         string name,
         WorkIntent workIntent,
-        TargetIntensity? intensity,
+        IReadOnlyList<MeasurementTarget> intensity,
         WorkoutScoreType scoreType,
         RestTarget? restAfterSegment) =>
         WorkoutBlockSegment.FixedWork(
@@ -175,7 +176,7 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
         int sequence,
         WorkoutSegmentImportDraft draftSegment,
         WorkIntent workIntent,
-        TargetIntensity? intensity,
+        IReadOnlyList<MeasurementTarget> intensity,
         WorkoutScoreType scoreType,
         RestTarget? restAfterSegment) =>
         WorkoutBlockSegment.MaxWorkInTime(
@@ -185,7 +186,7 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
             duration: TimeSpan.FromSeconds(draftSegment.WorkWindowSeconds!.Value),
             scoreType: scoreType,
             intent: workIntent,
-            targetIntensity: intensity,
+            measurementTargets: intensity,
             restAfterSegment: restAfterSegment);
 
     private static WorkoutBlockSegment CreateForTimeSegment(
@@ -193,7 +194,7 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
         int sequence,
         WorkoutSegmentImportDraft draftSegment,
         WorkIntent workIntent,
-        TargetIntensity? intensity,
+        IReadOnlyList<MeasurementTarget> intensity,
         WorkoutScoreType scoreType) =>
         throw WorkoutImportMaterializationException.NotImplemented(
             "ForTime segment materialization is not implemented.");
@@ -203,7 +204,7 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
         int sequence,
         WorkoutSegmentImportDraft draftSegment,
         WorkIntent workIntent,
-        TargetIntensity? intensity,
+        IReadOnlyList<MeasurementTarget> intensity,
         WorkoutScoreType scoreType) =>
         throw WorkoutImportMaterializationException.NotImplemented(
             "ForTimeWithCap segment materialization is not implemented.");
@@ -213,7 +214,7 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
         int sequence,
         WorkoutSegmentImportDraft draftSegment,
         WorkIntent workIntent,
-        TargetIntensity? intensity,
+        IReadOnlyList<MeasurementTarget> intensity,
         WorkoutScoreType scoreType,
         RestTarget? restAfterSegment)
     {
@@ -268,7 +269,7 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
         int sequence,
         WorkoutSegmentImportDraft draftSegment,
         WorkIntent workIntent, 
-        TargetIntensity? intensity,
+        IReadOnlyList<MeasurementTarget> intensity,
         TimeSpan duration,
         WorkoutScoreType scoreType, 
         RestTarget? restAfterSegment)
@@ -280,7 +281,7 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
         int sequence,
         WorkoutSegmentImportDraft draftSegment,
         WorkIntent workIntent,
-        TargetIntensity? intensity,
+        IReadOnlyList<MeasurementTarget> intensity,
         TimeSpan duration,
         WorkoutScoreType scoreType,
         RestTarget? restAfterSegment) =>
@@ -299,7 +300,7 @@ internal sealed class WorkoutImportSegmentFactory(WorkoutImportStepFactory stepF
         int sequence,
         WorkoutSegmentImportDraft draftSegment,
         WorkIntent workIntent,
-        TargetIntensity? intensity,
+        IReadOnlyList<MeasurementTarget> intensity,
         TimeSpan duration,
         WorkoutScoreType scoreType,
         RestTarget? restAfterSegment) =>

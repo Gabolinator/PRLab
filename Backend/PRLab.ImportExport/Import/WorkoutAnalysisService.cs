@@ -258,6 +258,11 @@ public sealed class WorkoutAnalysisService(
                 return segment with
                 {
                     Id = null,
+                    Intent = segment.Intent with
+                    {
+                        MeasurementTargets = segmentInput.Intent?.MeasurementTargetsSpecified == true
+                            ? segment.Intent.MeasurementTargets : null
+                    },
                     Steps = segment.Steps.Select(step => ClearReviewIdentity(step,
                         segmentInput.Steps!.Single(candidate => candidate.Sequence == step.Sequence))).ToArray()
                 };
@@ -273,7 +278,17 @@ public sealed class WorkoutAnalysisService(
         {
             EquipmentConfigurationOverrides = input.PreserveEquipmentOverrides ? null : prescription.EquipmentConfigurationOverrides ?? [],
             ExecutionOverrides = input.PreserveExecutionOverrides ? null : prescription.ExecutionOverrides ?? [],
-            AssistanceOverrides = input.PreserveAssistanceOverrides ? null : prescription.AssistanceOverrides ?? []
+            AssistanceOverrides = input.PreserveAssistanceOverrides ? null : prescription.AssistanceOverrides ?? [],
+            MeasurementOverrides = input.PreserveMeasurementOverrides ? null : prescription.MeasurementOverrides ?? [],
+            Partition = prescription.Partition is { } partition ? partition with
+            {
+                RepeatDetails = partition.RepeatDetails.Select(repeat => repeat with
+                {
+                    MeasurementOverrides = input.Prescription?.Partition?.RepeatDetails
+                        .SingleOrDefault(candidate => candidate.Sequence == repeat.Sequence)?.MeasurementOverridesSpecified == true
+                        ? repeat.MeasurementOverrides : null
+                }).ToArray()
+            } : null
         }
     };
     private static EntityImportDocument<WorkoutImportJsonDto> CreateDocument(IReadOnlyList<EntityImportEntry<WorkoutImportJsonDto>> entries) =>

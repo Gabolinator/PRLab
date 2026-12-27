@@ -9,6 +9,7 @@ using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Join;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Enum.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
 using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
@@ -16,6 +17,7 @@ using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Prescription.Load;
 using PRLab.Domain.Model.Value.WorkoutStructure;
 using PRLab.Domain.Model.Value.Prescription.Rest;
@@ -151,7 +153,7 @@ public sealed class WorkoutImportPrescriptionMappingTests
         var step = CreateStep(exercise, 30) with
         {
             Work = new WorkoutWorkImportDraft { TargetType = WorkTargetType.Calories, Value = 30 },
-            Rate = Rate(650),
+            MeasurementTargets = [MeasurementTarget.CaloriesPerHour(650)],
             Partition = new WorkoutWorkPartitionImportDraft
             {
                 Strategy = WorkPartitionStrategy.VariableRepeats,
@@ -163,7 +165,7 @@ public sealed class WorkoutImportPrescriptionMappingTests
                     new()
                     {
                         Load = Load(20),
-                        Rate = Rate(600),
+                        MeasurementTargets = [MeasurementTarget.CaloriesPerHour(600)],
                         RestAfterRepeat = new WorkoutRestImportDraft { Policy = RestPolicy.None },
                         Notes = "Keep technique"
                     }
@@ -180,10 +182,10 @@ public sealed class WorkoutImportPrescriptionMappingTests
         var segment = Assert.Single(block.Segments);
         Assert.Equal(1, segment.Sequence);
         Assert.Equal(RestTarget.Fixed(90), segment.RestAfterSegment);
-        Assert.Equal(TargetIntensity.Qualitative(IntensityLevel.Low), segment.Intent.TargetIntensity);
+        Assert.Equal(MeasurementTarget.Qualitative(IntensityLevel.Low), segment.Intent.MeasurementTargets.Single());
         var prescription = Assert.Single(segment.Steps).Prescription!;
-        Assert.Equal(WorkIntent.ForQuality, prescription.IntentOverride!.WorkIntent);
-        Assert.Equal(TargetIntensity.CaloriesPerHour(650), prescription.IntentOverride.TargetIntensity);
+        Assert.Null(prescription.IntentOverride);
+        Assert.Equal(MeasurementTarget.CaloriesPerHour(650), prescription.MeasurementOverrides.Single().Target);
         Assert.Equal(RestTarget.Fixed(60), prescription.Partition!.RestBetweenRepeats);
         Assert.Collection(prescription.Partition.RepeatDetails,
             repeat =>
@@ -196,7 +198,7 @@ public sealed class WorkoutImportPrescriptionMappingTests
             {
                 Assert.Equal(2, repeat.Sequence);
                 Assert.Equal(20m, repeat.LoadTarget?.Value);
-                Assert.Equal(TargetIntensity.CaloriesPerHour(600), repeat.TargetIntensity);
+                Assert.Equal(MeasurementTarget.CaloriesPerHour(600), repeat.MeasurementOverrides.Single().Target);
                 Assert.Equal(RestTarget.None(), repeat.RestAfterRepeat);
                 Assert.Equal("Keep technique", repeat.Notes);
             });
@@ -457,6 +459,5 @@ public sealed class WorkoutImportPrescriptionMappingTests
     private static WorkoutLoadImportDraft Load(decimal kilograms) =>
         new() { Value = kilograms, Unit = LoadUnit.Kilogram };
 
-    private static WorkoutRateImportDraft Rate(decimal caloriesPerHour) =>
-        new() { Value = caloriesPerHour, Metric = WorkoutRateMetric.Calories, Period = WorkoutRatePeriod.Hour };
+
 }

@@ -12,6 +12,8 @@ public sealed record WorkoutImportRowDraft
 
     public int? Order { get; init; }
 
+    public string? StandaloneBlockHeading { get; init; }
+
     public string? Details { get; init; }
 
     public string? Notes { get; init; }

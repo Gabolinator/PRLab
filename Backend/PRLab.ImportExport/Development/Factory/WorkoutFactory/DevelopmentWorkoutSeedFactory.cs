@@ -94,7 +94,7 @@ public class DevelopmentWorkoutSeedFactory(
             workoutBlockId: block1.Id,
             name: "Run + Burpee Pull-Up",
             sequence: 1,
-            targetIntensity: null,
+            measurementTargets: null,
             estimatedDuration: EstimatedDuration.Minutes(3),
             restAfterSegment: RestTarget.SecondsDuration(120));
 
@@ -121,7 +121,7 @@ public class DevelopmentWorkoutSeedFactory(
             workoutBlockId: block1.Id,
             name: "Wall Ball + Row",
             sequence: 2,
-            targetIntensity: null,
+            measurementTargets: null,
             restAfterSegment: RestTarget.SecondsDuration(120));
 
         segment2.AddStep(
@@ -198,7 +198,7 @@ public class DevelopmentWorkoutSeedFactory(
             name: "Every 1:30 Rotation",
             sequence: 1,
             intent: WorkIntent.Normal,
-            targetIntensity: null,
+            measurementTargets: null,
             stepIntervalSeconds: 90,
             scoreType: WorkoutScoreType.Completed);
 
@@ -301,7 +301,7 @@ public class DevelopmentWorkoutSeedFactory(
             name: "Bike + Dumbbell Hang Power Cleans",
             sequence: 1,
             cap: TimeSpan.FromMinutes(2),
-            targetIntensity: null,
+            measurementTargets: null,
             restAfterSegment: RestTarget.SecondsDuration(120));
 
         metconSegment.AddLast(

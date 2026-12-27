@@ -24,7 +24,7 @@ internal static class WorkoutImportPartitionFactory
                     index + 1,
                     workTarget: WorkoutImportTargetFactory.CreateWorkTarget(repeat.Work),
                     loadTarget: WorkoutImportTargetFactory.CreateLoadTarget(repeat.Load),
-                    targetIntensity: repeat.Rate is { } rate ? WorkoutImportTargetFactory.CreateRateIntensity(rate) : null,
+                    measurementOverrides: repeat.MeasurementTargets.Select(target => PRLab.Domain.Model.Value.Prescription.Measurement.MeasurementOverride.Replace(target)).ToArray(),
                     restAfterRepeat: repeat.RestAfterRepeat is null ? null : WorkoutImportTargetFactory.CreateRestTarget(repeat.RestAfterRepeat, sourceText),
                     notes: repeat.Notes)).ToArray(),
                 rest),

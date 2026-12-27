@@ -7,6 +7,7 @@
                              Inherited="InheritedStep?.Target" AllowedTypes="ReferencedMovement?.AllowedWorkTargetTypes" />
     <WorkoutLoadEditor Label="Override load target" @bind-Value="Prescription.LoadTarget"
                        Inherited="InheritedStep?.LoadTarget" AllowedTypes="ReferencedMovement?.AllowedLoadTargetTypes" />
+    <MeasurementOverrideEditor Items="@(Prescription.MeasurementOverrides ??= new List<MeasurementOverride>())" Exercise="Exercise" Disabled="Disabled" OnChanged="Notify" />
     <WorkoutRestEditor Label="Override rest after step" @bind-Value="Prescription.RestAfterStep"
                        Inherited="InheritedStep?.TransitionAfterBlock" />
     @if (SegmentRest is { } rest)
@@ -17,9 +18,9 @@
     <WorkoutDurationFields Label="Estimated step duration" @bind-Value="Prescription.EstimatedStepDuration" />
     <WorkoutOptional T="WorkIntentPrescription" Label="Work intent override" @bind-Value="Prescription.IntentOverride"
                      Create="@(() => new WorkIntentPrescription { WorkIntent = WorkIntent.Normal })" Context="intent">
-        <WorkoutIntentFields Intent="intent" />
+        <WorkoutIntentFields Intent="intent" ShowMeasurements="false" />
     </WorkoutOptional>
-    <WorkoutEnum T="LateralityExecution?" Label="Side execution" @bind-Value="Prescription.SideExecution" Options="SideOptions" Clearable="true" />
+    <WorkoutEnum T="LateralityExecution?" Label="@ManagementTexts.Columns.SideExecution" @bind-Value="Prescription.SideExecution" Options="SideOptions" Clearable="true" />
     <MudTextField T="string" Label="Prescription notes" Clearable="true" @bind-Value="Prescription.Notes" @bind-Value:after="Notify"
                   Immediate="true" Lines="2" Disabled="Disabled" Variant="Variant.Outlined" />
     <WorkoutOptional T="WorkPartitionPrescription" Label="Work partition" @bind-Value="Prescription.Partition" Create="NewPartition" Context="partition">
@@ -38,7 +39,8 @@
             <WorkoutCollection T="WorkRepeatPrescription" Label="Repeat" Items="RepeatDetails(partition)" Create="@(() => new())" Context="repeat">
                 <WorkoutWorkTargetFields @bind-Value="repeat.WorkTarget" AllowedTypes="ReferencedMovement?.AllowedWorkTargetTypes" />
                 <WorkoutLoadEditor @bind-Value="repeat.LoadTarget" AllowedTypes="ReferencedMovement?.AllowedLoadTargetTypes" />
-                <WorkoutIntensityFields @bind-Value="repeat.TargetIntensity" />
+                <MeasurementOverrideEditor Items="@(repeat.MeasurementOverrides ??= new List<MeasurementOverride>())" Exercise="Exercise"
+                                           ParentOverrides="Prescription.MeasurementOverrides" Disabled="Disabled" OnChanged="Notify" />
                 <WorkoutRestEditor Label="Rest after repeat" @bind-Value="repeat.RestAfterRepeat" />
                 <MudTextField T="string" Label="Repeat notes" @bind-Value="repeat.Notes" @bind-Value:after="Notify"
                               Immediate="true" Disabled="Disabled" Variant="Variant.Outlined" />

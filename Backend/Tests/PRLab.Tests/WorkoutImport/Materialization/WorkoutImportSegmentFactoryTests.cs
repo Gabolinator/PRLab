@@ -2,10 +2,12 @@ using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Enum.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Infrastructure.WorkoutImport.Materialization.Factories;
 
@@ -24,25 +26,25 @@ public sealed class WorkoutImportSegmentFactoryTests
     [InlineData(WorkMode.MaxWorkInTime, WorkoutScoreType.None, WorkoutScoreType.None)]
     public void ResolvesScoringRestAndIntent(WorkMode mode, WorkoutScoreType? prescribedScore, WorkoutScoreType expected)
     {
-        var intensity = TargetIntensity.CaloriesPerHour(650);
+        var intensity = MeasurementTarget.CaloriesPerHour(650);
         var draft = new WorkoutSegmentImportDraft
         {
             Name = "Fixture",
             WorkMode = mode,
             WorkWindowSeconds = mode == WorkMode.MaxWorkInTime ? 2400 : null,
             WorkIntent = WorkIntent.ForQuality,
-            DraftIntensity = intensity,
+            MeasurementTargets = [intensity],
             RestAfterSegmentSeconds = 0,
             ScoreType = prescribedScore
         };
 
         var segment = factory.CreateSegmentFromDraft(
-            WorkoutBlockId.New(), 1, draft, TargetIntensity.Qualitative(IntensityLevel.Low));
+            WorkoutBlockId.New(), 1, draft, [MeasurementTarget.Qualitative(IntensityLevel.Low)]);
 
         Assert.Equal(expected, segment.ScoreType);
         Assert.Equal(RestTarget.Fixed(0), segment.RestAfterSegment);
         Assert.Equal(WorkIntent.ForQuality, segment.Intent.WorkIntent);
-        Assert.Equal(intensity, segment.Intent.TargetIntensity);
+        Assert.Contains(intensity, segment.Intent.MeasurementTargets);
     }
 
     [Theory]

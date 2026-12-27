@@ -435,12 +435,13 @@ public sealed class WorkoutImportRelationResolver : IWorkoutImportRelationResolv
         }).ToArray();
         var prescription = WorkoutStepPrescription.New(
             workTarget: ToWorkTarget(dto.WorkTarget),
+            measurementOverrides: dto.MeasurementOverrides?.Select(item => item.ToDomain(exercise)).ToArray(),
             loadTarget: ToLoadTarget(options, dto.LoadTarget),
             restAfterStep: ToRestTarget(dto.RestAfterStep),
             timeConstraint: ToTimeConstraint(dto.TimeConstraint),
             estimatedDuration: ToEstimatedDuration(dto.EstimatedStepDuration),
             intentOverride: ToNullableWorkIntentPrescription(dto.IntentOverride),
-            partition: ToWorkPartitionPrescription(options, dto.Partition),
+            partition: ToWorkPartitionPrescription(options, dto.Partition, exercise),
             notes: dto.Notes,
             equipmentConfigurationOverrides: equipmentOverrides,
             executionOverrides: executionOverrides,
@@ -662,7 +663,7 @@ public sealed class WorkoutImportRelationResolver : IWorkoutImportRelationResolv
 
         return WorkIntentPrescription.New(
             dto.WorkIntent,
-            dto.TargetIntensity?.ToTargetIntensity());
+            dto.MeasurementTargets?.Select(target => target.ToTarget()).ToArray());
     }
 
     private static WorkIntentPrescription? ToNullableWorkIntentPrescription(
@@ -675,7 +676,7 @@ public sealed class WorkoutImportRelationResolver : IWorkoutImportRelationResolv
 
     private static WorkPartitionPrescription? ToWorkPartitionPrescription(
         ImportExecutionOptions options,
-        WorkPartitionPrescriptionImportJsonDto? dto)
+        WorkPartitionPrescriptionImportJsonDto? dto, Exercise exercise)
     {
         if (dto is null)
         {
@@ -691,7 +692,7 @@ public sealed class WorkoutImportRelationResolver : IWorkoutImportRelationResolv
             WorkPartitionStrategy.VariableRepeats => WorkPartitionPrescription.VariableRepeats(
                 repeatDetails: dto.RepeatDetails
                     .OrderBy(repeat => repeat.Sequence)
-                    .Select(repeat => ToWorkRepeatPrescription(options, repeat))
+                    .Select(repeat => ToWorkRepeatPrescription(options, repeat, exercise))
                     .ToList(),
                 restBetweenRepeats: ToRestTarget(dto.RestBetweenRepeats)),
 
@@ -719,7 +720,7 @@ public sealed class WorkoutImportRelationResolver : IWorkoutImportRelationResolv
 
     private static WorkRepeatPrescription ToWorkRepeatPrescription(
         ImportExecutionOptions options,
-        WorkRepeatPrescriptionImportJsonDto dto)
+        WorkRepeatPrescriptionImportJsonDto dto, Exercise exercise)
     {
         ArgumentNullException.ThrowIfNull(dto);
 
@@ -733,7 +734,7 @@ public sealed class WorkoutImportRelationResolver : IWorkoutImportRelationResolv
             sequence: dto.Sequence,
             workTarget: ToWorkTarget(dto.WorkTarget),
             loadTarget: ToLoadTarget(options, dto.LoadTarget),
-            targetIntensity: dto.TargetIntensity?.ToTargetIntensity(),
+            measurementOverrides: dto.MeasurementOverrides?.Select(item => item.ToDomain(exercise)).ToArray(),
             restAfterRepeat: ToRestTarget(dto.RestAfterRepeat),
             notes: dto.Notes);
     }

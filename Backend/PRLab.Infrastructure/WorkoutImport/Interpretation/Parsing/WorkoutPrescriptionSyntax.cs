@@ -1,6 +1,10 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
+using PRLab.Domain.Model.Value.Enum.Prescription.Measurement;
+using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
+using PRLab.Domain.Model.Value.Prescription.Intensity;
 using PRLab.Application.WorkoutImport.Model.Profile;
 using PRLab.Application.WorkoutImport.Value.Enum;
 
@@ -30,11 +34,12 @@ internal static class WorkoutPrescriptionSyntax
     private const string Times = @"\s*[x×]\s*";
     private static readonly Regex compactLoadPattern = CreatePattern(
         $@"(?:(?<sets>{Count}){Times}(?<reps>{Count}){Times}(?<load>{Weight})|" +
-        $@"(?<reps>{Count}){Times}(?<load>{Weight})(?:\s*-\s*(?<load>{Weight}))+)(?!\s*[x×.\-]\s*[0-9])");
+        $@"(?<reps>{Count}){Times}(?<load>{Weight})(?:\s*-\s*(?<load>{Weight}))+)(?!\s*[x×.\-]\s*[0-9])(?<side>\s+each\s+side)?");
     private static readonly Regex compactPairPattern = CreatePattern(
         $@"(?<first>{Count}){Times}(?<second>{Weight})(?!\s*[x×.\-]\s*[0-9])");
     private static readonly Regex clockPattern = CreatePattern(@"(?<minutes>[0-9]+):(?<seconds>[0-5][0-9])");
     private static readonly Regex calorieRatePattern = CreatePattern($@"(?<rate>{Weight})\s*cal\s*/\s*h");
+    private static readonly Regex pacePattern = CreatePattern(@"(?<minutes>[0-9]+):(?<seconds>[0-5][0-9])\s*/\s*(?<distance>500\s*m|km|mi)");
     private static readonly Regex perSideHoldPattern = CreatePattern(
         $@"(?<repetitionPhrase>(?<reps>{Count})\s*[x×]\s*each\s+side)\s+(?<holdPhrase>{Duration}\s+hold" +
         @"(?:[ \t]+at[ \t]+(?:the[ \t]+)?(?<holdPosition>[\p{L}][\p{L}\p{N}'’\-]*" +
@@ -47,6 +52,9 @@ internal static class WorkoutPrescriptionSyntax
         WorkoutImportParsing parsing,
         bool precedesExercise)
     {
+        var measurementAliases = parsing.MeasurementAliases.ToDictionary(entry => entry.Key, entry => entry.Value, StringComparer.OrdinalIgnoreCase);
+        var measurementPattern = measurementAliases.Count == 0 ? null : CreatePattern(
+            $@"(?<value>{Weight})(?:\s*[-–]\s*(?<max>{Weight}))?\s*(?<measurementUnit>{string.Join("|", measurementAliases.Keys.OrderByDescending(unit => unit.Length).Select(Regex.Escape))})");
         var firstContent = text.Length - text.TrimStart().Length;
         var offset = firstContent;
         while (offset < text.Length)
@@ -54,6 +62,32 @@ internal static class WorkoutPrescriptionSyntax
             if (!IsTokenStart(text, offset))
             {
                 offset++;
+                continue;
+            }
+
+            if (measurementPattern?.Match(text, offset) is { Success: true } measurementMatch &&
+                decimal.TryParse(measurementMatch.Groups["value"].Value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var value))
+            {
+                var alias = measurementAliases[measurementMatch.Groups["measurementUnit"].Value];
+                decimal? max = decimal.TryParse(measurementMatch.Groups["max"].Value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var maximum) ? maximum : null;
+                yield return new RawMeasurementToken(GetSpan(measurementMatch), alias.Type,
+                    value * alias.Scale / alias.Divisor, max * alias.Scale / alias.Divisor);
+                offset += measurementMatch.Length;
+                continue;
+            }
+
+            var pace = pacePattern.Match(text, offset);
+            if (pace.Success && int.TryParse(pace.Groups["minutes"].Value, out var minutes) &&
+                int.TryParse(pace.Groups["seconds"].Value, out var seconds) && minutes <= (int.MaxValue - seconds) / 60)
+            {
+                var unit = pace.Groups["distance"].Value.ToLowerInvariant() switch
+                {
+                    "km" => PaceUnit.PerKilometer,
+                    "mi" => PaceUnit.PerMile,
+                    _ => PaceUnit.Per500Meters
+                };
+                yield return new RawMeasurementToken(GetSpan(pace), MeasurementType.Pace, 0, PaceUnit: unit, PaceSeconds: minutes * 60 + seconds);
+                offset += pace.Length;
                 continue;
             }
 
@@ -162,7 +196,8 @@ internal static class WorkoutPrescriptionSyntax
             loads.Add(value);
         }
 
-        return new RawRepLoadToken(GetSpan(match), sets, reps, loads);
+        var scope = match.Groups["side"].Success ? WorkTargetScope.PerSide : WorkTargetScope.Total;
+        return new RawRepLoadToken(GetSpan(match), sets, reps, loads, scope);
     }
 
     public static bool TryReadSeconds(Match match, out int seconds)
@@ -186,7 +221,7 @@ internal static class WorkoutPrescriptionSyntax
         if (decimal.TryParse(rate.Groups["rate"].Value, NumberStyles.AllowDecimalPoint,
                 CultureInfo.InvariantCulture, out var caloriesPerHour) && caloriesPerHour > 0)
         {
-            return new RawCalorieRateToken(GetSpan(rate), caloriesPerHour);
+            return new RawMeasurementToken(GetSpan(rate), MeasurementType.CaloriesPerHour, caloriesPerHour);
         }
 
         var clock = clockPattern.Match(text, offset);
@@ -286,7 +321,7 @@ internal abstract record RawPrescriptionToken(TextSpan Span);
 internal sealed record RawWorkToken(TextSpan Span, RawWorkoutWork Work, bool RequiresFollowingExercise)
     : RawPrescriptionToken(Span);
 
-internal sealed record RawRepLoadToken(TextSpan Span, int Sets, int Reps, IReadOnlyList<decimal> Loads)
+internal sealed record RawRepLoadToken(TextSpan Span, int Sets, int Reps, IReadOnlyList<decimal> Loads, WorkTargetScope Scope)
     : RawPrescriptionToken(Span);
 
 internal sealed record RawCompactPairToken(TextSpan Span, int First, decimal Second, int? IntegerSecond)
@@ -300,7 +335,8 @@ internal sealed record RawPerSideHoldToken(
 
 internal sealed record RawZeroLoadPerSideToken(TextSpan Span, int Reps) : RawPrescriptionToken(Span);
 
-internal sealed record RawCalorieRateToken(TextSpan Span, decimal CaloriesPerHour) : RawPrescriptionToken(Span);
+internal sealed record RawMeasurementToken(TextSpan Span, MeasurementType Type, decimal Value, decimal? Maximum = null,
+    PaceUnit? PaceUnit = null, int? PaceSeconds = null) : RawPrescriptionToken(Span);
 
 internal sealed record RawLoadToken(TextSpan Span, decimal Value, string Unit) : RawPrescriptionToken(Span);
 

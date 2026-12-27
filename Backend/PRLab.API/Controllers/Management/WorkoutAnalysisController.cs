@@ -33,6 +33,7 @@ public sealed class WorkoutAnalysisController(ISender sender, IOptions<WorkoutIm
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, PRLabApiConventions.ProblemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
     public async Task<ActionResult<WorkoutAnalysisResultDTO>> AnalyzeWorkoutSource(IFormFile sourceFile, [FromForm] string? profileId, IFormFile? profileFile, CancellationToken ct)
     {
         if (sourceFile.Length <= 0 || sourceFile.Length > options.Value.MaxWorkbookBytes)

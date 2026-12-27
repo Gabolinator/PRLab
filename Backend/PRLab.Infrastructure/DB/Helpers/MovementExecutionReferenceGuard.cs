@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
+using PRLab.Domain.Model.Value.Enum.Prescription.Work;
+using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Prescription.Workout;
 using PRLab.Domain.Model.Value.WorkoutValue;
 using PRLab.Infrastructure.DB.Context;
@@ -12,6 +14,7 @@ internal static class MovementExecutionReferenceGuard
 {
     public static async Task ValidateChangesAsync(PRLabPgDBContext db, Movement movement, CancellationToken ct)
     {
+        await ValidateLateralityAsync(db, movement, ct);
         var changedPositions = db.ChangeTracker.Entries<MovementExecutionPosition>()
             .Where(entry => entry.Entity.MovementId == movement.Id &&
                 (entry.State == EntityState.Deleted || entry.State == EntityState.Modified &&
@@ -46,6 +49,23 @@ internal static class MovementExecutionReferenceGuard
                 throw new InvalidOperationException(
                     $"Position '{entry.Entity.Name}' on movement '{movement.Name}' is referenced by an exercise or workout prescribing {reference.Intent}.");
             }
+        }
+    }
+
+    private static async Task ValidateLateralityAsync(PRLabPgDBContext db, Movement movement, CancellationToken ct)
+    {
+        db.ChangeTracker.DetectChanges();
+        if (movement.Laterality != MovementLaterality.Bilateral ||
+            !db.Entry(movement).Property(item => item.Laterality).IsModified)
+        {
+            return;
+        }
+
+        if (await db.Set<ExerciseSteps>().AnyAsync(step => step.MovementId == movement.Id &&
+            step.SideExecution != null && step.SideExecution != LateralityExecution.NotApplicable, ct))
+        {
+            throw new InvalidOperationException(
+                $"Movement '{movement.Name}' is referenced by an exercise prescribing side-specific execution.");
         }
     }
 }

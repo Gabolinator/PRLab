@@ -16,7 +16,7 @@ public sealed record ExerciseImportTranslationDTO(string LanguageCode, string Co
 public sealed record ExerciseImportStepDTO(
     Guid? Id, int Sequence, string Movement, string Target, string? LoadTarget,
     string? RestBetweenReps, string? TransitionAfterStep, IReadOnlyList<string> EquipmentConfigurations,
-    IReadOnlyList<string> AssistanceConfigurations, string? ExecutionDetails);
+    IReadOnlyList<string> AssistanceConfigurations, string? ExecutionDetails, string? SideExecution = null, string? MeasurementTargets = null);
 
 public sealed record ExerciseImportValuesDTO(
     Guid? Id, string Name, string NameKey, string? Description, IReadOnlyList<string> Aliases,

@@ -247,17 +247,15 @@ public static class WorkoutModelBuilder
 
             segment.OwnsOne(segment => segment.Intent, intent =>
             {
+                intent.ToJson("IntentPrescription");
+                intent.Ignore(value => value.MeasurementTargetsSpecified);
                 intent.Property(prescription => prescription.WorkIntent)
-                    .HasColumnName("Intent")
-                    .HasConversion<string>()
-                    .HasMaxLength(80)
-                    .IsRequired();
+                    .HasConversion<string>();
 
-                MapTargetIntensity(
-                    intent,
-                    prescription => prescription.TargetIntensity,
-                    "IntentTargetIntensity");
+                intent.OwnsMany(prescription => prescription.MeasurementTargets, MeasurementModelBuilder.ConfigureTarget);
+                intent.Navigation(value => value.MeasurementTargets).HasField("measurementTargets").UsePropertyAccessMode(PropertyAccessMode.Field);
             });
+            segment.Navigation(value => value.Intent).IsRequired();
 
             MapTimeConstraint(
                 segment,
@@ -344,6 +342,8 @@ public static class WorkoutModelBuilder
             step.OwnsOne(step => step.Prescription, prescription =>
             {
                 prescription.ToJson("Prescription");
+                prescription.OwnsMany(value => value.MeasurementOverrides, MeasurementModelBuilder.ConfigureOverride);
+                prescription.Navigation(value => value.MeasurementOverrides).HasField("measurementOverrides").UsePropertyAccessMode(PropertyAccessMode.Field);
                 prescription.Ignore(value => value.ExecutionOverrides);
                 prescription.Ignore(value => value.AssistanceOverrides);
                 prescription.OwnsMany(value => value.EquipmentConfigurationOverrides, equipmentOverride =>
@@ -450,35 +450,8 @@ public static class WorkoutModelBuilder
                     intent.Property(value => value.WorkIntent)
                         .HasConversion<string>();
 
-                    intent.OwnsOne(value => value.TargetIntensity, intensity =>
-                    {
-                        intensity.Property(value => value.Type)
-                            .HasConversion<string>();
-
-                        intensity.Property(value => value.Level)
-                            .HasConversion<string>()
-                            .HasMaxLength(80);
-
-                        intensity.Property(value => value.Value)
-                            .HasPrecision(18, 4);
-
-                        intensity.OwnsOne(value => value.Range, range =>
-                        {
-                            range.Property(value => value.MinValue)
-                                .HasPrecision(18, 4);
-
-                            range.Property(value => value.MaxValue)
-                                .HasPrecision(18, 4);
-                        });
-
-                        intensity.OwnsOne(value => value.PaceTarget, pace =>
-                        {
-                            pace.Property(value => value.Unit)
-                                .HasConversion<string>();
-
-                            pace.Property(value => value.Duration);
-                        });
-                    });
+                    intent.Ignore(value => value.MeasurementTargets);
+                    intent.Ignore(value => value.MeasurementTargetsSpecified);
                 });
 
                 prescription.OwnsOne(value => value.Partition, partition =>
@@ -554,35 +527,9 @@ public static class WorkoutModelBuilder
                             });
                         });
 
-                        repeat.OwnsOne(value => value.TargetIntensity, intensity =>
-                        {
-                            intensity.Property(value => value.Type)
-                                .HasConversion<string>();
-
-                            intensity.Property(value => value.Level)
-                                .HasConversion<string>()
-                                .HasMaxLength(80);
-
-                            intensity.Property(value => value.Value)
-                                .HasPrecision(18, 4);
-
-                            intensity.OwnsOne(value => value.Range, range =>
-                            {
-                                range.Property(value => value.MinValue)
-                                    .HasPrecision(18, 4);
-
-                                range.Property(value => value.MaxValue)
-                                    .HasPrecision(18, 4);
-                            });
-
-                            intensity.OwnsOne(value => value.PaceTarget, pace =>
-                            {
-                                pace.Property(value => value.Unit)
-                                    .HasConversion<string>();
-
-                                pace.Property(value => value.Duration);
-                            });
-                        });
+                        repeat.Ignore(value => value.MeasurementOverridesSpecified);
+                        repeat.OwnsMany(value => value.MeasurementOverrides, MeasurementModelBuilder.ConfigureOverride);
+                        repeat.Navigation(value => value.MeasurementOverrides).HasField("measurementOverrides").UsePropertyAccessMode(PropertyAccessMode.Field);
 
                         repeat.OwnsOne(value => value.RestAfterRepeat, rest =>
                         {
@@ -1059,154 +1006,4 @@ public static class WorkoutModelBuilder
         });
     }
 
-    private static void MapWorkIntentPrescription<TOwner, TEntity>(
-        OwnedNavigationBuilder<TOwner, TEntity> builder,
-        Expression<Func<TEntity, WorkIntentPrescription?>> navigation,
-        string prefix)
-        where TOwner : class
-        where TEntity : class
-    {
-        builder.OwnsOne(navigation, intent =>
-        {
-            intent.Property(value => value.WorkIntent)
-                .HasColumnName($"{prefix}WorkIntent")
-                .HasConversion<string>()
-                .HasMaxLength(80)
-                .IsRequired();
-
-            MapTargetIntensity(
-                intent,
-                value => value.TargetIntensity,
-                $"{prefix}TargetIntensity");
-        });
-    }
-
-    private static void MapTargetIntensity<TOwner, TEntity>(
-        OwnedNavigationBuilder<TOwner, TEntity> builder,
-        Expression<Func<TEntity, TargetIntensity?>> navigation,
-        string prefix)
-        where TOwner : class
-        where TEntity : class
-    {
-        builder.OwnsOne(navigation, intensity =>
-        {
-            intensity.Property(value => value.Type)
-                .HasColumnName($"{prefix}Type")
-                .HasConversion<string>()
-                .HasMaxLength(80)
-                .IsRequired();
-
-            intensity.Property(value => value.Level)
-                .HasColumnName($"{prefix}Level")
-                .HasConversion<string>()
-                .HasMaxLength(80);
-
-            intensity.Property(value => value.Value)
-                .HasColumnName($"{prefix}Value")
-                .HasPrecision(18, 4);
-
-            intensity.OwnsOne(value => value.Range, range =>
-            {
-                range.Property(value => value.MinValue)
-                    .HasColumnName($"{prefix}RangeMinValue")
-                    .HasPrecision(18, 4);
-
-                range.Property(value => value.MaxValue)
-                    .HasColumnName($"{prefix}RangeMaxValue")
-                    .HasPrecision(18, 4);
-            });
-
-            intensity.OwnsOne(value => value.PaceTarget, pace =>
-            {
-                pace.Property(value => value.Unit)
-                    .HasColumnName($"{prefix}PaceUnit")
-                    .HasConversion<string>()
-                    .HasMaxLength(80);
-
-                pace.Property(value => value.Duration)
-                    .HasColumnName($"{prefix}PaceDuration");
-            });
-        });
-    }
-
-    private static void MapWorkPartitionPrescription<TOwner, TEntity>(
-        OwnedNavigationBuilder<TOwner, TEntity> builder,
-        Expression<Func<TEntity, WorkPartitionPrescription?>> navigation,
-        string prefix)
-        where TOwner : class
-        where TEntity : class
-    {
-        builder.OwnsOne(navigation, partition =>
-        {
-            const string stepId = "WorkoutBlockSegmentStepId";
-
-            partition.ToTable("WorkoutStepPartitionPrescription");
-
-            partition.WithOwner()
-                .HasForeignKey(stepId);
-
-            partition.Property<WorkoutBlockSegmentStepId>(stepId)
-                .HasColumnName(stepId)
-                .HasConversion(
-                    workoutBlockSegmentStepId => workoutBlockSegmentStepId.Value,
-                    value => WorkoutBlockSegmentStepId.FromGuid(value));
-
-            partition.Property(value => value.Strategy)
-                .HasColumnName($"{prefix}Strategy")
-                .HasConversion<string>()
-                .HasMaxLength(80)
-                .IsRequired();
-
-            partition.Property(value => value.RepeatCount)
-                .HasColumnName($"{prefix}RepeatCount");
-
-            MapRestTarget(
-                partition,
-                value => value.RestBetweenRepeats,
-                $"{prefix}RestBetweenRepeats");
-
-            partition.OwnsMany(value => value.RepeatDetails, repeat =>
-            {
-                repeat.ToTable("WorkoutStepRepeatDetail");
-
-                repeat.WithOwner()
-                    .HasForeignKey(stepId);
-
-                repeat.Property<WorkoutBlockSegmentStepId>(stepId)
-                    .HasColumnName(stepId)
-                    .HasConversion(
-                        workoutBlockSegmentStepId => workoutBlockSegmentStepId.Value,
-                        value => WorkoutBlockSegmentStepId.FromGuid(value));
-
-                repeat.Property(value => value.Sequence)
-                    .IsRequired();
-
-                repeat.HasKey(stepId, nameof(WorkRepeatPrescription.Sequence));
-
-                MapWorkTarget(
-                    repeat,
-                    value => value.WorkTarget,
-                    "WorkTarget");
-
-                MapLoadTarget(
-                    repeat,
-                    value => value.LoadTarget,
-                    "LoadTarget");
-
-                MapTargetIntensity(
-                    repeat,
-                    value => value.TargetIntensity,
-                    "TargetIntensity");
-
-                MapRestTarget(
-                    repeat,
-                    value => value.RestAfterRepeat,
-                    "RestAfterRepeat");
-
-                repeat.Property(value => value.Notes)
-                    .HasMaxLength(1000);
-            });
-        });
-
-    }
 }

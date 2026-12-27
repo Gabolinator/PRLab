@@ -117,6 +117,15 @@ public static class ExerciseModelBuilder
         {
             exerciseBlock.ToTable("ExerciseBlock");
             exerciseBlock.Ignore(step => step.EquipmentConfigurationsSpecified);
+            exerciseBlock.Ignore(step => step.SideExecutionSpecified);
+            exerciseBlock.Ignore(step => step.MeasurementTargetsSpecified);
+            exerciseBlock.OwnsMany(step => step.MeasurementTargets, targets =>
+            {
+                targets.ToJson("MeasurementTargets");
+                MeasurementModelBuilder.ConfigureTarget(targets);
+            });
+            exerciseBlock.Navigation(step => step.MeasurementTargets).HasField("measurementTargets").UsePropertyAccessMode(PropertyAccessMode.Field);
+            exerciseBlock.Property(step => step.SideExecution).HasConversion<string>().HasMaxLength(80);
 
             exerciseBlock.HasKey(exerciseBlock => exerciseBlock.Id);
 

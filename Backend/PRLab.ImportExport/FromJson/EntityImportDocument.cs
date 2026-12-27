@@ -118,6 +118,14 @@ public static class EntityImportJson
         var resolver = new DefaultJsonTypeInfoResolver();
         resolver.Modifiers.Add(type =>
         {
+            if (type.Type == typeof(PRLab.ImportExport.FromJson.Dtos.Exercise.ExerciseStepsImportJsonDto))
+            {
+                var sideExecution = type.Properties.Single(property => property.Name == "sideExecution");
+                sideExecution.ShouldSerialize = (instance, value) =>
+                    value is not null || ((PRLab.ImportExport.FromJson.Dtos.Exercise.ExerciseStepsImportJsonDto)instance).WasSideExecutionProvided;
+
+            }
+
             if (!typeof(EntityImportData).IsAssignableFrom(type.Type)) return;
             var metadata = new[] { nameof(EntityImportData.Id), nameof(EntityImportData.Origin), nameof(EntityImportData.OwnerUserId),
                 nameof(EntityImportData.VisibilityScope), nameof(EntityImportData.Action), nameof(EntityImportData.NameKey) };

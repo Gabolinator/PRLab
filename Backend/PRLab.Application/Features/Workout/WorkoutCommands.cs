@@ -81,6 +81,7 @@ public sealed record WorkoutStepInput
     public bool PreserveEquipmentOverrides { get; init; }
     public bool PreserveExecutionOverrides { get; init; }
     public bool PreserveAssistanceOverrides { get; init; }
+    public bool PreserveMeasurementOverrides { get; init; }
     public RestTarget? Rest { get; init; }
     public string? Notes { get; init; }
 }

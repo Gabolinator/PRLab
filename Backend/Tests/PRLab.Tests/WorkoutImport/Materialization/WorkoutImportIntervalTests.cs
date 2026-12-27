@@ -16,6 +16,7 @@ using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Access;
 using PRLab.Domain.Model.Value.Enum.Equipment;
 using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Enum.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
 using PRLab.Domain.Model.Value.Enum.Prescription.Time;
@@ -23,6 +24,7 @@ using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Prescription.Load;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Domain.Model.Value.Prescription.Work;
@@ -326,19 +328,19 @@ public sealed class WorkoutImportIntervalTests
         var factory = new WorkoutImportBlockFactory(WorkoutImportTestCatalogs.Create([exercise]));
         var draft = WorkoutImportStructureResolver.Resolve(new WorkoutImportDraft { Rows = [CreateRow(exercise, 1, 16, 50)] });
         var block = Assert.Single(draft.Blocks);
-        var intensity = TargetIntensity.CaloriesPerHour(650);
+        var intensity = MeasurementTarget.CaloriesPerHour(650);
         var segment = Assert.Single(block.Segments) with
         {
             WorkIntent = WorkIntent.ForQuality,
             ScoreType = WorkoutScoreType.Quality,
-            DraftIntensity = explicitIntensity ? intensity : null,
+            MeasurementTargets = explicitIntensity ? [intensity] : [],
             RestAfterSegmentSeconds = 15
         };
         block = block with { Intensity = IntensityLevel.Low, Segments = [segment] };
         var materialized = Assert.Single(factory.CreateFromBlockDraft(block, User.Admin()).Segments);
         Assert.Equal(WorkoutScoreType.Quality, materialized.ScoreType);
         Assert.Equal(WorkIntent.ForQuality, materialized.Intent.WorkIntent);
-        Assert.Equal(explicitIntensity ? intensity : TargetIntensity.Qualitative(IntensityLevel.Low), materialized.Intent.TargetIntensity);
+        Assert.Contains(MeasurementTarget.Qualitative(IntensityLevel.Low), materialized.Intent.MeasurementTargets); if (explicitIntensity) Assert.Contains(intensity, materialized.Intent.MeasurementTargets);
         Assert.Equal(RestTarget.Fixed(15), materialized.RestAfterSegment);
 
         Assert.Throws<WorkoutImportMaterializationException>(() => factory.CreateFromBlockDraft(

@@ -14,7 +14,7 @@ public sealed record WorkoutWorkRepeatImportDraft
 {
     public WorkoutWorkImportDraft? Work { get; init; }
     public WorkoutLoadImportDraft? Load { get; init; }
-    public WorkoutRateImportDraft? Rate { get; init; }
+    public IReadOnlyList<PRLab.Domain.Model.Value.Prescription.Measurement.MeasurementTarget> MeasurementTargets { get; init; } = [];
     public WorkoutRestImportDraft? RestAfterRepeat { get; init; }
     public string? Notes { get; init; }
 }

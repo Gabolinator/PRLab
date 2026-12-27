@@ -4,15 +4,16 @@ namespace PRLab.Domain.Model.Value.Prescription.Intensity;
 
 public sealed record PaceTarget
 {
-    public PaceUnit Unit { get; init; }
+    public PaceUnit Unit { get; private init; }
 
-    public TimeSpan Duration { get; init; }
+    public TimeSpan Duration { get; private init; }
 
     private PaceTarget()
     {
         // EF Core
     }
 
+    [System.Text.Json.Serialization.JsonConstructor]
     private PaceTarget(
         PaceUnit unit,
         TimeSpan duration)

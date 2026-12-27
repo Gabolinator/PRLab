@@ -141,6 +141,8 @@ public sealed record WorkoutBlockSegmentStep
         string? notes = null)
     {
         ArgumentNullException.ThrowIfNull(exercise);
+        PRLab.Domain.Policies.ExerciseLateralityResolver.ValidatePrescription(exercise, prescription);
+        PRLab.Domain.Policies.MeasurementTargetResolver.Validate(exercise, prescription);
         if (prescription?.EquipmentConfigurationOverrides.Count > 0)
         {
             PRLab.Domain.Policies.ExerciseEquipmentResolver.Resolve(exercise, prescription.EquipmentConfigurationOverrides);

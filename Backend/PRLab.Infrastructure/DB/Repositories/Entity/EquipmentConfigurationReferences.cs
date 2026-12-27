@@ -78,9 +78,7 @@ internal static class EquipmentConfigurationReferences
         var steps = workout.Blocks
             .SelectMany(block => block.WorkoutBlock.Segments)
             .SelectMany(segment => segment.Steps)
-            .Where(step => step.Prescription is { } prescription &&
-                (prescription.EquipmentConfigurationOverrides.Count > 0 || prescription.ExecutionOverrides.Count > 0 ||
-                    prescription.AssistanceOverrides.Count > 0))
+            .Where(step => step.ExerciseId.HasValue && step.Prescription is not null)
             .ToArray();
         if (steps.Length == 0)
         {
@@ -88,17 +86,37 @@ internal static class EquipmentConfigurationReferences
         }
 
         var exerciseIds = steps.Select(step => step.ExerciseId!.Value).Distinct().ToArray();
+        var overrideExerciseIds = steps.Where(step => HasOverrides(step.Prescription!))
+            .Select(step => step.ExerciseId!.Value).Distinct().ToArray();
         var exercises = await db.Exercises.ForFullRead()
-            .Where(exercise => exerciseIds.Contains(exercise.Id))
+            .Where(exercise => exerciseIds.Contains(exercise.Id) &&
+                (overrideExerciseIds.Contains(exercise.Id) || exercise.Steps.Any(step => step.SideExecution != null)))
             .ToDictionaryAsync(exercise => exercise.Id, ct);
         await ValidateEquipmentAsync(db, steps.SelectMany(step => step.Prescription!.EquipmentConfigurationOverrides)
             .Select(item => item.Configuration).ToArray(), ct);
 
         foreach (var step in steps)
         {
-            var exercise = exercises.GetValueOrDefault(step.ExerciseId!.Value)
-                ?? throw new ArgumentException($"Exercise '{step.ExerciseId}' could not be found to validate workout overrides.");
             var prescription = step.Prescription!;
+            var hasOverrides = HasOverrides(prescription);
+            var exercise = exercises.GetValueOrDefault(step.ExerciseId!.Value);
+            if (exercise is null)
+            {
+                if (hasOverrides)
+                {
+                    throw new ArgumentException($"Exercise '{step.ExerciseId}' could not be found to validate workout overrides.");
+                }
+
+                continue;
+            }
+
+            ExerciseLateralityResolver.ValidatePrescription(exercise, prescription);
+            MeasurementTargetResolver.Validate(exercise, prescription);
+            if (!hasOverrides)
+            {
+                continue;
+            }
+
             if (prescription.EquipmentConfigurationOverrides.Count > 0)
             {
                 ExerciseEquipmentResolver.Resolve(exercise, prescription.EquipmentConfigurationOverrides);
@@ -108,6 +126,11 @@ internal static class EquipmentConfigurationReferences
             ExerciseAssistanceResolver.Resolve(exercise, prescription.AssistanceOverrides, prescription.EquipmentConfigurationOverrides);
         }
     }
+
+    private static bool HasOverrides(WorkoutStepPrescription prescription) =>
+        prescription.EquipmentConfigurationOverrides.Count > 0 || prescription.ExecutionOverrides.Count > 0 ||
+        prescription.AssistanceOverrides.Count > 0 || prescription.MeasurementOverrides.Count > 0 ||
+        prescription.Partition?.RepeatDetails.Any(repeat => repeat.MeasurementOverrides.Count > 0) == true;
 
     public static async Task ValidateWorkoutOverridesForExerciseAsync(
         PRLabPgDBContext db, Exercise exercise, CancellationToken ct, Movement? updatedMovement = null)
@@ -131,6 +154,8 @@ internal static class EquipmentConfigurationReferences
             {
                 try
                 {
+                    ExerciseLateralityResolver.ValidatePrescription(exercise, prescription);
+                    MeasurementTargetResolver.Validate(exercise, prescription);
                     if (prescription.EquipmentConfigurationOverrides.Count > 0)
                     {
                         ExerciseEquipmentResolver.Resolve(exercise, prescription.EquipmentConfigurationOverrides);

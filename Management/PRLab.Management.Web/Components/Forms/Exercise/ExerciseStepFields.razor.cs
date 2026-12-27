@@ -51,6 +51,14 @@ public partial class ExerciseStepFields
         await Notify();
     }
 
-    private Task Notify() => OnChanged.InvokeAsync();
+    private Task Notify()
+    {
+        if (Model.SideExecution is { } side && !Model.AllowedSides(SelectedMovement).Contains(side))
+        {
+            Model.SideExecution = null;
+        }
+
+        return OnChanged.InvokeAsync();
+    }
 }
 

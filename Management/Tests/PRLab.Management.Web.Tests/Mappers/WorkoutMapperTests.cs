@@ -40,6 +40,7 @@ public sealed class WorkoutMapperTests
                                 Prescription = new()
                                 {
                                     WorkTarget = new() { TargetType = WorkTargetType.Repetitions, Value = 4 },
+                                    MeasurementOverrides = [new() { Type = MeasurementType.CyclingCadence, Target = new() { Type = MeasurementType.CyclingCadence, Value = 50 } }],
                                     SideExecution = LateralityExecution.Alternating,
                                     EquipmentConfigurationOverrides = [new() { Configuration = new() { EquipmentId = Guid.NewGuid() } }],
                                     ExecutionOverrides = [new() { ExerciseStepId = Guid.NewGuid(), ExecutionDetails = new() { Intent = "Slow" } }],
@@ -61,6 +62,7 @@ public sealed class WorkoutMapperTests
         draftSteps.Remove(moved);
         draftSteps.Add(moved);
         moved.Prescription!.EquipmentConfigurationOverrides!.Clear();
+        moved.Prescription.MeasurementOverrides!.Single().Target!.Value = 55;
         var update = WorkoutMapper.ToUpdateDto(copy);
 
         var assignment = update.Blocks.Should().ContainSingle().Which;
@@ -73,6 +75,8 @@ public sealed class WorkoutMapperTests
         var updatedStep = segment.Steps!.Last();
         updatedStep.ExerciseId.Should().Be(exerciseId);
         updatedStep.Prescription!.EquipmentConfigurationOverrides.Should().BeEmpty();
+        updatedStep.Prescription.MeasurementOverrides!.Single().Target!.Value.Should().Be(55);
+        dto.Blocks.Single().Block.Segments.Single().Steps.Last().Prescription!.MeasurementOverrides.Single().Target!.Value.Should().Be(50);
         updatedStep.Prescription.ExecutionOverrides.Should().ContainSingle();
         updatedStep.Prescription.AssistanceOverrides.Should().ContainSingle();
         updatedStep.Prescription.Partition!.RepeatDetails.Should().ContainSingle().Which.Sequence.Should().Be(1);

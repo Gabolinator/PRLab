@@ -7,7 +7,7 @@ public sealed record WorkIntentPrescriptionImportJsonDto
 {
     public WorkIntent WorkIntent { get; init; }
 
-    public TargetIntensityImportJsonDto? TargetIntensity { get; init; }
+    public IReadOnlyList<MeasurementTargetImportJsonDto>? MeasurementTargets { get; init; }
 
     public static WorkIntentPrescriptionImportJsonDto FromWorkIntentPrescription(
         WorkIntentPrescription prescription)
@@ -17,8 +17,7 @@ public sealed record WorkIntentPrescriptionImportJsonDto
         return new WorkIntentPrescriptionImportJsonDto
         {
             WorkIntent = prescription.WorkIntent,
-            TargetIntensity = TargetIntensityImportJsonDto.FromTargetIntensity(
-                prescription.TargetIntensity)
+            MeasurementTargets = prescription.MeasurementTargets.Select(target => MeasurementTargetImportJsonDto.FromTarget(target)!).ToArray()
         };
     }
 

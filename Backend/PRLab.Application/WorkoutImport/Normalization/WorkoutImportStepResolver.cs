@@ -171,11 +171,11 @@ internal static class WorkoutImportStepResolver
                 .Where(fragment => fragment.Draft.Step is { Work: null, Load: null, Partition: null, Rest: null } &&
                     fragment.Draft.TimeCapSeconds is null &&
                     (fragment.Draft.Step.Cadence is not null || fragment.Draft.Step.Execution is not null ||
-                        fragment.Draft.Step.Rate is not null))
+                        fragment.Draft.Step.MeasurementTargets.Count > 0))
                 .ToArray();
         var partitions = associated.Where(fragment => fragment.Draft.Step.Partition is not null).ToArray();
         var sharedLoad = SingleValue(loads.Select(fragment => fragment.Draft.Step.Load));
-        var sharedRate = SingleValue(modifiers.Select(fragment => fragment.Draft.Step.Rate));
+        var sharedMeasurements = modifiers.SelectMany(fragment => fragment.Draft.Step.MeasurementTargets).Distinct().ToArray();
         var positionedPauses =
             modifiers
                 .Select(fragment => fragment.Draft.Step.Execution?.Pause)
@@ -206,7 +206,7 @@ internal static class WorkoutImportStepResolver
                 }
             }
 
-            var rate = step?.Rate ?? sharedRate;
+            var measurements = (step?.MeasurementTargets ?? []).Concat(sharedMeasurements).Distinct().ToArray();
             var pause = step?.Execution?.Pause ?? sharedPause;
             var hold = step?.Execution?.Hold ?? sharedHold;
             var execution = step?.Execution;
@@ -271,7 +271,7 @@ internal static class WorkoutImportStepResolver
             {
                 var cue = modifier.Draft.Step;
                 var cuePause = cue.Execution?.Pause;
-                if ((cue.Rate is null || cue.Rate == rate) &&
+                if (cue.MeasurementTargets.All(measurements.Contains) &&
                     (cuePause is null || cuePause == pause || cuePause.Position is null && pause is not null) &&
                     (cue.Execution?.Hold is null || cue.Execution.Hold == hold) &&
                     (cue.Cadence?.IntervalSeconds is null || cue.Cadence.IntervalSeconds == cadence?.IntervalSeconds))
@@ -295,7 +295,7 @@ internal static class WorkoutImportStepResolver
                 Partition = partition,
                 Cadence = cadence,
                 Execution = execution,
-                Rate = rate,
+                MeasurementTargets = measurements,
                 Order = step?.Order,
                 Attributes = exercise.Attributes,
                 Notes = CombineNotes(notes),

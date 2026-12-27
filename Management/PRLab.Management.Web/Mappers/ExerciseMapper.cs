@@ -50,6 +50,8 @@ public static partial class ExerciseMapper
         Id = step.Id,
         Movement = new MovementReference(step.Movement.Id, step.Movement.Name),
         TargetType = step.Target.TargetType, WorkValue = step.Target.Value, Scope = step.Target.Scope,
+        SideExecution = step.SideExecution,
+        MeasurementTargets = (step.MeasurementTargets ?? []).ToList(),
         Load = FromLoad(step.LoadTarget),
         RestBetweenReps = FromRest(step.RestBetweenReps),
         TransitionAfterStep = FromRest(step.TransitionAfterBlock),
@@ -92,6 +94,8 @@ public static partial class ExerciseMapper
         {
             MovementId = step.Movement!.Id, Sequence = index + 1,
             Target = new() { TargetType = step.TargetType, Value = step.WorkValue!.Value, Scope = step.Scope },
+            SideExecution = step.SideExecution,
+            MeasurementTargets = step.MeasurementTargets,
             LoadTarget = ToLoad(step.Load),
             RestBetweenReps = ToRest(step.RestBetweenReps),
             TransitionAfterStep = ToRest(step.TransitionAfterStep),
@@ -107,6 +111,8 @@ public static partial class ExerciseMapper
             {
                 Id = step.Id, MovementId = step.Movement!.Id, Sequence = index + 1,
                 Target = new() { TargetType = step.TargetType, Value = step.WorkValue!.Value, Scope = step.Scope },
+                SideExecution = step.SideExecution,
+                MeasurementTargets = step.MeasurementTargets,
                 LoadTarget = ToUpdateLoad(ToLoad(step.Load)),
                 RestBetweenReps = ToUpdateRest(ToRest(step.RestBetweenReps)),
                 TransitionAfterStep = ToUpdateRest(ToRest(step.TransitionAfterStep)),
@@ -115,8 +121,11 @@ public static partial class ExerciseMapper
                 AssistanceConfigurations = ToAssistance(step)
             };
             if (dto.ExecutionDetails is null) dto.ClearExecutionDetails();
+            if (dto.SideExecution is null) dto.ClearSideExecution();
+
             return dto;
         }).ToList();
+
 
     private static LoadTargetPostDTO ToLoad(ExerciseLoadFormModel load) => new()
     {

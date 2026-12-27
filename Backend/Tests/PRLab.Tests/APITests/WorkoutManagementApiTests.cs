@@ -1,3 +1,5 @@
+using PRLab.Domain.Model.Value.Enum.Prescription.Measurement;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 using FluentAssertions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -49,6 +51,7 @@ public sealed class WorkoutManagementApiTests
             Prescription = new()
             {
                 WorkTarget = new() { Value = 5, TargetType = Client.WorkTargetType.Repetitions },
+                MeasurementOverrides = [new() { Type = Client.MeasurementType.CyclingCadence, Target = new() { Type = Client.MeasurementType.CyclingCadence, Value = 50 } }],
                 LoadTarget = new() { Type = Client.LoadTargetType.RateOfPerceivedExertion, Value = 8 },
                 RestAfterStep = new() { Policy = Client.RestPolicy.Fixed, Seconds = 30 }
             }
@@ -67,6 +70,8 @@ public sealed class WorkoutManagementApiTests
         var exerciseStep = segment.Steps.Last();
         exerciseStep.Exercise!.Id.Should().Be(exercise.Id.Value);
         exerciseStep.Prescription!.LoadTarget!.Value.Should().Be(8);
+        exerciseStep.Prescription.MeasurementOverrides!.Single().Target!.Value.Should().Be(50);
+        exerciseStep.Prescription.MeasurementOverrides!.Single().Type.Should().Be(Client.MeasurementType.CyclingCadence);
         (await client.GetMyWorkoutsAsync()).Select(item => item.Id).Should().Contain(created.Id);
 
         var second = created.Blocks.Last();

@@ -1,4 +1,7 @@
 @inherits WorkoutEditorComponent
 
 <WorkoutEnum T="WorkIntent" Label="Work intent" @bind-Value="Intent.WorkIntent" />
-<WorkoutIntensityFields @bind-Value="Intent.TargetIntensity" />
+@if (ShowMeasurements)
+{
+    <MeasurementTargetCollectionEditor Items="@(Intent.MeasurementTargets ??= new List<MeasurementTarget>())" Disabled="Disabled" OnChanged="Notify" />
+}

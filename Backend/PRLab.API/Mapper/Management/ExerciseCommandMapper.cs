@@ -31,6 +31,7 @@ public static partial class ExerciseCommandMapper
 
     [MapperIgnoreTarget(nameof(ExerciseStepUpdate.Id))]
     [MapperIgnoreTarget(nameof(ExerciseStepUpdate.WasExecutionDetailsProvided))]
+    [MapperIgnoreTarget(nameof(ExerciseStepUpdate.WasSideExecutionProvided))]
     private static partial ExerciseStepUpdate MapStep(ExerciseStepPostDTO payload);
 
     private static string? DescriptionContent(DescriptionPostDTO? description) => description?.Content;

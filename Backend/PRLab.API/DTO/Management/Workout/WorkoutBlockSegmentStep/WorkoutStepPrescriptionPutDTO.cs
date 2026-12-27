@@ -17,6 +17,7 @@ public sealed record WorkoutStepPrescriptionPutDTO
     public TimeConstraint? TimeConstraint { get; init; }
     public EstimatedDuration? EstimatedStepDuration { get; init; }
     public WorkIntentPrescription? IntentOverride { get; init; }
+    public IReadOnlyList<PRLab.Domain.Model.Value.Prescription.Measurement.MeasurementOverride>? MeasurementOverrides { get; init; }
     public WorkPartitionPrescription? Partition { get; init; }
     public LateralityExecution? SideExecution { get; init; }
     public string? Notes { get; init; }

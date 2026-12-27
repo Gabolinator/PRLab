@@ -10,4 +10,7 @@ public sealed class WorkoutImportMappings
 
     public IReadOnlyDictionary<string, WorkoutBlockType> BlockTypes { get; init; }
         = new Dictionary<string, WorkoutBlockType>();
+
+    public IReadOnlyDictionary<string, WorkoutImportBlockHeading> StandaloneBlockHeadings { get; init; }
+        = new Dictionary<string, WorkoutImportBlockHeading>();
 }

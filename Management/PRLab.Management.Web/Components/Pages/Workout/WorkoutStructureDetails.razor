@@ -77,6 +77,17 @@
                                             <PRLabDetailValue Label="Notes" Value="@step.Notes" />
                                             @if (step.Prescription is { } prescription)
                                             {
+                                                @foreach (var target in (step.EffectiveMeasurements ?? []).Where(target => target.Scope != MeasurementTargetScope.Segment))
+                                                {
+                                                    <PRLabDetailValue Label="Effective measurement target" Value="@($"{WorkoutPrescriptionText.Measurement(target.Target)} · {WorkoutPrescriptionText.ExerciseStep(step.Exercise, target.ExerciseStepId)}")" />
+                                                }
+                                                @foreach (var repeat in step.EffectiveRepeatMeasurements ?? [])
+                                                {
+                                                    @foreach (var target in repeat.Measurements.Where(target => target.Scope != MeasurementTargetScope.Segment))
+                                                    {
+                                                        <PRLabDetailValue Label="@($"Repeat {repeat.Sequence} effective target")" Value="@($"{WorkoutPrescriptionText.Measurement(target.Target)} · {target.Scope}")" />
+                                                    }
+                                                }
                                                 <WorkoutPrescriptionOverrides Prescription="prescription" Exercise="step.Exercise" WorkoutId="Workout.Id" SegmentRest="segment.RestAfterStep"
                                                                               Movements="MovementState.Value.Items" Equipment="EquipmentState.Value.Items" />
                                             }

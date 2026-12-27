@@ -5,9 +5,11 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Enum.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Domain.Model.Value.Prescription.Work;
 using PRLab.Domain.Model.Value.Prescription.Workout;
@@ -30,19 +32,19 @@ public sealed class WorkoutIntensityPersistenceTests
         var model = db.GetService<IDesignTimeModel>().Model;
         var intensityMappings =
             model.GetEntityTypes()
-                .Where(entity => entity.ClrType == typeof(TargetIntensity))
+                .Where(entity => entity.ClrType == typeof(MeasurementTarget))
                 .ToList();
 
-        Assert.Equal(3, intensityMappings.Count);
+        Assert.Equal(4, intensityMappings.Count);
         Assert.All(intensityMappings, entity =>
-            Assert.True(entity.FindProperty(nameof(TargetIntensity.Level))!.IsNullable));
-        Assert.Equal(2, intensityMappings.Count(entity => entity.IsMappedToJson()));
+            Assert.True(entity.FindProperty(nameof(MeasurementTarget.Level))!.IsNullable));
+        Assert.Equal(4, intensityMappings.Count(entity => entity.IsMappedToJson()));
 
         var relationalModel = model.GetRelationalModel();
         var segmentTable = relationalModel.FindTable("WorkoutBlockSegment", "public")!;
         var stepTable = relationalModel.FindTable("WorkoutBlockSegmentStep", "public")!;
 
-        Assert.True(segmentTable.FindColumn("IntentTargetIntensityLevel")!.IsNullable);
+        Assert.NotNull(segmentTable.FindColumn("IntentPrescription"));
         Assert.NotNull(stepTable.FindColumn("Prescription"));
         Assert.DoesNotContain(stepTable.Columns, column => column.Name.Contains("Intensity", StringComparison.Ordinal));
     }
@@ -71,10 +73,10 @@ public sealed class WorkoutIntensityPersistenceTests
     public async Task PersistsSegmentStepAndRepeatIntensitiesTogether()
     {
         await using var database = await RepositoryTestDatabase.CreateAsync();
-        var segmentIntensity = TargetIntensity.Qualitative(IntensityLevel.Low);
-        var bikeIntensity = TargetIntensity.CaloriesPerHour(650);
-        var skiIntensity = TargetIntensity.CaloriesPerHour(600);
-        var repeatIntensity = TargetIntensity.Qualitative(IntensityLevel.Moderate);
+        var segmentIntensity = MeasurementTarget.Qualitative(IntensityLevel.Low);
+        var bikeIntensity = MeasurementTarget.CaloriesPerHour(650);
+        var skiIntensity = MeasurementTarget.CaloriesPerHour(600);
+        var repeatIntensity = MeasurementTarget.Qualitative(IntensityLevel.Moderate);
 
         var block = WorkoutBlock.NewBuiltIn("Metcon", WorkoutBlockType.Metcon);
         var segment = WorkoutBlockSegment.MaxWorkInTime(
@@ -83,17 +85,17 @@ public sealed class WorkoutIntensityPersistenceTests
             1,
             TimeSpan.FromMinutes(40),
             WorkoutScoreType.CompletedRoundsAndExtraReps,
-            targetIntensity: segmentIntensity);
+            measurementTargets: [segmentIntensity]);
         var bike = Exercise.NewBuiltIn("C2 Bike", "Stationary bike");
         var ski = Exercise.NewBuiltIn("Ski Erg", "Indoor ski trainer");
         var bikePrescription = WorkoutStepPrescription.New(
             workTarget: WorkTarget.ForCalories(30),
-            intentOverride: WorkIntentPrescription.New(WorkIntent.Normal, bikeIntensity),
+            intentOverride: WorkIntentPrescription.New(WorkIntent.Normal, [bikeIntensity]),
             partition: WorkPartitionPrescription.VariableRepeats(
-                [WorkRepeatPrescription.New(1, targetIntensity: repeatIntensity)]));
+                [WorkRepeatPrescription.New(1, measurementOverrides: [MeasurementOverride.Replace(repeatIntensity)])]));
         var skiPrescription = WorkoutStepPrescription.New(
             workTarget: WorkTarget.ForCalories(20),
-            intentOverride: WorkIntentPrescription.New(WorkIntent.Normal, skiIntensity));
+            intentOverride: WorkIntentPrescription.New(WorkIntent.Normal, [skiIntensity]));
 
         segment.AddStep(WorkoutBlockSegmentStep.NewExerciseStep(segment.Id, bike, 1, bikePrescription));
         segment.AddStep(WorkoutBlockSegmentStep.NewExerciseStep(segment.Id, ski, 2, skiPrescription));
@@ -109,42 +111,42 @@ public sealed class WorkoutIntensityPersistenceTests
             .SingleAsync(candidate => candidate.Id == block.Id);
 
         var storedSegment = storedBlock.Segments.First();
-        Assert.Equal(segmentIntensity, storedSegment.Intent.TargetIntensity);
-        Assert.Null(storedBlock.Segments.Last().Intent.TargetIntensity);
+        Assert.Equal(segmentIntensity, storedSegment.Intent.MeasurementTargets.Single());
+        Assert.Empty(storedBlock.Segments.Last().Intent.MeasurementTargets);
         Assert.Equal(
             new[] { bikeIntensity, skiIntensity },
-            storedSegment.Steps.Select(step => step.Prescription?.IntentOverride?.TargetIntensity));
+            storedSegment.Steps.Select(step => step.Prescription?.MeasurementOverrides.Single().Target));
         Assert.Equal(
             repeatIntensity,
-            Assert.Single(storedSegment.Steps.First().Prescription!.Partition!.RepeatDetails).TargetIntensity);
+            Assert.Single(storedSegment.Steps.First().Prescription!.Partition!.RepeatDetails).MeasurementOverrides.Single().Target);
     }
 
     [Fact]
     public void SeedJsonRoundTripsNewAndExistingIntensityShapes()
     {
         var options = new JsonSerializerOptions { Converters = { new JsonStringEnumConverter() } };
-        TargetIntensity[] intensities =
+        MeasurementTarget[] intensities =
         [
-            TargetIntensity.Qualitative(IntensityLevel.Low),
-            TargetIntensity.CaloriesPerHour(650.5m),
-            TargetIntensity.CaloriesPerHourRange(600, 650),
-            TargetIntensity.HeartRate(130),
-            TargetIntensity.RpeRange(0, 3),
-            TargetIntensity.PacePerKilometer(TimeSpan.FromMinutes(5)),
-            TargetIntensity.SplitPer500Meters(TimeSpan.FromMinutes(2))
+            MeasurementTarget.Qualitative(IntensityLevel.Low),
+            MeasurementTarget.CaloriesPerHour(650.5m),
+            MeasurementTarget.CaloriesPerHourRange(600, 650),
+            MeasurementTarget.HeartRate(130),
+            MeasurementTarget.RpeRange(0, 3),
+            MeasurementTarget.PacePerKilometer(TimeSpan.FromMinutes(5)),
+            MeasurementTarget.SplitPer500Meters(TimeSpan.FromMinutes(2))
         ];
 
         foreach (var intensity in intensities)
         {
-            var dto = TargetIntensityImportJsonDto.FromTargetIntensity(intensity);
+            var dto = MeasurementTargetImportJsonDto.FromTarget(intensity);
             var json = JsonSerializer.Serialize(dto, options);
-            var restored = JsonSerializer.Deserialize<TargetIntensityImportJsonDto>(json, options)!;
+            var restored = JsonSerializer.Deserialize<MeasurementTargetImportJsonDto>(json, options)!;
 
-            Assert.Equal(intensity, restored.ToTargetIntensity());
+            Assert.Equal(intensity, restored.ToTarget());
         }
 
         const string legacyJson = """{"Type":"Watts","Value":200}""";
-        var legacy = JsonSerializer.Deserialize<TargetIntensityImportJsonDto>(legacyJson, options)!;
-        Assert.Equal(TargetIntensity.Watts(200), legacy.ToTargetIntensity());
+        var legacy = JsonSerializer.Deserialize<MeasurementTargetImportJsonDto>(legacyJson, options)!;
+        Assert.Equal(MeasurementTarget.Watts(200), legacy.ToTarget());
     }
 }

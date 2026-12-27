@@ -16,7 +16,12 @@
         }
         <PRLabDetailValue Label="@ManagementTexts.Columns.WorkTarget" Value="@($"{Step.Target.Value} {Step.Target.TargetType}")" />
         <PRLabDetailValue Label="@ManagementTexts.Columns.WorkTargetScope" Value="@Step.Target.Scope.ToString()" />
+        <PRLabDetailValue Label="@ManagementTexts.Columns.SideExecution" Value="@Step.SideExecution?.ToString()" />
         <PRLabDetailValue Label="@ManagementTexts.Columns.LoadTarget" Value="@LoadText(Step.LoadTarget)" />
+        @foreach (var target in Step.MeasurementTargets ?? [])
+        {
+            <PRLabDetailValue Label="Measurement target" Value="@PRLab.Management.Web.Common.Formatting.WorkoutPrescriptionText.Measurement(target)" />
+        }
         @if (Step.LoadTarget?.LoadReference is { } reference)
         {
             @if (LinkReferences && reference.Kind == LoadReferenceKind.Movement && reference.MovementId is { } movementId)

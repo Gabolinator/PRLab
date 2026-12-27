@@ -287,7 +287,7 @@ public sealed class WorkoutImportMaterializer(
             logger.Log(
                 nameof(WorkoutImportMaterializer),
                 $"Materialized segment '{segment.Name}' · {segment.WorkMode} · Work window: {segment.TimeConstraint?.Duration:c} · " +
-                $"Score type: {segment.ScoreType} · Intensity: {segment.Intent.TargetIntensity?.Level?.ToString() ?? segment.Intent.TargetIntensity?.ToString() ?? "Unspecified"} · " +
+                $"Score type: {segment.ScoreType} · Targets: {string.Join(", ", segment.Intent.MeasurementTargets.Select(PRLab.Application.WorkoutFormatting.MeasurementTargetText.Format))} · " +
                 $"Materialized steps: {segment.Steps.Count}");
         }
     }

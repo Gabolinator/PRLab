@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Enum.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
 using PRLab.Domain.Model.Value.Enum.Prescription.Time;
@@ -16,7 +17,7 @@ internal sealed record CanonicalPartition(
 internal sealed record CanonicalRepeat(
     [property: JsonPropertyOrder(0)] CanonicalWork? Work,
     [property: JsonPropertyOrder(1)] CanonicalLoad? Load,
-    [property: JsonPropertyOrder(2)] CanonicalIntensity? Intensity,
+    [property: JsonPropertyOrder(2)] IReadOnlyList<CanonicalScopedMeasurement> Measurements,
     [property: JsonPropertyOrder(3)] CanonicalRest? Rest,
     [property: JsonPropertyOrder(4)] string? Notes);
 
@@ -50,19 +51,22 @@ internal sealed record CanonicalTimeConstraint(
 
 internal sealed record CanonicalIntent(
     [property: JsonPropertyOrder(0)] WorkIntent WorkIntent,
-    [property: JsonPropertyOrder(1)] CanonicalIntensity? Intensity);
+    [property: JsonPropertyOrder(1)] IReadOnlyList<CanonicalMeasurement> Measurements);
 
-internal sealed record CanonicalIntensity(
-    [property: JsonPropertyOrder(0)] IntensityMeasureType Type,
+internal sealed record CanonicalMeasurement(
+    [property: JsonPropertyOrder(0)] MeasurementType Type,
+    [property: JsonPropertyOrder(5)] MeasurementAggregation Aggregation,
     [property: JsonPropertyOrder(1)] IntensityLevel? Level,
     [property: JsonPropertyOrder(2)] string? Value,
-    [property: JsonPropertyOrder(3)] CanonicalIntensityRange? Range,
+    [property: JsonPropertyOrder(3)] CanonicalMeasurementRange? Range,
     [property: JsonPropertyOrder(4)] CanonicalPace? Pace);
 
-internal sealed record CanonicalIntensityRange(
+internal sealed record CanonicalMeasurementRange(
     [property: JsonPropertyOrder(0)] string Min,
     [property: JsonPropertyOrder(1)] string Max);
 
 internal sealed record CanonicalPace(
     [property: JsonPropertyOrder(0)] PaceUnit Unit,
     [property: JsonPropertyOrder(1)] long DurationTicks);
+
+internal sealed record CanonicalScopedMeasurement(string Scope, int? MovementSequence, CanonicalMeasurement Target);

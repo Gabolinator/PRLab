@@ -50,7 +50,7 @@ public sealed class WorkoutImportDuplicateDetectionTests
         var explicitBlock = Assert.Single(explicitValues.Blocks).WorkoutBlock;
         var blockFingerprint = fingerprints.CalculateFingerprint(inheritedBlock);
 
-        Assert.StartsWith("workout-v1:", fingerprint);
+        Assert.StartsWith("workout-v2:", fingerprint);
         Assert.NotEqual(inherited.Id, explicitValues.Id);
         Assert.NotEqual(inheritedBlock.Id, explicitBlock.Id);
         var originalCulture = CultureInfo.CurrentCulture;

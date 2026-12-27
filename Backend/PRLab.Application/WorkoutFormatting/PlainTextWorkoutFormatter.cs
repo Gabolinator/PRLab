@@ -280,6 +280,9 @@ public sealed partial class PlainTextWorkoutFormatter : IWorkoutFormatter
                 AppendLine(text, 3, $"Movement {component.Sequence} — {movementName}{FormatTechnique(component.Movement?.Technique)}");
                 AppendDetail(text, indent, "Component work", FormatWork(component.Target));
                 AppendDetail(text, indent, "Component load", FormatLoad(component.LoadTarget, exercise));
+                foreach (var target in MeasurementTargetResolver.Resolve(null, exercise, prescription)
+                    .Where(item => item.ExerciseStepId == component.Id))
+                    AppendDetail(text, indent, "Component target", MeasurementTargetText.Format(target.Target));
                 AppendDetail(text, indent, "Rest after component", FormatRest(component.TransitionAfterStep));
             }
             else if (component.Movement is null)
@@ -287,6 +290,8 @@ public sealed partial class PlainTextWorkoutFormatter : IWorkoutFormatter
                 AppendLine(text, indent, "Movement details unavailable. Catalog equipment and position details may be incomplete.");
             }
 
+            AppendLine(text, indent, ResolveForDisplay(text, "Side execution",
+                () => FormatSideExecution(ExerciseLateralityResolver.Resolve(exercise, component, prescription)) ?? string.Empty));
             AppendDetail(text, indent, "Rest between reps", FormatRest(component.RestBetweenReps));
             if (options.IncludeEquipment)
             {

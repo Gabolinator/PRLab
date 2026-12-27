@@ -1,3 +1,4 @@
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 using PRLab.Application.Models.Import;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
@@ -5,6 +6,7 @@ using PRLab.Application.Models.DB.Seeding;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Enum.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
 using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
@@ -24,6 +26,7 @@ public sealed partial class WorkoutInteractiveImportTests
     [InlineData("BlockType")]
     [InlineData("BlockRepeat")]
     [InlineData("BlockRest")]
+    [InlineData("BlockRepeatRest")]
     [InlineData("SegmentName")]
     [InlineData("SegmentIntent")]
     [InlineData("SegmentIntensity")]
@@ -33,6 +36,7 @@ public sealed partial class WorkoutInteractiveImportTests
     [InlineData("Interval")]
     [InlineData("StepNotes")]
     [InlineData("Target")]
+    [InlineData("Cadence")]
     [InlineData("Load")]
     [InlineData("Rest")]
     [InlineData("Time")]
@@ -54,22 +58,24 @@ public sealed partial class WorkoutInteractiveImportTests
             "BlockType" => ChangeBlock(original, block => block with { BlockType = WorkoutBlockType.Conditioning }),
             "BlockRepeat" => ChangeBlock(original, block => block with { BlockRepeatPrescription = block.BlockRepeatPrescription with { RepeatCount = 3 } }),
             "BlockRest" => ChangeBlock(original, block => block with { BlockRepeatPrescription = block.BlockRepeatPrescription with { RestAfterBlock = new() { Policy = RestPolicy.Fixed, Seconds = 90 } } }),
+            "BlockRepeatRest" => ChangeBlock(original, block => block with { BlockRepeatPrescription = block.BlockRepeatPrescription with { RepeatCount = 5, RestBetweenRepeats = new() { Policy = RestPolicy.Fixed, Seconds = 240 } } }),
             "SegmentName" => ChangeSegment(original, segment => segment with { Name = "New name" }),
             "SegmentIntent" => ChangeSegment(original, segment => segment with { Intent = new() { WorkIntent = WorkIntent.ForQuality } }),
-            "SegmentIntensity" => ChangeSegment(original, segment => segment with { Intent = segment.Intent with { TargetIntensity = new() { Type = IntensityMeasureType.Rpe, Range = new() { MinValue = 6, MaxValue = 8 } } } }),
+            "SegmentIntensity" => ChangeSegment(original, segment => segment with { Intent = segment.Intent with { MeasurementTargets = [new() { Type = MeasurementType.Rpe, Range = new() { MinValue = 6, MaxValue = 8 } }] } }),
             "SegmentScore" => ChangeSegment(original, segment => segment with { ScoreType = WorkoutScoreType.TotalReps }),
             "SegmentDuration" => ChangeSegment(original, segment => segment with { EstimatedSegmentDuration = new() { Expected = TimeSpan.FromMinutes(5) } }),
             "SegmentRest" => ChangeSegment(original, segment => segment with { RestAfterStep = new() { Policy = RestPolicy.AsNeeded }, RestAfterSegment = new() { Policy = RestPolicy.Fixed, Seconds = 30 } }),
             "Interval" => ChangeSegment(original, segment => segment with { WorkMode = WorkMode.Intervals, IntervalPrescription = new() { Duration = TimeSpan.FromMinutes(1), Scope = IntervalScope.PerStep, StartsOnClock = true } }),
             "StepNotes" => ChangeStep(original, step => step with { Notes = "Different notes" }),
             "Target" => ChangeStep(original, step => step with { Prescription = step.Prescription! with { WorkTarget = new() { Value = 12, TargetType = WorkTargetType.Repetitions } } }),
+            "Cadence" => ChangeStep(original, step => step with { Prescription = step.Prescription! with { MeasurementOverrides = [new(MeasurementType.CyclingCadence, MeasurementAggregation.Unspecified, PRLab.ImportExport.FromJson.Dtos.WorkoutJsons.Prescription.MeasurementTargetImportJsonDto.FromTarget(MeasurementTarget.New(MeasurementType.CyclingCadence, 50)))] } }),
             "Load" => ChangeStep(original, step => step with { Prescription = step.Prescription! with { LoadTarget = new() { Type = LoadTargetType.ExternalLoad, Value = 25, Unit = LoadUnit.Kilogram } } }),
             "Rest" => ChangeStep(original, step => step with { Prescription = step.Prescription! with { RestAfterStep = new() { Policy = RestPolicy.Range, MinimumSeconds = 15, MaximumSeconds = 30 } } }),
             "Time" => ChangeStep(original, step => step with { Prescription = step.Prescription! with { TimeConstraint = new() { Kind = TimeConstraintKind.Cap, Duration = TimeSpan.FromMinutes(3) } } }),
             "Duration" => ChangeStep(original, step => step with { Prescription = step.Prescription! with { EstimatedStepDuration = new() { Expected = TimeSpan.FromMinutes(2), Minimum = TimeSpan.FromMinutes(1), Maximum = TimeSpan.FromMinutes(3) } } }),
-            "Intent" => ChangeStep(original, step => step with { Prescription = step.Prescription! with { IntentOverride = new() { WorkIntent = WorkIntent.Practice, TargetIntensity = new() { Type = IntensityMeasureType.HeartRate, Value = 120 } } } }),
+            "Intent" => ChangeStep(original, step => step with { Prescription = step.Prescription! with { IntentOverride = new() { WorkIntent = WorkIntent.Practice }, MeasurementOverrides = [new(MeasurementType.HeartRate, MeasurementAggregation.Unspecified, new() { Type = MeasurementType.HeartRate, Value = 120 })] } }),
             "Partition" => ChangeStep(original, step => step with { Prescription = step.Prescription! with { Partition = new() { Strategy = WorkPartitionStrategy.Repeated, RepeatCount = 3, RestBetweenRepeats = new() { Policy = RestPolicy.Fixed, Seconds = 10 } } } }),
-            "PartitionDetails" => ChangeStep(original, step => step with { Prescription = step.Prescription! with { Partition = new() { Strategy = WorkPartitionStrategy.VariableRepeats, RepeatDetails = [new() { Sequence = 1, WorkTarget = new() { Value = 5, TargetType = WorkTargetType.Repetitions }, Notes = "First", TargetIntensity = new() { Type = IntensityMeasureType.Rpe, Value = 7 } }, new() { Sequence = 2, WorkTarget = new() { Value = 10, TargetType = WorkTargetType.Repetitions }, LoadTarget = new() { Type = LoadTargetType.ExternalLoad, Value = 20, Unit = LoadUnit.Kilogram }, RestAfterRepeat = new() { Policy = RestPolicy.Fixed, Seconds = 30 } }] } } }),
+            "PartitionDetails" => ChangeStep(original, step => step with { Prescription = step.Prescription! with { Partition = new() { Strategy = WorkPartitionStrategy.VariableRepeats, RepeatDetails = [new() { Sequence = 1, WorkTarget = new() { Value = 5, TargetType = WorkTargetType.Repetitions }, Notes = "First", MeasurementOverrides = [new(MeasurementType.Rpe, MeasurementAggregation.Unspecified, new() { Type = MeasurementType.Rpe, Value = 7 })] }, new() { Sequence = 2, WorkTarget = new() { Value = 10, TargetType = WorkTargetType.Repetitions }, LoadTarget = new() { Type = LoadTargetType.ExternalLoad, Value = 20, Unit = LoadUnit.Kilogram }, RestAfterRepeat = new() { Policy = RestPolicy.Fixed, Seconds = 30 } }] } } }),
             "PrescriptionNotes" => ChangeStep(original, step => step with { Prescription = step.Prescription! with { Notes = "Control the descent" } }),
             "WorkoutDuration" => original with { EstimatedDuration = new() { Expected = TimeSpan.FromMinutes(15) } },
             _ => throw new ArgumentOutOfRangeException(nameof(field))

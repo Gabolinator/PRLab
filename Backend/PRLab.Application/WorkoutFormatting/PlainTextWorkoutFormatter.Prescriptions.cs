@@ -5,6 +5,7 @@ using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Equipment;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Enum.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
 using PRLab.Domain.Model.Value.Enum.Prescription.Time;
@@ -12,11 +13,13 @@ using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Prescription.Common;
 using PRLab.Domain.Model.Value.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Prescription.Load;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Domain.Model.Value.Prescription.Time;
 using PRLab.Domain.Model.Value.Prescription.Work;
 using PRLab.Domain.Model.Value.Prescription.Workout;
+using PRLab.Domain.Policies;
 
 namespace PRLab.Application.WorkoutFormatting;
 
@@ -37,7 +40,21 @@ public sealed partial class PlainTextWorkoutFormatter
             AppendDetail(text, 3, "Load", load);
         }
 
-        AppendLine(text, 3, prescription.SideExecution switch
+        if (exercise?.Steps.Count != 1)
+        {
+            AppendLine(text, 3, FormatSideExecution(prescription.SideExecution));
+        }
+        AppendIntent(text, 3, prescription.IntentOverride);
+        foreach (var target in MeasurementTargetResolver.Resolve(null, exercise, prescription)
+            .Where(item => item.Scope == MeasurementTargetScope.Exercise))
+            AppendDetail(text, 3, "Target", MeasurementTargetText.Format(target.Target));
+        AppendLine(text, 3, FormatTimeConstraint(prescription.TimeConstraint));
+        AppendDetail(text, 3, "Estimated duration", FormatEstimate(prescription.EstimatedStepDuration));
+        AppendPartition(text, prescription, exercise);
+        AppendDetail(text, 3, "Rest after this step", FormatRest(prescription.RestAfterStep));
+    }
+
+    private static string? FormatSideExecution(LateralityExecution? sideExecution) => sideExecution switch
         {
             null or LateralityExecution.NotApplicable => null,
             LateralityExecution.Alternating => "Alternate sides.",
@@ -47,16 +64,11 @@ public sealed partial class PlainTextWorkoutFormatter
             LateralityExecution.LeftOnly => "Use the left side only.",
             LateralityExecution.RightOnly => "Use the right side only.",
             _ => "Side order unsupported."
-        });
-        AppendIntent(text, 3, prescription.IntentOverride);
-        AppendLine(text, 3, FormatTimeConstraint(prescription.TimeConstraint));
-        AppendDetail(text, 3, "Estimated duration", FormatEstimate(prescription.EstimatedStepDuration));
-        AppendPartition(text, prescription.Partition, exercise);
-        AppendDetail(text, 3, "Rest after this step", FormatRest(prescription.RestAfterStep));
-    }
+        };
 
-    private static void AppendPartition(StringBuilder text, WorkPartitionPrescription? partition, Exercise? exercise)
+    private static void AppendPartition(StringBuilder text, WorkoutStepPrescription step, Exercise? exercise)
     {
+        var partition = step.Partition;
         if (partition is null)
         {
             return;
@@ -79,7 +91,11 @@ public sealed partial class PlainTextWorkoutFormatter
             var load = FormatLoad(repeat.LoadTarget, exercise);
             var prescription = work is not null && load is not null ? $"{work} @ {load}" : work ?? load;
             AppendLine(text, 4, JoinDetails($"Set {repeat.Sequence}", prescription));
-            AppendDetail(text, 5, "Target", FormatIntensity(repeat.TargetIntensity));
+            foreach (var target in MeasurementTargetResolver.Resolve(null, exercise, step, repeat)
+                .Where(target => target.Scope == MeasurementTargetScope.WorkRepeat))
+                AppendDetail(text, 5, "Target", MeasurementTargetText.Format(target.Target));
+            foreach (var suppression in repeat.MeasurementOverrides.Where(item => item.Target is null))
+                AppendLine(text, 5, $"Suppress {suppression.Type} ({suppression.Aggregation}) for this repeat.");
             AppendDetail(text, 5, "Rest after set", FormatRest(repeat.RestAfterRepeat));
             AppendDetail(text, 5, "Note", repeat.Notes);
         }
@@ -237,55 +253,8 @@ public sealed partial class PlainTextWorkoutFormatter
             WorkIntent.Technique => "Focus on technique.",
             _ => "Work intent unsupported."
         });
-        AppendDetail(text, indent, "Target", FormatIntensity(intent.TargetIntensity));
-    }
-
-    private static string? FormatIntensity(TargetIntensity? intensity)
-    {
-        if (intensity is null)
-        {
-            return null;
-        }
-
-        if (intensity.PaceTarget is { } pace)
-        {
-            var distance = pace.Unit switch
-            {
-                PaceUnit.PerKilometer => "km",
-                PaceUnit.PerMile => "mi",
-                PaceUnit.Per500Meters => "500 m",
-                _ => "unsupported distance unit"
-            };
-            var kind = intensity.Type == IntensityMeasureType.SplitTime ? "split" : "pace";
-            return $"{FormatDuration(pace.Duration)} per {distance} {kind}";
-        }
-
-        if (intensity.Level is { } level)
-        {
-            return $"{Humanize(level)} intensity";
-        }
-
-        var value = intensity.Range is { } range
-            ? $"{Number(range.MinValue)}–{Number(range.MaxValue)}"
-            : intensity.Value is { } quantity ? Number(quantity) : null;
-        if (value is null)
-        {
-            return "intensity value unavailable";
-        }
-
-        return intensity.Type switch
-        {
-            IntensityMeasureType.Rpe => $"RPE {value}",
-            IntensityMeasureType.HeartRate => $"{value} bpm",
-            IntensityMeasureType.RepsInTheTank => $"{value} reps in reserve",
-            IntensityMeasureType.PercentMaxHeartRate => $"{value}% of maximum heart rate",
-            IntensityMeasureType.Watts => $"{value} W",
-            IntensityMeasureType.CaloriesPerHour => $"{value} cal/h",
-            IntensityMeasureType.Zone => $"zone {value}",
-            IntensityMeasureType.Speed or IntensityMeasureType.Cadence or IntensityMeasureType.StrokeRate =>
-                $"{Humanize(intensity.Type)} {value} (unit unspecified)",
-            _ => $"{value} (intensity type unsupported)"
-        };
+        foreach (var target in intent.MeasurementTargets)
+            AppendDetail(text, indent, "Target", MeasurementTargetText.Format(target));
     }
 
     private static string? FormatScore(WorkoutScoreType score) =>

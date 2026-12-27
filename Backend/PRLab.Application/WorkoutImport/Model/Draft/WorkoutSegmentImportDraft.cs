@@ -1,7 +1,8 @@
-﻿using PRLab.Domain.Model.Value.Enum.Prescription.Time;
+using PRLab.Domain.Model.Value.Enum.Prescription.Time;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 
 namespace PRLab.Application.WorkoutImport.Model.Draft;
 
@@ -29,5 +30,5 @@ public sealed record WorkoutSegmentImportDraft
     
     public int? Order { get; init; }
     
-    public TargetIntensity? DraftIntensity { get; init; }
+    public IReadOnlyList<MeasurementTarget> MeasurementTargets { get; init; } = [];
 }

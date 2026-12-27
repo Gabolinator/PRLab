@@ -22,6 +22,13 @@ public partial class MovementPutDTO
 public partial class ExerciseStepPutDTO
 {
     internal bool ClearsExecutionDetails { get; private set; }
+    internal bool ClearsSideExecution { get; private set; }
+
+    public void ClearSideExecution()
+    {
+        SideExecution = null;
+        ClearsSideExecution = true;
+    }
 
     /// <summary>Sends an explicit null to clear the existing execution details.</summary>
     public void ClearExecutionDetails()

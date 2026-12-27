@@ -51,6 +51,8 @@ public sealed record ExerciseStepFormModel
     public WorkTargetType TargetType { get; set; } = WorkTargetType.Repetitions;
     public double? WorkValue { get; set; } = 1;
     public WorkTargetScope Scope { get; set; }
+    public LateralityExecution? SideExecution { get; set; }
+    public List<MeasurementTarget> MeasurementTargets { get; set; } = [];
     public ExerciseLoadFormModel Load { get; set; } = new();
     public ExerciseRestFormModel RestBetweenReps { get; set; } = new();
     public ExerciseRestFormModel TransitionAfterStep { get; set; } = new();
@@ -63,6 +65,7 @@ public sealed record ExerciseStepFormModel
 
     public ExerciseStepFormModel Copy() => this with
     {
+        MeasurementTargets = System.Text.Json.JsonSerializer.Deserialize<List<MeasurementTarget>>(System.Text.Json.JsonSerializer.Serialize(MeasurementTargets))!,
         Load = Load with { },
         RestBetweenReps = RestBetweenReps with { },
         TransitionAfterStep = TransitionAfterStep with { },
@@ -78,6 +81,7 @@ public sealed record ExerciseStepFormModel
         if (Movement is null || Movement.Id == Guid.Empty) yield return "Select a movement.";
         if (TargetType == WorkTargetType.Unspecified || !Enum.IsDefined(TargetType)) yield return "Select a valid work target.";
         if (WorkValue is null or <= 0 || !double.IsFinite(WorkValue.Value)) yield return "Work target must be positive.";
+        if (!PRLab.Management.Web.Models.Forms.Workout.WorkoutFormValidation.ValidMeasurementTargets(MeasurementTargets)) yield return "Enter valid, distinct measurement targets.";
         foreach (var error in Load.Validate()) yield return error;
         if (!RestBetweenReps.IsValid) yield return "Rest between repetitions is incomplete or invalid.";
         if (!TransitionAfterStep.IsValid) yield return "Transition rest is incomplete or invalid.";
@@ -96,6 +100,10 @@ public sealed record ExerciseStepFormModel
             yield return "Assistance configurations must be unique.";
     }
 
+    public IEnumerable<LateralityExecution> AllowedSides(MovementGetDTO? movement) =>
+        PRLab.Management.Web.Models.Forms.Workout.WorkoutFormValidation.AllowedSides(Scope)
+            .Where(side => movement?.Laterality != MovementLaterality.Bilateral || side == LateralityExecution.NotApplicable);
+
     public IEnumerable<Guid> EffectiveEquipmentIds(MovementGetDTO? movement)
     {
         var explicitIds = Equipment.Where(item => item.EquipmentId.HasValue).Select(item => item.EquipmentId!.Value);
@@ -107,6 +115,8 @@ public sealed record ExerciseStepFormModel
 
     public IEnumerable<string> ValidateReferences(MovementGetDTO? movement, IReadOnlyCollection<EquipmentGetDTO> equipments)
     {
+        if (SideExecution is { } side && !AllowedSides(movement).Contains(side))
+            yield return "Side execution must be compatible with the work target scope and movement laterality.";
         if (movement is not null)
         {
             foreach (var position in Positions)

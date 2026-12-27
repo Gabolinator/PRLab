@@ -56,7 +56,8 @@ public sealed class ExerciseImportAdapter(IManagementExercisesClient client) : I
     {
         var prefix = $"Step {step.Sequence}";
         return [new(prefix + " ID", step.Id?.ToString() ?? ""), new(prefix + " Movement", step.Movement ?? ""),
-            new(prefix + " Target", step.Target ?? ""), new(prefix + " Load", step.LoadTarget ?? ""),
+            new(prefix + " Target", step.Target ?? ""), new(prefix + " Side execution", step.SideExecution ?? ""), new(prefix + " Load", step.LoadTarget ?? ""),
+            new(prefix + " Measurement targets", step.MeasurementTargets ?? ""),
             new(prefix + " Rest between reps", step.RestBetweenReps ?? ""), new(prefix + " Transition", step.TransitionAfterStep ?? ""),
             new(prefix + " Equipment", string.Join(", ", step.EquipmentConfigurations ?? [])),
             new(prefix + " Assistance", string.Join(", ", step.AssistanceConfigurations ?? [])),

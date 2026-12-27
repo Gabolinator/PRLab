@@ -10,9 +10,9 @@ namespace PRLab.Application.WorkoutFingerprinting;
 
 public sealed class WorkoutFingerprintService : IWorkoutFingerprintService
 {
-    internal const string Convention = "workout-v1";
+    internal const string Convention = "workout-v2";
 
-    private const string BlockConvention = "workout-block-v1";
+    private const string BlockConvention = "workout-block-v2";
 
     private static readonly JsonSerializerOptions CanonicalJson = new()
     {

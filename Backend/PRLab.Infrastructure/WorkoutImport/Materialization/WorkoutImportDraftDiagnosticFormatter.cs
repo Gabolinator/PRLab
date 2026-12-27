@@ -4,9 +4,11 @@ using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Enum.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 using PRLab.Infrastructure.WorkoutImport.Diagnostics;
 
 namespace PRLab.Infrastructure.WorkoutImport.Materialization;
@@ -97,14 +99,17 @@ public static class WorkoutImportDraftDiagnosticFormatter
     private static void AppendSegment(StringBuilder message, WorkoutSegmentImportDraft segment, int sequence)
     {
         AppendLine(message, "  ", $"Segment #{sequence} · {segment.Name}");
-        if (segment.DraftIntensity is { } intensity)
-        {
-            AppendLine(message, "    ", $"Intensity: {FormatIntensity(intensity)}");
-        }
+        foreach (var target in segment.MeasurementTargets)
+            AppendLine(message, "    ", $"Measurement target: {PRLab.Application.WorkoutFormatting.MeasurementTargetText.Format(target)}");
 
         if (segment.WorkMode is { } mode)
         {
             AppendLine(message, "    ", $"Work mode: {WorkoutImportSemanticLog.FormatWorkMode(mode)}");
+        }
+
+        if (segment.WorkIntent is { } intent)
+        {
+            AppendLine(message, "    ", $"Work intent: {intent}");
         }
 
         if (segment.WorkWindowSeconds is { } window)
@@ -228,10 +233,10 @@ public static class WorkoutImportDraftDiagnosticFormatter
 
         var work = steps.Where(step => step.Work is not null).ToList();
         var load = steps.Where(step => step.Load is not null).ToList();
-        var rate = steps.Select(step => step.Rate).OfType<WorkoutRateImportDraft>().Distinct().ToList();
+        var measurements = steps.SelectMany(step => step.MeasurementTargets).Distinct().ToArray();
         if (work.Count == 1 && load.Count <= 1)
         {
-            var prescription = DescribePrescription(work[0].Work, load.FirstOrDefault()?.Load, rate.Count == 1 ? rate[0] : null);
+            var prescription = DescribePrescription(work[0].Work, load.FirstOrDefault()?.Load, measurements);
             AppendLine(message, "    ", $"Exercise step candidate: {name} · {prescription}");
         }
         else
@@ -260,7 +265,7 @@ public static class WorkoutImportDraftDiagnosticFormatter
                 var repeatRest = repeat.RestAfterRepeat is { } afterRepeat ? FormatPlacedRest("Rest after repeat", afterRepeat) : null;
                 AppendLine(message, indent, JoinDetails(
                     $"Repeat #{index + 1}",
-                    DescribePrescription(repeat.Work, repeat.Load, repeat.Rate),
+                    DescribePrescription(repeat.Work, repeat.Load, repeat.MeasurementTargets),
                     repeatRest,
                     repeat.Notes));
             }
@@ -270,6 +275,8 @@ public static class WorkoutImportDraftDiagnosticFormatter
         {
             AppendLine(message, indent, $"Repeat strategy: UNRESOLVED · {sets} sets detected");
         }
+
+
 
         if (step.Cadence is { } cadence)
         {
@@ -353,41 +360,16 @@ public static class WorkoutImportDraftDiagnosticFormatter
         var rest = step.StepKind == WorkoutStepKind.Rest && step.Rest is { } target
             ? WorkoutImportSemanticLog.FormatRest(target)
             : null;
-        return JoinDetails(step.StepKind.ToString(), exercise, DescribePrescription(step.Work, step.Load, step.Rate), rest);
+        return JoinDetails(step.StepKind.ToString(), exercise, DescribePrescription(step.Work, step.Load, step.MeasurementTargets), rest);
     }
 
-    private static string DescribePrescription(WorkoutWorkImportDraft? work, WorkoutLoadImportDraft? load, WorkoutRateImportDraft? rate)
+    private static string DescribePrescription(WorkoutWorkImportDraft? work, WorkoutLoadImportDraft? load, IReadOnlyList<MeasurementTarget> measurements)
     {
         var workText = work is null ? null : WorkoutImportSemanticLog.FormatWork(work with { SetCount = null });
         var loadText = load is null ? null : WorkoutImportSemanticLog.FormatLoad(load);
         var workAndLoad = string.Join(" @ ", new[] { workText, loadText }.OfType<string>());
-        var rateText = rate switch
-        {
-            null => null,
-            { Metric: WorkoutRateMetric.Calories, Period: WorkoutRatePeriod.Hour, Value: > 0 }
-                => $"Intensity: {FormatIntensity(rate.ToTargetIntensity())}",
-            _ => $"Rate: {WorkoutImportSemanticLog.FormatRate(rate)} · Intensity mapping: UNRESOLVED"
-        };
-
-        return JoinDetails(workAndLoad, rateText);
-    }
-
-    private static string FormatIntensity(TargetIntensity intensity)
-    {
-        if (intensity.Level is { } level)
-        {
-            return level.ToString();
-        }
-
-        var target = intensity.Value?.ToString(CultureInfo.InvariantCulture)
-            ?? (intensity.Range is { } range
-                ? FormattableString.Invariant($"{range.MinValue}–{range.MaxValue}")
-                : $"{intensity.PaceTarget?.Duration:c} {intensity.PaceTarget?.Unit}");
-
-        var unit = intensity.Type == IntensityMeasureType.CaloriesPerHour
-            ? "cal/h"
-            : intensity.Type.ToString();
-        return $"{target} {unit}";
+        var targets = string.Join(" · ", measurements.Select(PRLab.Application.WorkoutFormatting.MeasurementTargetText.Format));
+        return JoinDetails(workAndLoad, targets);
     }
 
     private static string DescribeRowReference(WorkoutImportRowDraft row)

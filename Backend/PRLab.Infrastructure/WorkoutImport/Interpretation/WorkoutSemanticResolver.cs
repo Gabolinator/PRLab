@@ -1,5 +1,6 @@
 using System.Globalization;
 using PRLab.Domain.Model.Value.Enum.Workout;
+using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
 using PRLab.Application.WorkoutImport.Model.Semantic;
@@ -58,11 +59,31 @@ internal static class WorkoutSemanticResolver
     public static IReadOnlyList<WorkoutBlockImportDraft> ResolveBlocks(
         IReadOnlyList<WorkoutImportRowDraft> rows)
     {
-        var blockRows = rows.Where(row => row.WorkWindows.Count == 1);
-
-        return blockRows
-            .Select(WorkoutBlockImportDraft.CreateFromWorkWindowRow)
+        return rows
+            .Where(row => row.WorkWindows.Count == 1 || row.StandaloneBlockHeading is not null ||
+                row.RowSemanticItems.OfType<WorkoutCircuitRepeatSemantic>().Any())
+            .Select(CreateBlock)
             .ToList();
+    }
+
+    private static WorkoutBlockImportDraft CreateBlock(WorkoutImportRowDraft row)
+    {
+        var repeat = row.RowSemanticItems.OfType<WorkoutCircuitRepeatSemantic>().SingleOrDefault();
+        var window = row.WorkWindows.Count == 1 ? row.WorkWindows[0] : null;
+        var name = row.StandaloneBlockHeading ?? window?.SourceText ?? repeat!.Origin.Source.Text;
+        var segment = new WorkoutSegmentImportDraft
+        {
+            Name = window?.SourceText ?? repeat?.Origin.Source.Text.Trim() ?? name,
+            WorkMode = window?.Mode ?? WorkMode.FixedWork,
+            WorkWindowSeconds = window?.DurationSeconds,
+            WorkIntent = repeat?.Intent,
+            Steps = row.Steps
+        };
+
+        return WorkoutBlockImportDraft.CreateFromRow(row, name, [segment], repeat?.Count ?? 1) with
+        {
+            RestBetweenRepeatsSeconds = row.RowSemanticItems.OfType<WorkoutCircuitRestSemantic>().SingleOrDefault()?.Seconds
+        };
     }
 
     private static WorkoutImportExercisePart ResolveExercisePart(
@@ -156,7 +177,7 @@ internal static class WorkoutSemanticResolver
                     WorkoutHoldSemantic or
                     WorkoutPauseSemantic or
                     WorkoutSelfPacedSemantic or
-                    WorkoutCalorieRateSemantic or
+                    WorkoutMeasurementSemantic or
                     WorkoutRestSemantic or
                     WorkoutTimeCapSemantic or
                     WorkoutPartitionSemantic or
@@ -190,7 +211,7 @@ internal static class WorkoutSemanticResolver
         var hold = group.OfType<WorkoutHoldSemantic>().SingleOrDefault();
         var pause = group.OfType<WorkoutPauseSemantic>().MaxBy(item => item.Position.HasValue);
         var selfPaced = group.OfType<WorkoutSelfPacedSemantic>().Any();
-        var calorieRate = group.OfType<WorkoutCalorieRateSemantic>().SingleOrDefault();
+        var measurements = group.OfType<WorkoutMeasurementSemantic>().Select(item => item.Target).ToArray();
         var rest = group.OfType<WorkoutRestSemantic>().SingleOrDefault();
         var timeCap = group.OfType<WorkoutTimeCapSemantic>().SingleOrDefault();
         var partition = group.OfType<WorkoutPartitionSemantic>().SingleOrDefault();
@@ -215,7 +236,7 @@ internal static class WorkoutSemanticResolver
             Execution = WorkoutExecutionImportDraft.Create(
                 hold is null ? null : WorkoutHoldImportDraft.FromSemantic(hold),
                 pause is null ? null : WorkoutPauseImportDraft.FromSemantic(pause)),
-            Rate = calorieRate is null ? null : WorkoutRateImportDraft.FromSemantic(calorieRate),
+            MeasurementTargets = measurements,
             Notes = instruction is not null || partition is not null || timeCap is not null || selfPaced || pause is not null
                 ? origin.Source.Text
                 : null,

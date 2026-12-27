@@ -50,7 +50,7 @@
                   "WorkMode": "Intervals",
                   "Intent": {
                     "WorkIntent": "Normal",
-                    "TargetIntensity": null
+                    "MeasurementTargets": []
                   },
                   "ScoreType": "Completed",
                   "TimeConstraint": null,
@@ -238,7 +238,7 @@
                   "WorkMode": "FixedWork",
                   "Intent": {
                     "WorkIntent": "MaxEffort",
-                    "TargetIntensity": null
+                    "MeasurementTargets": []
                   },
                   "ScoreType": "MaxLoad",
                   "TimeConstraint": null,
@@ -322,7 +322,7 @@
                   "WorkMode": "ForTimeWithCap",
                   "Intent": {
                     "WorkIntent": "ForTime",
-                    "TargetIntensity": null
+                    "MeasurementTargets": []
                   },
                   "ScoreType": "TimeToComplete",
                   "TimeConstraint": {
@@ -453,7 +453,7 @@
                   "WorkMode": "FixedWork",
                   "Intent": {
                     "WorkIntent": "Normal",
-                    "TargetIntensity": null
+                    "MeasurementTargets": []
                   },
                   "ScoreType": "Completed",
                   "TimeConstraint": null,
@@ -715,7 +715,7 @@
                   "WorkMode": "ForTime",
                   "Intent": {
                     "WorkIntent": "ForTime",
-                    "TargetIntensity": null
+                    "MeasurementTargets": []
                   },
                   "ScoreType": "TimeToComplete",
                   "TimeConstraint": null,
@@ -805,7 +805,7 @@
                   "WorkMode": "ForTime",
                   "Intent": {
                     "WorkIntent": "ForTime",
-                    "TargetIntensity": null
+                    "MeasurementTargets": []
                   },
                   "ScoreType": "TimeToComplete",
                   "TimeConstraint": null,
@@ -905,7 +905,7 @@
                   "WorkMode": "FixedWork",
                   "Intent": {
                     "WorkIntent": "MaxEffort",
-                    "TargetIntensity": null
+                    "MeasurementTargets": []
                   },
                   "ScoreType": "MaxLoad",
                   "TimeConstraint": null,

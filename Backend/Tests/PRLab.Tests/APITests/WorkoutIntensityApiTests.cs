@@ -8,11 +8,13 @@ using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.Equipment;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Enum.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Prescription.Load;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Domain.Model.Value.Prescription.Time;
@@ -31,9 +33,9 @@ public sealed class WorkoutIntensityApiTests
     [Fact]
     public async Task WorkoutBlockPostAndGetKeepSegmentAndStepIntensities()
     {
-        var segmentIntensity = TargetIntensity.Qualitative(IntensityLevel.Low);
-        var stepIntensity = TargetIntensity.CaloriesPerHour(650);
-        var repeatIntensity = TargetIntensity.RpeRange(0, 3);
+        var segmentIntensity = MeasurementTarget.Qualitative(IntensityLevel.Low);
+        var stepIntensity = MeasurementTarget.CaloriesPerHour(650);
+        var repeatIntensity = MeasurementTarget.RpeRange(0, 3);
         var movement = Movement.NewBuiltIn(
             "C2 Bike",
             MovementCategory.NewBuiltIn("Conditioning", "Conditioning movements.", BaseMovementCategory.Resistance),
@@ -57,9 +59,9 @@ public sealed class WorkoutIntensityApiTests
             await new ExerciseRepository(database.Db).GetByIdAsync(exercise.Id, CancellationToken.None));
         var prescription = WorkoutStepPrescription.New(
             workTarget: WorkTarget.ForCalories(30),
-            intentOverride: WorkIntentPrescription.New(WorkIntent.Normal, stepIntensity),
+            intentOverride: WorkIntentPrescription.New(WorkIntent.Normal, [stepIntensity]),
             partition: WorkPartitionPrescription.VariableRepeats(
-                [WorkRepeatPrescription.New(1, targetIntensity: repeatIntensity)]));
+                [WorkRepeatPrescription.New(1, measurementOverrides: [MeasurementOverride.Replace(repeatIntensity)])]));
         var payload = new WorkoutBlockPostDTO
         {
             Name = "Metcon",
@@ -74,7 +76,7 @@ public sealed class WorkoutIntensityApiTests
                     WorkMode = WorkMode.MaxWorkInTime,
                     ScoreType = WorkoutScoreType.CompletedRoundsAndExtraReps,
                     TimeConstraint = TimeConstraint.Window(TimeSpan.FromMinutes(40)),
-                    Intent = WorkIntentPrescription.New(WorkIntent.Normal, segmentIntensity),
+                    Intent = WorkIntentPrescription.New(WorkIntent.Normal, [segmentIntensity]),
                     Steps =
                     [
                         new()
@@ -101,9 +103,9 @@ public sealed class WorkoutIntensityApiTests
         var segment = Assert.Single(block.Segments);
         var step = Assert.Single(segment.Steps, item => item.StepKind == WorkoutStepKind.Exercise);
 
-        Assert.Equal(segmentIntensity, segment.Intent.TargetIntensity);
-        Assert.Equal(stepIntensity, step.Prescription?.IntentOverride?.TargetIntensity);
-        Assert.Equal(repeatIntensity, Assert.Single(step.Prescription!.Partition!.RepeatDetails).TargetIntensity);
+        Assert.Equal(segmentIntensity, segment.Intent.MeasurementTargets.Single());
+        Assert.Equal(stepIntensity, step.Prescription?.MeasurementOverrides.Single().Target);
+        Assert.Equal(repeatIntensity, Assert.Single(step.Prescription!.Partition!.RepeatDetails).MeasurementOverrides.Single().Target);
         Assert.Equal(WorkTarget.ForCalories(30), step.Prescription.WorkTarget);
 
         segment.RemoveStep(step.Id);
@@ -123,12 +125,12 @@ public sealed class WorkoutIntensityApiTests
         Assert.Equal(JsonValueKind.Null, responseBlock.GetProperty("executionDetails").GetProperty("concentric").ValueKind);
         Assert.Equal(equipmentId.Value, responseBlock.GetProperty("equipmentConfigurations")[0]
             .GetProperty("equipmentId").GetGuid());
-        var level = responseSegment.GetProperty("intent").GetProperty("targetIntensity").GetProperty("level");
+        var level = responseSegment.GetProperty("intent").GetProperty("measurementTargets")[0].GetProperty("level");
         var rate = responseSegment.GetProperty("steps")[0].GetProperty("prescription")
-            .GetProperty("intentOverride").GetProperty("targetIntensity");
+            .GetProperty("measurementOverrides")[0].GetProperty("target");
 
         Assert.Equal(nameof(IntensityLevel.Low), level.GetString());
-        Assert.Equal(nameof(IntensityMeasureType.CaloriesPerHour), rate.GetProperty("type").GetString());
+        Assert.Equal(nameof(MeasurementType.CaloriesPerHour), rate.GetProperty("type").GetString());
         Assert.Equal(650m, rate.GetProperty("value").GetDecimal());
         Assert.False(rate.TryGetProperty("level", out _));
     }
@@ -191,7 +193,7 @@ public sealed class WorkoutIntensityApiTests
     [InlineData("""{"type":"CaloriesPerHour","value":650,"level":"Low"}""")]
     public void RejectsInvalidIntensityPayloads(string json)
     {
-        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<TargetIntensity>(json, JsonOptions));
+        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<MeasurementTarget>(json, JsonOptions));
     }
 
     [Fact]
@@ -199,8 +201,8 @@ public sealed class WorkoutIntensityApiTests
     {
         const string json = """{"type":"Pace","paceTarget":{"unit":"PerKilometer","duration":"PT5M"}}""";
 
-        var intensity = JsonSerializer.Deserialize<TargetIntensity>(json, JsonOptions);
+        var intensity = JsonSerializer.Deserialize<MeasurementTarget>(json, JsonOptions);
 
-        Assert.Equal(TargetIntensity.PacePerKilometer(TimeSpan.FromMinutes(5)), intensity);
+        Assert.Equal(MeasurementTarget.PacePerKilometer(TimeSpan.FromMinutes(5)), intensity);
     }
 }

@@ -4,6 +4,7 @@ using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Prescription.Work;
 using PRLab.Domain.Model.Value.Prescription.Workout;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 
 namespace PRLab.Infrastructure.WorkoutImport.Materialization.Factories;
 
@@ -26,12 +27,10 @@ internal static class WorkoutImportStepPrescriptionFactory
                 loadTarget: WorkoutImportTargetFactory.CreateExerciseLoadTarget(draftStep),
                 restAfterStep: draftStep.Rest is null ? null : WorkoutImportTargetFactory.CreateRestTarget(draftStep.Rest, draftStep.SourceText),
                 partition: partition is null ? null : WorkoutImportPartitionFactory.CreateWorkPartition(partition, rest, draftStep.SourceText),
-                intentOverride: draftStep.Rate is { } rate
-                    ? WorkIntentPrescription.New(segmentIntent, WorkoutImportTargetFactory.CreateRateIntensity(rate))
-                    : null,
                 equipmentConfigurationOverrides: equipment,
                 executionOverrides: execution,
-                assistanceOverrides: assistance);
+                assistanceOverrides: assistance,
+                measurementOverrides: draftStep.MeasurementTargets.Select(target => MeasurementOverride.Replace(target)).ToArray());
         }
         catch (ArgumentException exception)
         {

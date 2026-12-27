@@ -48,7 +48,7 @@ public static partial class WorkoutBlockSegmentMapper
 
         return MapResponse(
             segment,
-            WorkoutBlockSegmentStepMapper.ToGetDTOs(segment.Steps, language));
+            WorkoutBlockSegmentStepMapper.ToGetDTOs(segment.Steps, language, segment.Intent));
     }
 
     private static partial WorkoutBlockSegmentGetDTO MapResponse(

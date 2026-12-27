@@ -5,6 +5,7 @@ using PRLab.Domain.Model.Value.Prescription.Load;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Domain.Model.Value.Prescription.Time;
 using PRLab.Domain.Model.Value.Prescription.Work;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 
 namespace PRLab.Domain.Model.Value.Prescription.Workout;
 
@@ -20,7 +21,14 @@ public sealed record WorkoutStepPrescription
 
     public EstimatedDuration? EstimatedStepDuration { get; init; }
 
-    public WorkIntentPrescription? IntentOverride { get; init; }
+    public WorkIntentPrescription? IntentOverride { get; private init; }
+
+    private List<MeasurementOverride>? measurementOverrides = [];
+    public IReadOnlyList<MeasurementOverride> MeasurementOverrides =>
+        measurementOverrides is { } overrides
+            ? Array.AsReadOnly(overrides.OrderBy(item => item.ExerciseStepId?.Value).ThenBy(item => item.Type)
+                .ThenBy(item => item.Aggregation).ToArray())
+            : [];
 
     public WorkPartitionPrescription? Partition { get; init; }
 
@@ -68,7 +76,8 @@ public sealed record WorkoutStepPrescription
         string? notes,
         IReadOnlyList<EquipmentConfigurationOverride>? equipmentConfigurationOverrides = null,
         IReadOnlyList<RepExecutionOverride>? executionOverrides = null,
-        IReadOnlyList<WorkoutAssistanceOverride>? assistanceOverrides = null)
+        IReadOnlyList<WorkoutAssistanceOverride>? assistanceOverrides = null,
+        IReadOnlyList<MeasurementOverride>? measurementOverrides = null)
     {
         WorkTarget = workTarget;
         LoadTarget = loadTarget;
@@ -76,7 +85,9 @@ public sealed record WorkoutStepPrescription
         TimeConstraint = timeConstraint;
         EstimatedStepDuration = estimatedStepDuration;
         Partition = partition;
-        IntentOverride = intentOverride;
+        IntentOverride = intentOverride is null ? null : WorkIntentPrescription.New(intentOverride.WorkIntent);
+        this.measurementOverrides = MeasurementCollections.NormalizeOverrides((measurementOverrides ?? []).Concat(
+            (intentOverride?.MeasurementTargets ?? []).Select(target => MeasurementOverride.Replace(target))));
         SideExecution = ValidateLateralityExecution(workTarget, sideExecution);
         Notes = notes;
         var overrides = equipmentConfigurationOverrides?.ToArray() ?? [];
@@ -127,7 +138,8 @@ public sealed record WorkoutStepPrescription
         string? notes = null,
         IReadOnlyList<EquipmentConfigurationOverride>? equipmentConfigurationOverrides = null,
         IReadOnlyList<RepExecutionOverride>? executionOverrides = null,
-        IReadOnlyList<WorkoutAssistanceOverride>? assistanceOverrides = null)
+        IReadOnlyList<WorkoutAssistanceOverride>? assistanceOverrides = null,
+        IReadOnlyList<MeasurementOverride>? measurementOverrides = null)
     {
         return new WorkoutStepPrescription(
             workTarget,
@@ -141,7 +153,8 @@ public sealed record WorkoutStepPrescription
             notes,
             equipmentConfigurationOverrides,
             executionOverrides,
-            assistanceOverrides);
+            assistanceOverrides,
+            measurementOverrides);
     }
 
     public static WorkoutStepPrescription FromExercise(Exercise exercise)
@@ -211,6 +224,7 @@ public sealed record WorkoutStepPrescription
         TimeConstraint == other.TimeConstraint &&
         EstimatedStepDuration == other.EstimatedStepDuration &&
         IntentOverride == other.IntentOverride &&
+        MeasurementOverrides.SequenceEqual(other.MeasurementOverrides) &&
         Partition == other.Partition &&
         SideExecution == other.SideExecution &&
         Notes == other.Notes &&
@@ -227,6 +241,7 @@ public sealed record WorkoutStepPrescription
         hash.Add(TimeConstraint);
         hash.Add(EstimatedStepDuration);
         hash.Add(IntentOverride);
+        foreach (var item in MeasurementOverrides) hash.Add(item);
         hash.Add(Partition);
         hash.Add(SideExecution);
         hash.Add(Notes);
@@ -248,7 +263,7 @@ public sealed record WorkoutStepPrescription
         return hash.ToHashCode();
     }
 
-    private static LateralityExecution? ValidateLateralityExecution(
+    internal static LateralityExecution? ValidateLateralityExecution(
         WorkTarget? workTarget,
         LateralityExecution? lateralityExecution)
     {

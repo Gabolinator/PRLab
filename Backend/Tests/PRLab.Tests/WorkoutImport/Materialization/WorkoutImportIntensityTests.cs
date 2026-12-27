@@ -3,8 +3,10 @@ using PRLab.Application.WorkoutImport.Model.Draft.Prescription;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Enum.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 using PRLab.Infrastructure.WorkoutImport.Materialization;
 using PRLab.Infrastructure.WorkoutImport.Materialization.Factories;
 
@@ -17,7 +19,7 @@ public sealed class WorkoutImportIntensityTests
     {
         var catalogs = WorkoutImportTestCatalogs.CreateEmpty();
         var factory = new WorkoutImportBlockFactory(catalogs);
-        var explicitIntensity = TargetIntensity.CaloriesPerHour(650);
+        var explicitIntensity = MeasurementTarget.CaloriesPerHour(650);
         var draftBlock = new WorkoutBlockImportDraft
         {
             Name = "Training",
@@ -25,7 +27,7 @@ public sealed class WorkoutImportIntensityTests
             Segments =
             [
                 new() { Name = "Inherited", WorkMode = WorkMode.FixedWork },
-                new() { Name = "Explicit", WorkMode = WorkMode.FixedWork, DraftIntensity = explicitIntensity }
+                new() { Name = "Explicit", WorkMode = WorkMode.FixedWork, MeasurementTargets = [explicitIntensity] }
             ]
         };
 
@@ -38,21 +40,15 @@ public sealed class WorkoutImportIntensityTests
 
         Assert.Collection(
             block.Segments,
-            inherited => Assert.Equal(TargetIntensity.Qualitative(IntensityLevel.Low), inherited.Intent.TargetIntensity),
-            explicitSegment => Assert.Equal(explicitIntensity, explicitSegment.Intent.TargetIntensity));
-        Assert.Null(Assert.Single(blockWithoutIntensity.Segments).Intent.TargetIntensity);
+            inherited => Assert.Equal(MeasurementTarget.Qualitative(IntensityLevel.Low), inherited.Intent.MeasurementTargets.Single()),
+            explicitSegment => Assert.Contains(explicitIntensity, explicitSegment.Intent.MeasurementTargets));
+        Assert.Empty(Assert.Single(blockWithoutIntensity.Segments).Intent.MeasurementTargets);
     }
 
     [Fact]
-    public void RateConversionRejectsRatesWithNoDomainMapping()
+    public void MeasurementTypesHaveExplicitValidatedUnits()
     {
-        var draft = new WorkoutRateImportDraft
-        {
-            Value = 650,
-            Metric = WorkoutRateMetric.Calories,
-            Period = WorkoutRatePeriod.Minute
-        };
-
-        Assert.Throws<NotSupportedException>(() => draft.ToTargetIntensity());
+        Assert.Throws<ArgumentException>(() => MeasurementTarget.New(MeasurementType.Speed, -1));
+        Assert.Equal(50, MeasurementTarget.New(MeasurementType.CyclingCadence, 50).Value);
     }
 }

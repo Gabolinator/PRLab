@@ -1,4 +1,5 @@
 using PRLab.API.DTO.Shared.Exercise.Relation;
+using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 
 namespace PRLab.API.DTO.Management.Exercise.Relation;
 
@@ -14,6 +15,8 @@ public sealed record ExerciseStepPostDTO
     public required int Sequence { get; init; }
 
     public required WorkTargetPostDTO Target { get; init; }
+    public LateralityExecution? SideExecution { get; init; }
+    public IReadOnlyList<PRLab.Domain.Model.Value.Prescription.Measurement.MeasurementTarget>? MeasurementTargets { get; init; }
 
     public LoadTargetPostDTO? LoadTarget { get; init; }
 

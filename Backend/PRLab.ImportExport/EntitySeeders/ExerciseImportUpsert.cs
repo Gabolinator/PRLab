@@ -83,7 +83,7 @@ internal static class ExerciseImportUpsert
             projection.AddStep(ExerciseSteps.New(projection.Id, step.MovementId, step.Sequence, step.Target,
                 step.LoadTarget, step.RestBetweenReps, step.TransitionAfterStep, step.ExecutionDetails,
                 step.EquipmentConfigurations, step.Id, step.Movement ?? movements.GetRequiredById(step.MovementId),
-                step.AssistanceConfigurations), atSequence: step.Sequence);
+                step.AssistanceConfigurations, step.SideExecution, measurementTargets: step.MeasurementTargets), atSequence: step.Sequence);
         }
         projection.Update(new ExerciseUpdate { Steps = update.Steps }, movements.GetRequiredById);
         return projection;
@@ -94,7 +94,8 @@ internal static class ExerciseImportUpsert
             .Zip(after.Steps.OrderBy(step => step.Sequence)).All(pair => SameStep(pair.First, pair.Second));
 
     private static bool SameStep(ExerciseSteps before, ExerciseSteps after) =>
-        before.Sequence == after.Sequence && before.MovementId == after.MovementId && before.Target == after.Target &&
+        before.Sequence == after.Sequence && before.MovementId == after.MovementId && before.Target == after.Target && before.SideExecution == after.SideExecution &&
+        before.MeasurementTargets.SequenceEqual(after.MeasurementTargets) &&
         before.LoadTarget == after.LoadTarget && before.RestBetweenReps == after.RestBetweenReps &&
         before.TransitionAfterStep == after.TransitionAfterStep && before.ExecutionDetails == after.ExecutionDetails &&
         before.EquipmentConfigurations.OrderBy(configuration => configuration.EquipmentId.Value)

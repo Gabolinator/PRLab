@@ -1,3 +1,5 @@
+using PRLab.Domain.Model.Value.Enum.Prescription.Measurement;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 using PRLab.Application.Models.Import;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -8,6 +10,7 @@ using PRLab.Application.Models.DB.Seeding.Catalog;
 using PRLab.Common.Logging;
 using PRLab.Domain.Model.Catalog;
 using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Join;
 using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
@@ -46,6 +49,7 @@ public sealed class ExerciseInteractiveImportTests
             Steps = [Step() with
             {
                 Id = Guid.NewGuid(), Target = new() { Value = 5, TargetType = WorkTargetType.Repetitions, Scope = WorkTargetScope.PerSide },
+                SideExecution = LateralityExecution.Alternating,
                 LoadTarget = new() { Type = LoadTargetType.ExternalLoad, Value = 20, Unit = LoadUnit.Kilogram },
                 RestBetweenReps = new() { Policy = RestPolicy.Range, MinimumSeconds = 2, MaximumSeconds = 5 },
                 TransitionAfterStep = new() { Policy = RestPolicy.AsNeeded },
@@ -70,10 +74,12 @@ public sealed class ExerciseInteractiveImportTests
         var audit = saved.Audit;
         saved.Steps.Single().Id.Value.Should().NotBe(seed.Steps.Single().Id!.Value);
         saved.Steps.Single().ExecutionDetails.Intent.Should().Be("Stay balanced");
+        saved.Steps.Single().SideExecution.Should().Be(LateralityExecution.Alternating);
         saved.Steps.Single().EquipmentConfigurations.Should().ContainSingle();
         saved.Steps.Single().AssistanceConfigurations.Should().ContainSingle();
         var catalog = new EquipmentSeedCatalog(new EntityCatalog<EquipmentId, Equipment>([equipment], item => item.Id, item => item.NameKey));
         var exported = ExerciseImportJsonDto.FromExercise(saved, catalog) with { Action = ImportOperation.CreateOrUpdate };
+        exported.Steps.Single().SideExecution.Should().Be(LateralityExecution.Alternating);
         var roundTripJson = Serialize(exported);
         var same = await importer.PreviewAsync(roundTripJson, SeedExecutionOptions.Default);
         same.Items.Single().Status.Should().Be(EntityImportStatus.Unchanged);
@@ -261,6 +267,96 @@ public sealed class ExerciseInteractiveImportTests
         var badId = Serialize(Seed("Reference") with { Steps = [Step() with { Movement = new() { Id = Guid.NewGuid(), Name = "Squat" } }] });
         (await importer.PreviewAsync(badId, SeedExecutionOptions.Default)).Items.Single().Status.Should().Be(EntityImportStatus.Create);
         (await importer.PreviewAsync(badId, SeedExecutionOptions.FullReseed)).Items.Single().Status.Should().Be(EntityImportStatus.Create);
+    }
+
+    [Fact]
+    public async Task SideExecutionPreservesOnOmissionAndClearsOnExplicitNull()
+    {
+        await using var database = await RepositoryTestDatabase.CreateAsync();
+        await AddDependenciesAsync(database);
+        var importer = CreateImporter(database);
+        var seed = Seed("Alternating squat") with
+        {
+            Steps = [Step() with { SideExecution = LateralityExecution.Alternating }]
+        };
+        var json = Serialize(seed);
+        var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
+        (await importer.ExecuteAsync(json, SeedExecutionOptions.Default, Ids(preview))).Committed.Should().BeTrue();
+        database.Db.ChangeTracker.Clear();
+
+        var movement = await database.Db.Movements.SingleAsync();
+        movement.ChangeLaterality(MovementLaterality.Bilateral);
+        var updateMovement = () => new PRLab.Infrastructure.DB.Repositories.Entity.MovementRepository(database.Db).UpdateAsync(movement, default);
+        await updateMovement.Should().ThrowAsync<InvalidOperationException>();
+        database.Db.ChangeTracker.Clear();
+
+        var omitted = Serialize(Seed(seed.Name));
+        omitted.Should().NotContain("sideExecution");
+        preview = await importer.PreviewAsync(omitted, SeedExecutionOptions.Default);
+        (await importer.ExecuteAsync(omitted, SeedExecutionOptions.Default, Ids(preview))).Committed.Should().BeTrue();
+        database.Db.ChangeTracker.Clear();
+        (await database.Db.Exercises.ForFullRead().SingleAsync()).Steps.Single().SideExecution.Should().Be(LateralityExecution.Alternating);
+
+        var cleared = Serialize(seed with { Steps = [Step() with { SideExecution = null }] });
+        cleared.Should().Contain("\"sideExecution\": null");
+        preview = await importer.PreviewAsync(cleared, SeedExecutionOptions.Default);
+        (await importer.ExecuteAsync(cleared, SeedExecutionOptions.Default, Ids(preview))).Committed.Should().BeTrue();
+        database.Db.ChangeTracker.Clear();
+        (await database.Db.Exercises.ForFullRead().SingleAsync()).Steps.Single().SideExecution.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task MeasurementTargetsPreserveOnOmissionAndClearOnEmpty()
+    {
+        await using var database = await RepositoryTestDatabase.CreateAsync();
+        await AddDependenciesAsync(database);
+        var importer = CreateImporter(database);
+        var target = MeasurementTarget.New(MeasurementType.CyclingCadence, 50);
+        var seed = Seed("Cadence exercise") with { Steps = [Step() with { MeasurementTargets = [PRLab.ImportExport.FromJson.Dtos.WorkoutJsons.Prescription.MeasurementTargetImportJsonDto.FromTarget(target)!] }] };
+        var json = Serialize(seed);
+        var preview = await importer.PreviewAsync(json, SeedExecutionOptions.Default);
+        (await importer.ExecuteAsync(json, SeedExecutionOptions.Default, Ids(preview))).Committed.Should().BeTrue();
+        database.Db.ChangeTracker.Clear();
+
+        var omitted = Serialize(Seed(seed.Name));
+        omitted.Should().NotContain("measurementTargets");
+        preview = await importer.PreviewAsync(omitted, SeedExecutionOptions.Default);
+        (await importer.ExecuteAsync(omitted, SeedExecutionOptions.Default, Ids(preview))).Committed.Should().BeTrue();
+        database.Db.ChangeTracker.Clear();
+        (await database.Db.Exercises.ForFullRead().SingleAsync()).Steps.Single().MeasurementTargets.Should().Equal(target);
+
+        var cleared = Serialize(seed with { Steps = [Step() with { MeasurementTargets = [] }] });
+        cleared.Should().Contain("\"measurementTargets\": []");
+        preview = await importer.PreviewAsync(cleared, SeedExecutionOptions.Default);
+        (await importer.ExecuteAsync(cleared, SeedExecutionOptions.Default, Ids(preview))).Committed.Should().BeTrue();
+        database.Db.ChangeTracker.Clear();
+        (await database.Db.Exercises.ForFullRead().SingleAsync()).Steps.Single().MeasurementTargets.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task WorkoutRepositoryRejectsIncompatibleInheritedSideExecutionForIdOnlySteps()
+    {
+        await using var database = await RepositoryTestDatabase.CreateAsync();
+        var (movement, _) = await AddDependenciesAsync(database);
+        var exercise = Exercise.NewBuiltIn("Alternating squat", "Fixture");
+        exercise.AddStep(movement.Id, WorkTarget.ForReps(20), movement: movement,
+            sideExecution: LateralityExecution.Alternating);
+        database.Db.Add(exercise);
+        await database.Db.SaveChangesAsync();
+        database.Db.ChangeTracker.Clear();
+
+        var workout = Workout.NewBuiltIn("Workout", "Fixture");
+        var block = WorkoutBlock.NewBuiltIn("Block", WorkoutBlockType.Custom);
+        var segment = WorkoutBlockSegment.FixedWork(block.Id, "Segment", 1, WorkIntent.Normal);
+        segment.AddStep(WorkoutBlockSegmentStep.NewExerciseStep(segment.Id, exercise.Id, 1,
+            WorkoutStepPrescription.New(workTarget: WorkTarget.ForRepsLeft(20))));
+        block.AddSegment(segment);
+        workout.AddBlock(WorkoutBlockAssignment.New(workout.Id, block, 1));
+
+        var create = () => new PRLab.Infrastructure.DB.Repositories.Entity.WorkoutRepository(database.Db)
+            .CreateAsync(workout, default);
+        await create.Should().ThrowAsync<ArgumentException>();
+        (await database.Db.Workouts.CountAsync()).Should().Be(0);
     }
 
     private static async Task<(Movement Movement, Equipment Equipment)> AddDependenciesAsync(RepositoryTestDatabase database)

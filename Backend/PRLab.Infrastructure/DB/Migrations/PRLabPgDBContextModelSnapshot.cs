@@ -688,6 +688,10 @@ namespace PRLab.Infrastructure.DB.Migrations
                     b.Property<int>("Sequence")
                         .HasColumnType("integer");
 
+                    b.Property<string>("SideExecution")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ExerciseId");
@@ -2042,6 +2046,91 @@ namespace PRLab.Infrastructure.DB.Migrations
                             b1.Navigation("LoadReference");
                         });
 
+                    b.OwnsMany("PRLab.Domain.Model.Value.Prescription.Measurement.MeasurementTarget", "MeasurementTargets", b1 =>
+                        {
+                            b1.Property<Guid>("ExerciseStepsId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            b1.Property<string>("Aggregation")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.Property<string>("Level")
+                                .HasColumnType("text");
+
+                            b1.Property<string>("Type")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.Property<decimal?>("Value")
+                                .HasPrecision(18, 4)
+                                .HasColumnType("numeric(18,4)");
+
+                            b1.HasKey("ExerciseStepsId", "__synthesizedOrdinal");
+
+                            b1.ToTable("ExerciseBlock", "public");
+
+                            b1.ToJson("MeasurementTargets");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ExerciseStepsId");
+
+                            b1.OwnsOne("PRLab.Domain.Model.Value.Prescription.Intensity.PaceTarget", "PaceTarget", b2 =>
+                                {
+                                    b2.Property<Guid>("MeasurementTargetExerciseStepsId")
+                                        .HasColumnType("uuid");
+
+                                    b2.Property<int>("MeasurementTarget__synthesizedOrdinal")
+                                        .HasColumnType("integer");
+
+                                    b2.Property<TimeSpan>("Duration")
+                                        .HasColumnType("interval");
+
+                                    b2.Property<string>("Unit")
+                                        .IsRequired()
+                                        .HasColumnType("text");
+
+                                    b2.HasKey("MeasurementTargetExerciseStepsId", "MeasurementTarget__synthesizedOrdinal");
+
+                                    b2.ToTable("ExerciseBlock", "public");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("MeasurementTargetExerciseStepsId", "MeasurementTarget__synthesizedOrdinal");
+                                });
+
+                            b1.OwnsOne("PRLab.Domain.Model.Value.Prescription.Measurement.MeasurementTargetRange", "Range", b2 =>
+                                {
+                                    b2.Property<Guid>("MeasurementTargetExerciseStepsId")
+                                        .HasColumnType("uuid");
+
+                                    b2.Property<int>("MeasurementTarget__synthesizedOrdinal")
+                                        .HasColumnType("integer");
+
+                                    b2.Property<decimal>("MaxValue")
+                                        .HasPrecision(18, 4)
+                                        .HasColumnType("numeric(18,4)");
+
+                                    b2.Property<decimal>("MinValue")
+                                        .HasPrecision(18, 4)
+                                        .HasColumnType("numeric(18,4)");
+
+                                    b2.HasKey("MeasurementTargetExerciseStepsId", "MeasurementTarget__synthesizedOrdinal");
+
+                                    b2.ToTable("ExerciseBlock", "public");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("MeasurementTargetExerciseStepsId", "MeasurementTarget__synthesizedOrdinal");
+                                });
+
+                            b1.Navigation("PaceTarget");
+
+                            b1.Navigation("Range");
+                        });
+
                     b.OwnsOne("PRLab.Domain.Model.Value.Prescription.Rest.RestTarget", "RestBetweenReps", b1 =>
                         {
                             b1.Property<Guid>("ExerciseStepsId")
@@ -2126,6 +2215,8 @@ namespace PRLab.Infrastructure.DB.Migrations
 
                     b.Navigation("LoadTarget")
                         .IsRequired();
+
+                    b.Navigation("MeasurementTargets");
 
                     b.Navigation("Movement");
 
@@ -2424,39 +2515,42 @@ namespace PRLab.Infrastructure.DB.Migrations
 
                             b1.Property<string>("WorkIntent")
                                 .IsRequired()
-                                .HasMaxLength(80)
-                                .HasColumnType("character varying(80)")
-                                .HasColumnName("Intent");
+                                .HasColumnType("text");
 
                             b1.HasKey("WorkoutBlockSegmentId");
 
                             b1.ToTable("WorkoutBlockSegment", "public");
 
+                            b1.ToJson("IntentPrescription");
+
                             b1.WithOwner()
                                 .HasForeignKey("WorkoutBlockSegmentId");
 
-                            b1.OwnsOne("PRLab.Domain.Model.Value.Prescription.Intensity.TargetIntensity", "TargetIntensity", b2 =>
+                            b1.OwnsMany("PRLab.Domain.Model.Value.Prescription.Measurement.MeasurementTarget", "MeasurementTargets", b2 =>
                                 {
                                     b2.Property<Guid>("WorkIntentPrescriptionWorkoutBlockSegmentId")
                                         .HasColumnType("uuid");
 
+                                    b2.Property<int>("__synthesizedOrdinal")
+                                        .ValueGeneratedOnAdd()
+                                        .HasColumnType("integer");
+
+                                    b2.Property<string>("Aggregation")
+                                        .IsRequired()
+                                        .HasColumnType("text");
+
                                     b2.Property<string>("Level")
-                                        .HasMaxLength(80)
-                                        .HasColumnType("character varying(80)")
-                                        .HasColumnName("IntentTargetIntensityLevel");
+                                        .HasColumnType("text");
 
                                     b2.Property<string>("Type")
                                         .IsRequired()
-                                        .HasMaxLength(80)
-                                        .HasColumnType("character varying(80)")
-                                        .HasColumnName("IntentTargetIntensityType");
+                                        .HasColumnType("text");
 
                                     b2.Property<decimal?>("Value")
                                         .HasPrecision(18, 4)
-                                        .HasColumnType("numeric(18,4)")
-                                        .HasColumnName("IntentTargetIntensityValue");
+                                        .HasColumnType("numeric(18,4)");
 
-                                    b2.HasKey("WorkIntentPrescriptionWorkoutBlockSegmentId");
+                                    b2.HasKey("WorkIntentPrescriptionWorkoutBlockSegmentId", "__synthesizedOrdinal");
 
                                     b2.ToTable("WorkoutBlockSegment", "public");
 
@@ -2465,48 +2559,49 @@ namespace PRLab.Infrastructure.DB.Migrations
 
                                     b2.OwnsOne("PRLab.Domain.Model.Value.Prescription.Intensity.PaceTarget", "PaceTarget", b3 =>
                                         {
-                                            b3.Property<Guid>("TargetIntensityWorkIntentPrescriptionWorkoutBlockSegmentId")
+                                            b3.Property<Guid>("MeasurementTargetWorkIntentPrescriptionWorkoutBlockSegmentId")
                                                 .HasColumnType("uuid");
 
+                                            b3.Property<int>("MeasurementTarget__synthesizedOrdinal")
+                                                .HasColumnType("integer");
+
                                             b3.Property<TimeSpan>("Duration")
-                                                .HasColumnType("interval")
-                                                .HasColumnName("IntentTargetIntensityPaceDuration");
+                                                .HasColumnType("interval");
 
                                             b3.Property<string>("Unit")
                                                 .IsRequired()
-                                                .HasMaxLength(80)
-                                                .HasColumnType("character varying(80)")
-                                                .HasColumnName("IntentTargetIntensityPaceUnit");
+                                                .HasColumnType("text");
 
-                                            b3.HasKey("TargetIntensityWorkIntentPrescriptionWorkoutBlockSegmentId");
+                                            b3.HasKey("MeasurementTargetWorkIntentPrescriptionWorkoutBlockSegmentId", "MeasurementTarget__synthesizedOrdinal");
 
                                             b3.ToTable("WorkoutBlockSegment", "public");
 
                                             b3.WithOwner()
-                                                .HasForeignKey("TargetIntensityWorkIntentPrescriptionWorkoutBlockSegmentId");
+                                                .HasForeignKey("MeasurementTargetWorkIntentPrescriptionWorkoutBlockSegmentId", "MeasurementTarget__synthesizedOrdinal");
                                         });
 
-                                    b2.OwnsOne("PRLab.Domain.Model.Value.Prescription.Intensity.TargetIntensityRange", "Range", b3 =>
+                                    b2.OwnsOne("PRLab.Domain.Model.Value.Prescription.Measurement.MeasurementTargetRange", "Range", b3 =>
                                         {
-                                            b3.Property<Guid>("TargetIntensityWorkIntentPrescriptionWorkoutBlockSegmentId")
+                                            b3.Property<Guid>("MeasurementTargetWorkIntentPrescriptionWorkoutBlockSegmentId")
                                                 .HasColumnType("uuid");
+
+                                            b3.Property<int>("MeasurementTarget__synthesizedOrdinal")
+                                                .HasColumnType("integer");
 
                                             b3.Property<decimal>("MaxValue")
                                                 .HasPrecision(18, 4)
-                                                .HasColumnType("numeric(18,4)")
-                                                .HasColumnName("IntentTargetIntensityRangeMaxValue");
+                                                .HasColumnType("numeric(18,4)");
 
                                             b3.Property<decimal>("MinValue")
                                                 .HasPrecision(18, 4)
-                                                .HasColumnType("numeric(18,4)")
-                                                .HasColumnName("IntentTargetIntensityRangeMinValue");
+                                                .HasColumnType("numeric(18,4)");
 
-                                            b3.HasKey("TargetIntensityWorkIntentPrescriptionWorkoutBlockSegmentId");
+                                            b3.HasKey("MeasurementTargetWorkIntentPrescriptionWorkoutBlockSegmentId", "MeasurementTarget__synthesizedOrdinal");
 
                                             b3.ToTable("WorkoutBlockSegment", "public");
 
                                             b3.WithOwner()
-                                                .HasForeignKey("TargetIntensityWorkIntentPrescriptionWorkoutBlockSegmentId");
+                                                .HasForeignKey("MeasurementTargetWorkIntentPrescriptionWorkoutBlockSegmentId", "MeasurementTarget__synthesizedOrdinal");
                                         });
 
                                     b2.Navigation("PaceTarget");
@@ -2514,7 +2609,7 @@ namespace PRLab.Infrastructure.DB.Migrations
                                     b2.Navigation("Range");
                                 });
 
-                            b1.Navigation("TargetIntensity");
+                            b1.Navigation("MeasurementTargets");
                         });
 
                     b.OwnsOne("PRLab.Domain.Model.Value.Prescription.Rest.RestTarget", "RestAfterSegment", b1 =>
@@ -2863,6 +2958,136 @@ namespace PRLab.Infrastructure.DB.Migrations
                                                     b4.Navigation("LoadReference");
                                                 });
 
+                                            b3.OwnsMany("PRLab.Domain.Model.Value.Prescription.Measurement.MeasurementOverride", "MeasurementOverrides", b4 =>
+                                                {
+                                                    b4.Property<Guid>("WorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId")
+                                                        .HasColumnType("uuid")
+                                                        .HasColumnName("WorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPres~");
+
+                                                    b4.Property<int>("WorkRepeatPrescription__synthesizedOrdinal")
+                                                        .HasColumnType("integer");
+
+                                                    b4.Property<int>("__synthesizedOrdinal")
+                                                        .ValueGeneratedOnAdd()
+                                                        .HasColumnType("integer");
+
+                                                    b4.Property<string>("Aggregation")
+                                                        .IsRequired()
+                                                        .HasColumnType("text");
+
+                                                    b4.Property<Guid?>("ExerciseStepId")
+                                                        .HasColumnType("uuid");
+
+                                                    b4.Property<string>("Type")
+                                                        .IsRequired()
+                                                        .HasColumnType("text");
+
+                                                    b4.HasKey("WorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId", "WorkRepeatPrescription__synthesizedOrdinal", "__synthesizedOrdinal");
+
+                                                    b4.ToTable("WorkoutBlockSegmentStep", "public");
+
+                                                    b4.WithOwner()
+                                                        .HasForeignKey("WorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId", "WorkRepeatPrescription__synthesizedOrdinal");
+
+                                                    b4.OwnsOne("PRLab.Domain.Model.Value.Prescription.Measurement.MeasurementTarget", "Target", b5 =>
+                                                        {
+                                                            b5.Property<Guid>("MeasurementOverrideWorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId")
+                                                                .HasColumnType("uuid")
+                                                                .HasColumnName("MeasurementOverrideWorkRepeatPrescriptionWorkPartitionPrescrip~");
+
+                                                            b5.Property<int>("MeasurementOverrideWorkRepeatPrescription__synthesizedOrdinal")
+                                                                .HasColumnType("integer");
+
+                                                            b5.Property<int>("MeasurementOverride__synthesizedOrdinal")
+                                                                .HasColumnType("integer");
+
+                                                            b5.Property<string>("Aggregation")
+                                                                .IsRequired()
+                                                                .HasColumnType("text");
+
+                                                            b5.Property<string>("Level")
+                                                                .HasColumnType("text");
+
+                                                            b5.Property<string>("Type")
+                                                                .IsRequired()
+                                                                .HasColumnType("text");
+
+                                                            b5.Property<decimal?>("Value")
+                                                                .HasPrecision(18, 4)
+                                                                .HasColumnType("numeric(18,4)");
+
+                                                            b5.HasKey("MeasurementOverrideWorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId", "MeasurementOverrideWorkRepeatPrescription__synthesizedOrdinal", "MeasurementOverride__synthesizedOrdinal");
+
+                                                            b5.ToTable("WorkoutBlockSegmentStep", "public");
+
+                                                            b5.WithOwner()
+                                                                .HasForeignKey("MeasurementOverrideWorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId", "MeasurementOverrideWorkRepeatPrescription__synthesizedOrdinal", "MeasurementOverride__synthesizedOrdinal");
+
+                                                            b5.OwnsOne("PRLab.Domain.Model.Value.Prescription.Intensity.PaceTarget", "PaceTarget", b6 =>
+                                                                {
+                                                                    b6.Property<Guid>("MeasurementTargetMeasurementOverrideWorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId")
+                                                                        .HasColumnType("uuid")
+                                                                        .HasColumnName("MeasurementTargetMeasurementOverrideWorkRepeatPrescriptionWork~");
+
+                                                                    b6.Property<int>("MeasurementTargetMeasurementOverrideWorkRepeatPrescription__synthesizedOrdinal")
+                                                                        .HasColumnType("integer")
+                                                                        .HasColumnName("MeasurementTargetMeasurementOverrideWorkRepeatPrescription__sy~");
+
+                                                                    b6.Property<int>("MeasurementTargetMeasurementOverride__synthesizedOrdinal")
+                                                                        .HasColumnType("integer");
+
+                                                                    b6.Property<TimeSpan>("Duration")
+                                                                        .HasColumnType("interval");
+
+                                                                    b6.Property<string>("Unit")
+                                                                        .IsRequired()
+                                                                        .HasColumnType("text");
+
+                                                                    b6.HasKey("MeasurementTargetMeasurementOverrideWorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId", "MeasurementTargetMeasurementOverrideWorkRepeatPrescription__synthesizedOrdinal", "MeasurementTargetMeasurementOverride__synthesizedOrdinal");
+
+                                                                    b6.ToTable("WorkoutBlockSegmentStep", "public");
+
+                                                                    b6.WithOwner()
+                                                                        .HasForeignKey("MeasurementTargetMeasurementOverrideWorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId", "MeasurementTargetMeasurementOverrideWorkRepeatPrescription__synthesizedOrdinal", "MeasurementTargetMeasurementOverride__synthesizedOrdinal");
+                                                                });
+
+                                                            b5.OwnsOne("PRLab.Domain.Model.Value.Prescription.Measurement.MeasurementTargetRange", "Range", b6 =>
+                                                                {
+                                                                    b6.Property<Guid>("MeasurementTargetMeasurementOverrideWorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId")
+                                                                        .HasColumnType("uuid")
+                                                                        .HasColumnName("MeasurementTargetMeasurementOverrideWorkRepeatPrescriptionWork~");
+
+                                                                    b6.Property<int>("MeasurementTargetMeasurementOverrideWorkRepeatPrescription__synthesizedOrdinal")
+                                                                        .HasColumnType("integer")
+                                                                        .HasColumnName("MeasurementTargetMeasurementOverrideWorkRepeatPrescription__sy~");
+
+                                                                    b6.Property<int>("MeasurementTargetMeasurementOverride__synthesizedOrdinal")
+                                                                        .HasColumnType("integer");
+
+                                                                    b6.Property<decimal>("MaxValue")
+                                                                        .HasPrecision(18, 4)
+                                                                        .HasColumnType("numeric(18,4)");
+
+                                                                    b6.Property<decimal>("MinValue")
+                                                                        .HasPrecision(18, 4)
+                                                                        .HasColumnType("numeric(18,4)");
+
+                                                                    b6.HasKey("MeasurementTargetMeasurementOverrideWorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId", "MeasurementTargetMeasurementOverrideWorkRepeatPrescription__synthesizedOrdinal", "MeasurementTargetMeasurementOverride__synthesizedOrdinal");
+
+                                                                    b6.ToTable("WorkoutBlockSegmentStep", "public");
+
+                                                                    b6.WithOwner()
+                                                                        .HasForeignKey("MeasurementTargetMeasurementOverrideWorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId", "MeasurementTargetMeasurementOverrideWorkRepeatPrescription__synthesizedOrdinal", "MeasurementTargetMeasurementOverride__synthesizedOrdinal");
+                                                                });
+
+                                                            b5.Navigation("PaceTarget");
+
+                                                            b5.Navigation("Range");
+                                                        });
+
+                                                    b4.Navigation("Target");
+                                                });
+
                                             b3.OwnsOne("PRLab.Domain.Model.Value.Prescription.Rest.RestTarget", "RestAfterRepeat", b4 =>
                                                 {
                                                     b4.Property<Guid>("WorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId")
@@ -2891,88 +3116,6 @@ namespace PRLab.Infrastructure.DB.Migrations
 
                                                     b4.WithOwner()
                                                         .HasForeignKey("WorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId", "WorkRepeatPrescription__synthesizedOrdinal");
-                                                });
-
-                                            b3.OwnsOne("PRLab.Domain.Model.Value.Prescription.Intensity.TargetIntensity", "TargetIntensity", b4 =>
-                                                {
-                                                    b4.Property<Guid>("WorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId")
-                                                        .HasColumnType("uuid")
-                                                        .HasColumnName("WorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPres~");
-
-                                                    b4.Property<int>("WorkRepeatPrescription__synthesizedOrdinal")
-                                                        .HasColumnType("integer");
-
-                                                    b4.Property<string>("Level")
-                                                        .HasMaxLength(80)
-                                                        .HasColumnType("character varying(80)");
-
-                                                    b4.Property<string>("Type")
-                                                        .IsRequired()
-                                                        .HasColumnType("text");
-
-                                                    b4.Property<decimal?>("Value")
-                                                        .HasPrecision(18, 4)
-                                                        .HasColumnType("numeric(18,4)");
-
-                                                    b4.HasKey("WorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId", "WorkRepeatPrescription__synthesizedOrdinal");
-
-                                                    b4.ToTable("WorkoutBlockSegmentStep", "public");
-
-                                                    b4.WithOwner()
-                                                        .HasForeignKey("WorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId", "WorkRepeatPrescription__synthesizedOrdinal");
-
-                                                    b4.OwnsOne("PRLab.Domain.Model.Value.Prescription.Intensity.PaceTarget", "PaceTarget", b5 =>
-                                                        {
-                                                            b5.Property<Guid>("TargetIntensityWorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId")
-                                                                .HasColumnType("uuid")
-                                                                .HasColumnName("TargetIntensityWorkRepeatPrescriptionWorkPartitionPrescription~");
-
-                                                            b5.Property<int>("TargetIntensityWorkRepeatPrescription__synthesizedOrdinal")
-                                                                .HasColumnType("integer");
-
-                                                            b5.Property<TimeSpan>("Duration")
-                                                                .HasColumnType("interval");
-
-                                                            b5.Property<string>("Unit")
-                                                                .IsRequired()
-                                                                .HasColumnType("text");
-
-                                                            b5.HasKey("TargetIntensityWorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId", "TargetIntensityWorkRepeatPrescription__synthesizedOrdinal");
-
-                                                            b5.ToTable("WorkoutBlockSegmentStep", "public");
-
-                                                            b5.WithOwner()
-                                                                .HasForeignKey("TargetIntensityWorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId", "TargetIntensityWorkRepeatPrescription__synthesizedOrdinal");
-                                                        });
-
-                                                    b4.OwnsOne("PRLab.Domain.Model.Value.Prescription.Intensity.TargetIntensityRange", "Range", b5 =>
-                                                        {
-                                                            b5.Property<Guid>("TargetIntensityWorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId")
-                                                                .HasColumnType("uuid")
-                                                                .HasColumnName("TargetIntensityWorkRepeatPrescriptionWorkPartitionPrescription~");
-
-                                                            b5.Property<int>("TargetIntensityWorkRepeatPrescription__synthesizedOrdinal")
-                                                                .HasColumnType("integer");
-
-                                                            b5.Property<decimal>("MaxValue")
-                                                                .HasPrecision(18, 4)
-                                                                .HasColumnType("numeric(18,4)");
-
-                                                            b5.Property<decimal>("MinValue")
-                                                                .HasPrecision(18, 4)
-                                                                .HasColumnType("numeric(18,4)");
-
-                                                            b5.HasKey("TargetIntensityWorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId", "TargetIntensityWorkRepeatPrescription__synthesizedOrdinal");
-
-                                                            b5.ToTable("WorkoutBlockSegmentStep", "public");
-
-                                                            b5.WithOwner()
-                                                                .HasForeignKey("TargetIntensityWorkRepeatPrescriptionWorkPartitionPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId", "TargetIntensityWorkRepeatPrescription__synthesizedOrdinal");
-                                                        });
-
-                                                    b4.Navigation("PaceTarget");
-
-                                                    b4.Navigation("Range");
                                                 });
 
                                             b3.OwnsOne("PRLab.Domain.Model.Value.Prescription.Work.WorkTarget", "WorkTarget", b4 =>
@@ -3006,9 +3149,9 @@ namespace PRLab.Infrastructure.DB.Migrations
 
                                             b3.Navigation("LoadTarget");
 
-                                            b3.Navigation("RestAfterRepeat");
+                                            b3.Navigation("MeasurementOverrides");
 
-                                            b3.Navigation("TargetIntensity");
+                                            b3.Navigation("RestAfterRepeat");
 
                                             b3.Navigation("WorkTarget");
                                         });
@@ -3055,81 +3198,6 @@ namespace PRLab.Infrastructure.DB.Migrations
 
                                     b2.WithOwner()
                                         .HasForeignKey("WorkoutStepPrescriptionWorkoutBlockSegmentStepId");
-
-                                    b2.OwnsOne("PRLab.Domain.Model.Value.Prescription.Intensity.TargetIntensity", "TargetIntensity", b3 =>
-                                        {
-                                            b3.Property<Guid>("WorkIntentPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId")
-                                                .HasColumnType("uuid")
-                                                .HasColumnName("WorkIntentPrescriptionWorkoutStepPrescriptionWorkoutBlockSegme~");
-
-                                            b3.Property<string>("Level")
-                                                .HasMaxLength(80)
-                                                .HasColumnType("character varying(80)");
-
-                                            b3.Property<string>("Type")
-                                                .IsRequired()
-                                                .HasColumnType("text");
-
-                                            b3.Property<decimal?>("Value")
-                                                .HasPrecision(18, 4)
-                                                .HasColumnType("numeric(18,4)");
-
-                                            b3.HasKey("WorkIntentPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId");
-
-                                            b3.ToTable("WorkoutBlockSegmentStep", "public");
-
-                                            b3.WithOwner()
-                                                .HasForeignKey("WorkIntentPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId");
-
-                                            b3.OwnsOne("PRLab.Domain.Model.Value.Prescription.Intensity.PaceTarget", "PaceTarget", b4 =>
-                                                {
-                                                    b4.Property<Guid>("TargetIntensityWorkIntentPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId")
-                                                        .HasColumnType("uuid")
-                                                        .HasColumnName("TargetIntensityWorkIntentPrescriptionWorkoutStepPrescriptionWo~");
-
-                                                    b4.Property<TimeSpan>("Duration")
-                                                        .HasColumnType("interval");
-
-                                                    b4.Property<string>("Unit")
-                                                        .IsRequired()
-                                                        .HasColumnType("text");
-
-                                                    b4.HasKey("TargetIntensityWorkIntentPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId");
-
-                                                    b4.ToTable("WorkoutBlockSegmentStep", "public");
-
-                                                    b4.WithOwner()
-                                                        .HasForeignKey("TargetIntensityWorkIntentPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId");
-                                                });
-
-                                            b3.OwnsOne("PRLab.Domain.Model.Value.Prescription.Intensity.TargetIntensityRange", "Range", b4 =>
-                                                {
-                                                    b4.Property<Guid>("TargetIntensityWorkIntentPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId")
-                                                        .HasColumnType("uuid")
-                                                        .HasColumnName("TargetIntensityWorkIntentPrescriptionWorkoutStepPrescriptionWo~");
-
-                                                    b4.Property<decimal>("MaxValue")
-                                                        .HasPrecision(18, 4)
-                                                        .HasColumnType("numeric(18,4)");
-
-                                                    b4.Property<decimal>("MinValue")
-                                                        .HasPrecision(18, 4)
-                                                        .HasColumnType("numeric(18,4)");
-
-                                                    b4.HasKey("TargetIntensityWorkIntentPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId");
-
-                                                    b4.ToTable("WorkoutBlockSegmentStep", "public");
-
-                                                    b4.WithOwner()
-                                                        .HasForeignKey("TargetIntensityWorkIntentPrescriptionWorkoutStepPrescriptionWorkoutBlockSegmentStepId");
-                                                });
-
-                                            b3.Navigation("PaceTarget");
-
-                                            b3.Navigation("Range");
-                                        });
-
-                                    b2.Navigation("TargetIntensity");
                                 });
 
                             b1.OwnsOne("PRLab.Domain.Model.Value.Prescription.Load.LoadTarget", "LoadTarget", b2 =>
@@ -3185,6 +3253,121 @@ namespace PRLab.Infrastructure.DB.Migrations
                                         });
 
                                     b2.Navigation("LoadReference");
+                                });
+
+                            b1.OwnsMany("PRLab.Domain.Model.Value.Prescription.Measurement.MeasurementOverride", "MeasurementOverrides", b2 =>
+                                {
+                                    b2.Property<Guid>("WorkoutStepPrescriptionWorkoutBlockSegmentStepId")
+                                        .HasColumnType("uuid");
+
+                                    b2.Property<int>("__synthesizedOrdinal")
+                                        .ValueGeneratedOnAdd()
+                                        .HasColumnType("integer");
+
+                                    b2.Property<string>("Aggregation")
+                                        .IsRequired()
+                                        .HasColumnType("text");
+
+                                    b2.Property<Guid?>("ExerciseStepId")
+                                        .HasColumnType("uuid");
+
+                                    b2.Property<string>("Type")
+                                        .IsRequired()
+                                        .HasColumnType("text");
+
+                                    b2.HasKey("WorkoutStepPrescriptionWorkoutBlockSegmentStepId", "__synthesizedOrdinal");
+
+                                    b2.ToTable("WorkoutBlockSegmentStep", "public");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("WorkoutStepPrescriptionWorkoutBlockSegmentStepId");
+
+                                    b2.OwnsOne("PRLab.Domain.Model.Value.Prescription.Measurement.MeasurementTarget", "Target", b3 =>
+                                        {
+                                            b3.Property<Guid>("MeasurementOverrideWorkoutStepPrescriptionWorkoutBlockSegmentStepId")
+                                                .HasColumnType("uuid")
+                                                .HasColumnName("MeasurementOverrideWorkoutStepPrescriptionWorkoutBlockSegmentS~");
+
+                                            b3.Property<int>("MeasurementOverride__synthesizedOrdinal")
+                                                .HasColumnType("integer");
+
+                                            b3.Property<string>("Aggregation")
+                                                .IsRequired()
+                                                .HasColumnType("text");
+
+                                            b3.Property<string>("Level")
+                                                .HasColumnType("text");
+
+                                            b3.Property<string>("Type")
+                                                .IsRequired()
+                                                .HasColumnType("text");
+
+                                            b3.Property<decimal?>("Value")
+                                                .HasPrecision(18, 4)
+                                                .HasColumnType("numeric(18,4)");
+
+                                            b3.HasKey("MeasurementOverrideWorkoutStepPrescriptionWorkoutBlockSegmentStepId", "MeasurementOverride__synthesizedOrdinal");
+
+                                            b3.ToTable("WorkoutBlockSegmentStep", "public");
+
+                                            b3.WithOwner()
+                                                .HasForeignKey("MeasurementOverrideWorkoutStepPrescriptionWorkoutBlockSegmentStepId", "MeasurementOverride__synthesizedOrdinal");
+
+                                            b3.OwnsOne("PRLab.Domain.Model.Value.Prescription.Intensity.PaceTarget", "PaceTarget", b4 =>
+                                                {
+                                                    b4.Property<Guid>("MeasurementTargetMeasurementOverrideWorkoutStepPrescriptionWorkoutBlockSegmentStepId")
+                                                        .HasColumnType("uuid")
+                                                        .HasColumnName("MeasurementTargetMeasurementOverrideWorkoutStepPrescriptionWor~");
+
+                                                    b4.Property<int>("MeasurementTargetMeasurementOverride__synthesizedOrdinal")
+                                                        .HasColumnType("integer");
+
+                                                    b4.Property<TimeSpan>("Duration")
+                                                        .HasColumnType("interval");
+
+                                                    b4.Property<string>("Unit")
+                                                        .IsRequired()
+                                                        .HasColumnType("text");
+
+                                                    b4.HasKey("MeasurementTargetMeasurementOverrideWorkoutStepPrescriptionWorkoutBlockSegmentStepId", "MeasurementTargetMeasurementOverride__synthesizedOrdinal");
+
+                                                    b4.ToTable("WorkoutBlockSegmentStep", "public");
+
+                                                    b4.WithOwner()
+                                                        .HasForeignKey("MeasurementTargetMeasurementOverrideWorkoutStepPrescriptionWorkoutBlockSegmentStepId", "MeasurementTargetMeasurementOverride__synthesizedOrdinal");
+                                                });
+
+                                            b3.OwnsOne("PRLab.Domain.Model.Value.Prescription.Measurement.MeasurementTargetRange", "Range", b4 =>
+                                                {
+                                                    b4.Property<Guid>("MeasurementTargetMeasurementOverrideWorkoutStepPrescriptionWorkoutBlockSegmentStepId")
+                                                        .HasColumnType("uuid")
+                                                        .HasColumnName("MeasurementTargetMeasurementOverrideWorkoutStepPrescriptionWor~");
+
+                                                    b4.Property<int>("MeasurementTargetMeasurementOverride__synthesizedOrdinal")
+                                                        .HasColumnType("integer");
+
+                                                    b4.Property<decimal>("MaxValue")
+                                                        .HasPrecision(18, 4)
+                                                        .HasColumnType("numeric(18,4)");
+
+                                                    b4.Property<decimal>("MinValue")
+                                                        .HasPrecision(18, 4)
+                                                        .HasColumnType("numeric(18,4)");
+
+                                                    b4.HasKey("MeasurementTargetMeasurementOverrideWorkoutStepPrescriptionWorkoutBlockSegmentStepId", "MeasurementTargetMeasurementOverride__synthesizedOrdinal");
+
+                                                    b4.ToTable("WorkoutBlockSegmentStep", "public");
+
+                                                    b4.WithOwner()
+                                                        .HasForeignKey("MeasurementTargetMeasurementOverrideWorkoutStepPrescriptionWorkoutBlockSegmentStepId", "MeasurementTargetMeasurementOverride__synthesizedOrdinal");
+                                                });
+
+                                            b3.Navigation("PaceTarget");
+
+                                            b3.Navigation("Range");
+                                        });
+
+                                    b2.Navigation("Target");
                                 });
 
                             b1.OwnsOne("PRLab.Domain.Model.Value.Prescription.Rest.RestTarget", "RestAfterStep", b2 =>
@@ -3265,6 +3448,8 @@ namespace PRLab.Infrastructure.DB.Migrations
                             b1.Navigation("IntentOverride");
 
                             b1.Navigation("LoadTarget");
+
+                            b1.Navigation("MeasurementOverrides");
 
                             b1.Navigation("Partition");
 

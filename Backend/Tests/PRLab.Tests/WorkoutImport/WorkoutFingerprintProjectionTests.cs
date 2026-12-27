@@ -18,13 +18,11 @@ namespace PRLab.Tests.WorkoutImport;
 public sealed class WorkoutFingerprintProjectionTests
 {
     [Fact]
-    public void PreservesTheKnownV1Fingerprints()
+    public void PreservesTheKnownV2Fingerprints()
     {
         var fingerprints = new WorkoutFingerprintService();
         var workout = Workout.NewBuiltIn("Fixture", "Ignored metadata");
-        Assert.Equal(
-            "workout-v1:E0561EFF47D108CFF0F3700DADEC017C6A654741CB143B3811AC5A9EA593D980",
-            fingerprints.CalculateFingerprint(workout));
+        Assert.Equal("workout-v2:554BF460C3FD0B7A1AE2BBCC115682739DF677499FC33F7E7A246AACCB71C31B", fingerprints.CalculateFingerprint(workout));
 
         var block = WorkoutBlock.NewBuiltIn("Ignore block name", WorkoutBlockType.Strength,
             BlockRepeatPrescription.Repeat(3, prepareTime: TimeSpan.FromSeconds(15), restBetweenRepeats: RestTarget.Fixed(60)));
@@ -34,9 +32,7 @@ public sealed class WorkoutFingerprintProjectionTests
         block.AddSegment(segment);
         workout.AddBlock(WorkoutBlockAssignment.New(workout.Id, block, 1));
 
-        Assert.Equal(
-            "workout-v1:2897EFBBB25DC7BF952F23AEEA084CCC096A8950DB7693D30D371A49A314CF8E",
-            fingerprints.CalculateFingerprint(workout));
+        Assert.Equal("workout-v2:4C1294C818302ECC47A5050A4557E0E941C0D44C0E4E19413CED1DDF810680BC", fingerprints.CalculateFingerprint(workout));
         var projected = WorkoutFingerprintProjector.Project(workout, WorkoutFingerprintService.Convention);
         var canonicalBlock = Assert.Single(projected.Blocks);
         Assert.Equal(3, canonicalBlock.RepeatCount);
@@ -85,7 +81,7 @@ public sealed class WorkoutFingerprintProjectionTests
         Assert.NotEqual(first.Visibility, second.Visibility);
         Assert.NotEqual(first.Audit, second.Audit);
         var fingerprint = fingerprints.CalculateFingerprint(first);
-        Assert.StartsWith("workout-block-v1:", fingerprint);
+        Assert.StartsWith("workout-block-v2:", fingerprint);
         Assert.Equal(fingerprint, fingerprints.CalculateFingerprint(second));
     }
 

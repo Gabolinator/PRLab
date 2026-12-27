@@ -6,6 +6,7 @@ using PRLab.Application.WorkoutImport.Validation;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Domain.Model.Value.Prescription.Workout;
 using PRLab.Domain.Model.Value.WorkoutStructure;
@@ -150,9 +151,9 @@ internal sealed class WorkoutImportBlockFactory
             estimatedRepeatDuration: null);
     }
 
-    private static TargetIntensity? ResolveBlockIntensity(
+    private static IReadOnlyList<MeasurementTarget> ResolveBlockIntensity(
         WorkoutBlockImportDraft draftBlock) =>
         draftBlock.Intensity is { } level
-            ? TargetIntensity.Qualitative(level)
-            : null;
+            ? [MeasurementTarget.Qualitative(level)]
+            : [];
 }

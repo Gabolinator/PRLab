@@ -5,6 +5,7 @@ using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription.Load;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Domain.Model.Value.Prescription.Work;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Update;
 
 namespace PRLab.Domain.Model.Entity;
@@ -45,6 +46,8 @@ public sealed partial record Exercise
             var updatesExecution = update.WasExecutionDetailsProvided || update.ExecutionDetails is not null;
             var execution = updatesExecution ? update.ExecutionDetails : existing?.ExecutionDetails;
             var assistance = update.AssistanceConfigurations ?? existing?.AssistanceConfigurations;
+            var updatesSideExecution = update.WasSideExecutionProvided || update.SideExecution.HasValue;
+            var sideExecution = updatesSideExecution ? update.SideExecution : existing?.SideExecution;
             var movement = resolveMovement?.Invoke(update.MovementId) ??
                 (existing?.MovementId == update.MovementId ? existing.Movement : null);
             var replacement = ExerciseSteps.New(
@@ -58,7 +61,11 @@ public sealed partial record Exercise
                 execution,
                 update.EquipmentConfigurations ?? existing?.EquipmentConfigurations,
                 movement: movement,
-                assistanceConfigurations: assistance);
+                assistanceConfigurations: assistance,
+                sideExecution: sideExecution,
+                sideExecutionSpecified: updatesSideExecution || existing?.SideExecutionSpecified == true,
+                measurementTargets: update.MeasurementTargets ?? existing?.MeasurementTargets,
+                measurementTargetsSpecified: update.MeasurementTargets is not null || existing?.MeasurementTargetsSpecified == true);
             replacements.Add((existing, replacement, movement, update));
         }
 
@@ -71,12 +78,15 @@ public sealed partial record Exercise
                 continue;
             }
 
-            existing.ChangeMovement(replacement.MovementId);
+            existing.ReplaceMovementTargetAndSideExecution(replacement);
             existing.ChangeSequence(replacement.Sequence);
-            existing.ChangeTarget(replacement.Target);
             existing.ChangeLoadTarget(replacement.LoadTarget);
             existing.ChangeRestBetweenReps(replacement.RestBetweenReps);
             existing.ChangeTransitionAfterStep(replacement.TransitionAfterStep);
+            if (update.MeasurementTargets is not null)
+            {
+                existing.ChangeMeasurementTargets(replacement.MeasurementTargets);
+            }
             if (update.WasExecutionDetailsProvided || update.ExecutionDetails is not null)
             {
                 existing.ChangeExecutionDetails(replacement.ExecutionDetails, movement);
@@ -139,7 +149,9 @@ public sealed partial record Exercise
         int? atSequence = null,
         IReadOnlyCollection<EquipmentConfiguration>? equipmentConfigurations = null,
         Movement? movement = null,
-        IReadOnlyCollection<AssistanceConfiguration>? assistanceConfigurations = null)
+        IReadOnlyCollection<AssistanceConfiguration>? assistanceConfigurations = null,
+        LateralityExecution? sideExecution = null,
+        IReadOnlyList<MeasurementTarget>? measurementTargets = null)
     {
         ArgumentNullException.ThrowIfNull(target);
 
@@ -154,6 +166,8 @@ public sealed partial record Exercise
             executionDetails: executionDetails,
             equipmentConfigurations: equipmentConfigurations,
             movement: movement,
+            sideExecution: sideExecution,
+            measurementTargets: measurementTargets,
             assistanceConfigurations: assistanceConfigurations
         );
 
@@ -175,7 +189,9 @@ public sealed partial record Exercise
         int? atSequence = null,
         IReadOnlyCollection<EquipmentConfiguration>? equipmentConfigurations = null,
         Movement? movement = null,
-        IReadOnlyCollection<AssistanceConfiguration>? assistanceConfigurations = null)
+        IReadOnlyCollection<AssistanceConfiguration>? assistanceConfigurations = null,
+        LateralityExecution? sideExecution = null,
+        IReadOnlyList<MeasurementTarget>? measurementTargets = null)
     {
         AddStep(
             movementId: movementId,
@@ -188,6 +204,8 @@ public sealed partial record Exercise
             movement: movement,
             changedBy: changedBy,
             atSequence: atSequence,
+            sideExecution: sideExecution,
+            measurementTargets: measurementTargets,
             assistanceConfigurations: assistanceConfigurations);
     }
     

@@ -21,7 +21,9 @@ internal sealed record CanonicalComponent(
     [property: JsonPropertyOrder(7)] IReadOnlyList<CanonicalEquipment> Equipment,
     [property: JsonPropertyOrder(8)] IReadOnlyList<IReadOnlyList<Guid>> RequiredAlternatives,
     [property: JsonPropertyOrder(9)] CanonicalExecution Execution,
-    [property: JsonPropertyOrder(10)] IReadOnlyList<CanonicalAssistance> Assistance);
+    [property: JsonPropertyOrder(10)] IReadOnlyList<CanonicalAssistance> Assistance,
+    [property: JsonPropertyOrder(11), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LateralityExecution? SideExecution = null,
+    [property: JsonPropertyOrder(12), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<CanonicalMeasurement>? Measurements = null);
 
 internal sealed record CanonicalExecution(
     [property: JsonPropertyOrder(0)] CanonicalPhase? Eccentric,

@@ -41,10 +41,12 @@ internal static class WorkoutImportSemanticLog
             WorkoutSelfPacedSemantic => FormatCadence(WorkoutCadenceImportDraft.Create(null, true)),
             WorkoutBlockTypeSemantic block => $"Block type: {block.Type}",
             WorkoutIntensitySemantic intensity => $"Intensity: {intensity.Intensity}",
-            WorkoutCalorieRateSemantic rate => $"Pace: {FormatRate(WorkoutRateImportDraft.FromSemantic(rate))}",
+            WorkoutMeasurementSemantic measurement => $"Target: {PRLab.Application.WorkoutFormatting.MeasurementTargetText.Format(measurement.Target)}",
+            WorkoutCircuitRestSemantic rest => $"Rest between block repeats: {FormatDuration(rest.Seconds)}",
             WorkoutRestSemantic rest => FormatRest(WorkoutRestImportDraft.FromSemantic(rest)),
             WorkoutTimeCapSemantic cap => $"Time cap: {FormatDuration(cap.Seconds)}",
             WorkoutWorkWindowSemantic window => $"Work window: {FormatWorkMode(window.Mode)} {FormatDuration(window.DurationSeconds)}",
+            WorkoutCircuitRepeatSemantic repeat => $"Circuit repeat: {repeat.Count} rounds · Work intent: {repeat.Intent}",
             WorkoutPartitionSemantic partition => $"Partition: {partition.Strategy}",
             _ => item.Origin.Source.Text
         };
@@ -125,27 +127,6 @@ internal static class WorkoutImportSemanticLog
     {
         var position = pause.Position is { } knownPosition ? $"Paused at {knownPosition}" : "Paused";
         return pause.DurationSeconds is { } seconds ? $"{position} · {FormatDuration(seconds)}" : position;
-    }
-
-    public static string FormatRate(WorkoutRateImportDraft rate)
-    {
-        var metric = rate.Metric switch
-        {
-            WorkoutRateMetric.Calories => "cal",
-            WorkoutRateMetric.Meters => "m",
-            WorkoutRateMetric.Repetitions => "reps",
-            WorkoutRateMetric.Watts => "W",
-            _ => rate.Metric.ToString()
-        };
-        var period = rate.Period switch
-        {
-            WorkoutRatePeriod.Second => "s",
-            WorkoutRatePeriod.Minute => "min",
-            WorkoutRatePeriod.Hour => "h",
-            _ => rate.Period.ToString()
-        };
-
-        return $"{rate.Value} {metric}/{period}";
     }
 
     public static string FormatWorkMode(WorkMode mode) =>

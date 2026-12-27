@@ -59,7 +59,7 @@ internal static class WorkoutFormValidation
         if (!ValidName(segment.Name)) yield return $"{location}: enter a segment name between 2 and 200 characters.";
         if ((segment.WorkMode == WorkMode.Intervals && segment.IntervalPrescription?.Duration is not { Ticks: > 0 }) ||
             !IsValidDuration(segment.EstimatedSegmentDuration) || !ValidConstraint(segment.TimeConstraint) ||
-            !ValidRest(segment.RestAfterStep) || !ValidRest(segment.RestAfterSegment) || !ValidIntensity(segment.Intent.TargetIntensity))
+            !ValidRest(segment.RestAfterStep) || !ValidRest(segment.RestAfterSegment) || !ValidMeasurementTargets(segment.Intent.MeasurementTargets))
             yield return $"{location}: check interval, rest, intensity and duration values.";
 
         var stepIndex = 0;
@@ -96,8 +96,11 @@ internal static class WorkoutFormValidation
     {
         if (!ValidTarget(prescription.WorkTarget) || !ValidLoad(prescription.LoadTarget) ||
             !ValidRest(prescription.RestAfterStep) || !ValidConstraint(prescription.TimeConstraint) ||
-            !IsValidDuration(prescription.EstimatedStepDuration) || !ValidIntensity(prescription.IntentOverride?.TargetIntensity))
+            !IsValidDuration(prescription.EstimatedStepDuration) || !ValidMeasurementTargets(prescription.IntentOverride?.MeasurementTargets))
             yield return "Check work and load targets, rest, intensity and duration values.";
+
+        if (!ValidMeasurementOverrides(prescription.MeasurementOverrides))
+            yield return "Measurement overrides must define valid targets or suppressions with unique measurement types, aggregations and scopes.";
 
         if (prescription.SideExecution is { } side && !AllowedSides(prescription.WorkTarget?.Scope).Contains(side))
             yield return "Side execution must match the work target scope.";
@@ -153,10 +156,10 @@ internal static class WorkoutFormValidation
     }
 
     private static bool ValidRepeat(WorkRepeatPrescription repeat) =>
-        (repeat.WorkTarget is not null || repeat.LoadTarget is not null || repeat.TargetIntensity is not null ||
+        (repeat.WorkTarget is not null || repeat.LoadTarget is not null || repeat.MeasurementOverrides is { Count: > 0 } ||
             repeat.RestAfterRepeat is not null || !string.IsNullOrWhiteSpace(repeat.Notes))
         && ValidTarget(repeat.WorkTarget) && ValidLoad(repeat.LoadTarget) &&
-            ValidIntensity(repeat.TargetIntensity) && ValidRest(repeat.RestAfterRepeat);
+            ValidMeasurementOverrides(repeat.MeasurementOverrides) && ValidRest(repeat.RestAfterRepeat);
 
     private static bool ValidTarget(WorkTarget? target) => target is null ||
         double.IsFinite(target.Value) && target.Value > 0 && target.TargetType != WorkTargetType.Unspecified;
@@ -176,24 +179,35 @@ internal static class WorkoutFormValidation
         ReferenceName = load.LoadReference?.Name
     }.Validate().Any();
 
-    private static bool ValidIntensity(TargetIntensity? intensity)
+    public static bool ValidMeasurementTargets(ICollection<MeasurementTarget>? targets) => targets is null ||
+        targets.All(ValidMeasurement) && targets.DistinctBy(target => (target.Type, target.Aggregation)).Count() == targets.Count;
+
+    private static bool ValidMeasurementOverrides(ICollection<MeasurementOverride>? overrides) => overrides is null ||
+        overrides.All(item => Enum.IsDefined(item.Type) && Enum.IsDefined(item.Aggregation) && item.ExerciseStepId != Guid.Empty &&
+            (item.Target is null || item.Type == item.Target.Type && item.Aggregation == item.Target.Aggregation && ValidMeasurement(item.Target))) &&
+        overrides.DistinctBy(item => (item.ExerciseStepId, item.Type, item.Aggregation)).Count() == overrides.Count;
+
+    private static bool ValidMeasurement(MeasurementTarget target)
     {
-        if (intensity is null) return true;
-        return intensity.Type switch
+        if (!Enum.IsDefined(target.Type) || !Enum.IsDefined(target.Aggregation)) return false;
+        var count = (target.Value.HasValue ? 1 : 0) + (target.Range is null ? 0 : 1) +
+            (target.PaceTarget is null ? 0 : 1) + (target.Level.HasValue ? 1 : 0);
+        if (count != 1) return false;
+        return target.Type switch
         {
-            IntensityMeasureType.Pace or IntensityMeasureType.SplitTime => intensity.PaceTarget?.Duration is { Ticks: > 0 },
-            IntensityMeasureType.Qualitative => intensity.Level is not null,
-            _ when intensity.Range is { } range => range.MinValue <= range.MaxValue &&
-                ValidIntensityValue(intensity.Type, range.MinValue) && ValidIntensityValue(intensity.Type, range.MaxValue),
-            _ => intensity.Value is { } value && ValidIntensityValue(intensity.Type, value)
+            MeasurementType.Pace => target.PaceTarget is { Duration.Ticks: > 0 } pace && Enum.IsDefined(pace.Unit),
+            MeasurementType.Qualitative => target.Level is { } level && Enum.IsDefined(level),
+            _ when target.Range is { } range => range.MinValue <= range.MaxValue &&
+                ValidMeasurementValue(target.Type, range.MinValue) && ValidMeasurementValue(target.Type, range.MaxValue),
+            _ => target.Value is { } value && ValidMeasurementValue(target.Type, value)
         };
     }
 
-    private static bool ValidIntensityValue(IntensityMeasureType type, double value) => double.IsFinite(value) && (type switch
+    private static bool ValidMeasurementValue(MeasurementType type, double value) => double.IsFinite(value) && (type switch
     {
-        IntensityMeasureType.Rpe => value is >= 0 and <= 10,
-        IntensityMeasureType.PercentMaxHeartRate => value is >= 0 and <= 100,
-        IntensityMeasureType.Zone => value is >= 1 and <= 5,
+        MeasurementType.Rpe => value is >= 0 and <= 10,
+        MeasurementType.PercentMaxHeartRate => value is >= 0 and <= 100,
+        MeasurementType.Zone => value is >= 1 and <= 5,
         _ => value > 0
     });
 }

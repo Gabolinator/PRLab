@@ -1,105 +1,55 @@
-﻿using PRLab.Domain.Model.Value.Enum.Prescription;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
-using PRLab.Domain.Model.Value.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 
 namespace PRLab.Domain.Model.Value.Prescription.Work;
 
 public sealed record WorkIntentPrescription
 {
-    public WorkIntent WorkIntent { get; init; }
+    public WorkIntent WorkIntent { get; private init; }
 
-    public TargetIntensity? TargetIntensity { get; init; }
+    private List<MeasurementTarget>? measurementTargets = [];
+    public IReadOnlyList<MeasurementTarget> MeasurementTargets =>
+        measurementTargets is { } targets ? targets.AsReadOnly() : [];
 
-    private WorkIntentPrescription()
-    {
-        // EF Core
-    }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool MeasurementTargetsSpecified { get; private init; }
+
+    private WorkIntentPrescription() { }
 
     [System.Text.Json.Serialization.JsonConstructor]
-    private WorkIntentPrescription(
-        WorkIntent workIntent,
-        TargetIntensity? targetIntensity = null)
+    private WorkIntentPrescription(WorkIntent workIntent, IReadOnlyList<MeasurementTarget>? measurementTargets)
     {
+        if (!System.Enum.IsDefined(workIntent))
+        {
+            throw new ArgumentOutOfRangeException(nameof(workIntent));
+        }
+
         WorkIntent = workIntent;
-        TargetIntensity = targetIntensity;
+        this.measurementTargets = MeasurementCollections.Normalize(measurementTargets);
+        MeasurementTargetsSpecified = measurementTargets is not null;
     }
 
-    public static WorkIntentPrescription Normal()
-    {
-        return New(WorkIntent.Normal,null);
-    }
-    
-    public static WorkIntentPrescription ForTime(
-        TargetIntensity? targetIntensity = null)
-    {
-        return New(
-            WorkIntent.ForTime,
-            targetIntensity);
-    }
+    public static WorkIntentPrescription New(WorkIntent intent, IReadOnlyList<MeasurementTarget>? measurementTargets = null) =>
+        new(intent, measurementTargets);
+    public static WorkIntentPrescription Normal() => New(WorkIntent.Normal);
+    public static WorkIntentPrescription ForTime(IReadOnlyList<MeasurementTarget>? targets = null) => New(WorkIntent.ForTime, targets);
+    public static WorkIntentPrescription ForQuality(IReadOnlyList<MeasurementTarget>? targets = null) => New(WorkIntent.ForQuality, targets);
+    public static WorkIntentPrescription Technique(IReadOnlyList<MeasurementTarget>? targets = null) => New(WorkIntent.Technique, targets);
+    public static WorkIntentPrescription Practice(IReadOnlyList<MeasurementTarget>? targets = null) => New(WorkIntent.Practice, targets);
+    public static WorkIntentPrescription MaxEffort(IReadOnlyList<MeasurementTarget>? targets = null) => New(WorkIntent.MaxEffort, targets ?? [MeasurementTarget.RpeRange(9, 10)]);
+    public static WorkIntentPrescription Easy() => New(WorkIntent.Normal, [MeasurementTarget.RpeRange(2, 4)]);
+    public static WorkIntentPrescription Moderate() => New(WorkIntent.Normal, [MeasurementTarget.RpeRange(6, 7)]);
+    public static WorkIntentPrescription Hard() => New(WorkIntent.Normal, [MeasurementTarget.RpeRange(8, 9)]);
+    public static WorkIntentPrescription Zone2() => New(WorkIntent.Normal, [MeasurementTarget.Zone(2)]);
 
-    public static WorkIntentPrescription ForQuality(
-        TargetIntensity? targetIntensity = null)
-    {
-        return New(
-            WorkIntent.ForQuality,
-            targetIntensity);
-    }
+    public bool Equals(WorkIntentPrescription? other) => other is not null && WorkIntent == other.WorkIntent &&
+        MeasurementTargets.SequenceEqual(other.MeasurementTargets);
 
-    public static WorkIntentPrescription Technique(
-        TargetIntensity? targetIntensity = null)
+    public override int GetHashCode()
     {
-        return New(
-            WorkIntent.Technique,
-            targetIntensity);
-    }
-
-    public static WorkIntentPrescription Practice(
-        TargetIntensity? targetIntensity = null)
-    {
-        return New(
-            WorkIntent.Practice,
-            targetIntensity);
-    }
-
-    public static WorkIntentPrescription MaxEffort(
-        TargetIntensity? targetIntensity = null)
-    {
-        return New(
-            WorkIntent.MaxEffort,
-            targetIntensity ?? TargetIntensity.RpeRange(9, 10));
-    }
-
-    public static WorkIntentPrescription Easy()
-    {
-        return New(
-            WorkIntent.Normal,
-            TargetIntensity.RpeRange(2, 4));
-    }
-
-    public static WorkIntentPrescription Moderate()
-    {
-        return New(
-            WorkIntent.Normal,
-            TargetIntensity.RpeRange(5, 7));
-    }
-
-    public static WorkIntentPrescription Hard()
-    {
-        return New(
-            WorkIntent.Normal,
-            TargetIntensity.RpeRange(8, 9));
-    }
-    
-    public static WorkIntentPrescription Zone2()
-    {
-        return New(
-            WorkIntent.Normal,
-            TargetIntensity.Zone(2));
-    }
-
-    public static WorkIntentPrescription New(WorkIntent intent, TargetIntensity? targetIntensity)
-    {
-        return new WorkIntentPrescription(intent,
-            targetIntensity);
+        var hash = new HashCode();
+        hash.Add(WorkIntent);
+        foreach (var target in MeasurementTargets) hash.Add(target);
+        return hash.ToHashCode();
     }
 }

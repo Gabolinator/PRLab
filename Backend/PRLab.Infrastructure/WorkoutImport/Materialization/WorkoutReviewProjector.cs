@@ -3,6 +3,7 @@ using PRLab.Application.WorkoutImport.Context;
 using PRLab.Application.WorkoutImport.Interfaces;
 using PRLab.Application.WorkoutImport.Model.Draft;
 using PRLab.Application.WorkoutImport.Model.Materialization;
+using PRLab.Application.WorkoutImport.Model.Semantic;
 using PRLab.Application.WorkoutImport.Result;
 using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Entity;
@@ -10,6 +11,8 @@ using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription.Work;
+using PRLab.Domain.Model.Value.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Prescription.Workout;
 using PRLab.Domain.Model.Value.WorkoutStructure;
 using PRLab.Domain.Model.Value.WorkoutValue;
@@ -78,7 +81,8 @@ public sealed class WorkoutReviewProjector(IWorkoutImportMaterializer materializ
                     {
                         SourceText = part.SourceText, SourceReference = part.SourceReference ?? row.SourceReference,
                         SourceOffset = part.SourceOffset, ExerciseName = part.ExerciseName ?? part.MatchedText ?? part.SourceText,
-                        StepKind = WorkoutStepKind.Exercise
+                        StepKind = WorkoutStepKind.Exercise,
+                        Notes = part.SourceText
                     });
                     continue;
                 }
@@ -98,7 +102,12 @@ public sealed class WorkoutReviewProjector(IWorkoutImportMaterializer materializ
             WorkoutStepImportDraft Replace(WorkoutStepImportDraft step) =>
                 replacements.TryGetValue(step, out var replacement) ? replacement : step;
 
-            rows[index] = row with { Steps = row.Steps.Select(Replace).Concat(added).ToArray() };
+            WorkoutStepImportDraft[] OrderSteps(IEnumerable<WorkoutStepImportDraft> steps) =>
+                row.StandaloneBlockHeading is not null || row.RowSemanticItems.OfType<WorkoutCircuitRepeatSemantic>().Any()
+                    ? steps.OrderBy(step => step.SourceOffset ?? int.MaxValue).ToArray()
+                    : steps.ToArray();
+
+            rows[index] = row with { Steps = OrderSteps(row.Steps.Select(Replace).Concat(added)) };
             for (var blockIndex = 0; blockIndex < blocks.Length; blockIndex++)
             {
                 if (!blocks[blockIndex].IsFromRow(row)) continue;
@@ -109,7 +118,7 @@ public sealed class WorkoutReviewProjector(IWorkoutImportMaterializer materializ
                 if (segments.Length == 0)
                     segments = [new WorkoutSegmentImportDraft { Name = "Unresolved exercises", Steps = rows[index].Steps }];
                 else if (added.Count > 0)
-                    segments[0] = segments[0] with { Steps = segments[0].Steps.Concat(added).ToArray() };
+                    segments[0] = segments[0] with { Steps = OrderSteps(segments[0].Steps.Concat(added)) };
                 blocks[blockIndex] = blocks[blockIndex] with { Segments = segments };
                 break;
             }
@@ -183,23 +192,24 @@ public sealed class WorkoutReviewProjector(IWorkoutImportMaterializer materializ
                 {
                     Name = draft.Name, BlockType = draft.BlockType ?? block.BlockType, RepeatPrescription = block.BlockRepeatPrescription,
                     Segments = draft.Segments.OrderBy(segment => segment.Order ?? int.MaxValue)
-                        .Select((segment, index) => RecoverSegment(segment, index + 1, block.Id, catalogs, workoutId, diagnostics)).ToArray()
+                        .Select((segment, index) => RecoverSegment(segment, index + 1, block.Id, catalogs, workoutId, diagnostics,
+                            draft.Intensity is { } intensity ? [MeasurementTarget.Qualitative(intensity)] : [])).ToArray()
                 }
             };
         }
     }
 
     private static WorkoutSegmentInput RecoverSegment(WorkoutSegmentImportDraft draft, int sequence, WorkoutBlockId blockId,
-        WorkoutImportCatalogs catalogs, Guid workoutId, List<WorkoutReviewDiagnostic> diagnostics)
+        WorkoutImportCatalogs catalogs, Guid workoutId, List<WorkoutReviewDiagnostic> diagnostics, IReadOnlyList<MeasurementTarget>? defaultIntensity)
     {
         var warnings = new List<WorkoutImportMaterializationIssue>();
         var steps = new WorkoutImportStepFactory(catalogs, warnings);
         var factory = new WorkoutImportSegmentFactory(steps);
-        try { return MapSegment(factory.CreateSegmentFromDraft(blockId, sequence, draft)); }
+        try { return MapSegment(factory.CreateSegmentFromDraft(blockId, sequence, draft, defaultIntensity)); }
         catch (Exception exception) when (Recoverable(exception))
         {
             WorkoutBlockSegment segment;
-            try { segment = factory.CreateSegmentFromDraft(blockId, sequence, draft with { Steps = [] }); }
+            try { segment = factory.CreateSegmentFromDraft(blockId, sequence, draft with { Steps = [] }, defaultIntensity); }
             catch (Exception fallback) when (Recoverable(fallback))
             {
                 segment = WorkoutBlockSegment.NewWithId(WorkoutBlockSegmentId.New(), blockId,

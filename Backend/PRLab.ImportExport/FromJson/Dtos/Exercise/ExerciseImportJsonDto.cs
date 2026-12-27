@@ -64,6 +64,23 @@ public sealed record ExerciseStepsImportJsonDto
 
     public WorkTargetImportJsonDto Target { get; init; } = new();
 
+    private LateralityExecution? sideExecution;
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.Never)]
+    public LateralityExecution? SideExecution
+    {
+        get => sideExecution;
+        init
+        {
+            sideExecution = value;
+            WasSideExecutionProvided = true;
+        }
+    }
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool WasSideExecutionProvided { get; private set; }
+
+    public IReadOnlyList<PRLab.ImportExport.FromJson.Dtos.WorkoutJsons.Prescription.MeasurementTargetImportJsonDto>? MeasurementTargets { get; init; }
+
     public LoadTargetImportJsonDto? LoadTarget { get; init; }
 
     public RestTargetImportJsonDto? RestBetweenReps { get; init; }
@@ -91,6 +108,8 @@ public sealed record ExerciseStepsImportJsonDto
                     Id = exerciseSteps.MovementId.Value,
                 },
             Target = WorkTargetImportJsonDto.FromWorkTarget(exerciseSteps.Target),
+            SideExecution = exerciseSteps.SideExecution,
+            MeasurementTargets = exerciseSteps.MeasurementTargets.Select(target => PRLab.ImportExport.FromJson.Dtos.WorkoutJsons.Prescription.MeasurementTargetImportJsonDto.FromTarget(target)!).ToArray(),
             LoadTarget = exerciseSteps.LoadTarget.Type == LoadTargetType.None
                 ? null
                 : LoadTargetImportJsonDto.FromLoadTarget(exerciseSteps.LoadTarget),

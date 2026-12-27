@@ -1,4 +1,4 @@
-﻿using PRLab.Domain.Model.Value.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Prescription.Load;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 
@@ -12,7 +12,10 @@ public sealed record WorkRepeatPrescription
 
     public LoadTarget? LoadTarget { get; init; }
 
-    public TargetIntensity? TargetIntensity { get; init; }
+    private List<MeasurementOverride>? measurementOverrides = [];
+    public IReadOnlyList<MeasurementOverride> MeasurementOverrides => measurementOverrides?.AsReadOnly() ?? (IReadOnlyList<MeasurementOverride>)[];
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool MeasurementOverridesSpecified { get; private init; }
 
     public RestTarget? RestAfterRepeat { get; init; }
 
@@ -28,7 +31,7 @@ public sealed record WorkRepeatPrescription
         int sequence,
         WorkTarget? workTarget,
         LoadTarget? loadTarget,
-        TargetIntensity? targetIntensity,
+        IReadOnlyList<MeasurementOverride>? measurementOverrides,
         RestTarget? restAfterRepeat,
         string? notes)
     {
@@ -39,7 +42,7 @@ public sealed record WorkRepeatPrescription
 
         if (workTarget is null &&
             loadTarget is null &&
-            targetIntensity is null &&
+            (measurementOverrides is null || measurementOverrides.Count == 0) &&
             restAfterRepeat is null &&
             string.IsNullOrWhiteSpace(notes))
         {
@@ -49,18 +52,29 @@ public sealed record WorkRepeatPrescription
         Sequence = sequence;
         WorkTarget = workTarget;
         LoadTarget = loadTarget;
-        TargetIntensity = targetIntensity;
+        this.measurementOverrides = MeasurementCollections.NormalizeOverrides(measurementOverrides);
+        MeasurementOverridesSpecified = measurementOverrides is not null;
         RestAfterRepeat = restAfterRepeat;
         Notes = string.IsNullOrWhiteSpace(notes)
             ? null
             : notes.Trim();
     }
 
+    public bool Equals(WorkRepeatPrescription? other) => other is not null && Sequence == other.Sequence && WorkTarget == other.WorkTarget && LoadTarget == other.LoadTarget && RestAfterRepeat == other.RestAfterRepeat && Notes == other.Notes && MeasurementOverrides.SequenceEqual(other.MeasurementOverrides);
+
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        hash.Add(Sequence); hash.Add(WorkTarget); hash.Add(LoadTarget); hash.Add(RestAfterRepeat); hash.Add(Notes);
+        foreach (var item in MeasurementOverrides) hash.Add(item);
+        return hash.ToHashCode();
+    }
+
     public static WorkRepeatPrescription New(
         int sequence,
         WorkTarget? workTarget = null,
         LoadTarget? loadTarget = null,
-        TargetIntensity? targetIntensity = null,
+        IReadOnlyList<MeasurementOverride>? measurementOverrides = null,
         RestTarget? restAfterRepeat = null,
         string? notes = null)
     {
@@ -68,7 +82,7 @@ public sealed record WorkRepeatPrescription
             sequence,
             workTarget,
             loadTarget,
-            targetIntensity,
+            measurementOverrides,
             restAfterRepeat,
             notes);
     }

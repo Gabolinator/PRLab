@@ -8,6 +8,7 @@ using PRLab.Common.Logging;
 using PRLab.Application.WorkoutImport.Model.Profile;
 using PRLab.Domain.Model.Value.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
+using PRLab.Domain.Model.Value.Enum.Prescription.Measurement;
 using PRLab.Application.WorkoutImport.Value.Enum;
 
 namespace PRLab.Infrastructure.WorkoutImport.Profile;
@@ -122,6 +123,23 @@ public sealed class JsonWorkoutImportProfileProvider(
             throw new WorkoutImportInterpretationException("Profile aliases, parsing and execution must be valid objects.");
         ValidateExecution(profile);
         ValidateAssistance(profile);
+        if (profile.Parsing.RoundPrescriptions is null || profile.Mappings.StandaloneBlockHeadings is null ||
+            profile.Parsing.CircuitSeparators is null || profile.Parsing.CircuitSeparators.Any(string.IsNullOrWhiteSpace) ||
+            profile.Parsing.CircuitNotePrefixes is null || profile.Parsing.CircuitNotePrefixes.Any(string.IsNullOrWhiteSpace) ||
+            profile.Parsing.TrailingCircuitRestScope is { } restScope && !Enum.IsDefined(restScope) ||
+            profile.Parsing.MeasurementAliases is null || profile.Parsing.MeasurementAliases.Any(entry => string.IsNullOrWhiteSpace(entry.Key) ||
+                entry.Value is null || !Enum.IsDefined(entry.Value.Type) ||
+                entry.Value.Type is MeasurementType.Pace or MeasurementType.Qualitative ||
+                entry.Value.Scale <= 0 || entry.Value.Divisor <= 0) ||
+            HasDuplicatePhrases(profile.Parsing.MeasurementAliases.Keys) ||
+            HasDuplicatePhrases(profile.Parsing.CircuitNotePrefixes) ||
+            profile.Parsing.RoundPrescriptions.Any(entry => string.IsNullOrWhiteSpace(entry.Key) || !Enum.IsDefined(entry.Value)) ||
+            profile.Mappings.StandaloneBlockHeadings.Any(entry => string.IsNullOrWhiteSpace(entry.Key) || entry.Value is null ||
+                !Enum.IsDefined(entry.Value.BlockType) || entry.Value.Intensity is { } intensity && !Enum.IsDefined(intensity)) ||
+            HasDuplicatePhrases(profile.Parsing.RoundPrescriptions.Keys) || HasDuplicatePhrases(profile.Mappings.StandaloneBlockHeadings.Keys))
+        {
+            throw new WorkoutImportInterpretationException("Profile circuit prescription aliases and standalone block headings must be valid and unique.");
+        }
 
         var excel = profile.SourceProfiles.OfType<Excel.ExcelWorkoutImportSourceProfile>().ToArray();
         if (excel.Length != 1 || profile.SourceProfiles.Count != 1 ||
@@ -130,6 +148,9 @@ public sealed class JsonWorkoutImportProfileProvider(
             !excel[0].Columns.Any(column => column.Property == WorkoutImportProperty.Exercise))
             throw new WorkoutImportInterpretationException("Profile requires one Excel source profile with valid, unique column mappings, including Exercise.");
     }
+
+    private static bool HasDuplicatePhrases(IEnumerable<string> phrases) =>
+        phrases.GroupBy(PRLab.Common.Formatting.StringNormalization.NormalizeNonNullString).Any(group => group.Count() > 1);
 
     private static void ValidateAssistance(WorkoutImportProfile profile)
     {

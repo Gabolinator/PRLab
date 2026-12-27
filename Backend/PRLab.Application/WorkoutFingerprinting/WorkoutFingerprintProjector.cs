@@ -4,7 +4,9 @@ using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Join;
 using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.Workout;
+using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Prescription.Intensity;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Prescription.Load;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Domain.Model.Value.Prescription.Time;
@@ -91,10 +93,13 @@ internal static class WorkoutFingerprintProjector
             ProjectRest(prescription?.RestAfterStep),
             ProjectTimeConstraint(prescription?.TimeConstraint),
             ProjectIntent(prescription?.IntentOverride),
-            ProjectPartition(prescription?.Partition),
-            prescription?.SideExecution,
+            ProjectPartition(prescription?.Partition, step.Exercise, prescription),
+            step.Exercise is { Steps.Count: 1 } exercise
+                ? ExerciseLateralityResolver.Resolve(exercise, exercise.Steps.Single(), prescription)
+                : prescription?.SideExecution,
             notes,
-            ProjectExercise(step, prescription));
+            ProjectExercise(step, prescription),
+            ProjectMeasurements(MeasurementTargetResolver.Resolve(null, step.Exercise, prescription).Where(item => item.Scope == MeasurementTargetScope.Exercise).Select(item => item.Target)));
     }
 
     private static CanonicalExercise? ProjectExercise(WorkoutBlockSegmentStep step, WorkoutStepPrescription? prescription)
@@ -131,7 +136,9 @@ internal static class WorkoutFingerprintProjector
                 component,
                 equipmentByStep[component.Id],
                 assistance[component.Id],
-                executionByStep.GetValueOrDefault(component.Id)))
+                executionByStep.GetValueOrDefault(component.Id),
+                components.Length == 1 ? null : component.SideExecution,
+                MeasurementTargetResolver.Resolve(null, exercise, prescription).Where(item => item.ExerciseStepId == component.Id).Select(item => item.Target).ToArray()))
             .ToArray();
 
         return new CanonicalExercise(ProjectEquipment(equipment.ExerciseWide), projectedComponents);
@@ -141,7 +148,9 @@ internal static class WorkoutFingerprintProjector
         ExerciseSteps component,
         EffectiveExerciseStepEquipment equipment,
         IReadOnlyList<AssistanceConfiguration> assistance,
-        RepExecutionOverride? executionOverride)
+        RepExecutionOverride? executionOverride,
+        LateralityExecution? sideExecution,
+        IReadOnlyList<MeasurementTarget> measurements)
     {
         var execution = ExerciseExecutionResolver.Resolve(component, executionOverride);
         var alternatives = equipment.UnresolvedRequiredGroups
@@ -175,10 +184,15 @@ internal static class WorkoutFingerprintProjector
                 ProjectPhase(execution.Concentric),
                 positions,
                 NormalizeText(execution.Intent)),
-            projectedAssistance);
+            projectedAssistance,
+            sideExecution,
+            ProjectMeasurements(measurements));
     }
 
-    private static CanonicalPartition? ProjectPartition(WorkPartitionPrescription? partition) =>
+    private static IReadOnlyList<CanonicalMeasurement> ProjectMeasurements(IEnumerable<MeasurementTarget> targets) =>
+        targets.OrderBy(target => target.Type).ThenBy(target => target.Aggregation).Select(ProjectMeasurement).ToArray();
+
+    private static CanonicalPartition? ProjectPartition(WorkPartitionPrescription? partition, Exercise? exercise, WorkoutStepPrescription? prescription) =>
         partition is null ? null : new CanonicalPartition(
             partition.Strategy,
             partition.RepeatCount,
@@ -188,7 +202,9 @@ internal static class WorkoutFingerprintProjector
                 .Select(repeat => new CanonicalRepeat(
                     ProjectWork(repeat.WorkTarget),
                     ProjectLoad(repeat.LoadTarget),
-                    ProjectIntensity(repeat.TargetIntensity),
+                    MeasurementTargetResolver.Resolve(null, exercise, prescription, repeat)
+                        .Select(item => new CanonicalScopedMeasurement(item.Scope.ToString(), exercise?.Steps.SingleOrDefault(component => component.Id == item.ExerciseStepId)?.Sequence, ProjectMeasurement(item.Target)))
+                        .OrderBy(item => item.Scope).ThenBy(item => item.MovementSequence).ThenBy(item => item.Target.Type).ThenBy(item => item.Target.Aggregation).ToArray(),
                     ProjectRest(repeat.RestAfterRepeat),
                     NormalizeText(repeat.Notes)))
                 .ToArray());
@@ -216,14 +232,15 @@ internal static class WorkoutFingerprintProjector
         phase is null ? null : new CanonicalPhase(phase.Intent, phase.DurationSeconds);
 
     private static CanonicalIntent? ProjectIntent(WorkIntentPrescription? intent) =>
-        intent is null ? null : new CanonicalIntent(intent.WorkIntent, ProjectIntensity(intent.TargetIntensity));
+        intent is null ? null : new CanonicalIntent(intent.WorkIntent, ProjectMeasurements(intent.MeasurementTargets));
 
-    private static CanonicalIntensity? ProjectIntensity(TargetIntensity? intensity) =>
-        intensity is null ? null : new CanonicalIntensity(
+    private static CanonicalMeasurement ProjectMeasurement(MeasurementTarget intensity) =>
+        new CanonicalMeasurement(
             intensity.Type,
+            intensity.Aggregation,
             intensity.Level,
             intensity.Value is { } value ? Number(value) : null,
-            intensity.Range is { } range ? new CanonicalIntensityRange(Number(range.MinValue), Number(range.MaxValue)) : null,
+            intensity.Range is { } range ? new CanonicalMeasurementRange(Number(range.MinValue), Number(range.MaxValue)) : null,
             intensity.PaceTarget is { } pace ? new CanonicalPace(pace.Unit, pace.Duration.Ticks) : null);
 
     private static string Number(decimal value) => value.ToString("G29", CultureInfo.InvariantCulture);

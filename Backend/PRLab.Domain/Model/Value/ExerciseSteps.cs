@@ -1,9 +1,12 @@
 using PRLab.Domain.Model.Entity;
+using PRLab.Domain.Model.Value.Enum.Prescription.Work;
+using PRLab.Domain.Policies;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription;
 using PRLab.Domain.Model.Value.Prescription.Load;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Domain.Model.Value.Prescription.Work;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 
 namespace PRLab.Domain.Model.Value;
 
@@ -20,6 +23,11 @@ public sealed record ExerciseSteps
     public int Sequence { get; private set; }
 
     public WorkTarget Target { get; private set; } = null!;
+    private List<MeasurementTarget>? measurementTargets = [];
+    public IReadOnlyList<MeasurementTarget> MeasurementTargets => measurementTargets is { } targets ? targets.AsReadOnly() : [];
+    public bool MeasurementTargetsSpecified { get; private set; }
+    public LateralityExecution? SideExecution { get; private set; }
+    public bool SideExecutionSpecified { get; private set; }
 
     public LoadTarget LoadTarget { get; private set; } = null!;
 
@@ -100,7 +108,11 @@ public sealed record ExerciseSteps
         IReadOnlyCollection<EquipmentConfiguration>? equipmentConfigurations = null,
         ExerciseStepsId? id = null,
         Movement? movement = null,
-        IReadOnlyCollection<AssistanceConfiguration>? assistanceConfigurations = null)
+        IReadOnlyCollection<AssistanceConfiguration>? assistanceConfigurations = null,
+        LateralityExecution? sideExecution = null,
+        bool sideExecutionSpecified = false,
+        IReadOnlyList<MeasurementTarget>? measurementTargets = null,
+        bool measurementTargetsSpecified = false)
     {
         executionDetails?.ValidateForMovement(movementId, movement);
         ArgumentNullException.ThrowIfNull(target);
@@ -116,6 +128,11 @@ public sealed record ExerciseSteps
             transitionAfterStep ?? RestTarget.None(),
             executionDetails?.Copy() ?? RepExecutionDetails.Empty(),
             equipmentConfigurations);
+
+        step.SideExecution = ExerciseLateralityResolver.Validate(target, sideExecution, movementId, movement);
+        step.SideExecutionSpecified = sideExecutionSpecified || sideExecution.HasValue;
+        step.measurementTargets = MeasurementCollections.Normalize(measurementTargets);
+        step.MeasurementTargetsSpecified = measurementTargetsSpecified || measurementTargets is not null;
 
         if (assistanceConfigurations is not null)
         {
@@ -146,10 +163,31 @@ public sealed record ExerciseSteps
     {
         ArgumentNullException.ThrowIfNull(target);
 
+        ExerciseLateralityResolver.ValidateScope(target, SideExecution);
         Target = target;
     }
 
-    internal void ChangeMovement(MovementId movementId)
+    public void ChangeSideExecution(LateralityExecution? sideExecution, Movement? movement = null)
+    {
+        SideExecution = ExerciseLateralityResolver.Validate(Target, sideExecution, MovementId, movement ?? Movement);
+        SideExecutionSpecified = true;
+    }
+
+    public void ChangeMeasurementTargets(IReadOnlyList<MeasurementTarget> targets)
+    {
+        measurementTargets = MeasurementCollections.Normalize(targets);
+        MeasurementTargetsSpecified = true;
+    }
+
+    internal void ReplaceMovementTargetAndSideExecution(ExerciseSteps replacement)
+    {
+        ChangeMovement(replacement.MovementId);
+        Target = replacement.Target;
+        SideExecution = replacement.SideExecution;
+        SideExecutionSpecified = replacement.SideExecutionSpecified;
+    }
+
+    private void ChangeMovement(MovementId movementId)
     {
         DomainGuard.NotEmptyId(movementId, nameof(movementId));
         if (MovementId == movementId)

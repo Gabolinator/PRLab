@@ -12,4 +12,9 @@ public sealed record WorkoutBlockSegmentStepGetDTO(
     ExerciseGetDTO? Exercise,
     WorkoutStepPrescription? Prescription,
     RestTarget? Rest,
-    string? Notes);
+    string? Notes,
+    IReadOnlyList<PRLab.Domain.Model.Value.Prescription.Measurement.EffectiveMeasurementTarget>? EffectiveMeasurements = null,
+    IReadOnlyList<EffectiveRepeatMeasurementsDTO>? EffectiveRepeatMeasurements = null);
+
+public sealed record EffectiveRepeatMeasurementsDTO(int Sequence,
+    IReadOnlyList<PRLab.Domain.Model.Value.Prescription.Measurement.EffectiveMeasurementTarget> Measurements);

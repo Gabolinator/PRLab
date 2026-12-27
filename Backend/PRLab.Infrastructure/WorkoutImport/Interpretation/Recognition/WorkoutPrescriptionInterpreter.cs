@@ -14,6 +14,28 @@ namespace PRLab.Infrastructure.WorkoutImport.Interpretation.Recognition;
 
 internal sealed class WorkoutPrescriptionInterpreter(IAppLogger logger, WorkoutImportProfile profile)
 {
+    private readonly (Regex Pattern, WorkIntent Intent)[] roundPatterns = profile.Parsing.RoundPrescriptions
+        .OrderByDescending(entry => entry.Key.Length)
+        .Select(entry => (WorkoutTextMatching.CreatePhrasePattern(entry.Key, @"^\s*(?<count>[1-9][0-9]*)\s*", WorkoutTextMatching.WordEnd), entry.Value))
+        .ToArray();
+
+    public WorkoutCircuitRepeatSemantic? RecognizeCircuitRepeat(WorkoutSemanticSource source)
+    {
+        foreach (var (pattern, intent) in roundPatterns)
+        {
+            var match = pattern.Match(source.Text);
+            if (!match.Success || !int.TryParse(match.Groups["count"].Value, out var count))
+            {
+                continue;
+            }
+
+            var origin = new WorkoutSemanticOrigin(source with { Text = match.Value },
+                new WorkoutScopeSemanticTarget(WorkoutSemanticScope.Block));
+            return new WorkoutCircuitRepeatSemantic(origin, count, intent);
+        }
+
+        return null;
+    }
     private readonly LoadUnit preferredLoadUnit =
         profile.PreferredMeasurementSystem == MeasurementSystem.Imperial ? LoadUnit.Pound : LoadUnit.Kilogram;
     private static readonly Regex amrapPattern = new(
@@ -68,9 +90,7 @@ internal sealed class WorkoutPrescriptionInterpreter(IAppLogger logger, WorkoutI
                 new PrescriptionRecognition(
                     [new WorkoutSetCadenceSemantic(origin with { Target = cadenceWork.Origin.Target }, clock.Seconds, cadenceWork.Origin)], null),
             RawClockToken => new PrescriptionRecognition([], null),
-            RawCalorieRateToken rate when exerciseContext is not null =>
-                new PrescriptionRecognition([new WorkoutCalorieRateSemantic(origin, rate.CaloriesPerHour)], null),
-            RawCalorieRateToken => new PrescriptionRecognition([], null),
+            RawMeasurementToken measurement => RecognizeMeasurement(measurement, origin, exerciseContext),
             RawLoadToken load => new PrescriptionRecognition([new WorkoutLoadSemantic(origin, load.Value,
                 load.Unit.Equals("kg", StringComparison.OrdinalIgnoreCase) ? LoadUnit.Kilogram : LoadUnit.Pound)], null),
             RawDurationToken { Role: DurationRole.TimeCap } cap => new PrescriptionRecognition(
@@ -83,6 +103,26 @@ internal sealed class WorkoutPrescriptionInterpreter(IAppLogger logger, WorkoutI
         };
 
         return result;
+    }
+
+    private static PrescriptionRecognition RecognizeMeasurement(RawMeasurementToken token, WorkoutSemanticOrigin origin,
+        ExercisePrescriptionContext? exerciseContext)
+    {
+        if (exerciseContext is null) return new PrescriptionRecognition([], "Measurement requires a resolved adjacent exercise.");
+        try
+        {
+            var target = token.PaceUnit is { } unit && token.PaceSeconds is { } seconds
+                ? PRLab.Domain.Model.Value.Prescription.Measurement.MeasurementTarget.Pace(
+                    PRLab.Domain.Model.Value.Prescription.Intensity.PaceTarget.New(unit, TimeSpan.FromSeconds(seconds)))
+                : token.Maximum.HasValue ? PRLab.Domain.Model.Value.Prescription.Measurement.MeasurementTarget.New(token.Type,
+                    range: PRLab.Domain.Model.Value.Prescription.Measurement.MeasurementTargetRange.New(token.Value, token.Maximum.Value))
+                : PRLab.Domain.Model.Value.Prescription.Measurement.MeasurementTarget.New(token.Type, token.Value);
+            return new PrescriptionRecognition([new WorkoutMeasurementSemantic(origin, target)], null);
+        }
+        catch (ArgumentException exception)
+        {
+            return new PrescriptionRecognition([], exception.Message);
+        }
     }
 
     private static string QuoteText(string text) =>
@@ -191,7 +231,7 @@ internal sealed class WorkoutPrescriptionInterpreter(IAppLogger logger, WorkoutI
         for (var index = 0; index < token.Loads.Count; index++)
         {
             var setOrigin = origin with { SeriesIndex = index };
-            items.Add(new WorkoutWorkSemantic(setOrigin, WorkTargetType.Repetitions, token.Reps, token.Sets, WorkTargetScope.Total));
+            items.Add(new WorkoutWorkSemantic(setOrigin, WorkTargetType.Repetitions, token.Reps, token.Sets, token.Scope));
             items.Add(new WorkoutLoadSemantic(setOrigin, token.Loads[index], loadUnit));
         }
 

@@ -108,6 +108,9 @@ public sealed class ExerciseImportRelationResolver : IExerciseImportRelationReso
                 executionDetails: executionDetails,
                 equipmentConfigurations: configurations,
                 movement: movement,
+                sideExecution: stepDto.SideExecution,
+                sideExecutionSpecified: stepDto.WasSideExecutionProvided,
+                measurementTargets: stepDto.MeasurementTargets?.Select(target => target.ToTarget()).ToArray(),
                 id: !options.IgnoreTopLevelIds && stepDto.Id is { } id ? ExerciseStepsId.FromGuid(id) : null,
                 assistanceConfigurations: stepDto.AssistanceConfigurations?.Select(item =>
                     item.ToDomain(equipment, options.IgnoreReferenceIds)).ToArray());

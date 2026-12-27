@@ -6,6 +6,9 @@ using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.WorkoutValue;
 using PRLab.Domain.Utilities;
+using PRLab.Domain.Policies;
+using PRLab.Domain.Model.Value.Prescription.Work;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 
 namespace PRLab.API.Mapper.Management.WorkoutMappers;
 
@@ -23,13 +26,13 @@ public static partial class WorkoutBlockSegmentStepMapper
 
     public static IReadOnlyCollection<WorkoutBlockSegmentStepGetDTO> ToGetDTOs(
         IReadOnlyCollection<WorkoutBlockSegmentStep> steps,
-        LocalizationHelper.Language? language)
+        LocalizationHelper.Language? language, WorkIntentPrescription? segmentIntent = null)
     {
         ArgumentNullException.ThrowIfNull(steps);
 
         return steps
             .OrderBy(step => step.Sequence)
-            .Select(step => ToGetDTO(step, language))
+            .Select(step => ToGetDTO(step, language, segmentIntent))
             .ToList();
     }
 
@@ -43,7 +46,7 @@ public static partial class WorkoutBlockSegmentStepMapper
 
     public static WorkoutBlockSegmentStepGetDTO ToGetDTO(
         WorkoutBlockSegmentStep step,
-        LocalizationHelper.Language? language)
+        LocalizationHelper.Language? language, WorkIntentPrescription? segmentIntent = null)
     {
         ArgumentNullException.ThrowIfNull(step);
 
@@ -53,7 +56,12 @@ public static partial class WorkoutBlockSegmentStepMapper
             ? null
             : ExerciseMapper.ToGetDTO(step.Exercise, language);
 
-        return MapResponse(step, exercise);
+        var effectiveMeasurements = step.StepKind == WorkoutStepKind.Exercise
+            ? MeasurementTargetResolver.Resolve(segmentIntent, step.Exercise, step.Prescription) : [];
+        var repeatMeasurements = (step.Prescription?.Partition?.RepeatDetails ?? [])
+            .Select(repeat => new EffectiveRepeatMeasurementsDTO(repeat.Sequence,
+                MeasurementTargetResolver.Resolve(segmentIntent, step.Exercise, step.Prescription, repeat))).ToArray();
+        return MapResponse(step, exercise, effectiveMeasurements, repeatMeasurements);
     }
 
     private static void ValidateEntityState(
@@ -108,5 +116,6 @@ public static partial class WorkoutBlockSegmentStepMapper
 
     private static partial WorkoutBlockSegmentStepGetDTO MapResponse(
         WorkoutBlockSegmentStep step,
-        ExerciseGetDTO? exercise);
+        ExerciseGetDTO? exercise, IReadOnlyList<EffectiveMeasurementTarget> effectiveMeasurements,
+        IReadOnlyList<EffectiveRepeatMeasurementsDTO> effectiveRepeatMeasurements);
 }
