@@ -1,9 +1,22 @@
-﻿namespace PRLab.Management.Web.Common.Localization;
+namespace PRLab.Management.Web.Common.Localization;
 
 public static partial class ManagementTexts
 {
     public static class Fields
     {
+        public const string Assistance = "Assistance";
+        public const string Blocks = "Blocks";
+        public const string EstimatedDuration = "Estimated duration";
+        public const string Execution = "Execution";
+        public const string Load = "Load";
+        public const string MeasurementTargets = "Measurement targets";
+        public const string Muscles = "Muscles";
+        public const string Origin = "Origin";
+        public const string Owner = "Owner";
+        public const string RestBetweenRepsShort = "Rest between reps";
+        public const string SupportedConfigurations = "Supported configurations";
+        public const string Target = "Target";
+        public const string Transition = "Transition";
         public const string Id = "ID";
         public const string Name = "Name";
         public const string Description = "Description";
@@ -55,9 +68,6 @@ public static partial class ManagementTexts
         public const string Function = "Function";
         public const string Role = "Role";
         public const string Antagonists = "Antagonists";
-        public const string None = "None";
-        public const string Yes = "Yes";
-        public const string No = "No";
         public const string Visibility = "Visibility";
         public const string Aliases = "Aliases";
         public const string Alias = "Alias";

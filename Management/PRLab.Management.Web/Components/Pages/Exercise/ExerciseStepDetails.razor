@@ -43,7 +43,7 @@
         <MudText Typo="Typo.subtitle2">@ManagementTexts.Fields.PositionInstructions</MudText>
         @if (Step.ExecutionDetails?.PositionExecutions is not { Count: > 0 })
         {
-            <MudText>@ManagementTexts.Fields.None</MudText>
+            <MudText>@ManagementTexts.Common.None</MudText>
         }
         @foreach (var position in Step.ExecutionDetails?.PositionExecutions ?? [])
         {
@@ -52,14 +52,14 @@
         <MudText Typo="Typo.subtitle1">@ManagementTexts.Fields.EquipmentConfigurations</MudText>
         @if (Step.EquipmentConfigurations is not { Count: > 0 })
         {
-            <MudText>@ManagementTexts.Fields.None</MudText>
+            <MudText>@ManagementTexts.Common.None</MudText>
         }
         @foreach (var item in Step.EquipmentConfigurations ?? [])
         {
             <MudPaper Outlined="true" Class="pa-3">
                 <PRLabDetailValue Label="@ManagementTexts.Fields.Equipment" Value="@EquipmentName(item.EquipmentId)" />
                 <PRLabDetailValue Label="Quantity" Value="@item.Quantity?.ToString()" />
-                <PRLabDetailValue Label="Fixed quantity" Value="@(item.IsQuantityFixed ? ManagementTexts.Fields.Yes : ManagementTexts.Fields.No)" />
+                <PRLabDetailValue Label="Fixed quantity" Value="@(item.IsQuantityFixed ? ManagementTexts.Common.Yes : ManagementTexts.Common.No)" />
                 <PRLabDetailValue Label="Usage" Value="@item.Usage?.ToString()" />
                 <PRLabDetailValue Label="Measurement" Value="@(item.Measurement is { } measurement ? $"{measurement.Type}: {measurement.Value} {measurement.Unit}" : null)" />
             </MudPaper>
@@ -67,7 +67,7 @@
         <MudText Typo="Typo.subtitle1">@ManagementTexts.Fields.AssistanceConfigurations</MudText>
         @if (Step.AssistanceConfigurations is not { Count: > 0 })
         {
-            <MudText>@ManagementTexts.Fields.None</MudText>
+            <MudText>@ManagementTexts.Common.None</MudText>
         }
         @foreach (var item in Step.AssistanceConfigurations ?? [])
         {

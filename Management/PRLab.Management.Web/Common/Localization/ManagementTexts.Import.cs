@@ -5,6 +5,12 @@ public static partial class ManagementTexts
 {
     public static class Import
     {
+        public static string EntryName(int number) => $"Entry {number}";
+
+        public static string TranslatedDescription(string languageCode) => $"{Fields.Description} ({languageCode})";
+
+        public static string StepName(int sequence) => $"Step {sequence}";
+
         public const string EntityType = "Entity type";
         public const string ChooseFile = "Choose import JSON file";
         public const string ReplaceFile = "Replace import JSON file";

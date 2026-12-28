@@ -16,7 +16,7 @@
                 {
                     <MudLink Href="@ManagementRoutes.Movement.WithOrigin(ManagementRoutes.MovementCategory.GetDetails(category.Id), movement.Id)">@category.Name</MudLink>
                 }
-                else { @ManagementTexts.Fields.None }
+                else { @ManagementTexts.Common.None }
             </MudText>
             <PRLabDetailValue Label="@ManagementTexts.Fields.Description" Value="@movement.Description?.Content" />
             <MudText><strong>@ManagementTexts.Fields.Visibility</strong> @movement.Visibility</MudText>
@@ -33,7 +33,7 @@
                 {
                     <MudLink Href="@ManagementRoutes.Movement.WithOrigin(ManagementRoutes.Movement.GetDetails(parent.Id), movement.Id)">@parent.Name</MudLink>
                 }
-                else { @ManagementTexts.Fields.None }
+                else { @ManagementTexts.Common.None }
             </MudText>
             <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Spacing="1">
                 <MudText><strong>@ManagementTexts.Fields.Variants</strong></MudText>
@@ -41,7 +41,7 @@
                 {
                     <MudLink Href="@ManagementRoutes.Movement.WithOrigin(ManagementRoutes.Movement.GetDetails(variant.Id), movement.Id)">@variant.Name</MudLink>
                 }
-                @if (movement.Variants is null or { Count: 0 }) { <MudText>@ManagementTexts.Fields.None</MudText> }
+                @if (movement.Variants is null or { Count: 0 }) { <MudText>@ManagementTexts.Common.None</MudText> }
             </MudStack>
             @foreach (var (label, muscles) in new[] {
                 (ManagementTexts.Fields.PrimaryMuscles, movement.PrimaryMuscles),
@@ -54,18 +54,18 @@
                     {
                         <MudLink Href="@ManagementRoutes.Movement.WithOrigin(ManagementRoutes.Muscle.GetDetails(muscle.Id), movement.Id)">@muscle.Name</MudLink>
                     }
-                    @if (muscles is null or { Count: 0 }) { <MudText>@ManagementTexts.Fields.None</MudText> }
+                    @if (muscles is null or { Count: 0 }) { <MudText>@ManagementTexts.Common.None</MudText> }
                 </MudStack>
             }
             <MudText Typo="Typo.subtitle1">@ManagementTexts.Fields.EquipmentRequirements</MudText>
-            @if (movement.EquipmentRequirements is null or { Count: 0 }) { <MudText>@ManagementTexts.Fields.None</MudText> }
+            @if (movement.EquipmentRequirements is null or { Count: 0 }) { <MudText>@ManagementTexts.Common.None</MudText> }
             @foreach (var requirement in movement.EquipmentRequirements ?? [])
             {
                 <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Spacing="1">
                     <MudText><strong>@requirement.GroupKey (@requirement.Kind)</strong></MudText>
                     @if (requirement.Options is null or { Count: 0 })
                     {
-                        <MudText>@ManagementTexts.Fields.None</MudText>
+                        <MudText>@ManagementTexts.Common.None</MudText>
                     }
                     @foreach (var equipment in requirement.Options ?? [])
                     {

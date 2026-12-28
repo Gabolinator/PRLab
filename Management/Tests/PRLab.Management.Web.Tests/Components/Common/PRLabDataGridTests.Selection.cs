@@ -33,7 +33,7 @@ public sealed partial class PRLabDataGridTests
 
         cut.FindComponents<PRLabGridSelectionHeader<GridRow>>().Should().ContainSingle();
         cut.Find("th").QuerySelector("input[type='checkbox']").Should().NotBeNull();
-        cut.FindAll("th").Last().TextContent.Trim().Should().Be(ManagementTexts.Columns.Actions);
+        cut.FindAll("th").Last().TextContent.Trim().Should().Be(ManagementTexts.Fields.Actions);
         cut.Find("tbody tr td:first-child input[type='checkbox']").Should().NotBeNull();
         cut.FindAll("button").Should().NotContain(button => button.TextContent.Trim() == ManagementTexts.Actions.Export);
         cut.Find(".mud-toolbar").TextContent.Trim().Should().Be("Columns");

@@ -1,4 +1,5 @@
 using Fluxor;
+using PRLab.Management.Web.Common.Localization;
 using PRLab.ApiClient.Management;
 using PRLab.Management.Web.Common.Import;
 using PRLab.Management.Web.Store.Exercise;
@@ -31,9 +32,9 @@ public sealed class ExerciseImportAdapter(IManagementExercisesClient client) : I
     private static ImportRow Map(ExerciseImportEntryDTO item, bool committed)
     {
         var values = item.Resolved ?? item.Existing ?? item.Input;
-        var name = string.IsNullOrWhiteSpace(values?.Name) ? $"Entry {item.Index + 1}" : values.Name;
+        var name = string.IsNullOrWhiteSpace(values?.Name) ? ManagementTexts.Import.EntryName(item.Index + 1) : values.Name;
         return new ImportRow(
-            item.ItemId, item.Index, name, values?.NameKey ?? string.Empty, item.EffectiveAction?.ToString() ?? "—",
+            item.ItemId, item.Index, name, values?.NameKey ?? string.Empty, item.EffectiveAction?.ToString() ?? ManagementTexts.Common.MissingValue,
             item.Status, item.Errors?.ToArray() ?? [], item.ChangedFields?.ToArray() ?? [],
             Properties(item.Input), Properties(item.Existing), Properties(item.Resolved), item.SourceJson,
             committed && item.Status is ImportItemStatus.Create or ImportItemStatus.Update or ImportItemStatus.Unchanged ? item.Resolved?.Id : null) { Warnings = item.Warnings?.ToArray() ?? [] };
@@ -41,26 +42,26 @@ public sealed class ExerciseImportAdapter(IManagementExercisesClient client) : I
 
     private static IReadOnlyList<ImportProperty> Properties(ExerciseImportValuesDTO? value) => value is null ? [] :
     [
-        new("ID", value.Id?.ToString() ?? "—"),
-        new("Name", value.Name ?? "—"),
-        new("NameKey", value.NameKey ?? "—"),
-        new("Description", value.Description ?? "—"),
-        new("Aliases", string.Join(", ", value.Aliases ?? [])),
-        new("Origin", value.Origin ?? ""),
-        new("Owner", value.OwnerUserId?.ToString() ?? ""),
-        new("Visibility", value.VisibilityScope ?? ""),
+        new(ManagementTexts.Fields.Id, value.Id?.ToString() ?? ManagementTexts.Common.MissingValue),
+        new(ManagementTexts.Fields.Name, value.Name ?? ManagementTexts.Common.MissingValue),
+        new(ManagementTexts.Import.NameKey, value.NameKey ?? ManagementTexts.Common.MissingValue),
+        new(ManagementTexts.Fields.Description, value.Description ?? ManagementTexts.Common.MissingValue),
+        new(ManagementTexts.Fields.Aliases, string.Join(", ", value.Aliases ?? [])),
+        new(ManagementTexts.Fields.Origin, value.Origin ?? ""),
+        new(ManagementTexts.Fields.Owner, value.OwnerUserId?.ToString() ?? ""),
+        new(ManagementTexts.Fields.Visibility, value.VisibilityScope ?? ""),
         ..(value.Steps ?? []).SelectMany(StepProperties),
-        ..(value.Translations ?? []).Select(translation => new ImportProperty("Description (" + translation.LanguageCode + ")", translation.Content))
+        ..(value.Translations ?? []).Select(translation => new ImportProperty(ManagementTexts.Import.TranslatedDescription(translation.LanguageCode), translation.Content))
     ];
     private static IEnumerable<ImportProperty> StepProperties(ExerciseImportStepDTO step)
     {
-        var prefix = $"Step {step.Sequence}";
-        return [new(prefix + " ID", step.Id?.ToString() ?? ""), new(prefix + " Movement", step.Movement ?? ""),
-            new(prefix + " Target", step.Target ?? ""), new(prefix + " Side execution", step.SideExecution ?? ""), new(prefix + " Load", step.LoadTarget ?? ""),
-            new(prefix + " Measurement targets", step.MeasurementTargets ?? ""),
-            new(prefix + " Rest between reps", step.RestBetweenReps ?? ""), new(prefix + " Transition", step.TransitionAfterStep ?? ""),
-            new(prefix + " Equipment", string.Join(", ", step.EquipmentConfigurations ?? [])),
-            new(prefix + " Assistance", string.Join(", ", step.AssistanceConfigurations ?? [])),
-            new(prefix + " Execution", step.ExecutionDetails ?? "")];
+        var prefix = ManagementTexts.Import.StepName(step.Sequence);
+        return [new(prefix + " " + ManagementTexts.Fields.Id, step.Id?.ToString() ?? ""), new(prefix + " " + ManagementTexts.Fields.Movement, step.Movement ?? ""),
+            new(prefix + " " + ManagementTexts.Fields.Target, step.Target ?? ""), new(prefix + " " + ManagementTexts.Fields.SideExecution, step.SideExecution ?? ""), new(prefix + " " + ManagementTexts.Fields.Load, step.LoadTarget ?? ""),
+            new(prefix + " " + ManagementTexts.Fields.MeasurementTargets, step.MeasurementTargets ?? ""),
+            new(prefix + " " + ManagementTexts.Fields.RestBetweenRepsShort, step.RestBetweenReps ?? ""), new(prefix + " " + ManagementTexts.Fields.Transition, step.TransitionAfterStep ?? ""),
+            new(prefix + " " + ManagementTexts.Fields.Equipment, string.Join(", ", step.EquipmentConfigurations ?? [])),
+            new(prefix + " " + ManagementTexts.Fields.Assistance, string.Join(", ", step.AssistanceConfigurations ?? [])),
+            new(prefix + " " + ManagementTexts.Fields.Execution, step.ExecutionDetails ?? "")];
     }
 }

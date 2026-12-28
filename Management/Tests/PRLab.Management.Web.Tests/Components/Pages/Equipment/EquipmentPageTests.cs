@@ -70,12 +70,12 @@ public sealed class EquipmentPageTests : BunitContext, IAsyncLifetime
         cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementTexts.Actions.Export)
             .HasAttribute("disabled").Should().BeTrue();
         cut.FindAll("th").Select(header => header.TextContent.Trim()).Should().ContainInOrder(
-            ManagementTexts.Columns.Name,
-            ManagementTexts.Columns.Visibility,
-            ManagementTexts.Columns.Description,
-            ManagementTexts.Columns.Aliases,
-            ManagementTexts.Columns.Actions);
-        cut.FindAll("th").Select(header => header.TextContent.Trim()).Should().NotContain(ManagementTexts.Columns.Id);
+            ManagementTexts.Fields.Name,
+            ManagementTexts.Fields.Visibility,
+            ManagementTexts.Fields.Description,
+            ManagementTexts.Fields.Aliases,
+            ManagementTexts.Fields.Actions);
+        cut.FindAll("th").Select(header => header.TextContent.Trim()).Should().NotContain(ManagementTexts.Fields.Id);
         cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementTexts.Actions.Create)
             .HasAttribute("disabled").Should().BeFalse();
         cut.FindAll("button").Single(button => button.TextContent.Trim() == ManagementTexts.Actions.Refresh)

@@ -1,4 +1,5 @@
 using Fluxor;
+using PRLab.Management.Web.Common.Localization;
 using PRLab.ApiClient.Management;
 using PRLab.Management.Web.Common.Import;
 using PRLab.Management.Web.Store.Movement;
@@ -31,9 +32,9 @@ public sealed class MovementImportAdapter(IManagementMovementsClient client) : I
     private static ImportRow Map(MovementImportEntryDTO item, bool committed)
     {
         var values = item.Resolved ?? item.Existing ?? item.Input;
-        var name = string.IsNullOrWhiteSpace(values?.Name) ? $"Entry {item.Index + 1}" : values.Name;
+        var name = string.IsNullOrWhiteSpace(values?.Name) ? ManagementTexts.Import.EntryName(item.Index + 1) : values.Name;
         return new ImportRow(
-            item.ItemId, item.Index, name, values?.NameKey ?? string.Empty, item.EffectiveAction?.ToString() ?? "—",
+            item.ItemId, item.Index, name, values?.NameKey ?? string.Empty, item.EffectiveAction?.ToString() ?? ManagementTexts.Common.MissingValue,
             item.Status, item.Errors?.ToArray() ?? [], item.ChangedFields?.ToArray() ?? [],
             Properties(item.Input), Properties(item.Existing), Properties(item.Resolved), item.SourceJson,
             committed && item.Status is ImportItemStatus.Create or ImportItemStatus.Update or ImportItemStatus.Unchanged ? item.Resolved?.Id : null) { Warnings = item.Warnings?.ToArray() ?? [] };
@@ -41,27 +42,27 @@ public sealed class MovementImportAdapter(IManagementMovementsClient client) : I
 
     private static IReadOnlyList<ImportProperty> Properties(MovementImportValuesDTO? value) => value is null ? [] :
     [
-        new("ID", value.Id?.ToString() ?? "—"),
-        new("Name", value.Name ?? "—"),
-        new("NameKey", value.NameKey ?? "—"),
-        new("Description", value.Description ?? "—"),
-        new("Category", value.Category ?? ""),
-        new("Aliases", string.Join(", ", value.Aliases ?? [])),
-        new("Default work target", value.DefaultWorkTargetType ?? ""),
-        new("Allowed work targets", string.Join(", ", value.AllowedWorkTargetTypes ?? [])),
-        new("Allowed load targets", string.Join(", ", value.AllowedLoadTargetTypes ?? [])),
-        new("Equipment requirements", string.Join(", ", value.EquipmentRequirements ?? [])),
-        new("Muscles", string.Join(", ", value.Muscles ?? [])),
-        new("Primary pattern", value.PrimaryPattern ?? ""),
-        new("Patterns", string.Join(", ", value.Patterns ?? [])),
-        new("Technique", value.Technique ?? ""),
-        new("Execution positions", string.Join(", ", value.ExecutionPositions ?? [])),
-        new("Default execution positions", string.Join(", ", value.DefaultExecutionPositions ?? [])),
-        new("Laterality", value.Laterality ?? ""),
-        new("Variant of", value.VariantOf ?? ""),
-        new("Origin", value.Origin ?? ""),
-        new("Owner", value.OwnerUserId?.ToString() ?? ""),
-        new("Visibility", value.VisibilityScope ?? ""),
-        ..(value.Translations ?? []).Select(translation => new ImportProperty("Description (" + translation.LanguageCode + ")", translation.Content))
+        new(ManagementTexts.Fields.Id, value.Id?.ToString() ?? ManagementTexts.Common.MissingValue),
+        new(ManagementTexts.Fields.Name, value.Name ?? ManagementTexts.Common.MissingValue),
+        new(ManagementTexts.Import.NameKey, value.NameKey ?? ManagementTexts.Common.MissingValue),
+        new(ManagementTexts.Fields.Description, value.Description ?? ManagementTexts.Common.MissingValue),
+        new(ManagementTexts.Fields.Category, value.Category ?? ""),
+        new(ManagementTexts.Fields.Aliases, string.Join(", ", value.Aliases ?? [])),
+        new(ManagementTexts.Fields.DefaultWorkTarget, value.DefaultWorkTargetType ?? ""),
+        new(ManagementTexts.Fields.AllowedWorkTargets, string.Join(", ", value.AllowedWorkTargetTypes ?? [])),
+        new(ManagementTexts.Fields.AllowedLoadTargets, string.Join(", ", value.AllowedLoadTargetTypes ?? [])),
+        new(ManagementTexts.Fields.EquipmentRequirements, string.Join(", ", value.EquipmentRequirements ?? [])),
+        new(ManagementTexts.Fields.Muscles, string.Join(", ", value.Muscles ?? [])),
+        new(ManagementTexts.Fields.PrimaryPattern, value.PrimaryPattern ?? ""),
+        new(ManagementTexts.Fields.Patterns, string.Join(", ", value.Patterns ?? [])),
+        new(ManagementTexts.Fields.Technique, value.Technique ?? ""),
+        new(ManagementTexts.Fields.ExecutionPositions, string.Join(", ", value.ExecutionPositions ?? [])),
+        new(ManagementTexts.Fields.DefaultExecutionPositions, string.Join(", ", value.DefaultExecutionPositions ?? [])),
+        new(ManagementTexts.Fields.Laterality, value.Laterality ?? ""),
+        new(ManagementTexts.Fields.VariantOf, value.VariantOf ?? ""),
+        new(ManagementTexts.Fields.Origin, value.Origin ?? ""),
+        new(ManagementTexts.Fields.Owner, value.OwnerUserId?.ToString() ?? ""),
+        new(ManagementTexts.Fields.Visibility, value.VisibilityScope ?? ""),
+        ..(value.Translations ?? []).Select(translation => new ImportProperty(ManagementTexts.Import.TranslatedDescription(translation.LanguageCode), translation.Content))
     ];
 }

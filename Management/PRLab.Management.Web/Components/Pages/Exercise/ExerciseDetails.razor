@@ -21,7 +21,7 @@
             </MudStack>
             @if (exercise.Blocks is not { Count: > 0 })
             {
-                <MudText>@ManagementTexts.Fields.None</MudText>
+                <MudText>@ManagementTexts.Common.None</MudText>
             }
             @if (LookupStates.Any(state => state.IsLoading))
             {

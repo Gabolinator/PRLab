@@ -16,7 +16,7 @@
 <MudText Typo="Typo.h6">Blocks</MudText>
 @if (Workout.Blocks.Count == 0)
 {
-    <MudText>@ManagementTexts.Fields.None</MudText>
+    <MudText>@ManagementTexts.Common.None</MudText>
 }
 <MudExpansionPanels MultiExpansion="true">
     @foreach (var assignment in Workout.Blocks.OrderBy(item => item.Sequence))

@@ -1,4 +1,5 @@
 using Fluxor;
+using PRLab.Management.Web.Common.Localization;
 using PRLab.ApiClient.Management;
 using PRLab.Management.Web.Common.Import;
 using PRLab.Management.Web.Store.Workout;
@@ -34,9 +35,9 @@ public sealed class WorkoutImportAdapter(IManagementWorkoutsClient client) : IEn
     private static ImportRow Map(WorkoutImportEntryDTO item, bool committed)
     {
         var values = item.Resolved ?? item.Existing ?? item.Input;
-        var name = string.IsNullOrWhiteSpace(values?.Name) ? $"Entry {item.Index + 1}" : values.Name;
+        var name = string.IsNullOrWhiteSpace(values?.Name) ? ManagementTexts.Import.EntryName(item.Index + 1) : values.Name;
         return new ImportRow(
-            item.ItemId, item.Index, name, values?.NameKey ?? string.Empty, item.EffectiveAction?.ToString() ?? "—",
+            item.ItemId, item.Index, name, values?.NameKey ?? string.Empty, item.EffectiveAction?.ToString() ?? ManagementTexts.Common.MissingValue,
             item.Status, item.Errors?.ToArray() ?? [], item.ChangedFields?.ToArray() ?? [],
             Properties(item.Input), Properties(item.Existing), Properties(item.Resolved), item.SourceJson,
             committed && item.Status is ImportItemStatus.Create or ImportItemStatus.Update or ImportItemStatus.Unchanged ? item.Resolved?.Id : null) { Warnings = item.Warnings?.ToArray() ?? [] };
@@ -44,15 +45,15 @@ public sealed class WorkoutImportAdapter(IManagementWorkoutsClient client) : IEn
 
     private static IReadOnlyList<ImportProperty> Properties(WorkoutImportValuesDTO? value) => value is null ? [] :
     [
-        new("ID", value.Id?.ToString() ?? "—"),
-        new("Name", value.Name ?? "—"),
-        new("NameKey", value.NameKey ?? "—"),
-        new("Description", value.Description ?? "—"),
-        new("Origin", value.Origin ?? ""),
-        new("Owner", value.OwnerUserId?.ToString() ?? ""),
-        new("Visibility", value.VisibilityScope ?? ""),
-        new("Estimated duration", value.EstimatedDuration ?? "—"),
-        new("Blocks", value.Blocks ?? "[]"),
-        ..(value.Translations ?? []).Select(translation => new ImportProperty("Description (" + translation.LanguageCode + ")", translation.Content))
+        new(ManagementTexts.Fields.Id, value.Id?.ToString() ?? ManagementTexts.Common.MissingValue),
+        new(ManagementTexts.Fields.Name, value.Name ?? ManagementTexts.Common.MissingValue),
+        new(ManagementTexts.Import.NameKey, value.NameKey ?? ManagementTexts.Common.MissingValue),
+        new(ManagementTexts.Fields.Description, value.Description ?? ManagementTexts.Common.MissingValue),
+        new(ManagementTexts.Fields.Origin, value.Origin ?? ""),
+        new(ManagementTexts.Fields.Owner, value.OwnerUserId?.ToString() ?? ""),
+        new(ManagementTexts.Fields.Visibility, value.VisibilityScope ?? ""),
+        new(ManagementTexts.Fields.EstimatedDuration, value.EstimatedDuration ?? ManagementTexts.Common.MissingValue),
+        new(ManagementTexts.Fields.Blocks, value.Blocks ?? "[]"),
+        ..(value.Translations ?? []).Select(translation => new ImportProperty(ManagementTexts.Import.TranslatedDescription(translation.LanguageCode), translation.Content))
     ];
 }

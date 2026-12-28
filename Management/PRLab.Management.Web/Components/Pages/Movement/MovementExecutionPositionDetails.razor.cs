@@ -10,7 +10,7 @@ public partial class MovementExecutionPositionDetails
     public MovementGetDTO Movement { get; set; } = default!;
 
     private static string FormatSupport(bool supports) =>
-        supports ? ManagementTexts.Fields.Yes : ManagementTexts.Fields.No;
+        supports ? ManagementTexts.Common.Yes : ManagementTexts.Common.No;
 
     private string? GetDefaultPositionName(RepPositionExecutionIntent intent)
     {

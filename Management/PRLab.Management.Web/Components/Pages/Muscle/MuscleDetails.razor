@@ -17,7 +17,7 @@
             <MudText Typo="Typo.subtitle1">@ManagementTexts.Fields.Functions</MudText>
             @if (muscle.Functions is null or { Count: 0 })
             {
-                <MudText>@ManagementTexts.Fields.None</MudText>
+                <MudText>@ManagementTexts.Common.None</MudText>
             }
             else
             {
@@ -35,7 +35,7 @@
                 <MudText><strong>@ManagementTexts.Fields.Antagonists</strong></MudText>
                 @if (muscle.Antagonists is null or { Count: 0 })
                 {
-                    <MudText>@ManagementTexts.Fields.None</MudText>
+                    <MudText>@ManagementTexts.Common.None</MudText>
                 }
                 else
                 {
