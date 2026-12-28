@@ -2,10 +2,10 @@
 @using PRLab.Management.Web.Models.Forms.Exercise
 @using PRLab.Management.Web.Models.Forms.Movement
 
-<MudAutocomplete T="MovementReference" Label="@ManagementTexts.Columns.Movement" Value="Model.Movement" ValueChanged="ChangeMovement"
+<MudAutocomplete T="MovementReference" Label="@ManagementTexts.Fields.Movement" Value="Model.Movement" ValueChanged="ChangeMovement"
                  SearchFunc="SearchMovements" ToStringFunc="ReferenceName" Clearable="true" ResetValueOnEmptyText="true"
                  Required="true" Variant="Variant.Outlined" Disabled="Disabled" />
-<MudText Typo="Typo.subtitle1">@ManagementTexts.Columns.WorkTarget</MudText>
+<MudText Typo="Typo.subtitle1">@ManagementTexts.Fields.WorkTarget</MudText>
 <MudSelect T="WorkTargetType" Label="Target type" @bind-Value="Model.TargetType" @bind-Value:after="Notify"
            Variant="Variant.Outlined" Disabled="Disabled">
     @foreach (var type in WorkTypes)
@@ -21,7 +21,7 @@
         <MudSelectItem T="WorkTargetScope" Value="scope">@scope</MudSelectItem>
     }
 </MudSelect>
-<MudSelect T="LateralityExecution?" Label="@ManagementTexts.Columns.SideExecution" @bind-Value="Model.SideExecution" @bind-Value:after="Notify" Clearable="true" Variant="Variant.Outlined" Disabled="Disabled">
+<MudSelect T="LateralityExecution?" Label="@ManagementTexts.Fields.SideExecution" @bind-Value="Model.SideExecution" @bind-Value:after="Notify" Clearable="true" Variant="Variant.Outlined" Disabled="Disabled">
     @foreach (var side in Model.AllowedSides(SelectedMovement))
     {
         <MudSelectItem T="LateralityExecution?" Value="@((LateralityExecution?)side)">@side</MudSelectItem>
@@ -29,8 +29,8 @@
 </MudSelect>
 <ExerciseLoadFields Model="Model.Load" AllowedTypes="LoadTypes" Movements="Movements" Exercises="Exercises" Disabled="Disabled" OnChanged="Notify" />
 <PRLab.Management.Web.Components.Forms.Workout.MeasurementTargetCollectionEditor Items="Model.MeasurementTargets" Disabled="Disabled" OnChanged="Notify" />
-<ExerciseRestFields Model="Model.RestBetweenReps" Title="@ManagementTexts.Columns.RestBetweenReps" Disabled="Disabled" OnChanged="Notify" />
-<ExerciseRestFields Model="Model.TransitionAfterStep" Title="@ManagementTexts.Columns.TransitionAfterStep" Disabled="Disabled" OnChanged="Notify" />
+<ExerciseRestFields Model="Model.RestBetweenReps" Title="@ManagementTexts.Fields.RestBetweenReps" Disabled="Disabled" OnChanged="Notify" />
+<ExerciseRestFields Model="Model.TransitionAfterStep" Title="@ManagementTexts.Fields.TransitionAfterStep" Disabled="Disabled" OnChanged="Notify" />
 
 <ExerciseExecutionFields Model="Model" Movement="SelectedMovement" Disabled="Disabled" OnChanged="Notify" />
 <ExerciseEquipmentFields Model="Model" Movement="SelectedMovement" Equipments="Equipments" Disabled="Disabled" OnChanged="Notify" />

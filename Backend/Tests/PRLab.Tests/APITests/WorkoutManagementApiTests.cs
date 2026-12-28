@@ -19,6 +19,7 @@ using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Infrastructure.DB.Repositories.Entity;
 using PRLab.Infrastructure.Modularity;
+using PRLab.ImportExport.Modularity;
 using PRLab.Tests.InfrastructureTests;
 using Client = PRLab.ApiClient.Management;
 
@@ -26,6 +27,47 @@ namespace PRLab.Tests.APITests;
 
 public sealed class WorkoutManagementApiTests
 {
+    [Fact]
+    public async Task DraftFormattingUsesUnsavedContentAndAccessibleExistingBlocksWithoutPersisting()
+    {
+        await using var database = await RepositoryTestDatabase.CreateAsync();
+        var owner = User.New("Draft owner");
+        var other = User.New("Other owner");
+        database.Db.AddRange(owner, other);
+        await database.Db.SaveChangesAsync();
+        var users = new TestUsers { Current = owner };
+        await using var app = await StartApiAsync(database, users);
+        using var http = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
+        var client = new Client.ManagementWorkoutsClient(http);
+        var saved = await client.CreateWorkoutAsync(CreateWorkout("Saved workout"));
+        var draft = new Client.WorkoutDraftDTO
+        {
+            Name = "Unsaved workout", Description = "Current draft notes",
+            Blocks = [new() { Sequence = 1, WorkoutBlockId = saved.Blocks.Single().Block.Id },
+                new() { Sequence = 2, Block = new()
+                {
+                    Name = "Draft block", BlockType = Client.WorkoutBlockType.Custom,
+                    RepeatPrescription = new() { RepeatCount = 1 },
+                    Segments = [new() { Name = "Draft segment", Sequence = 1, WorkMode = Client.WorkMode.FixedWork,
+                        Intent = new() { WorkIntent = Client.WorkIntent.Normal }, ScoreType = Client.WorkoutScoreType.Completed,
+                        Steps = [new() { Sequence = 1, StepKind = Client.WorkoutStepKind.Exercise,
+                            Prescription = new() { WorkTarget = new() { Value = 12, TargetType = Client.WorkTargetType.Repetitions } } }] }]
+                } }]
+        };
+        var plain = await client.FormatWorkoutDraftAsync(new Client.FormatWorkoutDraftDTO { Workout = draft, Format = "plain-text" });
+        plain.Content.Should().Contain("Unsaved workout").And.Contain("Main block").And.Contain("Begin")
+            .And.Contain("Draft block").And.Contain("12 reps").And.Contain("Exercise name unavailable");
+        var markdown = await client.FormatWorkoutDraftAsync(new Client.FormatWorkoutDraftDTO { Workout = draft, Format = "markdown" });
+        markdown.Content.Should().Contain("# Unsaved workout").And.Contain("**12 reps**");
+
+        users.Current = other;
+        var unauthorizedReference = await client.FormatWorkoutDraftAsync(new Client.FormatWorkoutDraftDTO { Workout = draft, Format = "plain-text" });
+        unauthorizedReference.Content.Should().Contain("details unavailable").And.NotContain("Main block").And.NotContain("Begin");
+        users.Current = owner;
+        (await client.GetWorkoutAsync(saved.Id)).Name.Should().Be("Saved workout");
+        (await database.Db.Workouts.CountAsync()).Should().Be(1);
+    }
+
     [Fact]
     public async Task GeneratedClientPersistsAndReordersNestedContentWithoutChangingIdentifiers()
     {
@@ -363,6 +405,7 @@ public sealed class WorkoutManagementApiTests
         builder.WebHost.UseUrls("http://127.0.0.1:0");
         builder.Services.AddPRLabControllers();
         builder.Services.AddPRLabApplication();
+        builder.Services.AddInteractiveEntitiesImport();
         builder.Services.AddSwagger();
         builder.Services.AddSingleton(database.Db);
         builder.Services.AddEntitiesRepositories();

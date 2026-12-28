@@ -10,10 +10,10 @@
     <MudPaper Class="pa-4" Outlined="true" Elevation="0">
         <MudStack Spacing="3">
             <MudText Typo="Typo.h5">@equipment.Name</MudText>
-            <MudText><strong>@ManagementTexts.Columns.Visibility</strong> @equipment.Visibility</MudText>
-            <PRLabDetailValue Label="@ManagementTexts.Columns.Description" Value="@equipment.Descriptor?.Content" />
-            <PRLabDetailValue Label="@ManagementTexts.Columns.Aliases" Value="@string.Join(", ", equipment.Aliases ?? [])" />
-            <MudText><strong>@ManagementTexts.Columns.Id</strong> @equipment.Id</MudText>
+            <MudText><strong>@ManagementTexts.Fields.Visibility</strong> @equipment.Visibility</MudText>
+            <PRLabDetailValue Label="@ManagementTexts.Fields.Description" Value="@equipment.Descriptor?.Content" />
+            <PRLabDetailValue Label="@ManagementTexts.Fields.Aliases" Value="@string.Join(", ", equipment.Aliases ?? [])" />
+            <MudText><strong>@ManagementTexts.Fields.Id</strong> @equipment.Id</MudText>
             <PRLabDetailActions BackHref="@BackHref"
                                  OnEdit="@(() => EditEntity(equipment.Id))"
                                  IsBusy="@IsDeletionBusy(equipment.Id)"

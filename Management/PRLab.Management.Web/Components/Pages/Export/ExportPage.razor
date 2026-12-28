@@ -58,7 +58,7 @@
                                     }
                                 </MudItem>
                                 <MudItem xs="12" md="3">
-                                    <MudSelect T="VisibilityScope?" Label="@ManagementTexts.Columns.Visibility" Placeholder="@ManagementTexts.Export.All" @bind-Value="item.Visibility" @bind-Value:after="InvalidatePreview" Disabled="busy">
+                                    <MudSelect T="VisibilityScope?" Label="@ManagementTexts.Fields.Visibility" Placeholder="@ManagementTexts.Export.All" @bind-Value="item.Visibility" @bind-Value:after="InvalidatePreview" Disabled="busy">
                                         <MudSelectItem T="VisibilityScope?" Value="@null">@ManagementTexts.Export.All</MudSelectItem>
                                         @foreach (var value in Enum.GetValues<VisibilityScope>())
                                         {

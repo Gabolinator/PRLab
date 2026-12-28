@@ -8,7 +8,7 @@ using PRLab.Management.Web.Store.Common;
 namespace PRLab.Management.Web.Store.Workout;
 
 public sealed record FormatWorkoutViewRequested(Guid RequestId, Guid? WorkoutId, WorkoutReviewItemDTO? Review,
-    string Format, CancellationToken Token);
+    string Format, CancellationToken Token, WorkoutDraftDTO? Draft = null);
 public sealed record WorkoutViewFormatted(Guid RequestId, string Content);
 public sealed record WorkoutViewFormattingFailed(Guid RequestId, ApiErrorResult Error);
 
@@ -19,6 +19,16 @@ public sealed class WorkoutFormattedViewEffects(IManagementWorkoutsClient client
         new EffectRequestExecutor(logger, nameof(WorkoutFormattedViewEffects)).ExecuteAsync(action.Token,
             async ct =>
             {
+                if (action.Draft is { } draft)
+                {
+                    var result = await client.FormatWorkoutDraftAsync(new FormatWorkoutDraftDTO
+                    {
+                        Workout = draft,
+                        Format = action.Format
+                    }, ct);
+                    return result.Content;
+                }
+
                 if (action.Review is { } review)
                 {
                     var result = await client.FormatWorkoutReviewAsync(new FormatWorkoutReviewDTO

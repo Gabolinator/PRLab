@@ -29,16 +29,16 @@
                OnImport="ImportMuscle"
                OnDelete="DeleteMuscleAsync">
     <Columns>
-        <PropertyColumn Property="muscle => muscle.Name" Title="@ManagementTexts.Columns.Name" Tag="@("name")" Hideable="false" />
-        <PropertyColumn Property="muscle => muscle.LatinName" Title="@ManagementTexts.Columns.LatinName" Tag="@("latinName")" />
-        <PropertyColumn Property="muscle => muscle.BodySection" Title="@ManagementTexts.Columns.BodySection" Tag="@("bodySection")" />
-        <PropertyColumn Property="muscle => muscle.Description.Content" Title="@ManagementTexts.Columns.Description" Tag="@("description")" />
-        <TemplateColumn Title="@ManagementTexts.Columns.Functions" Tag="@("functions")" Filterable="false" Sortable="false">
+        <PropertyColumn Property="muscle => muscle.Name" Title="@ManagementTexts.Fields.Name" Tag="@("name")" Hideable="false" />
+        <PropertyColumn Property="muscle => muscle.LatinName" Title="@ManagementTexts.Fields.LatinName" Tag="@("latinName")" />
+        <PropertyColumn Property="muscle => muscle.BodySection" Title="@ManagementTexts.Fields.BodySection" Tag="@("bodySection")" />
+        <PropertyColumn Property="muscle => muscle.Description.Content" Title="@ManagementTexts.Fields.Description" Tag="@("description")" />
+        <TemplateColumn Title="@ManagementTexts.Fields.Functions" Tag="@("functions")" Filterable="false" Sortable="false">
             <CellTemplate>@string.Join(", ", context.Item.Functions.Select(assignment => $"{assignment.Function} ({assignment.Role})"))</CellTemplate>
         </TemplateColumn>
-        <TemplateColumn Title="@ManagementTexts.Columns.Aliases" Tag="@("aliases")" Filterable="false" Sortable="false">
+        <TemplateColumn Title="@ManagementTexts.Fields.Aliases" Tag="@("aliases")" Filterable="false" Sortable="false">
             <CellTemplate>@string.Join(", ", context.Item.Aliases ?? [])</CellTemplate>
         </TemplateColumn>
-        <PropertyColumn Property="muscle => muscle.Id" Title="@ManagementTexts.Columns.Id" Tag="@("id")" Hidden="true" />
+        <PropertyColumn Property="muscle => muscle.Id" Title="@ManagementTexts.Fields.Id" Tag="@("id")" Hidden="true" />
     </Columns>
 </PRLabDataGrid>

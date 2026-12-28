@@ -20,7 +20,7 @@
                      Create="@(() => new WorkIntentPrescription { WorkIntent = WorkIntent.Normal })" Context="intent">
         <WorkoutIntentFields Intent="intent" ShowMeasurements="false" />
     </WorkoutOptional>
-    <WorkoutEnum T="LateralityExecution?" Label="@ManagementTexts.Columns.SideExecution" @bind-Value="Prescription.SideExecution" Options="SideOptions" Clearable="true" />
+    <WorkoutEnum T="LateralityExecution?" Label="@ManagementTexts.Fields.SideExecution" @bind-Value="Prescription.SideExecution" Options="SideOptions" Clearable="true" />
     <MudTextField T="string" Label="Prescription notes" Clearable="true" @bind-Value="Prescription.Notes" @bind-Value:after="Notify"
                   Immediate="true" Lines="2" Disabled="Disabled" Variant="Variant.Outlined" />
     <WorkoutOptional T="WorkPartitionPrescription" Label="Work partition" @bind-Value="Prescription.Partition" Create="NewPartition" Context="partition">

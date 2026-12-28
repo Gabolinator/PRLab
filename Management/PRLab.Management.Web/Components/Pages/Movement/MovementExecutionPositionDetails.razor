@@ -2,23 +2,23 @@
 @using PRLab.Management.Web.Components.Common
 
 <MudDivider />
-<MudText Typo="Typo.subtitle1">@ManagementTexts.Columns.ExecutionPositions</MudText>
-<PRLabDetailValue Label="@ManagementTexts.Columns.SupportsPause" Value="@FormatSupport(Movement.SupportsPause)" />
-<PRLabDetailValue Label="@ManagementTexts.Columns.SupportsIsometricHold" Value="@FormatSupport(Movement.SupportsIsometricHold)" />
+<MudText Typo="Typo.subtitle1">@ManagementTexts.Fields.ExecutionPositions</MudText>
+<PRLabDetailValue Label="@ManagementTexts.Fields.SupportsPause" Value="@FormatSupport(Movement.SupportsPause)" />
+<PRLabDetailValue Label="@ManagementTexts.Fields.SupportsIsometricHold" Value="@FormatSupport(Movement.SupportsIsometricHold)" />
 
 @if (Movement.ExecutionPositions is null or { Count: 0 })
 {
-    <MudText>@ManagementTexts.Columns.None</MudText>
+    <MudText>@ManagementTexts.Fields.None</MudText>
 }
 else
 {
     <MudSimpleTable Dense="true">
         <thead>
             <tr>
-                <th>@ManagementTexts.Columns.Name</th>
-                <th>@ManagementTexts.Columns.PositionType</th>
-                <th>@ManagementTexts.Columns.SupportsPause</th>
-                <th>@ManagementTexts.Columns.SupportsIsometricHold</th>
+                <th>@ManagementTexts.Fields.Name</th>
+                <th>@ManagementTexts.Fields.PositionType</th>
+                <th>@ManagementTexts.Fields.SupportsPause</th>
+                <th>@ManagementTexts.Fields.SupportsIsometricHold</th>
             </tr>
         </thead>
         <tbody>
@@ -35,6 +35,6 @@ else
     </MudSimpleTable>
 }
 
-<MudText Typo="Typo.subtitle1">@ManagementTexts.Columns.DefaultExecutionPositions</MudText>
-<PRLabDetailValue Label="@ManagementTexts.Columns.Pause" Value="@GetDefaultPositionName(RepPositionExecutionIntent.Pause)" />
-<PRLabDetailValue Label="@ManagementTexts.Columns.IsometricHold" Value="@GetDefaultPositionName(RepPositionExecutionIntent.IsometricHold)" />
+<MudText Typo="Typo.subtitle1">@ManagementTexts.Fields.DefaultExecutionPositions</MudText>
+<PRLabDetailValue Label="@ManagementTexts.Fields.Pause" Value="@GetDefaultPositionName(RepPositionExecutionIntent.Pause)" />
+<PRLabDetailValue Label="@ManagementTexts.Fields.IsometricHold" Value="@GetDefaultPositionName(RepPositionExecutionIntent.IsometricHold)" />

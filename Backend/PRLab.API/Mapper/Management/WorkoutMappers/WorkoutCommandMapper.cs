@@ -25,6 +25,9 @@ public static partial class WorkoutCommandMapper
     public static UpdateWorkoutCommand ToUpdateCommand(WorkoutId id, WorkoutPutDTO payload) =>
         new(id, WorkoutUpdateMapper.ToUpdate(payload), MapOptional(payload.Blocks, ToAssignment, "blocks"));
 
+    public static WorkoutDraftFormattingInput ToDraft(WorkoutDraftDTO payload) => new(
+        payload.Name ?? string.Empty, payload.Description, payload.EstimatedDuration, MapRequired(payload.Blocks, ToAssignment, "blocks"));
+
     public static IReadOnlyList<WorkoutBlockOrder> ToOrder(WorkoutBlockOrderPutDTO payload) =>
         MapRequired(payload.Blocks, item => new WorkoutBlockOrder(new WorkoutBlockAssignmentId(item.AssignmentId), item.Sequence), "blocks");
 

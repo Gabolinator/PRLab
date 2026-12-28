@@ -21,6 +21,7 @@ public partial class WorkoutFormattedView : IDisposable
     [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = default!;
     [Parameter] public Guid? WorkoutId { get; set; }
     [Parameter] public WorkoutReviewItemDTO? ReviewWorkout { get; set; }
+    [Parameter] public Func<WorkoutDraftDTO>? CreateDraft { get; set; }
     [Parameter] public string? ContentVersion { get; set; }
     [Parameter] public bool Disabled { get; set; }
 
@@ -36,7 +37,7 @@ public partial class WorkoutFormattedView : IDisposable
     private bool disposed;
     private Guid formatRequestId;
     private Guid requestId;
-    private (Guid? WorkoutId, Guid? ReviewId, string? Version) source;
+    private (Guid? WorkoutId, Guid? ReviewId, bool IsDraft, string? Version) source;
     private ExportFormatCapability? SelectedFormat => formats.FirstOrDefault(format => format.Id == view);
 
     protected override void OnInitialized()
@@ -76,7 +77,7 @@ public partial class WorkoutFormattedView : IDisposable
 
     protected override void OnParametersSet()
     {
-        var updatedSource = (WorkoutId, ReviewWorkout?.Id, ContentVersion);
+        var updatedSource = (WorkoutId, ReviewWorkout?.Id, CreateDraft is not null, ContentVersion);
         if (source == updatedSource) return;
         source = updatedSource;
         Invalidate();
@@ -102,29 +103,31 @@ public partial class WorkoutFormattedView : IDisposable
     private void RequestFormat()
     {
         Invalidate();
-        if (SelectedFormat is null || (WorkoutId is null && ReviewWorkout is null))
+        if (SelectedFormat is null || (WorkoutId is null && ReviewWorkout is null && CreateDraft is null))
         {
             error = "Choose an available workout and view format.";
             return;
         }
 
         WorkoutReviewItemDTO? snapshot;
+        WorkoutDraftDTO? draft;
         try
         {
             // The editor uses mutable DTOs. Send a snapshot of precisely the current review.
             snapshot = ReviewWorkout is null ? null :
                 JsonSerializer.Deserialize<WorkoutReviewItemDTO>(JsonSerializer.Serialize(ReviewWorkout));
+            draft = CreateDraft?.Invoke();
         }
         catch (Exception exception) when (exception is JsonException or NotSupportedException)
         {
-            error = "The review contains a value that cannot be formatted. Correct it in Structured view and try again.";
+            error = "The workout contains a value that cannot be formatted. Correct it in Structured view and try again.";
             return;
         }
 
         operation = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
         requestId = Guid.NewGuid();
         loading = true;
-        Dispatcher.Dispatch(new FormatWorkoutViewRequested(requestId, WorkoutId, snapshot, view, operation.Token));
+        Dispatcher.Dispatch(new FormatWorkoutViewRequested(requestId, WorkoutId, snapshot, view, operation.Token, draft));
     }
 
     private void Cancel()

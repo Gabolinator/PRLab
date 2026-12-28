@@ -10,10 +10,10 @@
     <MudPaper Class="pa-4" Outlined="true" Elevation="0">
         <MudStack Spacing="3">
             <MudText Typo="Typo.h5">@category.Name</MudText>
-            <MudText><strong>@ManagementTexts.Columns.BaseCategory</strong> @category.BaseCategory</MudText>
-            <MudText><strong>@ManagementTexts.Columns.Visibility</strong> @category.Visibility</MudText>
-            <PRLabDetailValue Label="@ManagementTexts.Columns.Description" Value="@category.Description?.Content" />
-            <MudText><strong>@ManagementTexts.Columns.Id</strong> @category.Id</MudText>
+            <MudText><strong>@ManagementTexts.Fields.BaseCategory</strong> @category.BaseCategory</MudText>
+            <MudText><strong>@ManagementTexts.Fields.Visibility</strong> @category.Visibility</MudText>
+            <PRLabDetailValue Label="@ManagementTexts.Fields.Description" Value="@category.Description?.Content" />
+            <MudText><strong>@ManagementTexts.Fields.Id</strong> @category.Id</MudText>
             <PRLabDetailActions BackHref="@BackHref"
                                  OnEdit="@(() => EditEntity(category.Id))"
                                  IsBusy="@IsDeletionBusy(category.Id)"

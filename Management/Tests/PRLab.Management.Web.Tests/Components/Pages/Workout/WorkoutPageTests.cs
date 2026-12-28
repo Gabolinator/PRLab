@@ -102,6 +102,18 @@ public sealed class WorkoutPageTests : BunitContext, IAsyncLifetime
         var page = Render<WorkoutCreate>();
         await page.Find("form").SubmitAsync();
         handler.Post.Should().BeNull();
+        var initialForm = page.FindComponent<WorkoutForm>();
+        var initialContext = initialForm.Instance.EditContext;
+        var validationMessages = initialContext.GetValidationMessages().ToArray();
+        validationMessages.Should().NotBeEmpty();
+        var initialView = page.FindComponent<WorkoutFormattedView>();
+        initialView.WaitForAssertion(() => initialView.Markup.Should().NotContain("Loading workout view formats"));
+        var initialSelector = initialView.FindComponent<MudSelect<string>>();
+        await initialView.InvokeAsync(() => initialSelector.Instance.ValueChanged.InvokeAsync("plain-text"));
+        initialView.WaitForAssertion(() => initialView.Find("pre").Should().NotBeNull());
+        await initialView.InvokeAsync(() => initialSelector.Instance.ValueChanged.InvokeAsync("structured"));
+        initialContext.GetValidationMessages().Should().Equal(validationMessages);
+        initialContext.IsModified().Should().BeFalse();
         await Input(page, "Name", "New workout");
         await Button(page, "Add block").ClickAsync();
         await Input(page, "Block name", "Warmup");
@@ -114,6 +126,23 @@ public sealed class WorkoutPageTests : BunitContext, IAsyncLifetime
         var stepKind = page.FindComponents<MudSelect<WorkoutStepKind>>().Single();
         await page.InvokeAsync(() => stepKind.Instance.ValueChanged.InvokeAsync(WorkoutStepKind.Instruction));
         await Input(page, "Step notes", "Start slowly");
+        var form = page.FindComponent<WorkoutForm>();
+        var context = form.Instance.EditContext;
+        var formatted = page.FindComponent<WorkoutFormattedView>();
+        var selector = formatted.FindComponent<MudSelect<string>>();
+        await formatted.InvokeAsync(() => selector.Instance.ValueChanged.InvokeAsync("plain-text"));
+        formatted.WaitForAssertion(() => formatted.Find("pre").TextContent.Should().Contain("New workout"));
+        handler.Draft!.Blocks.Single().Block!.Segments!.Single().Steps!.Single().Sequence.Should().Be(1);
+        handler.Draft.Blocks.Single().Block!.Segments!.Single().Steps!.Single().Notes.Should().Be("Start slowly");
+        handler.Post.Should().BeNull();
+        handler.ExportedWorkoutId.Should().BeNull();
+        await formatted.InvokeAsync(() => selector.Instance.ValueChanged.InvokeAsync("structured"));
+        await Input(page, "Step notes", "Start gently");
+        await formatted.InvokeAsync(() => selector.Instance.ValueChanged.InvokeAsync("markdown"));
+        formatted.WaitForAssertion(() => formatted.Find(".workout-markdown h1").TextContent.Should().Be("New workout"));
+        handler.Draft!.Blocks.Single().Block!.Segments!.Single().Steps!.Single().Notes.Should().Be("Start gently");
+        page.FindComponent<WorkoutForm>().Instance.EditContext.Should().BeSameAs(context);
+        await formatted.InvokeAsync(() => selector.Instance.ValueChanged.InvokeAsync("structured"));
         await page.Find("form").SubmitAsync();
 
         page.WaitForAssertion(() => handler.Post.Should().NotBeNull());
@@ -121,7 +150,7 @@ public sealed class WorkoutPageTests : BunitContext, IAsyncLifetime
         var step = json.RootElement.GetProperty("blocks")[0].GetProperty("block").GetProperty("segments")[0].GetProperty("steps")[0];
         step.GetProperty("stepKind").GetString().Should().Be("Instruction");
         step.GetProperty("sequence").GetInt32().Should().Be(1);
-        step.GetProperty("notes").GetString().Should().Be("Start slowly");
+        step.GetProperty("notes").GetString().Should().Be("Start gently");
     }
 
     [Fact]
@@ -132,6 +161,20 @@ public sealed class WorkoutPageTests : BunitContext, IAsyncLifetime
         page.WaitForAssertion(() => page.FindComponents<WorkoutForm>().Should().ContainSingle());
         await Input(page, "Name", "Updated workout");
         await Input(page, "Description", string.Empty);
+
+        var context = page.FindComponent<WorkoutForm>().Instance.EditContext;
+        var formatted = page.FindComponent<WorkoutFormattedView>();
+        var selector = formatted.FindComponent<MudSelect<string>>();
+        await formatted.InvokeAsync(() => selector.Instance.ValueChanged.InvokeAsync("markdown"));
+        formatted.WaitForAssertion(() => formatted.Find(".workout-markdown h1").TextContent.Should().Be("Updated workout"));
+        handler.Draft!.Description.Should().BeNullOrEmpty();
+        handler.Draft.Blocks.Single().Id.Should().Be(handler.Workout.Blocks.Single().Id);
+        handler.Put.Should().BeNull();
+        handler.ExportedWorkoutId.Should().BeNull();
+        await formatted.InvokeAsync(() => selector.Instance.ValueChanged.InvokeAsync("plain-text"));
+        formatted.WaitForAssertion(() => formatted.Find("pre").TextContent.Should().Contain("Updated workout"));
+        await formatted.InvokeAsync(() => selector.Instance.ValueChanged.InvokeAsync("structured"));
+        page.FindComponent<WorkoutForm>().Instance.EditContext.Should().BeSameAs(context);
 
         var submitting = page.Find("form").SubmitAsync();
         dialogs.WaitForAssertion(() => dialogs.Markup.Should().Contain("Confirm update"));
@@ -247,6 +290,7 @@ public sealed class WorkoutPageTests : BunitContext, IAsyncLifetime
 
         public string? ExportFormat { get; private set; }
         public Guid? ExportedWorkoutId { get; private set; }
+        public WorkoutDraftDTO? Draft { get; private set; }
         public TaskCompletionSource<HttpResponseMessage>? DelayNextFormat { get; set; }
         public TaskCompletionSource DelayedFormatStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public string? Post { get; private set; }
@@ -284,6 +328,15 @@ public sealed class WorkoutPageTests : BunitContext, IAsyncLifetime
                         ? new StringContent("Workout\n  Indented step", Encoding.UTF8, "text/plain")
                         : new StringContent("# Workout\n\n**Work**", Encoding.UTF8, "text/markdown")
                 };
+            }
+            if (request.RequestUri.AbsolutePath == "/api/management/workouts/format")
+            {
+                var requestBody = JsonSerializer.Deserialize<FormatWorkoutDraftDTO>(await request.Content!.ReadAsStringAsync(ct))!;
+                Draft = requestBody.Workout;
+                return Json(new WorkoutReviewFormattedContent
+                {
+                    Content = requestBody.Format == "markdown" ? $"# {Draft.Name}" : Draft.Name ?? "Draft"
+                }, HttpStatusCode.OK);
             }
             if (request.Method == HttpMethod.Post)
             {

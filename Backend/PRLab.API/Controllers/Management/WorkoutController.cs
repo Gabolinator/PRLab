@@ -65,6 +65,24 @@ public sealed class WorkoutController(ISender sender) : ControllerBase
         return this.ToEntityExportResponse(result);
     }
 
+    [HttpPost("format")]
+    [ProducesResponseType<WorkoutReviewFormattedContent>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
+    public async Task<ActionResult<WorkoutReviewFormattedContent>> FormatWorkoutDraft(FormatWorkoutDraftDTO request, CancellationToken ct)
+    {
+        try
+        {
+            var result = await sender.Send(new FormatWorkoutDraftQuery(WorkoutCommandMapper.ToDraft(request.Workout), request.Format), ct);
+            return result.TryGetValue(out var document) ? Ok(document) : this.ToHttpFailure(result);
+        }
+        catch (ArgumentException exception)
+        {
+            return this.ToHttpFailure(Result<WorkoutReviewFormattedContent>.Failure(ApplicationError.Validation("workout", exception.Message)));
+        }
+    }
+
     [HttpGet]
     [ApiConventionMethod(typeof(PRLabApiConventions), nameof(PRLabApiConventions.Search))]
     public async Task<ActionResult<IReadOnlyCollection<WorkoutGetDTO>>> GetWorkouts(

@@ -55,6 +55,17 @@ public static partial class WorkoutMapper
         return request;
     }
 
+    public static WorkoutDraftDTO ToFormattingDraft(WorkoutFormModel form)
+    {
+        var snapshot = form.Copy();
+        SetSequences(snapshot, normalizeNames: false);
+        return new WorkoutDraftDTO
+        {
+            Name = snapshot.Name, Description = snapshot.Description, EstimatedDuration = snapshot.EstimatedDuration,
+            Blocks = snapshot.Blocks
+        };
+    }
+
     private static partial void CopyFields(WorkoutGetDTO source, WorkoutGetDTO target);
     private static partial WorkoutStepPrescriptionPutDTO FromPrescription(WorkoutStepPrescription prescription);
     private static partial WorkoutStepPrescription ToCreatePrescription(WorkoutStepPrescriptionPutDTO prescription);
@@ -113,18 +124,18 @@ public static partial class WorkoutMapper
         }).ToList()
     };
 
-    private static void SetSequences(WorkoutFormModel form)
+    private static void SetSequences(WorkoutFormModel form, bool normalizeNames = true)
     {
         var sequence = 0;
         foreach (var assignment in form.Blocks)
         {
             assignment.Sequence = ++sequence;
             if (assignment.Block is not { } block) continue;
-            block.Name = StringNormalization.NormalizeName(block.Name);
+            if (normalizeNames) block.Name = StringNormalization.NormalizeName(block.Name);
             var segmentSequence = 0;
             foreach (var segment in block.Segments ?? [])
             {
-                segment.Name = segment.Name.Trim();
+                if (normalizeNames) segment.Name = segment.Name.Trim();
                 segment.Sequence = ++segmentSequence;
                 var stepSequence = 0;
                 foreach (var step in segment.Steps ?? [])

@@ -30,9 +30,9 @@
                OnImport="ImportMovementCategory"
                OnDelete="DeleteMovementCategoryAsync">
     <Columns>
-        <PropertyColumn Property="category => category.Name" Title="@ManagementTexts.Columns.Name" Tag="@("name")" Hideable="false" />
-        <PropertyColumn Property="category => category.BaseCategory" Title="@ManagementTexts.Columns.BaseCategory" Tag="@("baseCategory")" />
-        <PropertyColumn Property="category => category.Visibility" Title="@ManagementTexts.Columns.Visibility" Tag="@("visibility")">
+        <PropertyColumn Property="category => category.Name" Title="@ManagementTexts.Fields.Name" Tag="@("name")" Hideable="false" />
+        <PropertyColumn Property="category => category.BaseCategory" Title="@ManagementTexts.Fields.BaseCategory" Tag="@("baseCategory")" />
+        <PropertyColumn Property="category => category.Visibility" Title="@ManagementTexts.Fields.Visibility" Tag="@("visibility")">
             <CellTemplate>
                 <PRLabGridInteractiveCell>
                     <PRLabVisibilitySelector Value="context.Item.Visibility" Label="" Dense="true"
@@ -42,7 +42,7 @@
                 </PRLabGridInteractiveCell>
             </CellTemplate>
         </PropertyColumn>
-        <PropertyColumn Property="category => category.Description.Content" Title="@ManagementTexts.Columns.Description" Tag="@("description")" />
-        <PropertyColumn Property="category => category.Id" Title="@ManagementTexts.Columns.Id" Tag="@("id")" Hidden="true" />
+        <PropertyColumn Property="category => category.Description.Content" Title="@ManagementTexts.Fields.Description" Tag="@("description")" />
+        <PropertyColumn Property="category => category.Id" Title="@ManagementTexts.Fields.Id" Tag="@("id")" Hidden="true" />
     </Columns>
 </PRLabDataGrid>

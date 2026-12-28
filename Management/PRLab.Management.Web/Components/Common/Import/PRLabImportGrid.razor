@@ -34,7 +34,7 @@
                     </CellTemplate>
                 </TemplateColumn>
             }
-            <PropertyColumn Property="row => row.Name" Title="@ManagementTexts.Columns.Name" Hideable="false" />
+            <PropertyColumn Property="row => row.Name" Title="@ManagementTexts.Fields.Name" Hideable="false" />
             <PropertyColumn Property="row => row.NameKey" Title="@ManagementTexts.Import.NameKey" />
             <PropertyColumn Property="row => row.EffectiveAction" Title="@ManagementTexts.Import.ImportOperation" />
             @if (Rows.Any(row => row.UpdateTarget != "—"))

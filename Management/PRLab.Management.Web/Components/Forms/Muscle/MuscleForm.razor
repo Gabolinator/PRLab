@@ -9,26 +9,26 @@
 <PRLabEntityForm EditContext="EditContext" LoadingState="LoadingState"
                  SubmitLabel="@(Mode == EntityFormMode.Create ? ManagementTexts.Actions.Create : ManagementTexts.Actions.SaveChanges)"
                  OnSubmit="OnSubmit" OnCancel="OnCancel" OnReset="OnReset">
-    <MudTextField T="string" Label="@ManagementTexts.Columns.Name" @bind-Value="Model.Name" For="@(() => Model.Name)"
+    <MudTextField T="string" Label="@ManagementTexts.Fields.Name" @bind-Value="Model.Name" For="@(() => Model.Name)"
                   Immediate="true" Disabled="LoadingState.IsLoading" Required="true" Variant="Variant.Outlined" />
-    <MudTextField T="string" Label="@ManagementTexts.Columns.LatinName" @bind-Value="Model.LatinName" For="@(() => Model.LatinName)"
+    <MudTextField T="string" Label="@ManagementTexts.Fields.LatinName" @bind-Value="Model.LatinName" For="@(() => Model.LatinName)"
                   Immediate="true" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined" />
-    <MudSelect T="BodySection?" Label="@ManagementTexts.Columns.BodySection" @bind-Value="Model.BodySection"
+    <MudSelect T="BodySection?" Label="@ManagementTexts.Fields.BodySection" @bind-Value="Model.BodySection"
                For="@(() => Model.BodySection)" Required="true" Disabled="LoadingState.IsLoading" Variant="Variant.Outlined">
         @foreach (var bodySection in Enum.GetValues<BodySection>())
         {
             <MudSelectItem T="BodySection?" Value="@((BodySection?)bodySection)">@bodySection</MudSelectItem>
         }
     </MudSelect>
-    <MudTextField T="string" Label="@ManagementTexts.Columns.Description" @bind-Value="Model.Description" For="@(() => Model.Description)"
+    <MudTextField T="string" Label="@ManagementTexts.Fields.Description" @bind-Value="Model.Description" For="@(() => Model.Description)"
                   Immediate="true" Disabled="LoadingState.IsLoading" Required="Model.RequiresDescription" Lines="5" Variant="Variant.Outlined" />
 
-    <MudText Typo="Typo.subtitle1">@ManagementTexts.Columns.Functions</MudText>
+    <MudText Typo="Typo.subtitle1">@ManagementTexts.Fields.Functions</MudText>
     @foreach (var assignment in Model.Functions)
     {
         <MudStack @key="assignment.Function" Row="true" AlignItems="AlignItems.Center" Spacing="2">
             <MudText Class="flex-grow-1">@assignment.Function</MudText>
-            <MudSelect T="MuscleFunctionRole" Label="@ManagementTexts.Columns.Role" Value="assignment.Role"
+            <MudSelect T="MuscleFunctionRole" Label="@ManagementTexts.Fields.Role" Value="assignment.Role"
                        ValueChanged="@(role => ChangeRole(assignment.Function, role))"
                        Disabled="LoadingState.IsLoading" Dense="true" Variant="Variant.Outlined">
                 @foreach (var role in Enum.GetValues<MuscleFunctionRole>())
@@ -41,7 +41,7 @@
         </MudStack>
     }
     <MudStack Row="true" AlignItems="AlignItems.Center">
-        <MudSelect T="MuscleFunction?" Label="@ManagementTexts.Columns.Function" @bind-Value="selectedFunction"
+        <MudSelect T="MuscleFunction?" Label="@ManagementTexts.Fields.Function" @bind-Value="selectedFunction"
                    Disabled="@(LoadingState.IsLoading || !AvailableFunctions.Any())" Variant="Variant.Outlined">
             @foreach (var function in AvailableFunctions)
             {
@@ -56,9 +56,9 @@
     <ValidationMessage For="@(() => Model.Functions)" />
 
     <MudStack Spacing="1">
-        <MudText Typo="Typo.subtitle1">@ManagementTexts.Columns.Antagonists</MudText>
+        <MudText Typo="Typo.subtitle1">@ManagementTexts.Fields.Antagonists</MudText>
         <MudAutocomplete @key="antagonistPickerVersion" T="MuscleAntagonistFormModel"
-                         Label="@ManagementTexts.Columns.Antagonists"
+                         Label="@ManagementTexts.Fields.Antagonists"
                          SearchFunc="SearchAntagonistsAsync" ToStringFunc="AntagonistName"
                          ValueChanged="AddAntagonist" Clearable="true" ResetValueOnEmptyText="true"
                          Disabled="@(LoadingState.IsLoading || AntagonistLoadingState.IsLoading)"

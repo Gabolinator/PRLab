@@ -11,42 +11,42 @@
     <MudPaper Class="pa-4" Outlined="true" Elevation="0">
         <MudStack Spacing="3">
             <MudText Typo="Typo.h5">@movement.Name</MudText>
-            <MudText><strong>@ManagementTexts.Columns.Category</strong>
+            <MudText><strong>@ManagementTexts.Fields.Category</strong>
                 @if (movement.Category is { } category)
                 {
                     <MudLink Href="@ManagementRoutes.Movement.WithOrigin(ManagementRoutes.MovementCategory.GetDetails(category.Id), movement.Id)">@category.Name</MudLink>
                 }
-                else { @ManagementTexts.Columns.None }
+                else { @ManagementTexts.Fields.None }
             </MudText>
-            <PRLabDetailValue Label="@ManagementTexts.Columns.Description" Value="@movement.Description?.Content" />
-            <MudText><strong>@ManagementTexts.Columns.Visibility</strong> @movement.Visibility</MudText>
-            <PRLabDetailValue Label="@ManagementTexts.Columns.Aliases" Value="@string.Join(", ", movement.Aliases ?? [])" />
-            <MudText><strong>@ManagementTexts.Columns.DefaultWorkTarget</strong> @movement.DefaultWorkTargetType</MudText>
-            <PRLabDetailValue Label="@ManagementTexts.Columns.AllowedWorkTargets" Value="@string.Join(", ", movement.AllowedWorkTargetTypes ?? [])" />
-            <PRLabDetailValue Label="@ManagementTexts.Columns.AllowedLoadTargets" Value="@string.Join(", ", movement.AllowedLoadTargetTypes ?? [])" />
-            <MudText><strong>@ManagementTexts.Columns.Laterality</strong> @movement.Laterality</MudText>
-            <PRLabDetailValue Label="@ManagementTexts.Columns.Technique" Value="@movement.Technique?.ToString()" />
-            <PRLabDetailValue Label="@ManagementTexts.Columns.PrimaryPattern" Value="@movement.PrimaryPattern?.ToString()" />
-            <PRLabDetailValue Label="@ManagementTexts.Columns.Patterns" Value="@string.Join(", ", movement.Patterns ?? [])" />
-            <MudText><strong>@ManagementTexts.Columns.VariantOf</strong>
+            <PRLabDetailValue Label="@ManagementTexts.Fields.Description" Value="@movement.Description?.Content" />
+            <MudText><strong>@ManagementTexts.Fields.Visibility</strong> @movement.Visibility</MudText>
+            <PRLabDetailValue Label="@ManagementTexts.Fields.Aliases" Value="@string.Join(", ", movement.Aliases ?? [])" />
+            <MudText><strong>@ManagementTexts.Fields.DefaultWorkTarget</strong> @movement.DefaultWorkTargetType</MudText>
+            <PRLabDetailValue Label="@ManagementTexts.Fields.AllowedWorkTargets" Value="@string.Join(", ", movement.AllowedWorkTargetTypes ?? [])" />
+            <PRLabDetailValue Label="@ManagementTexts.Fields.AllowedLoadTargets" Value="@string.Join(", ", movement.AllowedLoadTargetTypes ?? [])" />
+            <MudText><strong>@ManagementTexts.Fields.Laterality</strong> @movement.Laterality</MudText>
+            <PRLabDetailValue Label="@ManagementTexts.Fields.Technique" Value="@movement.Technique?.ToString()" />
+            <PRLabDetailValue Label="@ManagementTexts.Fields.PrimaryPattern" Value="@movement.PrimaryPattern?.ToString()" />
+            <PRLabDetailValue Label="@ManagementTexts.Fields.Patterns" Value="@string.Join(", ", movement.Patterns ?? [])" />
+            <MudText><strong>@ManagementTexts.Fields.VariantOf</strong>
                 @if (movement.VariantOfMovement is { } parent)
                 {
                     <MudLink Href="@ManagementRoutes.Movement.WithOrigin(ManagementRoutes.Movement.GetDetails(parent.Id), movement.Id)">@parent.Name</MudLink>
                 }
-                else { @ManagementTexts.Columns.None }
+                else { @ManagementTexts.Fields.None }
             </MudText>
             <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Spacing="1">
-                <MudText><strong>@ManagementTexts.Columns.Variants</strong></MudText>
+                <MudText><strong>@ManagementTexts.Fields.Variants</strong></MudText>
                 @foreach (var variant in movement.Variants ?? [])
                 {
                     <MudLink Href="@ManagementRoutes.Movement.WithOrigin(ManagementRoutes.Movement.GetDetails(variant.Id), movement.Id)">@variant.Name</MudLink>
                 }
-                @if (movement.Variants is null or { Count: 0 }) { <MudText>@ManagementTexts.Columns.None</MudText> }
+                @if (movement.Variants is null or { Count: 0 }) { <MudText>@ManagementTexts.Fields.None</MudText> }
             </MudStack>
             @foreach (var (label, muscles) in new[] {
-                (ManagementTexts.Columns.PrimaryMuscles, movement.PrimaryMuscles),
-                (ManagementTexts.Columns.SecondaryMuscles, movement.SecondaryMuscles),
-                (ManagementTexts.Columns.StabilizerMuscles, movement.StabilizerMuscles) })
+                (ManagementTexts.Fields.PrimaryMuscles, movement.PrimaryMuscles),
+                (ManagementTexts.Fields.SecondaryMuscles, movement.SecondaryMuscles),
+                (ManagementTexts.Fields.StabilizerMuscles, movement.StabilizerMuscles) })
             {
                 <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Spacing="1">
                     <MudText><strong>@label</strong></MudText>
@@ -54,18 +54,18 @@
                     {
                         <MudLink Href="@ManagementRoutes.Movement.WithOrigin(ManagementRoutes.Muscle.GetDetails(muscle.Id), movement.Id)">@muscle.Name</MudLink>
                     }
-                    @if (muscles is null or { Count: 0 }) { <MudText>@ManagementTexts.Columns.None</MudText> }
+                    @if (muscles is null or { Count: 0 }) { <MudText>@ManagementTexts.Fields.None</MudText> }
                 </MudStack>
             }
-            <MudText Typo="Typo.subtitle1">@ManagementTexts.Columns.EquipmentRequirements</MudText>
-            @if (movement.EquipmentRequirements is null or { Count: 0 }) { <MudText>@ManagementTexts.Columns.None</MudText> }
+            <MudText Typo="Typo.subtitle1">@ManagementTexts.Fields.EquipmentRequirements</MudText>
+            @if (movement.EquipmentRequirements is null or { Count: 0 }) { <MudText>@ManagementTexts.Fields.None</MudText> }
             @foreach (var requirement in movement.EquipmentRequirements ?? [])
             {
                 <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Spacing="1">
                     <MudText><strong>@requirement.GroupKey (@requirement.Kind)</strong></MudText>
                     @if (requirement.Options is null or { Count: 0 })
                     {
-                        <MudText>@ManagementTexts.Columns.None</MudText>
+                        <MudText>@ManagementTexts.Fields.None</MudText>
                     }
                     @foreach (var equipment in requirement.Options ?? [])
                     {
@@ -73,7 +73,7 @@
                     }
                 </MudStack>
             }
-            <MudText><strong>@ManagementTexts.Columns.Id</strong> @movement.Id</MudText>
+            <MudText><strong>@ManagementTexts.Fields.Id</strong> @movement.Id</MudText>
             <MovementExecutionPositionDetails Movement="movement" />
             <PRLabDetailActions BackHref="@BackHref" OnEdit="@(() => EditEntity(movement.Id))"
                                  IsBusy="@IsDeletionBusy(movement.Id)" DeleteDisabled="@(!CanDelete(movement.Id))"

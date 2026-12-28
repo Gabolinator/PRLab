@@ -5,23 +5,23 @@
 @inherits FluxorComponent
 
 <MudDivider />
-<MudText Typo="Typo.subtitle1">@ManagementTexts.Columns.ExecutionPositions</MudText>
-<MudText><strong>@ManagementTexts.Columns.SupportsPause</strong> @Movement.SupportsPause</MudText>
-<MudText><strong>@ManagementTexts.Columns.SupportsIsometricHold</strong> @Movement.SupportsIsometricHold</MudText>
+<MudText Typo="Typo.subtitle1">@ManagementTexts.Fields.ExecutionPositions</MudText>
+<MudText><strong>@ManagementTexts.Fields.SupportsPause</strong> @Movement.SupportsPause</MudText>
+<MudText><strong>@ManagementTexts.Fields.SupportsIsometricHold</strong> @Movement.SupportsIsometricHold</MudText>
 @if (Movement.ExecutionPositions is null or { Count: 0 })
 {
-    <MudText>@ManagementTexts.Columns.None</MudText>
+    <MudText>@ManagementTexts.Fields.None</MudText>
 }
 else
 {
     <MudSimpleTable Dense="true">
         <thead>
             <tr>
-                <th>@ManagementTexts.Columns.Name</th>
-                <th>@ManagementTexts.Columns.PositionType</th>
-                <th>@ManagementTexts.Columns.SupportsPause</th>
-                <th>@ManagementTexts.Columns.SupportsIsometricHold</th>
-                <th>@ManagementTexts.Columns.Actions</th>
+                <th>@ManagementTexts.Fields.Name</th>
+                <th>@ManagementTexts.Fields.PositionType</th>
+                <th>@ManagementTexts.Fields.SupportsPause</th>
+                <th>@ManagementTexts.Fields.SupportsIsometricHold</th>
+                <th>@ManagementTexts.Fields.Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -56,7 +56,7 @@ else
         </MudStack>
     </MudPaper>
 }
-<MudText Typo="Typo.subtitle1">@ManagementTexts.Columns.DefaultExecutionPositions</MudText>
+<MudText Typo="Typo.subtitle1">@ManagementTexts.Fields.DefaultExecutionPositions</MudText>
 @foreach (var intent in Enum.GetValues<RepPositionExecutionIntent>())
 {
     <MudSelect T="Guid?" Label="@intent.ToString()" Value="GetDefaultPosition(intent)"

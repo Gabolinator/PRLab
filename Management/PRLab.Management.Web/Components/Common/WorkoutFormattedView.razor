@@ -12,7 +12,7 @@
         </MudSelect>
         @if (view != Structured && content is not null)
         {
-            <MudButton Variant="Variant.Outlined" StartIcon="@PRLabIcons.Actions.Copy" OnClick="CopyAsync">Copy</MudButton>
+            <MudButton ButtonType="ButtonType.Button" Variant="Variant.Outlined" StartIcon="@PRLabIcons.Actions.Copy" OnClick="CopyAsync">Copy</MudButton>
         }
     </MudStack>
     @if (loadingFormats)
@@ -22,7 +22,7 @@
     @if (formatError is not null)
     {
         <MudAlert Severity="Severity.Warning">@formatError
-            <MudButton OnClick="LoadFormats">Retry</MudButton>
+            <MudButton ButtonType="ButtonType.Button" OnClick="LoadFormats">Retry</MudButton>
         </MudAlert>
     }
     <div class="workout-structured" hidden="@(view != Structured)">
@@ -33,12 +33,12 @@
         @if (loading)
         {
             <MudProgressLinear Indeterminate="true" aria-label="Formatting workout" />
-            <MudButton OnClick="Cancel">Cancel</MudButton>
+            <MudButton ButtonType="ButtonType.Button" OnClick="Cancel">Cancel</MudButton>
         }
         else if (error is not null)
         {
             <MudAlert Severity="Severity.Warning">@error</MudAlert>
-            <MudButton StartIcon="@PRLabIcons.Actions.Refresh" OnClick="RequestFormat" Disabled="Disabled">Retry</MudButton>
+            <MudButton ButtonType="ButtonType.Button" StartIcon="@PRLabIcons.Actions.Refresh" OnClick="RequestFormat" Disabled="Disabled">Retry</MudButton>
         }
         else if (content is not null)
         {

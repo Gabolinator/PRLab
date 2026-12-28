@@ -16,7 +16,7 @@
 <MudText Typo="Typo.h6">Blocks</MudText>
 @if (Workout.Blocks.Count == 0)
 {
-    <MudText>@ManagementTexts.Columns.None</MudText>
+    <MudText>@ManagementTexts.Fields.None</MudText>
 }
 <MudExpansionPanels MultiExpansion="true">
     @foreach (var assignment in Workout.Blocks.OrderBy(item => item.Sequence))
@@ -27,7 +27,7 @@
                            ExpandedChanged="@(expanded => sectionExpansion.SetExpanded(assignment, expanded))">
             <MudStack Spacing="2">
                 <PRLabDetailValue Label="Block type" Value="@block.BlockType.ToString()" />
-                <PRLabDetailValue Label="@ManagementTexts.Columns.Visibility" Value="@block.Visibility.ToString()" />
+                <PRLabDetailValue Label="@ManagementTexts.Fields.Visibility" Value="@block.Visibility.ToString()" />
                 @if (block.RepeatPrescription is { } repeat)
                 {
                     <PRLabDetailValue Label="Repeat count" Value="@repeat.RepeatCount.ToString()" />

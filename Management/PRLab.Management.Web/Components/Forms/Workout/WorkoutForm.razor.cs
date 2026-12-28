@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.Options;
 using PRLab.Management.Web.Config;
 using PRLab.ApiClient.Management;
+using PRLab.Management.Web.Mappers;
 using PRLab.Management.Web.Models.Forms;
 using PRLab.Management.Web.Models.Forms.Workout;
 using PRLab.Management.Web.Models.Presentation;
@@ -33,6 +34,8 @@ public partial class WorkoutForm
     [Parameter] public EventCallback OnReset { get; set; }
 
     private readonly SectionExpansionState sectionExpansion = new();
+    private EditContext? observedEditContext;
+    private long draftVersion;
 
     private WorkoutFormExpansionOptions ExpansionDefaults => Mode == EntityFormMode.Create
         ? ExpansionOptions.Value.WorkoutCreate : ExpansionOptions.Value.WorkoutEdit;
@@ -55,6 +58,32 @@ public partial class WorkoutForm
     {
         base.OnInitialized();
         LoadLookups();
+    }
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (ReferenceEquals(observedEditContext, EditContext)) return;
+
+        if (observedEditContext is not null) observedEditContext.OnFieldChanged -= DraftChanged;
+        observedEditContext = EditContext;
+        observedEditContext.OnFieldChanged += DraftChanged;
+        draftVersion++;
+    }
+
+    private WorkoutDraftDTO CreateFormattingDraft() => WorkoutMapper.ToFormattingDraft(Model);
+
+    private void DraftChanged(object? sender, FieldChangedEventArgs args)
+    {
+        draftVersion++;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    protected override async ValueTask DisposeAsyncCore(bool disposing)
+    {
+        if (disposing && observedEditContext is not null)
+            observedEditContext.OnFieldChanged -= DraftChanged;
+        await base.DisposeAsyncCore(disposing);
     }
 
     private static WorkoutBlockAssignmentPutDTO NewBlock() => new()
