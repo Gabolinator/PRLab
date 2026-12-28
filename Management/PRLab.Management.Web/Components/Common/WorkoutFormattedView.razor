@@ -45,7 +45,7 @@
             <MudPaper Outlined="true" Class="pa-3">
                 @if (SelectedFormat?.ContentType == "text/markdown")
                 {
-                    <div class="workout-markdown">@MarkdownContent</div>
+                    <PRLabMarkdown Content="@content" Class="workout-markdown" />
                 }
                 else
                 {

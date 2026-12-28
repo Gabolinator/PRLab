@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Fluxor;
-using Markdig;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using MudBlazor;
@@ -13,7 +12,6 @@ namespace PRLab.Management.Web.Components.Common;
 public partial class WorkoutFormattedView : IDisposable
 {
     private const string Structured = "structured";
-    private static readonly MarkdownPipeline markdownPipeline = new MarkdownPipelineBuilder().DisableHtml().Build();
 
     [Inject] private IDispatcher Dispatcher { get; set; } = default!;
     [Inject] private IActionSubscriber Subscriber { get; set; } = default!;
@@ -40,7 +38,6 @@ public partial class WorkoutFormattedView : IDisposable
     private Guid requestId;
     private (Guid? WorkoutId, Guid? ReviewId, string? Version) source;
     private ExportFormatCapability? SelectedFormat => formats.FirstOrDefault(format => format.Id == view);
-    private MarkupString MarkdownContent => new(Markdown.ToHtml(content ?? string.Empty, markdownPipeline));
 
     protected override void OnInitialized()
     {

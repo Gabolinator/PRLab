@@ -27,7 +27,7 @@ internal sealed partial class WorkoutTextRenderer
         text.Heading(1, string.IsNullOrWhiteSpace(workout.Name) ? "Workout name unspecified" : workout.Name);
         if (options.IncludeWorkoutDescription)
         {
-            AppendLine(text, 0, workout.Description);
+            text.Note(0, null, workout.Description);
         }
 
         AppendDetail(text, 0, "Estimated duration", FormatEstimate(workout.EstimatedDuration));
@@ -40,10 +40,14 @@ internal sealed partial class WorkoutTextRenderer
 
         foreach (var assignment in workout.Blocks.OrderBy(assignment => assignment.Sequence))
         {
-            text.AppendLine();
+            text.StartBlock();
             if (assignment.WorkoutBlock is { } block)
             {
                 AppendBlock(text, block, assignment.Sequence, options);
+            }
+            else if (text.IsMarkdown)
+            {
+                text.Heading(2, $"Block {assignment.Sequence} — details unavailable");
             }
             else
             {
@@ -64,7 +68,7 @@ internal sealed partial class WorkoutTextRenderer
         var repeat = block.BlockRepeatPrescription;
         if (repeat is { RepeatCount: > 1 })
         {
-            AppendLine(text, 1, $"Repeat this block {repeat.RepeatCount} times.");
+            text.Emphasized(1, $"Repeat this block {repeat.RepeatCount} times.");
         }
         else if (repeat is null || repeat.RepeatCount < 1)
         {
@@ -123,7 +127,7 @@ internal sealed partial class WorkoutTextRenderer
             AppendLine(text, 2, "Interval timing unavailable.");
         }
 
-        AppendLine(text, 2, FormatTimeConstraint(segment.TimeConstraint));
+        AppendTimeConstraint(text, 2, segment.TimeConstraint);
         if (segment.TimeConstraint is null && segment.WorkMode is WorkMode.ForTimeWithCap or WorkMode.MaxWorkInTime)
         {
             AppendLine(text, 2, "Time limit unavailable.");
@@ -167,27 +171,27 @@ internal sealed partial class WorkoutTextRenderer
                 AppendExerciseStep(text, step, options);
                 return;
             case WorkoutStepKind.Rest:
-                AppendLine(text, 2, $"{step.Sequence}. Rest — {FormatRest(step.Rest) ?? "duration unavailable"}");
+                text.Emphasized(2, $"{step.Sequence}. Rest — {FormatRest(step.Rest) ?? "duration unavailable"}");
                 break;
             case WorkoutStepKind.Instruction:
-                AppendLine(text, 2, $"{step.Sequence}. Instruction");
+                text.Emphasized(2, $"{step.Sequence}. Instruction");
                 break;
             case WorkoutStepKind.Preparation:
-                AppendLine(text, 2, $"{step.Sequence}. Preparation");
+                text.Emphasized(2, $"{step.Sequence}. Preparation");
                 AppendDetail(text, 3, "Rest", FormatRest(step.Rest));
                 break;
             default:
-                AppendLine(text, 2, $"{step.Sequence}. Unsupported step");
+                text.Emphasized(2, $"{step.Sequence}. Unsupported step");
                 break;
         }
 
-        AppendLine(text, 3, step.Notes);
+        text.Note(3, null, step.Notes);
         if (step.Prescription is { } prescription)
         {
             AppendPrescription(text, prescription, step);
             if (prescription.Notes != step.Notes)
             {
-                AppendDetail(text, 3, "Prescription note", prescription.Notes);
+                text.Note(3, "Prescription note", prescription.Notes);
             }
         }
     }
@@ -200,7 +204,7 @@ internal sealed partial class WorkoutTextRenderer
         var exercise = step.Exercise;
         var component = exercise?.Steps.Count == 1 ? exercise.Steps.Single() : null;
         var name = exercise?.Name ?? "Exercise name unavailable";
-        AppendLine(text, 2, $"{step.Sequence}. {name}{FormatTechnique(component?.Movement?.Technique)}");
+        text.Emphasized(2, $"{step.Sequence}. {name}{FormatTechnique(component?.Movement?.Technique)}");
 
         var prescription = step.Prescription;
         if (prescription is not null)
@@ -216,24 +220,31 @@ internal sealed partial class WorkoutTextRenderer
             AppendLine(text, 3, "Workout prescription unavailable.");
         }
 
-        AppendDetail(text, 3, "Note", step.Notes);
-        if (prescription?.Notes != step.Notes)
-        {
-            AppendDetail(text, 3, "Prescription note", prescription?.Notes);
-        }
+        if (!text.IsMarkdown) AppendExerciseNotes(text, step);
 
         if (exercise is null)
         {
             AppendLine(text, 3, "Movement, equipment, execution, and assistance details unavailable.");
+            if (text.IsMarkdown) AppendExerciseNotes(text, step);
             return;
         }
 
         if (options.IncludeExerciseDescriptions)
         {
-            AppendDetail(text, 3, "Exercise description", exercise.Description);
+            text.Note(3, "Exercise description", exercise.Description);
         }
 
         AppendExerciseComponents(text, exercise, step, options);
+        if (text.IsMarkdown) AppendExerciseNotes(text, step);
+    }
+
+    private static void AppendExerciseNotes(WorkoutTextWriter text, WorkoutStepPresentation step)
+    {
+        text.Note(3, "Note", step.Notes);
+        if (step.Prescription?.Notes != step.Notes)
+        {
+            text.Note(3, "Prescription note", step.Prescription?.Notes);
+        }
     }
 
     private static void AppendExerciseComponents(
@@ -269,7 +280,7 @@ internal sealed partial class WorkoutTextRenderer
             if (nested)
             {
                 var movementName = component.Movement?.Name ?? "Movement name unavailable";
-                AppendLine(text, 3, $"Movement {component.Sequence} — {movementName}{FormatTechnique(component.Movement?.Technique)}");
+                text.Group(3, $"Movement {component.Sequence} — {movementName}{FormatTechnique(component.Movement?.Technique)}");
                 AppendDetail(text, indent, "Component work", FormatWork(component.Target));
                 AppendDetail(text, indent, "Component load", FormatLoad(component.LoadTarget, step.LoadReferenceNames));
                 foreach (var target in step.Measurements
@@ -282,7 +293,8 @@ internal sealed partial class WorkoutTextRenderer
                 AppendLine(text, indent, "Movement details unavailable. Catalog equipment and position details may be incomplete.");
             }
 
-            if (component.SideExecutionResolutionFailed) AppendResolutionFailure(text, "Side execution");
+            if (component.SideExecutionResolutionFailed)
+                AppendResolutionFailure(text, "Side execution", text.IsMarkdown ? indent : 3);
             AppendLine(text, indent, FormatSideExecution(component.EffectiveSideExecution));
             AppendDetail(text, indent, "Rest between reps", FormatRest(component.RestBetweenReps));
             if (options.IncludeEquipment)
@@ -294,13 +306,13 @@ internal sealed partial class WorkoutTextRenderer
             if (assistance is not null && prescription?.AssistanceOverrides.Any(item =>
                 item.ExerciseStepId == component.Id && item.Configurations.Count == 0) == true)
             {
-                AppendLine(text, indent, "Assistance: none.");
+                AppendDetail(text, indent, "Assistance", "none.");
             }
         }
     }
 
-    private static void AppendResolutionFailure(WorkoutTextWriter text, string label) =>
-        AppendLine(text, 3, $"{label} could not be resolved from the recorded configuration.");
+    private static void AppendResolutionFailure(WorkoutTextWriter text, string label, int indent = 3) =>
+        AppendLine(text, indent, $"{label} could not be resolved from the recorded configuration.");
     private static void AppendEquipment(
         WorkoutTextWriter text, int indent, EffectiveExerciseStepEquipment? equipment, Func<EquipmentId, string> equipmentName)
     {
@@ -354,7 +366,7 @@ internal sealed partial class WorkoutTextRenderer
             };
             var position = movement?.PositionNames.GetValueOrDefault(stationary.PositionId) ?? "position name unavailable";
             var duration = stationary.DurationSeconds is { } seconds ? $" for {FormatDuration(TimeSpan.FromSeconds(seconds))}" : string.Empty;
-            AppendLine(text, indent, $"{intent} at {position}{duration} each rep.");
+            text.Detail(indent, "Execution", $"{intent} at {position}{duration} each rep.", includePlainTextLabel: false);
         }
 
         AppendDetail(text, indent, "Execution instructions", execution.Intent);
@@ -399,10 +411,7 @@ internal sealed partial class WorkoutTextRenderer
 
     private static void AppendDetail(WorkoutTextWriter text, int indent, string label, string? value)
     {
-        if (!string.IsNullOrWhiteSpace(value))
-        {
-            AppendLine(text, indent, $"{label}: {value}");
-        }
+        text.Detail(indent, label, value);
     }
 
     private static void AppendLine(WorkoutTextWriter text, int indent, string? value)

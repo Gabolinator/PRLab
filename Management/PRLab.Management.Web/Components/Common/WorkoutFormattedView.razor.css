@@ -4,31 +4,3 @@
     margin: 0;
     font-family: monospace;
 }
-
-.workout-markdown ::deep h1,
-.workout-markdown ::deep h2,
-.workout-markdown ::deep h3 {
-    margin: 0.8rem 0 0.4rem;
-    font-weight: 600;
-}
-
-.workout-markdown ::deep h1 {
-    font-size: 1.5rem;
-}
-
-.workout-markdown ::deep h2 {
-    font-size: 1.25rem;
-}
-
-.workout-markdown ::deep h3 {
-    font-size: 1.1rem;
-}
-
-.workout-markdown ::deep ul,
-.workout-markdown ::deep ol {
-    padding-inline-start: 1.5rem;
-}
-
-.workout-markdown ::deep p {
-    margin-bottom: 0.5rem;
-}

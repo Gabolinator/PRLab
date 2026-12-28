@@ -28,9 +28,18 @@ internal sealed partial class WorkoutTextRenderer
         var exercise = step.Exercise;
         var work = FormatWork(prescription.WorkTarget);
         var load = FormatLoad(prescription.LoadTarget, step.LoadReferenceNames);
+        var combineRepeatedWork = text.IsMarkdown && work is not null && prescription.Partition is
+            { Strategy: WorkPartitionStrategy.Repeated, RepeatCount: > 1, RepeatDetails.Count: 0 };
         if (work is not null)
         {
-            AppendLine(text, 3, load is null ? work : $"{work} @ {load}");
+            var primary = load is null ? work : $"{work} @ {load}";
+            if (combineRepeatedWork)
+                primary = $"{prescription.Partition!.RepeatCount} sets × {primary}";
+            text.Emphasized(3, primary);
+        }
+        else if (text.IsMarkdown && load is not null)
+        {
+            text.Emphasized(3, $"Load: {load}");
         }
         else
         {
@@ -57,9 +66,9 @@ internal sealed partial class WorkoutTextRenderer
         }
         foreach (var suppression in prescription.MeasurementOverrides.Where(item => item.Target is null))
             AppendLine(text, 3, $"Suppress {suppression.Type} ({suppression.Aggregation}){MeasurementScope(suppression.ExerciseStepId, exercise)}.");
-        AppendLine(text, 3, FormatTimeConstraint(prescription.TimeConstraint));
+        AppendTimeConstraint(text, 3, prescription.TimeConstraint);
         AppendDetail(text, 3, "Estimated duration", FormatEstimate(prescription.EstimatedStepDuration));
-        AppendPartition(text, prescription, step);
+        AppendPartition(text, prescription, step, combineRepeatedWork);
         AppendDetail(text, 3, "Rest after this step", FormatRest(prescription.RestAfterStep));
     }
 
@@ -75,7 +84,8 @@ internal sealed partial class WorkoutTextRenderer
             _ => "Side order unsupported."
         };
 
-    private static void AppendPartition(WorkoutTextWriter text, WorkoutStepPrescription step, WorkoutStepPresentation presentation)
+    private static void AppendPartition(WorkoutTextWriter text, WorkoutStepPrescription step, WorkoutStepPresentation presentation,
+        bool combinedRepeatedWork)
     {
         var exercise = presentation.Exercise;
         var partition = step.Partition;
@@ -84,15 +94,21 @@ internal sealed partial class WorkoutTextRenderer
             return;
         }
 
-        var count = partition.RepeatCount is { } repeats ? $"{repeats} sets" : "set count unspecified";
-        AppendLine(text, 3, partition.Strategy switch
+        if (!combinedRepeatedWork)
         {
-            WorkPartitionStrategy.Repeated => $"Repeat the prescribed work · {count}.",
-            WorkPartitionStrategy.SplitAnyhow => "Split the work into sets as needed.",
-            WorkPartitionStrategy.VariableRepeats => $"Follow the sets below · {count}.",
-            WorkPartitionStrategy.Unbroken => "Complete the work unbroken.",
-            _ => "Work partition strategy unsupported."
-        });
+            var count = partition.RepeatCount is { } repeats
+                ? $"{repeats} {(text.IsMarkdown && repeats == 1 ? "set" : "sets")}"
+                : "set count unspecified";
+            text.Detail(3, "Partition", partition.Strategy switch
+            {
+                WorkPartitionStrategy.Repeated => $"Repeat the prescribed work · {count}.",
+                WorkPartitionStrategy.SplitAnyhow => "Split the work into sets as needed.",
+                WorkPartitionStrategy.VariableRepeats => text.IsMarkdown && partition.RepeatCount == 1
+                    ? $"Follow the set below · {count}." : $"Follow the sets below · {count}.",
+                WorkPartitionStrategy.Unbroken => "Complete the work unbroken.",
+                _ => "Work partition strategy unsupported."
+            }, includePlainTextLabel: false);
+        }
         AppendDetail(text, 4, "Rest between sets", FormatRest(partition.RestBetweenRepeats));
 
         foreach (var repeat in partition.RepeatDetails.OrderBy(repeat => repeat.Sequence))
@@ -100,7 +116,7 @@ internal sealed partial class WorkoutTextRenderer
             var work = FormatWork(repeat.WorkTarget);
             var load = FormatLoad(repeat.LoadTarget, presentation.LoadReferenceNames);
             var prescription = work is not null && load is not null ? $"{work} @ {load}" : work ?? load;
-            AppendLine(text, 4, JoinDetails($"Set {repeat.Sequence}", prescription));
+            text.Group(4, JoinDetails($"Set {repeat.Sequence}", prescription));
             foreach (var target in presentation.RepeatMeasurements[repeat.Sequence]
                 .Where(target => target.Scope == MeasurementTargetScope.WorkRepeat))
                 AppendDetail(text, 5, "Target" + MeasurementScope(target.ExerciseStepId, exercise), MeasurementTargetText.Format(target.Target));
@@ -112,7 +128,7 @@ internal sealed partial class WorkoutTextRenderer
             foreach (var suppression in repeat.MeasurementOverrides.Where(item => item.Target is null))
                 AppendLine(text, 5, $"Suppress {suppression.Type} ({suppression.Aggregation}){MeasurementScope(suppression.ExerciseStepId, exercise)} for this repeat.");
             AppendDetail(text, 5, "Rest after set", FormatRest(repeat.RestAfterRepeat));
-            AppendDetail(text, 5, "Note", repeat.Notes);
+            text.Note(5, "Note", repeat.Notes);
         }
     }
 
@@ -218,23 +234,23 @@ internal sealed partial class WorkoutTextRenderer
     private static string FormatRestDuration(int? seconds) =>
         seconds.HasValue ? FormatSeconds(seconds.Value) : "duration unavailable";
 
-    private static string? FormatTimeConstraint(TimeConstraint? constraint)
+    private static void AppendTimeConstraint(WorkoutTextWriter text, int indent, TimeConstraint? constraint)
     {
         if (constraint is null)
         {
-            return null;
+            return;
         }
 
         var duration = constraint.Duration is { } value ? FormatDuration(value) : "duration unavailable";
-        return constraint.Kind switch
+        switch (constraint.Kind)
         {
-            TimeConstraintKind.Target => $"Target time: {duration}",
-            TimeConstraintKind.Cap => $"Time cap: {duration}",
-            TimeConstraintKind.Minimum => $"Minimum time: {duration}",
-            TimeConstraintKind.Window => $"Work window: {duration}",
-            TimeConstraintKind.RemainingSegmentTime => "Use the remaining segment time.",
-            _ => "Time constraint unsupported."
-        };
+            case TimeConstraintKind.Target: AppendDetail(text, indent, "Target time", duration); break;
+            case TimeConstraintKind.Cap: AppendDetail(text, indent, "Time cap", duration); break;
+            case TimeConstraintKind.Minimum: AppendDetail(text, indent, "Minimum time", duration); break;
+            case TimeConstraintKind.Window: AppendDetail(text, indent, "Work window", duration); break;
+            case TimeConstraintKind.RemainingSegmentTime: AppendLine(text, indent, "Use the remaining segment time."); break;
+            default: AppendLine(text, indent, "Time constraint unsupported."); break;
+        }
     }
 
     private static void AppendIntent(WorkoutTextWriter text, int indent, WorkIntentPrescription? intent)

@@ -1,12 +1,17 @@
 using System.Text;
 using FluentAssertions;
+using Markdig;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Join;
+using PRLab.Domain.Model.Value;
+using PRLab.Domain.Model.Value.Enum.Prescription.Load;
+using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
 using PRLab.Domain.Model.Value.Enum.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Enum.Movement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
+using PRLab.Domain.Model.Value.Prescription;
 using PRLab.Domain.Model.Value.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Prescription.Load;
 using PRLab.Domain.Model.Value.Prescription.Rest;
@@ -27,6 +32,97 @@ namespace PRLab.Formatting.Tests;
 
 public sealed class WorkoutFormattingTests
 {
+    [Fact]
+    public void MarkdownStructureAndPlainTextRegression()
+    {
+        var workout = BuildWorkout("Workout");
+        var plain = Encoding.UTF8.GetString(new PlainTextWorkoutFormatter().FormatDocument([workout]).Content.Span);
+        var markdown = Encoding.UTF8.GetString(new MarkdownWorkoutFormatter().FormatDocument([workout]).Content.Span);
+        var html = Markdown.ToHtml(markdown, new MarkdownPipelineBuilder().DisableHtml().Build());
+        const string expectedPlain = """
+            Workout
+            Description
+
+            Block 1 — Training
+              Segment 1 — Main
+                Complete the prescribed work.
+                Target: 100 W
+                Record: whether you completed the work
+                1. Row
+                  10 reps @ 80% of 1RM for Reference lift
+                  Target: Average 140 bpm
+                  Suppress Rpe (Unspecified).
+                  Follow the sets below · 1 sets.
+                    Set 1 · 10 reps
+                      Target: RPE 8
+                  Rest after this step: none
+                  Movement details unavailable. Catalog equipment and position details may be incomplete.
+                  Rest between reps: none
+            """;
+        plain.Should().Be(expectedPlain.ReplaceLineEndings(Environment.NewLine));
+        html.Should().Contain("<h1>Workout</h1>").And.Contain("<p><em>Description</em></p>")
+            .And.Contain("<hr />").And.Contain("<h2>Block 1 — Training</h2>").And.Contain("<h3>Segment 1 — Main</h3>")
+            .And.Contain("<p>Complete the prescribed work.</p>").And.Contain("<p><strong>Record:</strong> whether you completed the work</p>")
+            .And.Contain("<p><strong>1. Row</strong></p>").And.Contain("<p><strong>10 reps @ 80% of 1RM for Reference lift</strong></p>")
+            .And.Contain("<li><strong>Partition:</strong> Follow the set below · 1 set.</li>")
+            .And.Contain("<li><strong>Set 1 · 10 reps</strong>").And.Contain("<li><strong>Target:</strong> RPE 8</li>")
+            .And.NotContain("<pre>");
+        html.Split("<ul>").Should().HaveCount(3);
+    }
+
+    [Fact]
+    public void MarkdownEmphasizesPrimaryPrescriptionsAndSeparatesBlocks()
+    {
+        var workout = BuildWorkout("Training & technique");
+        var block = workout.Blocks.Single().WorkoutBlock!;
+        var segment = block.Segments.Single();
+        var template = segment.Steps.Single();
+        var equipmentId = EquipmentId.New();
+        var positionId = MovementExecutionPositionId.New();
+        var component = template.Exercise!.Steps.Single();
+        var movement = new MovementPresentation("Dumbbell press", null,
+            new Dictionary<MovementExecutionPositionId, string> { [positionId] = "Overhead Lockout" });
+        var execution = RepExecutionDetails.New(positionExecutions: [RepPositionExecutionDetails.New(positionId, RepPositionExecutionIntent.Pause, 1)]);
+        var exercise = template.Exercise! with
+        {
+            Name = "Dumbbell press (strict)",
+            Steps = [component with { Movement = movement }],
+            Execution = new Dictionary<ExerciseStepsId, RepExecutionDetails> { [component.Id] = execution },
+            EquipmentNames = new Dictionary<EquipmentId, string> { [equipmentId] = "Dumbbell" },
+            Equipment = new([], [new(component.Id, [EquipmentConfiguration.New(equipmentId, 2)], [])])
+        };
+        var steps = new[]
+        {
+            template with
+            {
+                Exercise = exercise, Notes = "Keep <control> & focus", Measurements = [],
+                Prescription = WorkoutStepPrescription.New(workTarget: WorkTarget.ForReps(10),
+                    loadTarget: LoadTarget.ExternalLoad(15, LoadUnit.Kilogram),
+                    partition: WorkPartitionPrescription.Repeated(3, RestTarget.AtLeast(120)))
+            },
+            template with { Sequence = 2, Measurements = [], Prescription = WorkoutStepPrescription.New(workTarget: WorkTarget.ForDuration(90)) },
+            template with { Sequence = 3, Measurements = [], Prescription = WorkoutStepPrescription.New(workTarget: WorkTarget.ForDistance(400)) },
+            template with { Sequence = 4, Measurements = [], Prescription = WorkoutStepPrescription.New(workTarget: WorkTarget.ForCalories(20)) }
+        };
+        workout = workout with
+        {
+            Blocks = [workout.Blocks.Single() with { WorkoutBlock = block with { Segments = [segment with { Steps = steps }] } },
+                new(2, WorkoutBlockId.New(), block with { Name = "Conditioning", BlockRepeatPrescription = BlockRepeatPrescription.Repeat(5) })]
+        };
+
+        var markdown = Encoding.UTF8.GetString(new MarkdownWorkoutFormatter().FormatDocument([workout]).Content.Span);
+        markdown.Should().Contain("**1. Dumbbell press (strict)**").And.Contain("**3 sets × 10 reps @ 15 kg**")
+            .And.Contain("**1 min 30 s**").And.Contain("**400 m**").And.Contain("**20 cal**")
+            .And.Contain("- **Rest between sets:** at least 2 min").And.Contain("- **Equipment:** 2 × Dumbbell")
+            .And.Contain("- **Execution:** Pause at Overhead Lockout for 1 s each rep.")
+            .And.Contain("*Note: Keep &lt;control&gt; &amp; focus*").And.Contain("\n\n---\n\n## Block 2 — Conditioning")
+            .And.Contain("**Repeat this block 5 times.**");
+        var html = Markdown.ToHtml(markdown, new MarkdownPipelineBuilder().DisableHtml().Build());
+        html.Should().Contain("<h1>Training &amp; technique</h1>").And.Contain("<p><strong>3 sets × 10 reps @ 15 kg</strong></p>")
+            .And.Contain("<em>Note: Keep &lt;control&gt; &amp; focus</em>").And.NotContain("<control>").And.NotContain("<pre>");
+        html.Split("<hr />").Should().HaveCount(3);
+    }
+
     [Fact]
     public void PresentationRetainsEffectiveScopesAndExplicitSuppression()
     {
