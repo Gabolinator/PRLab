@@ -21,5 +21,6 @@ public sealed record WorkoutAnalysisReviewDTO(Guid SessionId, long Revision, [pr
 public sealed record WorkoutAnalysisResultDTO(WorkoutAnalysisReviewDTO Review, IReadOnlyList<WorkoutReviewDiagnostic> HistoricalDiagnostics);
 public sealed record WorkoutReviewGenerationDTO(WorkoutReviewValidation Validation, string? Json, WorkoutImportPreviewResultDTO? Preview);
 public sealed record GenerateWorkoutReviewDTO(WorkoutAnalysisReviewDTO Review, string Digest, IReadOnlyCollection<Guid> SelectedIds, bool Preview);
+public sealed record FormatWorkoutReviewDTO([property: ValidateNever] WorkoutReviewItemDTO Workout, string Format);
 
 

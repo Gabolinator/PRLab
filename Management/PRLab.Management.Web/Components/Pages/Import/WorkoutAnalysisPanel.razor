@@ -2,6 +2,7 @@
 @using Microsoft.AspNetCore.Components.Forms
 @using PRLab.ApiClient.Management
 @using PRLab.Management.Web.Components.Forms.Workout
+@using PRLab.Management.Web.Components.Common
 @using PRLab.Management.Web.Models.Forms.Workout
 @inherits FluxorComponent
 
@@ -72,49 +73,51 @@
             @if (Active is { } workout)
             {
                 <MudPaper Class="pa-3" Outlined="true">
-                    <CascadingValue Value="EditorContext">
-                        <MudStack Spacing="2">
-                            <MudText Typo="Typo.caption">@workout.Provenance.SourceName · @workout.Provenance.SourceItemDate · @workout.Provenance.ImportProfile</MudText>
-                            <MudTextField T="string" Label="Workout name" @bind-Value="workout.Name" @bind-Value:after="Changed" Immediate="true" Disabled="Busy" />
-                            <MudTextField T="string" Label="Description" @bind-Value="workout.Description" @bind-Value:after="Changed" Immediate="true" Lines="3" Disabled="Busy" />
-                            <WorkoutDurationFields Label="Estimated workout duration" @bind-Value="workout.EstimatedDuration" />
-                            <WorkoutReferenceSelect Label="Update existing workout (optional)" Value="workout.UpdateTargetId"
-                                ValueChanged="@(id => SetTarget(workout, id))" Options="ExistingWorkouts" />
-                            @if (workout.UpdateTargetId is null)
-                            {
-                                <WorkoutEnum T="DataOrigin" Label="Origin" @bind-Value="workout.Origin" />
-                                @if (workout.Origin != DataOrigin.BuiltIn)
+                    <WorkoutFormattedView ReviewWorkout="workout" ContentVersion="@($"{review.SessionId}/{review.Revision}")" Disabled="Busy">
+                        <CascadingValue Value="EditorContext">
+                            <MudStack Spacing="2">
+                                <MudText Typo="Typo.caption">@workout.Provenance.SourceName · @workout.Provenance.SourceItemDate · @workout.Provenance.ImportProfile</MudText>
+                                <MudTextField T="string" Label="Workout name" @bind-Value="workout.Name" @bind-Value:after="Changed" Immediate="true" Disabled="Busy" />
+                                <MudTextField T="string" Label="Description" @bind-Value="workout.Description" @bind-Value:after="Changed" Immediate="true" Lines="3" Disabled="Busy" />
+                                <WorkoutDurationFields Label="Estimated workout duration" @bind-Value="workout.EstimatedDuration" />
+                                <WorkoutReferenceSelect Label="Update existing workout (optional)" Value="workout.UpdateTargetId"
+                                    ValueChanged="@(id => SetTarget(workout, id))" Options="ExistingWorkouts" />
+                                @if (workout.UpdateTargetId is null)
                                 {
-                                    <WorkoutReferenceSelect Label="Destination owner (current user if blank)" Value="workout.OwnerUserId"
-                                        ValueChanged="@(id => SetOwner(workout, id))" Options="OwnerOptions" />
-                                    <WorkoutEnum T="VisibilityScope" Label="Visibility" @bind-Value="workout.Visibility" />
-                                }
-                            }
-                            @foreach (var issue in ActiveIssues(workout.Id).Where(issue => issue.ElementId is null))
-                            {
-                                <MudAlert Severity="@(issue.IsError ? Severity.Error : Severity.Warning)">@issue.Message</MudAlert>
-                            }
-                            @foreach (var issue in workout.PendingCorrections ?? [])
-                            {
-                                <MudAlert Severity="Severity.Warning">
-                                    @issue.Message @issue.SourceReference @issue.SourceText
-                                    <MudButton Disabled="Busy" OnClick="@(() => ResolveCorrection(workout, issue))">Confirm correction</MudButton>
-                                </MudAlert>
-                            }
-                            <WorkoutCollection T="WorkoutBlockAssignmentPutDTO" Label="Block" Items="workout.Blocks"
-                                Create="NewBlock" PanelTitle="@(assignment => assignment.Block?.Name ?? "Block")" Context="assignment">
-                                <WorkoutBlockFields Assignment="assignment" />
-                            </WorkoutCollection>
-                            <MudExpansionPanels>
-                                <MudExpansionPanel Text="Analyzer message history">
-                                    @foreach (var issue in State.Historical.Where(issue => issue.WorkoutId == workout.Id))
+                                    <WorkoutEnum T="DataOrigin" Label="Origin" @bind-Value="workout.Origin" />
+                                    @if (workout.Origin != DataOrigin.BuiltIn)
                                     {
-                                        <MudText Typo="Typo.body2">@issue.Message @issue.SourceReference @issue.SourceText</MudText>
+                                        <WorkoutReferenceSelect Label="Destination owner (current user if blank)" Value="workout.OwnerUserId"
+                                            ValueChanged="@(id => SetOwner(workout, id))" Options="OwnerOptions" />
+                                        <WorkoutEnum T="VisibilityScope" Label="Visibility" @bind-Value="workout.Visibility" />
                                     }
-                                </MudExpansionPanel>
-                            </MudExpansionPanels>
-                        </MudStack>
-                    </CascadingValue>
+                                }
+                                @foreach (var issue in ActiveIssues(workout.Id).Where(issue => issue.ElementId is null))
+                                {
+                                    <MudAlert Severity="@(issue.IsError ? Severity.Error : Severity.Warning)">@issue.Message</MudAlert>
+                                }
+                                @foreach (var issue in workout.PendingCorrections ?? [])
+                                {
+                                    <MudAlert Severity="Severity.Warning">
+                                        @issue.Message @issue.SourceReference @issue.SourceText
+                                        <MudButton Disabled="Busy" OnClick="@(() => ResolveCorrection(workout, issue))">Confirm correction</MudButton>
+                                    </MudAlert>
+                                }
+                                <WorkoutCollection T="WorkoutBlockAssignmentPutDTO" Label="Block" Items="workout.Blocks"
+                                    Create="NewBlock" PanelTitle="@(assignment => assignment.Block?.Name ?? "Block")" Context="assignment">
+                                    <WorkoutBlockFields Assignment="assignment" />
+                                </WorkoutCollection>
+                                <MudExpansionPanels>
+                                    <MudExpansionPanel Text="Analyzer message history">
+                                        @foreach (var issue in State.Historical.Where(issue => issue.WorkoutId == workout.Id))
+                                        {
+                                            <MudText Typo="Typo.body2">@issue.Message @issue.SourceReference @issue.SourceText</MudText>
+                                        }
+                                    </MudExpansionPanel>
+                                </MudExpansionPanels>
+                            </MudStack>
+                        </CascadingValue>
+                    </WorkoutFormattedView>
                 </MudPaper>
             }
             <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy" OnClick="Validate">Validate corrections</MudButton>

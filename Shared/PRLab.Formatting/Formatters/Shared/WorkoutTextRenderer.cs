@@ -1,5 +1,3 @@
-using System.Text;
-using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.Equipment;
 using PRLab.Domain.Model.Value.Enum.Prescription.Repetition;
@@ -8,33 +6,33 @@ using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription.Work;
-using PRLab.Domain.Model.Value.Prescription.Workout;
-using PRLab.Domain.Model.Value.WorkoutStructure;
-using PRLab.Domain.Model.Value.WorkoutValue;
-using PRLab.Domain.Policies;
+using PRLab.Formatting.Options;
+using PRLab.Formatting.Presentation.Workout;
 
-namespace PRLab.Application.WorkoutFormatting;
+namespace PRLab.Formatting.Formatters.Shared;
 
-public sealed partial class PlainTextWorkoutFormatter : IWorkoutFormatter
+internal sealed partial class WorkoutTextRenderer
 {
-    public WorkoutFormat Format => WorkoutFormat.PlainText;
+
 
     public string FormatWorkout(
-        Workout workout,
-        IReadOnlyDictionary<EquipmentId, string>? equipmentNames = null,
+        WorkoutPresentation workout,
+        bool markdown = false,
         WorkoutFormattingOptions? formattingOptions = null)
     {
         ArgumentNullException.ThrowIfNull(workout);
 
         var options = formattingOptions ?? new WorkoutFormattingOptions();
-        var text = new StringBuilder();
-        AppendLine(text, 0, workout.Name);
+        var text = new WorkoutTextWriter(markdown);
+        text.Heading(1, string.IsNullOrWhiteSpace(workout.Name) ? "Workout name unspecified" : workout.Name);
         if (options.IncludeWorkoutDescription)
         {
-            AppendLine(text, 0, workout.Description?.GetContent());
+            AppendLine(text, 0, workout.Description);
         }
 
         AppendDetail(text, 0, "Estimated duration", FormatEstimate(workout.EstimatedDuration));
+        foreach (var diagnostic in workout.Diagnostics ?? [])
+            AppendDetail(text, 0, "Review warning", diagnostic);
         if (workout.Blocks.Count == 0)
         {
             AppendLine(text, 0, "No workout blocks specified.");
@@ -45,7 +43,7 @@ public sealed partial class PlainTextWorkoutFormatter : IWorkoutFormatter
             text.AppendLine();
             if (assignment.WorkoutBlock is { } block)
             {
-                AppendBlock(text, block, assignment.Sequence, equipmentNames, options);
+                AppendBlock(text, block, assignment.Sequence, options);
             }
             else
             {
@@ -57,13 +55,12 @@ public sealed partial class PlainTextWorkoutFormatter : IWorkoutFormatter
     }
 
     private static void AppendBlock(
-        StringBuilder text,
-        WorkoutBlock block,
+        WorkoutTextWriter text,
+        WorkoutBlockPresentation block,
         int sequence,
-        IReadOnlyDictionary<EquipmentId, string>? equipmentNames,
         WorkoutFormattingOptions options)
     {
-        AppendLine(text, 0, $"Block {sequence} — {block.Name}");
+        text.Heading(2, $"Block {sequence} — {(string.IsNullOrWhiteSpace(block.Name) ? "name unspecified" : block.Name)}");
         var repeat = block.BlockRepeatPrescription;
         if (repeat is { RepeatCount: > 1 })
         {
@@ -84,7 +81,7 @@ public sealed partial class PlainTextWorkoutFormatter : IWorkoutFormatter
 
         foreach (var segment in block.Segments.OrderBy(segment => segment.Sequence))
         {
-            AppendSegment(text, segment, equipmentNames, options);
+            AppendSegment(text, segment, options);
         }
 
         if (block.Segments.Count == 0)
@@ -94,12 +91,11 @@ public sealed partial class PlainTextWorkoutFormatter : IWorkoutFormatter
     }
 
     private static void AppendSegment(
-        StringBuilder text,
-        WorkoutBlockSegment segment,
-        IReadOnlyDictionary<EquipmentId, string>? equipmentNames,
+        WorkoutTextWriter text,
+        WorkoutSegmentPresentation segment,
         WorkoutFormattingOptions options)
     {
-        AppendLine(text, 1, $"Segment {segment.Sequence} — {segment.Name}");
+        text.Heading(3, $"Segment {segment.Sequence} — {(string.IsNullOrWhiteSpace(segment.Name) ? "name unspecified" : segment.Name)}");
         AppendLine(text, 2, segment.WorkMode switch
         {
             WorkMode.FixedWork => "Complete the prescribed work.",
@@ -133,7 +129,10 @@ public sealed partial class PlainTextWorkoutFormatter : IWorkoutFormatter
             AppendLine(text, 2, "Time limit unavailable.");
         }
 
-        AppendIntent(text, 2, segment.Intent);
+        if (segment.Intent is null)
+            AppendLine(text, 2, "Work intent unavailable.");
+        else
+            AppendIntent(text, 2, segment.Intent);
         AppendDetail(text, 2, "Estimated duration", FormatEstimate(segment.EstimatedSegmentDuration));
         if (options.IncludeScoringInstructions)
         {
@@ -144,7 +143,9 @@ public sealed partial class PlainTextWorkoutFormatter : IWorkoutFormatter
 
         foreach (var step in segment.Steps.OrderBy(step => step.Sequence))
         {
-            AppendStep(text, step, equipmentNames, options);
+            AppendStep(text, step, options);
+            foreach (var diagnostic in step.Diagnostics ?? [])
+                AppendDetail(text, 3, "Review warning", diagnostic);
         }
 
         if (segment.Steps.Count == 0)
@@ -156,15 +157,14 @@ public sealed partial class PlainTextWorkoutFormatter : IWorkoutFormatter
     }
 
     private static void AppendStep(
-        StringBuilder text,
-        WorkoutBlockSegmentStep step,
-        IReadOnlyDictionary<EquipmentId, string>? equipmentNames,
+        WorkoutTextWriter text,
+        WorkoutStepPresentation step,
         WorkoutFormattingOptions options)
     {
         switch (step.StepKind)
         {
             case WorkoutStepKind.Exercise:
-                AppendExerciseStep(text, step, equipmentNames, options);
+                AppendExerciseStep(text, step, options);
                 return;
             case WorkoutStepKind.Rest:
                 AppendLine(text, 2, $"{step.Sequence}. Rest — {FormatRest(step.Rest) ?? "duration unavailable"}");
@@ -184,7 +184,7 @@ public sealed partial class PlainTextWorkoutFormatter : IWorkoutFormatter
         AppendLine(text, 3, step.Notes);
         if (step.Prescription is { } prescription)
         {
-            AppendPrescription(text, prescription, step.Exercise);
+            AppendPrescription(text, prescription, step);
             if (prescription.Notes != step.Notes)
             {
                 AppendDetail(text, 3, "Prescription note", prescription.Notes);
@@ -193,9 +193,8 @@ public sealed partial class PlainTextWorkoutFormatter : IWorkoutFormatter
     }
 
     private static void AppendExerciseStep(
-        StringBuilder text,
-        WorkoutBlockSegmentStep step,
-        IReadOnlyDictionary<EquipmentId, string>? equipmentNames,
+        WorkoutTextWriter text,
+        WorkoutStepPresentation step,
         WorkoutFormattingOptions options)
     {
         var exercise = step.Exercise;
@@ -206,7 +205,7 @@ public sealed partial class PlainTextWorkoutFormatter : IWorkoutFormatter
         var prescription = step.Prescription;
         if (prescription is not null)
         {
-            AppendPrescription(text, prescription, exercise);
+            AppendPrescription(text, prescription, step);
             if (prescription.WorkTarget is null && prescription.Partition?.RepeatDetails.Any(repeat => repeat.WorkTarget is not null) != true)
             {
                 AppendLine(text, 3, "Workout work target unspecified.");
@@ -231,35 +230,28 @@ public sealed partial class PlainTextWorkoutFormatter : IWorkoutFormatter
 
         if (options.IncludeExerciseDescriptions)
         {
-            AppendDetail(text, 3, "Exercise description", exercise.Description?.GetContent());
+            AppendDetail(text, 3, "Exercise description", exercise.Description);
         }
 
-        AppendExerciseComponents(text, exercise, prescription, equipmentNames, options);
+        AppendExerciseComponents(text, exercise, step, options);
     }
 
     private static void AppendExerciseComponents(
-        StringBuilder text,
-        Exercise exercise,
-        WorkoutStepPrescription? prescription,
-        IReadOnlyDictionary<EquipmentId, string>? equipmentNames,
+        WorkoutTextWriter text,
+        ExercisePresentation exercise,
+        WorkoutStepPresentation step,
         WorkoutFormattingOptions options)
     {
-        var catalogNames = exercise.Steps
-            .SelectMany(step => step.Movement?.EquipmentRequirements ?? [])
-            .Where(requirement => !string.IsNullOrWhiteSpace(requirement.Equipment?.Name))
-            .GroupBy(requirement => requirement.EquipmentId)
-            .ToDictionary(group => group.Key, group => group.First().Equipment.Name);
+        var prescription = step.Prescription;
         string EquipmentName(EquipmentId id) =>
-            catalogNames.GetValueOrDefault(id) ?? equipmentNames?.GetValueOrDefault(id) ?? "equipment name unavailable";
+            exercise.EquipmentNames.GetValueOrDefault(id) ?? "equipment name unavailable";
 
-        var equipment = options.IncludeEquipment
-            ? ResolveForDisplay(text, "Equipment", () =>
-                ExerciseEquipmentResolver.Resolve(exercise, prescription?.EquipmentConfigurationOverrides))
-            : null;
-        var assistance = ResolveForDisplay(text, "Assistance", () =>
-            ExerciseAssistanceResolver.Resolve(exercise, prescription?.AssistanceOverrides, prescription?.EquipmentConfigurationOverrides));
-        var execution = ResolveForDisplay(text, "Repetition execution", () => ResolveExecution(exercise, prescription));
-
+        var equipment = options.IncludeEquipment ? exercise.Equipment : null;
+        var assistance = exercise.Assistance;
+        var execution = exercise.Execution;
+        if (options.IncludeEquipment && equipment is null) AppendResolutionFailure(text, "Equipment");
+        if (assistance is null) AppendResolutionFailure(text, "Assistance");
+        if (execution is null) AppendResolutionFailure(text, "Repetition execution");
         foreach (var configuration in equipment?.ExerciseWide ?? [])
         {
             AppendDetail(text, 3, "Exercise-wide equipment", FormatEquipment(configuration, EquipmentName(configuration.EquipmentId)));
@@ -279,8 +271,8 @@ public sealed partial class PlainTextWorkoutFormatter : IWorkoutFormatter
                 var movementName = component.Movement?.Name ?? "Movement name unavailable";
                 AppendLine(text, 3, $"Movement {component.Sequence} — {movementName}{FormatTechnique(component.Movement?.Technique)}");
                 AppendDetail(text, indent, "Component work", FormatWork(component.Target));
-                AppendDetail(text, indent, "Component load", FormatLoad(component.LoadTarget, exercise));
-                foreach (var target in MeasurementTargetResolver.Resolve(null, exercise, prescription)
+                AppendDetail(text, indent, "Component load", FormatLoad(component.LoadTarget, step.LoadReferenceNames));
+                foreach (var target in step.Measurements
                     .Where(item => item.ExerciseStepId == component.Id))
                     AppendDetail(text, indent, "Component target", MeasurementTargetText.Format(target.Target));
                 AppendDetail(text, indent, "Rest after component", FormatRest(component.TransitionAfterStep));
@@ -290,8 +282,8 @@ public sealed partial class PlainTextWorkoutFormatter : IWorkoutFormatter
                 AppendLine(text, indent, "Movement details unavailable. Catalog equipment and position details may be incomplete.");
             }
 
-            AppendLine(text, indent, ResolveForDisplay(text, "Side execution",
-                () => FormatSideExecution(ExerciseLateralityResolver.Resolve(exercise, component, prescription)) ?? string.Empty));
+            if (component.SideExecutionResolutionFailed) AppendResolutionFailure(text, "Side execution");
+            AppendLine(text, indent, FormatSideExecution(component.EffectiveSideExecution));
             AppendDetail(text, indent, "Rest between reps", FormatRest(component.RestBetweenReps));
             if (options.IncludeEquipment)
             {
@@ -307,34 +299,10 @@ public sealed partial class PlainTextWorkoutFormatter : IWorkoutFormatter
         }
     }
 
-    private static IReadOnlyDictionary<ExerciseStepsId, RepExecutionDetails> ResolveExecution(
-        Exercise exercise,
-        WorkoutStepPrescription? prescription)
-    {
-        var overrides = prescription?.ExecutionOverrides ?? [];
-        ExerciseExecutionResolver.Validate(exercise, overrides);
-        var byStep = overrides.ToDictionary(item => item.ExerciseStepId);
-        return exercise.Steps.ToDictionary(
-            component => component.Id,
-            component => ExerciseExecutionResolver.Resolve(component, byStep.GetValueOrDefault(component.Id)));
-    }
-
-    private static T? ResolveForDisplay<T>(StringBuilder text, string label, Func<T> resolve)
-        where T : class
-    {
-        try
-        {
-            return resolve();
-        }
-        catch (ArgumentException)
-        {
-            AppendLine(text, 3, $"{label} could not be resolved from the recorded configuration.");
-            return null;
-        }
-    }
-
+    private static void AppendResolutionFailure(WorkoutTextWriter text, string label) =>
+        AppendLine(text, 3, $"{label} could not be resolved from the recorded configuration.");
     private static void AppendEquipment(
-        StringBuilder text, int indent, EffectiveExerciseStepEquipment? equipment, Func<EquipmentId, string> equipmentName)
+        WorkoutTextWriter text, int indent, EffectiveExerciseStepEquipment? equipment, Func<EquipmentId, string> equipmentName)
     {
         if (equipment is null)
         {
@@ -367,7 +335,7 @@ public sealed partial class PlainTextWorkoutFormatter : IWorkoutFormatter
         return $"{usage}{quantity}{name}{measurement}";
     }
 
-    private static void AppendExecution(StringBuilder text, int indent, RepExecutionDetails? execution, Movement? movement)
+    private static void AppendExecution(WorkoutTextWriter text, int indent, RepExecutionDetails? execution, MovementPresentation? movement)
     {
         if (execution is null)
         {
@@ -384,7 +352,7 @@ public sealed partial class PlainTextWorkoutFormatter : IWorkoutFormatter
                 RepPositionExecutionIntent.IsometricHold => "Hold",
                 _ => "Stationary execution (intent unsupported)"
             };
-            var position = movement?.GetExecutionPosition(stationary.PositionId)?.Name ?? "position name unavailable";
+            var position = movement?.PositionNames.GetValueOrDefault(stationary.PositionId) ?? "position name unavailable";
             var duration = stationary.DurationSeconds is { } seconds ? $" for {FormatDuration(TimeSpan.FromSeconds(seconds))}" : string.Empty;
             AppendLine(text, indent, $"{intent} at {position}{duration} each rep.");
         }
@@ -405,7 +373,7 @@ public sealed partial class PlainTextWorkoutFormatter : IWorkoutFormatter
     }
 
     private static void AppendAssistance(
-        StringBuilder text, int indent, IReadOnlyList<AssistanceConfiguration>? assistance, Func<EquipmentId, string> equipmentName)
+        WorkoutTextWriter text, int indent, IReadOnlyList<AssistanceConfiguration>? assistance, Func<EquipmentId, string> equipmentName)
     {
         foreach (var configuration in assistance ?? [])
         {
@@ -429,7 +397,7 @@ public sealed partial class PlainTextWorkoutFormatter : IWorkoutFormatter
         }
     }
 
-    private static void AppendDetail(StringBuilder text, int indent, string label, string? value)
+    private static void AppendDetail(WorkoutTextWriter text, int indent, string label, string? value)
     {
         if (!string.IsNullOrWhiteSpace(value))
         {
@@ -437,7 +405,7 @@ public sealed partial class PlainTextWorkoutFormatter : IWorkoutFormatter
         }
     }
 
-    private static void AppendLine(StringBuilder text, int indent, string? value)
+    private static void AppendLine(WorkoutTextWriter text, int indent, string? value)
     {
         if (string.IsNullOrWhiteSpace(value))
         {
@@ -446,7 +414,7 @@ public sealed partial class PlainTextWorkoutFormatter : IWorkoutFormatter
 
         foreach (var line in value.ReplaceLineEndings("\n").Split('\n'))
         {
-            text.Append(' ', indent * 2).AppendLine(line);
+            text.Line(indent, line);
         }
     }
 

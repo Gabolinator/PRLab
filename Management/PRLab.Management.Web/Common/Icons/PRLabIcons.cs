@@ -22,6 +22,7 @@ public static class PRLabIcons
     public static class Actions
     {
         public static string Export => MudBlazor.Icons.Material.Filled.Download;
+        public static string Copy => MudBlazor.Icons.Material.Filled.ContentCopy;
         public static string Import => MudBlazor.Icons.Material.Filled.Upload;
         public static string Back => MudBlazor.Icons.Material.Filled.ArrowBack;
         public static string Create => MudBlazor.Icons.Material.Filled.Add;

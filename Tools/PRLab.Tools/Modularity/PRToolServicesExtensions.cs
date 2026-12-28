@@ -1,7 +1,7 @@
 using PRLab.ImportExport.Modularity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using PRLab.Application.WorkoutFormatting;
+using PRLab.Formatting.Modularity;
 using PRLab.Common.Logging;
 using PRLab.Common.Utilities;
 using PRLab.Infrastructure.Modularity;

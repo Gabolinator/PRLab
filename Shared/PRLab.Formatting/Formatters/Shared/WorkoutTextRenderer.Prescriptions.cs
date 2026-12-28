@@ -1,36 +1,33 @@
 using System.Globalization;
-using System.Text;
 using System.Text.RegularExpressions;
-using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Value.Enum.Equipment;
 using PRLab.Domain.Model.Value.Enum.Movement;
-using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
-using PRLab.Domain.Model.Value.Enum.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
 using PRLab.Domain.Model.Value.Enum.Prescription.Time;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
+using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Domain.Model.Value.Prescription.Common;
-using PRLab.Domain.Model.Value.Prescription.Intensity;
-using PRLab.Domain.Model.Value.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Prescription.Load;
+using PRLab.Domain.Model.Value.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Domain.Model.Value.Prescription.Time;
 using PRLab.Domain.Model.Value.Prescription.Work;
 using PRLab.Domain.Model.Value.Prescription.Workout;
-using PRLab.Domain.Policies;
+using PRLab.Formatting.Presentation.Workout;
 
-namespace PRLab.Application.WorkoutFormatting;
+namespace PRLab.Formatting.Formatters.Shared;
 
-public sealed partial class PlainTextWorkoutFormatter
+internal sealed partial class WorkoutTextRenderer
 {
     private static readonly Regex wordBoundary = new("(?<=[a-z])(?=[A-Z])", RegexOptions.CultureInvariant);
 
-    private static void AppendPrescription(StringBuilder text, WorkoutStepPrescription prescription, Exercise? exercise)
+    private static void AppendPrescription(WorkoutTextWriter text, WorkoutStepPrescription prescription, WorkoutStepPresentation step)
     {
+        var exercise = step.Exercise;
         var work = FormatWork(prescription.WorkTarget);
-        var load = FormatLoad(prescription.LoadTarget, exercise);
+        var load = FormatLoad(prescription.LoadTarget, step.LoadReferenceNames);
         if (work is not null)
         {
             AppendLine(text, 3, load is null ? work : $"{work} @ {load}");
@@ -45,12 +42,24 @@ public sealed partial class PlainTextWorkoutFormatter
             AppendLine(text, 3, FormatSideExecution(prescription.SideExecution));
         }
         AppendIntent(text, 3, prescription.IntentOverride);
-        foreach (var target in MeasurementTargetResolver.Resolve(null, exercise, prescription)
+        foreach (var target in step.Measurements
             .Where(item => item.Scope == MeasurementTargetScope.Exercise))
             AppendDetail(text, 3, "Target", MeasurementTargetText.Format(target.Target));
+        if (exercise is null)
+        {
+            foreach (var target in step.Measurements.Where(item => item.Scope == MeasurementTargetScope.Movement))
+                AppendDetail(text, 3, "Unresolved movement target", MeasurementTargetText.Format(target.Target));
+        }
+        if (step.MeasurementResolutionFailed)
+        {
+            foreach (var item in prescription.MeasurementOverrides.Where(item => item.Target is not null))
+                AppendDetail(text, 3, "Recorded unresolved target" + MeasurementScope(item.ExerciseStepId, exercise), MeasurementTargetText.Format(item.Target!));
+        }
+        foreach (var suppression in prescription.MeasurementOverrides.Where(item => item.Target is null))
+            AppendLine(text, 3, $"Suppress {suppression.Type} ({suppression.Aggregation}){MeasurementScope(suppression.ExerciseStepId, exercise)}.");
         AppendLine(text, 3, FormatTimeConstraint(prescription.TimeConstraint));
         AppendDetail(text, 3, "Estimated duration", FormatEstimate(prescription.EstimatedStepDuration));
-        AppendPartition(text, prescription, exercise);
+        AppendPartition(text, prescription, step);
         AppendDetail(text, 3, "Rest after this step", FormatRest(prescription.RestAfterStep));
     }
 
@@ -66,8 +75,9 @@ public sealed partial class PlainTextWorkoutFormatter
             _ => "Side order unsupported."
         };
 
-    private static void AppendPartition(StringBuilder text, WorkoutStepPrescription step, Exercise? exercise)
+    private static void AppendPartition(WorkoutTextWriter text, WorkoutStepPrescription step, WorkoutStepPresentation presentation)
     {
+        var exercise = presentation.Exercise;
         var partition = step.Partition;
         if (partition is null)
         {
@@ -88,19 +98,30 @@ public sealed partial class PlainTextWorkoutFormatter
         foreach (var repeat in partition.RepeatDetails.OrderBy(repeat => repeat.Sequence))
         {
             var work = FormatWork(repeat.WorkTarget);
-            var load = FormatLoad(repeat.LoadTarget, exercise);
+            var load = FormatLoad(repeat.LoadTarget, presentation.LoadReferenceNames);
             var prescription = work is not null && load is not null ? $"{work} @ {load}" : work ?? load;
             AppendLine(text, 4, JoinDetails($"Set {repeat.Sequence}", prescription));
-            foreach (var target in MeasurementTargetResolver.Resolve(null, exercise, step, repeat)
+            foreach (var target in presentation.RepeatMeasurements[repeat.Sequence]
                 .Where(target => target.Scope == MeasurementTargetScope.WorkRepeat))
-                AppendDetail(text, 5, "Target", MeasurementTargetText.Format(target.Target));
+                AppendDetail(text, 5, "Target" + MeasurementScope(target.ExerciseStepId, exercise), MeasurementTargetText.Format(target.Target));
+            if (presentation.MeasurementResolutionFailed)
+            {
+                foreach (var item in repeat.MeasurementOverrides.Where(item => item.Target is not null))
+                    AppendDetail(text, 5, "Recorded unresolved target" + MeasurementScope(item.ExerciseStepId, exercise), MeasurementTargetText.Format(item.Target!));
+            }
             foreach (var suppression in repeat.MeasurementOverrides.Where(item => item.Target is null))
-                AppendLine(text, 5, $"Suppress {suppression.Type} ({suppression.Aggregation}) for this repeat.");
+                AppendLine(text, 5, $"Suppress {suppression.Type} ({suppression.Aggregation}){MeasurementScope(suppression.ExerciseStepId, exercise)} for this repeat.");
             AppendDetail(text, 5, "Rest after set", FormatRest(repeat.RestAfterRepeat));
             AppendDetail(text, 5, "Note", repeat.Notes);
         }
     }
 
+    private static string MeasurementScope(ExerciseStepsId? stepId, ExercisePresentation? exercise)
+    {
+        if (stepId is null) return string.Empty;
+        var step = exercise?.Steps.FirstOrDefault(item => item.Id == stepId.Value);
+        return step is null ? " (unresolved movement step)" : $" (movement {step.Sequence})";
+    }
     private static string? FormatWork(WorkTarget? target)
     {
         if (target is null)
@@ -129,12 +150,14 @@ public sealed partial class PlainTextWorkoutFormatter
         });
     }
 
-    private static string? FormatLoad(LoadTarget? target, Exercise? exercise)
+    private static string? FormatLoad(LoadTarget? target, IReadOnlyDictionary<LoadReference, string> referenceNames)
     {
-        if (target is null or { Type: LoadTargetType.None })
+        if (target is null)
         {
             return null;
         }
+
+        if (target.Type == LoadTargetType.None) return null;
 
         if (target.Type == LoadTargetType.BodyWeight)
         {
@@ -174,37 +197,15 @@ public sealed partial class PlainTextWorkoutFormatter
             _ => $"{units} (load type unsupported)"
         };
 
-        return target.LoadReference is { } reference ? $"{load} for {FormatLoadReference(reference, exercise)}" : load;
-    }
-
-    private static string FormatLoadReference(LoadReference reference, Exercise? exercise)
-    {
-        if (!string.IsNullOrWhiteSpace(reference.Name))
-        {
-            return reference.Name;
-        }
-
-        if (exercise is not null)
-        {
-            if (reference.ExerciseId == exercise.Id)
-            {
-                return exercise.Name;
-            }
-
-            var movement = exercise.Steps.FirstOrDefault(step => step.MovementId == reference.MovementId)?.Movement;
-            if (movement is not null)
-            {
-                return movement.Name;
-            }
-        }
-
-        return "a reference whose name is unavailable";
+        return target.LoadReference is { } reference
+            ? $"{load} for {referenceNames.GetValueOrDefault(reference) ?? "a reference whose name is unavailable"}" : load;
     }
 
     private static string? FormatRest(RestTarget? rest) =>
         rest?.Policy switch
         {
-            null or RestPolicy.None => null,
+            null => null,
+            RestPolicy.None => "none",
             RestPolicy.Fixed => FormatRestDuration(rest.Seconds),
             RestPolicy.NoMoreThan => $"up to {FormatRestDuration(rest.Seconds ?? rest.MaximumSeconds)}",
             RestPolicy.AtLeast => $"at least {FormatRestDuration(rest.Seconds ?? rest.MinimumSeconds)}",
@@ -236,7 +237,7 @@ public sealed partial class PlainTextWorkoutFormatter
         };
     }
 
-    private static void AppendIntent(StringBuilder text, int indent, WorkIntentPrescription? intent)
+    private static void AppendIntent(WorkoutTextWriter text, int indent, WorkIntentPrescription? intent)
     {
         if (intent is null)
         {

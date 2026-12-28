@@ -62,6 +62,9 @@ public sealed class SelectedEntityExportApiTests
         using var http = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
         var selectedJson = new Dictionary<EntityType, string>();
         var datasetClient = new Management.ManagementExportsClient(http);
+        var formats = await datasetClient.GetExportFormatsAsync();
+        formats.Where(format => format.Id is "plain-text" or "markdown").Should().HaveCount(2)
+            .And.OnlyContain(format => format.EntityTypes.SequenceEqual(new[] { Management.EntityType.Workout }));
         foreach (var entity in SeedFileNames.FileNamePerEntity.Keys)
         {
             var allJson = await exporter.ExportJsonAsync(SeedReferences.GetEntityAlias(entity));
@@ -92,6 +95,26 @@ public sealed class SelectedEntityExportApiTests
             records.Length.Should().BeGreaterThan(chosen.Length);
             var ids = chosen.Select(record => record.GetProperty("source").GetProperty("id").GetGuid()).ToArray();
 
+            if (entity == EntityType.Workout)
+            {
+                foreach (var format in formats.Where(format => format.Id is "plain-text" or "markdown"))
+                {
+                    using var readable = await new Management.ManagementWorkoutsClient(http).ExportWorkoutAsync(
+                        new Management.EntityExportDTO { EntityIds = ids, Format = format.Id });
+                    readable.Headers["Content-Type"].Single().Should().StartWith(format.ContentType);
+                    readable.Headers["Content-Disposition"].Single().Should().Contain(format.Extension);
+                    using var readableReader = new StreamReader(readable.Stream);
+                    var readableText = await readableReader.ReadToEndAsync();
+                    foreach (var item in chosen)
+                        (format.Id == "markdown" ? readableText.Replace("\\", "", StringComparison.Ordinal) : readableText).Should().Contain(item.GetProperty("data").GetProperty("name").GetString()!);
+                    readableText.Should().Contain(format.Id == "markdown" ? "\n---\n" : "----------------------------------------");
+                    datasetRequest.Format = format.Id;
+                    using var datasetReadable = await datasetClient.ExportDatasetAsync(datasetRequest);
+                    datasetReadable.Headers["Content-Type"].Single().Should().StartWith(format.ContentType);
+                    using var datasetReadableReader = new StreamReader(datasetReadable.Stream);
+                    (await datasetReadableReader.ReadToEndAsync()).Should().Contain(readableText.Split('\n')[0].Trim());
+                }
+            }
             using var file = await RequestExportAsync(http, entity, ids);
             file.Headers["Content-Type"].Single().Should().StartWith("application/json");
             file.Headers["Content-Disposition"].Single().Should().Contain(SeedFileNames.GetSeedFileNameForEntity(entity).Replace(".seed.json", ".import.json"));

@@ -5,6 +5,7 @@ using PRLab.Application.WorkoutImport.Value.Enum;
 using PRLab.Domain.Model.Value.Enum.Prescription.Load;
 using PRLab.Domain.Model.Value.Enum.Prescription.Rest;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
+using PRLab.Formatting.Formatters.Shared;
 
 namespace PRLab.Infrastructure.WorkoutImport.Diagnostics;
 
@@ -41,7 +42,7 @@ internal static class WorkoutImportSemanticLog
             WorkoutSelfPacedSemantic => FormatCadence(WorkoutCadenceImportDraft.Create(null, true)),
             WorkoutBlockTypeSemantic block => $"Block type: {block.Type}",
             WorkoutIntensitySemantic intensity => $"Intensity: {intensity.Intensity}",
-            WorkoutMeasurementSemantic measurement => $"Target: {PRLab.Application.WorkoutFormatting.MeasurementTargetText.Format(measurement.Target)}",
+            WorkoutMeasurementSemantic measurement => $"Target: {MeasurementTargetText.Format(measurement.Target)}",
             WorkoutCircuitRestSemantic rest => $"Rest between block repeats: {FormatDuration(rest.Seconds)}",
             WorkoutRestSemantic rest => FormatRest(WorkoutRestImportDraft.FromSemantic(rest)),
             WorkoutTimeCapSemantic cap => $"Time cap: {FormatDuration(cap.Seconds)}",

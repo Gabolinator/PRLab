@@ -5,6 +5,7 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
     <ItemGroup>
+        <ProjectReference Include="..\..\Shared\PRLab.Formatting\PRLab.Formatting.csproj" />
         <ProjectReference Include="..\..\Shared\PRLab.Common\PRLab.Common.csproj" />
         <ProjectReference Include="..\PRLab.Domain\PRLab.Domain.csproj" />
         <ProjectReference Include="..\PRLab.Application\PRLab.Application.csproj" />

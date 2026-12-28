@@ -13,7 +13,7 @@ public sealed record ExportImportOperation(
     IReadOnlyCollection<Guid> EntityIds,
     string EntityName,
     string SearchSubject,
-    CancellationToken CancellationToken);
+    CancellationToken CancellationToken, string? Format = null);
 
 public sealed class EntityExportEffects(
     IManagementEquipmentClient equipment,
@@ -46,7 +46,7 @@ public sealed class EntityExportEffects(
     private Task<FileResponse> RequestFileAsync(ExportImportOperation action, CancellationToken ct)
     {
         var ids = action.EntityIds.ToArray();
-        var request = new EntityExportDTO { EntityIds = ids };
+        var request = new EntityExportDTO { EntityIds = ids, Format = action.Format };
         return action.EntityType switch
         {
             EntityType.Equipment => equipment.ExportEquipmentAsync(new EquipmentExportDTO { EquipmentIds = ids }, ct),

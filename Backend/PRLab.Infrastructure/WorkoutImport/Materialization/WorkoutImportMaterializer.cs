@@ -17,6 +17,7 @@ using PRLab.Domain.Model.Value.Access;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Ownership;
 using PRLab.Domain.Model.Value.Provenance;
+using PRLab.Formatting.Formatters.Shared;
 using PRLab.Infrastructure.WorkoutImport.Materialization.Factories;
 
 namespace PRLab.Infrastructure.WorkoutImport.Materialization;
@@ -287,7 +288,7 @@ public sealed class WorkoutImportMaterializer(
             logger.Log(
                 nameof(WorkoutImportMaterializer),
                 $"Materialized segment '{segment.Name}' · {segment.WorkMode} · Work window: {segment.TimeConstraint?.Duration:c} · " +
-                $"Score type: {segment.ScoreType} · Targets: {string.Join(", ", segment.Intent.MeasurementTargets.Select(PRLab.Application.WorkoutFormatting.MeasurementTargetText.Format))} · " +
+                $"Score type: {segment.ScoreType} · Targets: {string.Join(", ", segment.Intent.MeasurementTargets.Select(MeasurementTargetText.Format))} · " +
                 $"Materialized steps: {segment.Steps.Count}");
         }
     }

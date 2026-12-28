@@ -3,7 +3,7 @@ using PRLab.Domain.Model.Value.Enum.Prescription.Intensity;
 using PRLab.Domain.Model.Value.Enum.Prescription.Measurement;
 using PRLab.Domain.Model.Value.Prescription.Measurement;
 
-namespace PRLab.Application.WorkoutFormatting;
+namespace PRLab.Formatting.Formatters.Shared;
 
 public static class MeasurementTargetText
 {

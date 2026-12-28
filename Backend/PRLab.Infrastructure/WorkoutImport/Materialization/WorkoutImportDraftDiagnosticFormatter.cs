@@ -9,6 +9,7 @@ using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Prescription.Intensity;
 using PRLab.Domain.Model.Value.Prescription.Measurement;
+using PRLab.Formatting.Formatters.Shared;
 using PRLab.Infrastructure.WorkoutImport.Diagnostics;
 
 namespace PRLab.Infrastructure.WorkoutImport.Materialization;
@@ -100,7 +101,7 @@ public static class WorkoutImportDraftDiagnosticFormatter
     {
         AppendLine(message, "  ", $"Segment #{sequence} · {segment.Name}");
         foreach (var target in segment.MeasurementTargets)
-            AppendLine(message, "    ", $"Measurement target: {PRLab.Application.WorkoutFormatting.MeasurementTargetText.Format(target)}");
+            AppendLine(message, "    ", $"Measurement target: {MeasurementTargetText.Format(target)}");
 
         if (segment.WorkMode is { } mode)
         {
@@ -368,7 +369,7 @@ public static class WorkoutImportDraftDiagnosticFormatter
         var workText = work is null ? null : WorkoutImportSemanticLog.FormatWork(work with { SetCount = null });
         var loadText = load is null ? null : WorkoutImportSemanticLog.FormatLoad(load);
         var workAndLoad = string.Join(" @ ", new[] { workText, loadText }.OfType<string>());
-        var targets = string.Join(" · ", measurements.Select(PRLab.Application.WorkoutFormatting.MeasurementTargetText.Format));
+        var targets = string.Join(" · ", measurements.Select(MeasurementTargetText.Format));
         return JoinDetails(workAndLoad, targets);
     }
 

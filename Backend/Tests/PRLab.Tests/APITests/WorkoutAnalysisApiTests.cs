@@ -104,6 +104,11 @@ public sealed class WorkoutAnalysisApiTests
         workout.Provenance.ImportProfileFingerprint.Should().Be(Convert.ToHexString(SHA256.HashData(profileBytes)));
         (await database.Db.Workouts.CountAsync()).Should().Be(0);
 
+        var unresolved = await client.FormatWorkoutReviewAsync(new Management.FormatWorkoutReviewDTO
+        { Workout = workout, Format = "plain-text" });
+        unresolved.Content.Should().Contain("Exercise name unavailable").And.Contain("10 reps").And.Contain("Select an exercise");
+        (await database.Db.Workouts.CountAsync()).Should().Be(0);
+
         var validation = await client.ValidateWorkoutReviewAsync(review);
         validation.Diagnostics.Should().Contain(issue => issue.IsError);
         workout.Name = "Corrected session";
@@ -125,11 +130,26 @@ public sealed class WorkoutAnalysisApiTests
         }];
         workout.PendingCorrections = [];
         review.Revision++;
+        var formatted = await client.FormatWorkoutReviewAsync(new Management.FormatWorkoutReviewDTO
+        { Workout = workout, Format = "markdown" });
+        formatted.Content.Should().Contain("# Corrected session").And.Contain("Move well").And.NotContain("Exercise name unavailable");
+        (await database.Db.Workouts.CountAsync()).Should().Be(0);
         validation = await client.ValidateWorkoutReviewAsync(review);
         validation.Diagnostics.Should().NotContain(issue => issue.WorkoutId == workout.Id && issue.IsError);
         validation.Diagnostics.Should().Contain(issue => issue.WorkoutId != workout.Id && issue.IsError);
         var invalidReview = System.Text.Json.Nodes.JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(review))!;
         invalidReview["workouts"]![1]!["blocks"] = "invalid nested content";
+        var invalidFormat = new System.Text.Json.Nodes.JsonObject
+        {
+            ["workout"] = invalidReview["workouts"]![1]!.DeepClone(),
+            ["format"] = "plain-text"
+        };
+        using (var response = await http.PostAsync("/api/management/workouts/analysis/format",
+            new StringContent(invalidFormat.ToJsonString(), Encoding.UTF8, "application/json")))
+        {
+            response.StatusCode.Should().Be(System.Net.HttpStatusCode.BadRequest);
+            (await response.Content.ReadAsStringAsync()).Should().Contain("Invalid workout fields");
+        }
         using (var response = await http.PostAsync("/api/management/workouts/analysis/validate",
             new StringContent(invalidReview.ToJsonString(), Encoding.UTF8, "application/json")))
         {

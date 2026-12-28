@@ -68,6 +68,26 @@ public sealed class WorkoutAnalysisController(ISender sender, IOptions<WorkoutIm
         }
     }
 
+    [HttpPost("format")]
+    [ProducesResponseType<WorkoutReviewFormattedContent>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, PRLabApiConventions.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, PRLabApiConventions.ProblemJson)]
+    public async Task<ActionResult<WorkoutReviewFormattedContent>> FormatWorkoutReview(FormatWorkoutReviewDTO request, CancellationToken ct)
+    {
+        try
+        {
+            ArgumentNullException.ThrowIfNull(request.Workout);
+            var result = await sender.Send(new FormatWorkoutReviewQuery(WorkoutAnalysisMapper.ToItem(request.Workout), request.Format), ct);
+            return result.TryGetValue(out var document) ? Ok(document) : this.ToHttpFailure(result);
+        }
+        catch (ArgumentException exception)
+        {
+            return this.ToHttpFailure(Result<WorkoutReviewFormattedContent>.Failure(ApplicationError.Validation("workout", exception.Message)));
+        }
+    }
+
     [HttpPost("generate")]
     [ProducesResponseType<WorkoutReviewGenerationDTO>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]

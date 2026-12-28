@@ -1,6 +1,6 @@
 using System.Globalization;
 using PRLab.Application.Interface.UserService;
-using PRLab.Application.WorkoutFormatting;
+using PRLab.Formatting.Services;
 using PRLab.Application.WorkoutImport.Context;
 using PRLab.Application.WorkoutImport.Exceptions;
 using PRLab.Application.WorkoutImport.Interfaces;

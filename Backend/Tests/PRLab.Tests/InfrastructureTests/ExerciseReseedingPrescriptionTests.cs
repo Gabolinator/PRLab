@@ -8,7 +8,7 @@ using PRLab.Domain.Model.Value.Prescription.Load;
 using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.ImportExport.FromJson.Dtos.Exercise;
 using PRLab.ImportExport.FromJson.Relations;
-using PRLab.Application.WorkoutFormatting;
+using PRLab.Formatting;
 using Microsoft.EntityFrameworkCore;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Join;
@@ -22,6 +22,7 @@ using PRLab.Domain.Model.Value.Prescription.Workout;
 using PRLab.Domain.Model.Value.Update;
 using PRLab.Domain.Model.Value.WorkoutStructure;
 using PRLab.Domain.Model.Value.WorkoutValue;
+using PRLab.Formatting.Formatters.PlainText;
 using PRLab.Infrastructure.DB.Repositories.Entity;
 
 namespace PRLab.Tests.InfrastructureTests;

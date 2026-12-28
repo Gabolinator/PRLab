@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using PRLab.Application.Interface.UserService;
-using PRLab.Application.WorkoutFormatting;
+using PRLab.Formatting.Formatters.PlainText;
+using PRLab.Formatting.Services;
 using PRLab.Domain.Model.Entity;
 using PRLab.Domain.Model.Join;
 using PRLab.Domain.Model.Value;

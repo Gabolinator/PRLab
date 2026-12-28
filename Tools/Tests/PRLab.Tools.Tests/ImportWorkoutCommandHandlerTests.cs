@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using PRLab.Application.Interface.UserService;
 using PRLab.Application.WorkoutFingerprinting;
-using PRLab.Application.WorkoutFormatting;
+using PRLab.Formatting.Formatters.PlainText;
+using PRLab.Formatting.Services;
 using PRLab.Application.WorkoutImport.Context;
 using PRLab.Application.WorkoutImport.DuplicateDetection;
 using PRLab.Application.WorkoutImport.Exceptions;

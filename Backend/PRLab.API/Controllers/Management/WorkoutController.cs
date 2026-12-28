@@ -51,7 +51,7 @@ public sealed class WorkoutController(ISender sender) : ControllerBase
     }
 
     [HttpPost("export")]
-    [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, "application/json", "text/plain", "text/markdown")]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, PRLabApiConventions.ProblemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, PRLabApiConventions.ProblemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, PRLabApiConventions.ProblemJson)]
@@ -61,7 +61,7 @@ public sealed class WorkoutController(ISender sender) : ControllerBase
         CancellationToken ct = default)
     {
         var result = await sender.Send(new ExportWorkoutQuery(
-            (payload.EntityIds ?? []).Select(IdentifierMapper.ToWorkoutId).ToArray()), ct);
+            (payload.EntityIds ?? []).Select(IdentifierMapper.ToWorkoutId).ToArray(), payload.Format), ct);
         return this.ToEntityExportResponse(result);
     }
 

@@ -29,7 +29,7 @@ public sealed class WorkoutPageTests : BunitContext, IAsyncLifetime
         http = new HttpClient(handler) { BaseAddress = new Uri("https://workout.test") };
         Services.AddMudServices();
         Services.AddManagementStore();
-        Services.AddSingleton<IManagementExportsClient>(new ManagementExportsClient(new HttpClient()));
+        Services.AddSingleton<IManagementExportsClient>(new ManagementExportsClient(http));
         Services.AddSingleton<IManagementWorkoutsClient>(new ManagementWorkoutsClient(http));
         Services.AddSingleton<IManagementExercisesClient>(new ManagementExercisesClient(http));
         Services.AddSingleton<IManagementMovementsClient>(new ManagementMovementsClient(http));
@@ -65,7 +65,7 @@ public sealed class WorkoutPageTests : BunitContext, IAsyncLifetime
         dialogs.WaitForAssertion(() =>
         {
             dialogs.Find(".mud-dialog-title").TextContent.Should().Contain("Export workout");
-            dialogs.Find(".mud-dialog input").GetAttribute("value").Should().Be("workouts.import.json");
+            dialogs.FindAll(".mud-dialog input").Should().Contain(input => input.GetAttribute("value") == "workouts.import.json");
         });
         await Button(dialogs, "Cancel").ClickAsync();
         await exporting;
@@ -77,6 +77,25 @@ public sealed class WorkoutPageTests : BunitContext, IAsyncLifetime
         handler.VisibilityPath.Should().EndWith($"/visibility/Workout/{handler.Workout.Id}");
     }
 
+    [Fact]
+    public async Task WorkoutExportUsesRegisteredMarkdownFormatAndExtension()
+    {
+        var dialogs = Render<MudDialogProvider>();
+        var page = Render<WorkoutPage>();
+        page.WaitForAssertion(() => page.Find("tbody").TextContent.Should().Contain(handler.Workout.Name));
+        await page.Find("thead input[type='checkbox']").ChangeAsync(new ChangeEventArgs { Value = true });
+        var exporting = Button(page, "Export (1)").ClickAsync();
+        var dialog = dialogs.WaitForComponent<PRLabExportDialog>();
+        dialog.WaitForAssertion(() => dialog.FindComponents<MudSelect<string>>().Should().ContainSingle());
+        var format = dialog.FindComponent<MudSelect<string>>();
+        await dialog.InvokeAsync(() => format.Instance.ValueChanged.InvokeAsync("markdown"));
+        dialog.WaitForAssertion(() => dialogs.FindAll(".mud-dialog input")
+            .Should().Contain(input => input.GetAttribute("value") == "workouts.md"));
+        await Button(dialogs, "Export").ClickAsync();
+        dialog.WaitForAssertion(() => handler.ExportFormat.Should().Be("markdown"));
+        await Button(dialogs, "Cancel").ClickAsync();
+        await exporting;
+    }
     [Fact]
     public async Task CreateStagesNestedChangesAndValidatesBeforeSubmitting()
     {
@@ -139,7 +158,7 @@ public sealed class WorkoutPageTests : BunitContext, IAsyncLifetime
         var dialogs = Render<MudDialogProvider>();
         var page = Render<WorkoutDetails>(parameters => parameters.Add(component => component.Id, handler.Workout.Id));
         page.WaitForAssertion(() => page.Markup.Should().Contain("Main segment"));
-        page.FindAll("input,select,textarea").Should().BeEmpty();
+        page.FindAll(".workout-structured input,.workout-structured select,.workout-structured textarea").Should().BeEmpty();
         var exercise = handler.Workout.Blocks.Single().Block.Segments.Single().Steps.Last().Exercise!;
         page.FindAll("a").Single(link => link.TextContent.Trim() == exercise.Name).GetAttribute("href")
             .Should().Be(ManagementRoutes.Workout.WithOrigin(ManagementRoutes.Exercise.GetDetails(exercise.Id), handler.Workout.Id));
@@ -150,6 +169,52 @@ public sealed class WorkoutPageTests : BunitContext, IAsyncLifetime
         await deleting;
         page.WaitForAssertion(() => handler.DeleteCount.Should().Be(1));
         Services.GetRequiredService<NavigationManager>().Uri.Should().EndWith(ManagementRoutes.Workout.List);
+    }
+
+    [Fact]
+    public async Task DetailsFormatsCurrentWorkoutAndCopiesTheSelectedDocument()
+    {
+        var page = Render<WorkoutDetails>(parameters => parameters.Add(component => component.Id, handler.Workout.Id));
+        var formatted = page.WaitForComponent<WorkoutFormattedView>();
+        formatted.WaitForAssertion(() => formatted.Markup.Should().NotContain("Loading workout view formats"));
+        formatted.Find(".workout-structured").HasAttribute("hidden").Should().BeFalse();
+        handler.ExportFormat.Should().BeNull();
+        var selector = formatted.FindComponent<MudSelect<string>>();
+        await formatted.InvokeAsync(() => selector.Instance.ValueChanged.InvokeAsync("plain-text"));
+        formatted.WaitForAssertion(() => formatted.Find("pre").TextContent.Should().Be("Workout\n  Indented step"));
+        handler.ExportedWorkoutId.Should().Be(handler.Workout.Id);
+        JSInterop.SetupVoid("navigator.clipboard.writeText", "Workout\n  Indented step").SetVoidResult();
+        await Button(formatted, "Copy").ClickAsync();
+        JSInterop.VerifyInvoke("navigator.clipboard.writeText");
+        await formatted.InvokeAsync(() => selector.Instance.ValueChanged.InvokeAsync("markdown"));
+        formatted.WaitForAssertion(() => formatted.Find(".workout-markdown h1").TextContent.Should().Be("Workout"));
+        formatted.Find(".workout-markdown strong").TextContent.Should().Be("Work");
+        formatted.Find(".workout-structured").HasAttribute("hidden").Should().BeTrue();
+        Button(page, "Edit").Should().NotBeNull();
+        await formatted.InvokeAsync(() => selector.Instance.ValueChanged.InvokeAsync("structured"));
+        formatted.Find(".workout-structured").HasAttribute("hidden").Should().BeFalse();
+        formatted.FindAll(".workout-markdown").Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task CancellingAFormattedViewAllowsAnotherFormatAndDiscardsTheOldResponse()
+    {
+        var page = Render<WorkoutDetails>(parameters => parameters.Add(component => component.Id, handler.Workout.Id));
+        var formatted = page.WaitForComponent<WorkoutFormattedView>();
+        formatted.WaitForAssertion(() => formatted.Markup.Should().NotContain("Loading workout view formats"));
+        var selector = formatted.FindComponent<MudSelect<string>>();
+        var delayed = new TaskCompletionSource<HttpResponseMessage>(TaskCreationOptions.RunContinuationsAsynchronously);
+        handler.DelayNextFormat = delayed;
+        await formatted.InvokeAsync(() => selector.Instance.ValueChanged.InvokeAsync("plain-text"));
+        await handler.DelayedFormatStarted.Task.WaitAsync(TimeSpan.FromSeconds(3));
+        formatted.WaitForAssertion(() => formatted.Markup.Should().Contain("Formatting workout"));
+        await Button(formatted, "Cancel").ClickAsync();
+        formatted.Markup.Should().Contain("Formatting cancelled.");
+        await formatted.InvokeAsync(() => selector.Instance.ValueChanged.InvokeAsync("markdown"));
+        formatted.WaitForAssertion(() => formatted.Find(".workout-markdown h1").TextContent.Should().Be("Workout"));
+        delayed.TrySetResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("Stale result", Encoding.UTF8, "text/plain") });
+        formatted.WaitForAssertion(() => formatted.Find(".workout-markdown strong").TextContent.Should().Be("Work"));
+        formatted.Markup.Should().NotContain("Stale result");
     }
 
     private static AngleSharp.Dom.IElement Button<T>(IRenderedComponent<T> fragment, string label) where T : IComponent =>
@@ -180,6 +245,10 @@ public sealed class WorkoutPageTests : BunitContext, IAsyncLifetime
             }]
         };
 
+        public string? ExportFormat { get; private set; }
+        public Guid? ExportedWorkoutId { get; private set; }
+        public TaskCompletionSource<HttpResponseMessage>? DelayNextFormat { get; set; }
+        public TaskCompletionSource DelayedFormatStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public string? Post { get; private set; }
         public string? Put { get; private set; }
         public int DeleteCount { get; private set; }
@@ -187,6 +256,35 @@ public sealed class WorkoutPageTests : BunitContext, IAsyncLifetime
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
+            if (request.RequestUri!.AbsolutePath == "/api/management/exports/formats")
+            {
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent("""
+                        [{"id":"import-json","displayName":"Import JSON","extension":".import.json","contentType":"application/json","entityTypes":["Workout"]},
+                         {"id":"plain-text","displayName":"Plain Text","extension":".txt","contentType":"text/plain","entityTypes":["Workout"]},
+                         {"id":"markdown","displayName":"Markdown","extension":".md","contentType":"text/markdown","entityTypes":["Workout"]}]
+                        """, Encoding.UTF8, "application/json")
+                };
+            }
+            if (request.RequestUri.AbsolutePath == "/api/management/workouts/export")
+            {
+                using var json = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(ct));
+                ExportFormat = json.RootElement.GetProperty("format").GetString();
+                ExportedWorkoutId = json.RootElement.GetProperty("entityIds")[0].GetGuid();
+                if (DelayNextFormat is { } delayed)
+                {
+                    DelayNextFormat = null;
+                    DelayedFormatStarted.TrySetResult();
+                    return await delayed.Task;
+                }
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = ExportFormat == "plain-text"
+                        ? new StringContent("Workout\n  Indented step", Encoding.UTF8, "text/plain")
+                        : new StringContent("# Workout\n\n**Work**", Encoding.UTF8, "text/markdown")
+                };
+            }
             if (request.Method == HttpMethod.Post)
             {
                 Post = await request.Content!.ReadAsStringAsync(ct);

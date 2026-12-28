@@ -5,5 +5,5 @@ using PRLab.Domain.Model.Value.Identifier;
 
 namespace PRLab.Application.Features.Workout;
 
-public sealed record ExportWorkoutQuery(IReadOnlyCollection<WorkoutId> EntityIds)
+public sealed record ExportWorkoutQuery(IReadOnlyCollection<WorkoutId> EntityIds, string? Format = null)
     : IRequest<Result<EntityExportDocument>>;

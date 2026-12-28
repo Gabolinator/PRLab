@@ -27,8 +27,9 @@ public static class ManagementDialogExtensions
         {
             { dialog => dialog.SelectedCount, ids.Length },
             { dialog => dialog.DefaultFileName, defaultFileName },
-            { dialog => dialog.CreateExportAction, (Guid requestId, CancellationToken ct) =>
-                new ExportImportOperation(requestId, entityType, ids, pageDefinition.Name, pageDefinition.SearchSubject, ct) }
+            { dialog => dialog.EntityType, entityType },
+            { dialog => dialog.CreateExportAction, (Guid requestId, CancellationToken ct, string? format) =>
+                new ExportImportOperation(requestId, entityType, ids, pageDefinition.Name, pageDefinition.SearchSubject, ct, format) }
         };
         var reference = await dialogService.ShowAsync<PRLabExportDialog>(
             $"{ManagementTexts.Actions.Export} {pageDefinition.Name}", parameters,

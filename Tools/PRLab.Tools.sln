@@ -19,6 +19,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PRLab.Tools.Tests", "Tests\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PRLab.ImportExport", "..\Backend\PRLab.ImportExport\PRLab.ImportExport.csproj", "{9E19B061-6724-4CE1-80CF-A1255E788AC3}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PRLab.Formatting", "..\Shared\PRLab.Formatting\PRLab.Formatting.csproj", "{C149678D-3F1F-4F27-8F22-02C410238BF7}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -113,6 +115,18 @@ Global
 		{9E19B061-6724-4CE1-80CF-A1255E788AC3}.Release|x64.Build.0 = Release|Any CPU
 		{9E19B061-6724-4CE1-80CF-A1255E788AC3}.Release|x86.ActiveCfg = Release|Any CPU
 		{9E19B061-6724-4CE1-80CF-A1255E788AC3}.Release|x86.Build.0 = Release|Any CPU
+		{C149678D-3F1F-4F27-8F22-02C410238BF7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C149678D-3F1F-4F27-8F22-02C410238BF7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C149678D-3F1F-4F27-8F22-02C410238BF7}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{C149678D-3F1F-4F27-8F22-02C410238BF7}.Debug|x64.Build.0 = Debug|Any CPU
+		{C149678D-3F1F-4F27-8F22-02C410238BF7}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{C149678D-3F1F-4F27-8F22-02C410238BF7}.Debug|x86.Build.0 = Debug|Any CPU
+		{C149678D-3F1F-4F27-8F22-02C410238BF7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C149678D-3F1F-4F27-8F22-02C410238BF7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C149678D-3F1F-4F27-8F22-02C410238BF7}.Release|x64.ActiveCfg = Release|Any CPU
+		{C149678D-3F1F-4F27-8F22-02C410238BF7}.Release|x64.Build.0 = Release|Any CPU
+		{C149678D-3F1F-4F27-8F22-02C410238BF7}.Release|x86.ActiveCfg = Release|Any CPU
+		{C149678D-3F1F-4F27-8F22-02C410238BF7}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -1,4 +1,5 @@
 using Fluxor;
+using PRLab.ApiClient.Management;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using MudBlazor;
@@ -18,11 +19,21 @@ public partial class PRLabExportDialog : IDisposable
 
     [Parameter] public int SelectedCount { get; set; }
     [Parameter, EditorRequired] public string DefaultFileName { get; set; } = string.Empty;
-    [Parameter, EditorRequired] public Func<Guid, CancellationToken, object> CreateExportAction { get; set; } = default!;
+    [Parameter, EditorRequired] public Func<Guid, CancellationToken, string?, object> CreateExportAction { get; set; } = default!;
 
     [Parameter] public string FormatName { get; set; } = ManagementTexts.Export.ImportJson;
     [Parameter] public string FileExtension { get; set; } = ".json";
     [Parameter] public string ContentType { get; set; } = "application/json";
+
+    [Parameter] public EntityType? EntityType { get; set; }
+
+    private IReadOnlyCollection<ExportFormatCapability> formats = [];
+    private ExportFormatCapability? selectedFormat;
+    private Guid formatRequestId;
+    private bool loadingFormats;
+    private string ActiveFormatName => selectedFormat?.DisplayName ?? FormatName;
+    private string ActiveExtension => selectedFormat?.Extension ?? FileExtension;
+    private string ActiveContentType => selectedFormat?.ContentType ?? ContentType;
 
     private readonly CancellationTokenSource lifetime = new();
     private Guid requestId;
@@ -40,6 +51,27 @@ public partial class PRLabExportDialog : IDisposable
     protected override void OnInitialized()
     {
         fileName = DefaultFileName;
+        if (EntityType == PRLab.ApiClient.Management.EntityType.Workout)
+        {
+            formatRequestId = Guid.NewGuid();
+            loadingFormats = true;
+            ActionSubscriber.SubscribeToAction<ExportFormatsLoaded>(this, action => _ = InvokeAsync(() =>
+            {
+                if (disposed || action.RequestId != formatRequestId) return;
+                formats = action.Formats.Where(format => format.EntityTypes.Contains(EntityType.Value)).ToArray();
+                selectedFormat = formats.FirstOrDefault(format => format.Id == "import-json") ?? formats.FirstOrDefault();
+                loadingFormats = false;
+                StateHasChanged();
+            }));
+            ActionSubscriber.SubscribeToAction<DatasetExportFailureAction>(this, action => _ = InvokeAsync(() =>
+            {
+                if (disposed || action.RequestId != formatRequestId) return;
+                loadingFormats = false;
+                error = action.Error.Message;
+                StateHasChanged();
+            }));
+            Dispatcher.Dispatch(new LoadExportFormats(formatRequestId, lifetime.Token));
+        }
         ActionSubscriber.SubscribeToAction<ExportFileSuccessAction>(this, action => _ = InvokeAsync(() =>
         {
             if (disposed || action.RequestId != requestId)
@@ -64,9 +96,21 @@ public partial class PRLabExportDialog : IDisposable
         }));
     }
 
+    private void ChangeFormat(string? id)
+    {
+        var previousExtension = selectedFormat?.Extension ?? ".import.json";
+        selectedFormat = formats.FirstOrDefault(format => format.Id == id);
+        if (fileName.EndsWith(previousExtension, StringComparison.OrdinalIgnoreCase))
+        {
+            fileName = fileName[..^previousExtension.Length] + ActiveExtension;
+        }
+
+        content = null;
+        error = null;
+    }
     private void Export()
     {
-        if (isLoading || !IsValidFileName)
+        if (isLoading || loadingFormats || !IsValidFileName)
         {
             return;
         }
@@ -74,7 +118,7 @@ public partial class PRLabExportDialog : IDisposable
         requestId = Guid.NewGuid();
         error = null;
         isLoading = true;
-        Dispatcher.Dispatch(CreateExportAction(requestId, lifetime.Token));
+        Dispatcher.Dispatch(CreateExportAction(requestId, lifetime.Token, selectedFormat?.Id));
     }
 
     private async Task SaveAsync()
@@ -85,16 +129,16 @@ public partial class PRLabExportDialog : IDisposable
         }
 
         var name = fileName.Trim();
-        if (!name.EndsWith(FileExtension, StringComparison.OrdinalIgnoreCase))
+        if (!name.EndsWith(ActiveExtension, StringComparison.OrdinalIgnoreCase))
         {
-            name += FileExtension;
+            name += ActiveExtension;
         }
 
         isLoading = true;
         error = null;
         try
         {
-            if (await JS.InvokeAsync<bool>("prlabExport.save", lifetime.Token, name, content, ContentType, FileExtension, FormatName))
+            if (await JS.InvokeAsync<bool>("prlabExport.save", lifetime.Token, name, content, ActiveContentType, ActiveExtension, ActiveFormatName))
             {
                 Dialog.Close(DialogResult.Ok(true));
             }

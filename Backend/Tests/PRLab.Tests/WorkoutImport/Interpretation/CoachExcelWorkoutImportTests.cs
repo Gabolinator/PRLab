@@ -34,6 +34,7 @@ using PRLab.Domain.Model.Value.Prescription.Rest;
 using PRLab.Domain.Model.Value;
 using PRLab.Domain.Model.Value.Enum.System;
 using PRLab.Domain.Model.Value.Prescription.Work;
+using PRLab.Formatting.Formatters.PlainText;
 using PRLab.Infrastructure.WorkoutImport.Materialization.Factories;
 
 namespace PRLab.Tests.WorkoutImport.Interpretation;
@@ -700,7 +701,7 @@ public sealed class CoachExcelWorkoutImportTests
         Assert.Empty(draft.Warnings);
         var workout = Workout.NewBuiltIn("Cadence circuit", "Fixture");
         workout.AddBlock(PRLab.Domain.Model.Join.WorkoutBlockAssignment.New(workout.Id, materialized, 1));
-        var formatted = new PRLab.Application.WorkoutFormatting.PlainTextWorkoutFormatter().FormatWorkout(workout);
+        var formatted = new PlainTextWorkoutFormatter().FormatWorkout(workout);
         Assert.Contains("Target: 50 rpm", formatted);
         Assert.Contains("Rest between block repeats: 2 min", formatted);
         Assert.DoesNotContain("Rest after block", formatted);

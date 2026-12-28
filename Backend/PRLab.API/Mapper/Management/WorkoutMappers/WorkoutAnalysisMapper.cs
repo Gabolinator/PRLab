@@ -24,7 +24,7 @@ public static partial class WorkoutAnalysisMapper
         item.EstimatedDuration, item.Blocks.Select(ToAssignment).ToArray(), ToProvenance(item.Provenance),
         item.Origin, item.OwnerUserId, item.Visibility, item.UpdateTargetId, item.PendingCorrections, item.ElementIdentities);
 
-    private static WorkoutReviewItem ToItem(WorkoutReviewItemDTO item)
+    public static WorkoutReviewItem ToItem(WorkoutReviewItemDTO item)
     {
         var provenance = ImportProvenance.New(item.Provenance.SourceType, item.Provenance.ImportedAt, item.Provenance.SourceName,
             item.Provenance.SourceIdentifier, item.Provenance.ImportProfile)

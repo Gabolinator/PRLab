@@ -1,0 +1,57 @@
+@using PRLab.Management.Web.Common.Icons
+
+<MudStack Spacing="2">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+        <MudSelect T="string" Label="Workout view" Value="@view" ValueChanged="ChangeView" Disabled="Disabled"
+                   Class="flex-grow-1" aria-label="Workout view">
+            <MudSelectItem T="string" Value="@Structured">Structured</MudSelectItem>
+            @foreach (var format in formats)
+            {
+                <MudSelectItem T="string" Value="@format.Id">@format.DisplayName</MudSelectItem>
+            }
+        </MudSelect>
+        @if (view != Structured && content is not null)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@PRLabIcons.Actions.Copy" OnClick="CopyAsync">Copy</MudButton>
+        }
+    </MudStack>
+    @if (loadingFormats)
+    {
+        <MudProgressLinear Indeterminate="true" aria-label="Loading workout view formats" />
+    }
+    @if (formatError is not null)
+    {
+        <MudAlert Severity="Severity.Warning">@formatError
+            <MudButton OnClick="LoadFormats">Retry</MudButton>
+        </MudAlert>
+    }
+    <div class="workout-structured" hidden="@(view != Structured)">
+        @ChildContent
+    </div>
+    @if (view != Structured)
+    {
+        @if (loading)
+        {
+            <MudProgressLinear Indeterminate="true" aria-label="Formatting workout" />
+            <MudButton OnClick="Cancel">Cancel</MudButton>
+        }
+        else if (error is not null)
+        {
+            <MudAlert Severity="Severity.Warning">@error</MudAlert>
+            <MudButton StartIcon="@PRLabIcons.Actions.Refresh" OnClick="RequestFormat" Disabled="Disabled">Retry</MudButton>
+        }
+        else if (content is not null)
+        {
+            <MudPaper Outlined="true" Class="pa-3">
+                @if (SelectedFormat?.ContentType == "text/markdown")
+                {
+                    <div class="workout-markdown">@MarkdownContent</div>
+                }
+                else
+                {
+                    <pre class="workout-plain-text">@content</pre>
+                }
+            </MudPaper>
+        }
+    }
+</MudStack>

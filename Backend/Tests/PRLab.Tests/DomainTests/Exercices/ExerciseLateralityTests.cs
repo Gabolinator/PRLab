@@ -1,5 +1,5 @@
 using FluentAssertions;
-using PRLab.Application.WorkoutFormatting;
+using PRLab.Formatting;
 using PRLab.Domain.Model.Value.Enum.Workout;
 using PRLab.Domain.Model.Value.Enum.Prescription.Work;
 using PRLab.Domain.Model.Value.WorkoutStructure;
@@ -13,6 +13,7 @@ using PRLab.Domain.Model.Value.Prescription.Work;
 using PRLab.Domain.Model.Value.Prescription.Workout;
 using PRLab.Domain.Model.Value.Update;
 using PRLab.Domain.Policies;
+using PRLab.Formatting.Formatters.PlainText;
 
 namespace PRLab.Tests.DomainTests.Exercices;
 

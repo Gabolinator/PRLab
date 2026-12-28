@@ -8,6 +8,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\..\Shared\PRLab.Formatting\PRLab.Formatting.csproj" />
       <ProjectReference Include="..\..\Shared\PRLab.Common\PRLab.Common.csproj" />
       <ProjectReference Include="..\..\Backend\PRLab.Domain\PRLab.Domain.csproj" />
       <ProjectReference Include="..\..\Backend\PRLab.Application\PRLab.Application.csproj" />

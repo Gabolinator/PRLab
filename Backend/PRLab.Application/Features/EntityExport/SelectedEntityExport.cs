@@ -19,6 +19,19 @@ public static class SelectedEntityExport
         string validationField,
         string validationMessage,
         CancellationToken ct)
+        where TEntity : class => await ExecuteAsync(ids, toGuid, load, userService,
+            async (entities, token) => new EntityExportDocument(exporter.ImportFileName, await exporter.ExportJsonAsync(entities, token)),
+            validationField, validationMessage, ct);
+
+    public static async Task<Result<EntityExportDocument>> ExecuteAsync<TEntity, TId>(
+        IReadOnlyCollection<TId> ids,
+        Func<TId, Guid> toGuid,
+        Func<TId, CancellationToken, Task<TEntity?>> load,
+        ICurrentUserService userService,
+        Func<IReadOnlyCollection<TEntity>, CancellationToken, Task<EntityExportDocument>> convert,
+        string validationField,
+        string validationMessage,
+        CancellationToken ct)
         where TEntity : class
     {
         if (ids.Count == 0 || ids.Any(id => toGuid(id) == Guid.Empty))
@@ -44,8 +57,7 @@ public static class SelectedEntityExport
             entities.Add(entity);
         }
 
-        var json = await exporter.ExportJsonAsync(entities, ct);
-        return Result<EntityExportDocument>.SuccessResult(new EntityExportDocument(exporter.ImportFileName, json));
+        return Result<EntityExportDocument>.SuccessResult(await convert(entities, ct));
     }
 
     internal static bool CanRead<TEntity>(TEntity entity, User user) =>

@@ -1,6 +1,7 @@
 using PRLab.Application.Interface.DB.Repositories.Entity;
 using PRLab.Application.Interface.UserService;
-using PRLab.Application.WorkoutFormatting;
+using PRLab.Formatting.Options;
+using PRLab.Formatting.Services;
 using PRLab.Domain.Model.Value.Identifier;
 using PRLab.Common.Logging;
 using PRLab.Tools.Model;
