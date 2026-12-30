@@ -1,7 +1,10 @@
 using Bunit;
 using FluentAssertions;
-using PRLab.UI.Components;
-using PRLab.UI.Models;
+using PRLab.UI.Components.Base;
+using PRLab.UI.Models.Enums;
+using PRLab.UI.Models.Enums.Buttons;
+using PRLab.UI.Models.Enums.DesignTokens;
+using PRLab.UI.Models.Presets;
 
 namespace PRLab.UI.Tests.Components;
 
@@ -139,5 +142,110 @@ public class ButtonComponentTests : BunitContext
 
         component.FindComponent<TextComponent>().Instance.Text.Should().Be("Start");
         component.FindComponents<IconComponent>().Should().BeEmpty();
+    }
+
+    [Fact]
+    public void PresetSuppliesOmittedParametersAndExplicitParametersTakePrecedence()
+    {
+        var preset = ButtonPreset.Start();
+        var component = Render<ButtonComponent<string>>(parameters => parameters
+            .Add(button => button.Preset, preset)
+            .Add(button => button.Text, "Resume workout")
+            .Add(button => button.Radius, BaseRadius.Radius12)
+            .Add(button => button.FullWidth, false));
+
+        component.FindComponent<TextComponent>().Instance.Text.Should().Be("Resume workout");
+        component.FindComponent<TextComponent>().Instance.Size.Should().Be(TextSize.Size24);
+        component.FindComponent<IconComponent>().Instance.Value.Should().Be(Icon.Play);
+        component.FindComponent<IconComponent>().Instance.Color.Should().Be(BaseColor.Text);
+        component.Find("button").GetAttribute("style").Should()
+            .Contain("--button-background: var(--color-accent)")
+            .And.Contain("--button-height: var(--height-52)")
+            .And.Contain("--button-radius: var(--radius-12)");
+        component.Find("button").ClassList.Should().NotContain("full-width");
+        preset.Text.Should().Be("Start");
+        preset.Radius.Should().Be(BaseRadius.Radius26);
+    }
+
+    [Fact]
+    public void ExplicitNullOverridesEveryNullablePresentationParameter()
+    {
+        var preset = ButtonPreset.QuickTraining() with
+        {
+            IconColor = BaseColor.Accent,
+            BorderColor = BaseColor.Divider,
+            AriaLabel = "Quick training"
+        };
+
+        var component = Render<ButtonComponent<string>>(parameters => parameters
+            .Add(button => button.Preset, preset)
+            .Add(button => button.Text, null)
+            .Add(button => button.Detail, null)
+            .Add(button => button.DetailColor, null)
+            .Add(button => button.Icon, null)
+            .Add(button => button.IconColor, null)
+            .Add(button => button.BackgroundColor, null)
+            .Add(button => button.BorderColor, null)
+            .Add(button => button.AriaLabel, null));
+
+        component.Instance.Text.Should().BeNull();
+        component.Instance.Detail.Should().BeNull();
+        component.Instance.DetailColor.Should().BeNull();
+        component.Instance.Icon.Should().BeNull();
+        component.Instance.IconColor.Should().BeNull();
+        component.Instance.BackgroundColor.Should().BeNull();
+        component.Instance.BorderColor.Should().BeNull();
+        component.Instance.AriaLabel.Should().BeNull();
+        component.FindComponents<TextComponent>().Should().BeEmpty();
+        component.FindComponents<IconComponent>().Should().BeEmpty();
+        component.Find("button").GetAttribute("style").Should()
+            .Contain("--button-background: transparent")
+            .And.Contain("--button-border: transparent");
+    }
+
+    [Fact]
+    public void ResupplyingPresetReplacesOldOverridesAndSwitchingPresetUsesNewValues()
+    {
+        var component = Render<ButtonComponent<string>>(parameters => parameters
+            .Add(button => button.Preset, ButtonPreset.Start())
+            .Add(button => button.Icon, null)
+            .Add(button => button.Text, "Resume"));
+
+        component.FindComponents<IconComponent>().Should().BeEmpty();
+        component.Render(parameters => parameters.Add(button => button.Preset, ButtonPreset.Start()));
+        component.FindComponent<IconComponent>().Instance.Value.Should().Be(Icon.Play);
+        component.FindComponent<TextComponent>().Instance.Text.Should().Be("Start");
+
+        component.Render(parameters => parameters.Add(button => button.Preset, ButtonPreset.QuickTraining()));
+        component.Find("button").ClassList.Should().Contain("quick-action");
+        component.FindComponent<IconComponent>().Instance.Value.Should().Be(Icon.LightningBolt);
+        component.FindComponents<TextComponent>()[1].Instance.Text.Should().Be("Templates & favourites");
+
+        component.Render(parameters => parameters.Add(button => button.Preset, null));
+        component.FindComponents<IconComponent>().Should().BeEmpty();
+        component.FindComponents<TextComponent>().Should().BeEmpty();
+        component.Find("button").ClassList.Should().NotContain("quick-action").And.NotContain("full-width");
+        component.Find("button").GetAttribute("style").Should().Contain("--button-height: var(--height-56)");
+    }
+
+    [Fact]
+    public void PresetDoesNotChangeCallbackOrValueAndDisabledCanBeOverridden()
+    {
+        var returnedValues = new List<int?>();
+        var preset = ButtonPreset.SkipSet() with { Disabled = true };
+        var component = Render<ButtonComponent<int?>>(parameters => parameters
+            .Add(button => button.Preset, preset)
+            .Add(button => button.Disabled, false)
+            .Add(button => button.Value, 42)
+            .Add(button => button.OnClick, value => returnedValues.Add(value)));
+
+        component.Find("button").Click();
+        component.Render(parameters => parameters.Add(button => button.Preset, ButtonPreset.TimeAdjustment(-10)));
+        component.Find("button").Click();
+        component.Render(parameters => parameters.Add(button => button.Value, null));
+        component.Find("button").Click();
+
+        returnedValues.Should().Equal(42, 42, null);
+        component.FindComponents<TextComponent>()[0].Instance.Text.Should().Be("−10");
     }
 }

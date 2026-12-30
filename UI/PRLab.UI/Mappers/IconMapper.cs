@@ -1,4 +1,4 @@
-using PRLab.UI.Models;
+using PRLab.UI.Models.Enums;
 using Riok.Mapperly.Abstractions;
 
 namespace PRLab.UI.Mappers;

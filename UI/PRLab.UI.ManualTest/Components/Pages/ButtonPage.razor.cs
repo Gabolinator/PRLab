@@ -1,4 +1,6 @@
-using PRLab.UI.Models;
+using PRLab.UI.Models.Enums;
+using PRLab.UI.Models.Enums.Buttons;
+using PRLab.UI.Models.Enums.DesignTokens;
 
 namespace PRLab.UI.ManualTest.Components.Pages;
 

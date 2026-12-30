@@ -1,4 +1,4 @@
-namespace PRLab.UI.Models;
+namespace PRLab.UI.Models.Enums.Buttons;
 
 public enum ButtonIconPosition
 {

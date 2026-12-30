@@ -1,4 +1,4 @@
-namespace PRLab.UI.Models;
+namespace PRLab.UI.Models.Enums.DesignTokens;
 
 public enum TextWeight
 {

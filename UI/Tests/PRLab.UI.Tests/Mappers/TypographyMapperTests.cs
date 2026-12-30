@@ -1,6 +1,6 @@
 using FluentAssertions;
 using PRLab.UI.Mappers;
-using PRLab.UI.Models;
+using PRLab.UI.Models.Enums.DesignTokens;
 
 namespace PRLab.UI.Tests.Mappers;
 

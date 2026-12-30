@@ -1,7 +1,7 @@
 using System.Xml.Linq;
 using FluentAssertions;
 using PRLab.UI.Mappers;
-using PRLab.UI.Models;
+using PRLab.UI.Models.Enums;
 
 namespace PRLab.UI.Tests.Mappers;
 

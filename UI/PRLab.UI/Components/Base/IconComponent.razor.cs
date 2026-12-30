@@ -1,9 +1,10 @@
 using Microsoft.AspNetCore.Components;
 using PRLab.UI.Helpers;
 using PRLab.UI.Mappers;
-using PRLab.UI.Models;
+using PRLab.UI.Models.Enums;
+using PRLab.UI.Models.Enums.DesignTokens;
 
-namespace PRLab.UI.Components;
+namespace PRLab.UI.Components.Base;
 
 public partial class IconComponent
 {

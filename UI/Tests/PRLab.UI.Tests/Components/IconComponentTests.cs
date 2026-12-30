@@ -1,8 +1,9 @@
 using Bunit;
 using FluentAssertions;
-using PRLab.UI.Components;
+using PRLab.UI.Components.Base;
 using PRLab.UI.Mappers;
-using PRLab.UI.Models;
+using PRLab.UI.Models.Enums;
+using PRLab.UI.Models.Enums.DesignTokens;
 
 namespace PRLab.UI.Tests.Components;
 

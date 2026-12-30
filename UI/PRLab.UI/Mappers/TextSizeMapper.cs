@@ -1,4 +1,4 @@
-using PRLab.UI.Models;
+using PRLab.UI.Models.Enums.DesignTokens;
 
 namespace PRLab.UI.Mappers;
 
