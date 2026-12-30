@@ -9,6 +9,8 @@
     align-items: center;
     justify-content: center;
     min-height: var(--button-height);
+    width: var(--button-width, auto);
+    max-width: 100%;
     padding: var(--space-4) var(--space-12);
     border: 1px solid var(--button-border);
     border-radius: var(--button-radius);

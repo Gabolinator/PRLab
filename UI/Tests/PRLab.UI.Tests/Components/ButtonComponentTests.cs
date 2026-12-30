@@ -248,4 +248,23 @@ public class ButtonComponentTests : BunitContext
         returnedValues.Should().Equal(42, 42, null);
         component.FindComponents<TextComponent>()[0].Instance.Text.Should().Be("−10");
     }
+
+    [Fact]
+    public void BackToCurrentStepPresetWidthCanBeExplicitlyOverriddenOrCleared()
+    {
+        var preset = ButtonPreset.BackToCurrentStep();
+        var component = Render<ButtonComponent<string>>(parameters => parameters.Add(button => button.Preset, preset));
+
+        component.Find("button").GetAttribute("style").Should()
+            .Contain("--button-width: var(--width-230)")
+            .And.Contain("--button-height: var(--height-46)")
+            .And.Contain("--button-background: var(--color-timer)");
+        component.FindComponent<IconComponent>().Instance.Value.Should().Be(Icon.ArrowUp);
+
+        component.Render(parameters => parameters.Add(button => button.Preset, preset).Add(button => button.Width, BaseWidth.Width171));
+        component.Find("button").GetAttribute("style").Should().Contain("--button-width: var(--width-171)");
+
+        component.Render(parameters => parameters.Add(button => button.Preset, preset).Add(button => button.Width, null));
+        component.Find("button").GetAttribute("style").Should().Contain("--button-width: auto");
+    }
 }

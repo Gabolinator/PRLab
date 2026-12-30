@@ -13,6 +13,7 @@ public partial class ButtonPage
     private BaseColor? SelectedBorder { get; set; }
     private BaseRadius SelectedRadius { get; set; } = BaseRadius.Radius26;
     private BaseHeight SelectedHeight { get; set; } = BaseHeight.Height52;
+    private BaseWidth? SelectedWidth { get; set; }
     private Icon? SelectedIcon { get; set; } = Icon.Play;
     private BaseColor? SelectedIconColor { get; set; }
     private ButtonIconPosition SelectedIconPosition { get; set; } = ButtonIconPosition.Leading;

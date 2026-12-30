@@ -18,6 +18,7 @@ public sealed record ButtonPreset
     public BaseColor? BorderColor { get; init; }
     public BaseRadius Radius { get; init; } = BaseRadius.Radius28;
     public BaseHeight Height { get; init; } = BaseHeight.Height56;
+    public BaseWidth? Width { get; init; }
     public TextSize TextSize { get; init; } = TextSize.Size16;
     public TextWeight TextWeight { get; init; } = TextWeight.SemiBold;
     public TextSize DetailSize { get; init; } = TextSize.Size10;
@@ -137,6 +138,18 @@ public sealed record ButtonPreset
     {
         Text = "View workout",
         Icon = IconType.ArrowRight
+    };
+
+    public static ButtonPreset BackToCurrentStep() => Default with
+    {
+        Text = "Back to current step",
+        Icon = IconType.ArrowUp,
+        BackgroundColor = BaseColor.Timer,
+        Color = BaseColor.TimerText,
+        TextSize = TextSize.Size14,
+        Radius = BaseRadius.Radius23,
+        Height = BaseHeight.Height46,
+        Width = BaseWidth.Width230
     };
 
     public static ButtonPreset Calendar() => IconOnly() with

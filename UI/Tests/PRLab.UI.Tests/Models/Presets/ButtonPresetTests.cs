@@ -42,6 +42,24 @@ public class ButtonPresetTests
         ButtonPreset.QuickAction().DetailColor.Should().Be(BaseColor.Muted);
     }
 
+    [Fact]
+    public void BackToCurrentStepMatchesPenpotDimensionsAndColors()
+    {
+        var preset = ButtonPreset.BackToCurrentStep();
+
+        preset.Text.Should().Be("Back to current step");
+        preset.Icon.Should().Be(Icon.ArrowUp);
+        preset.IconPosition.Should().Be(ButtonIconPosition.Leading);
+        preset.BackgroundColor.Should().Be(BaseColor.Timer);
+        preset.Color.Should().Be(BaseColor.TimerText);
+        preset.Width.Should().Be(BaseWidth.Width230);
+        preset.Height.Should().Be(BaseHeight.Height46);
+        preset.Radius.Should().Be(BaseRadius.Radius23);
+        preset.TextSize.Should().Be(TextSize.Size14);
+        preset.TextWeight.Should().Be(TextWeight.SemiBold);
+        preset.ContentAlignment.Should().Be(ButtonContentAlignment.Center);
+    }
+
     [Theory]
     [InlineData(-10, "−10")]
     [InlineData(10, "+10")]

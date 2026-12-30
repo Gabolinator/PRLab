@@ -39,6 +39,12 @@
             @foreach (var height in Enum.GetValues<BaseHeight>()) { <option value="@height">@((int)height) px</option> }
         </select>
     </label>
+    <label>Width
+        <select class="form-select" @bind="SelectedWidth">
+            <option value="">Auto</option>
+            @foreach (var width in Enum.GetValues<BaseWidth>()) { <option value="@width">@((int)width) px</option> }
+        </select>
+    </label>
     <label>Icon
         <select class="form-select" @bind="SelectedIcon">
             <option value="">None</option>
@@ -84,7 +90,7 @@
 </div>
 <div class="button-preview">
     <ButtonComponent TParam="string" Text="@PreviewText" Detail="@PreviewDetail" Color="@SelectedColor" BackgroundColor="@SelectedBackground"
-                     BorderColor="@SelectedBorder" Radius="@SelectedRadius" Height="@SelectedHeight"
+                     BorderColor="@SelectedBorder" Radius="@SelectedRadius" Height="@SelectedHeight" Width="@SelectedWidth"
                      Icon="@SelectedIcon" IconColor="@SelectedIconColor" IconPosition="@SelectedIconPosition"
                      TextSize="@SelectedTextSize" TextWeight="@SelectedTextWeight" Font="@SelectedFont" Layout="@SelectedLayout"
                      Disabled="@PreviewDisabled" FullWidth="@PreviewFullWidth" AriaLabel="Preview button"
@@ -120,6 +126,9 @@
     </div>
     <div class="button-example"><span>Transparent</span>
         <ButtonComponent TParam="string" Preset="@ButtonPreset.ViewWorkout()" Value='@("view-workout")' OnClick="RecordClick" />
+    </div>
+    <div class="button-example"><span>Back to current step</span>
+        <ButtonComponent TParam="string" Preset="@ButtonPreset.BackToCurrentStep()" Value='@("back-to-current-step")' OnClick="RecordClick" />
     </div>
     <div class="button-example"><span>Calendar icon · 52 px</span>
         <ButtonComponent TParam="string" Preset="@ButtonPreset.Calendar()" Value='@("calendar")' OnClick="RecordClick" />

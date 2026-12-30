@@ -47,6 +47,9 @@ public partial class ButtonComponent<TParam>
     public BaseHeight Height { get; set; } = ButtonPreset.Default.Height;
 
     [Parameter]
+    public BaseWidth? Width { get; set; }
+
+    [Parameter]
     public TextSize TextSize { get; set; } = ButtonPreset.Default.TextSize;
 
     [Parameter]
@@ -98,7 +101,8 @@ public partial class ButtonComponent<TParam>
         ("--button-background", BaseColorMapper.GetCssValueOrDefault(BackgroundColor)),
         ("--button-border", BaseColorMapper.GetCssValueOrDefault(BorderColor)),
         ("--button-radius", BaseRadiusMapper.GetCssValue(Radius)),
-        ("--button-height", BaseHeightMapper.GetCssValue(Height)));
+        ("--button-height", BaseHeightMapper.GetCssValue(Height)),
+        ("--button-width", Width is { } width ? BaseWidthMapper.GetCssValue(width) : "auto"));
 
     public override Task SetParametersAsync(ParameterView parameters)
     {
@@ -123,6 +127,7 @@ public partial class ButtonComponent<TParam>
         BorderColor = preset.BorderColor;
         Radius = preset.Radius;
         Height = preset.Height;
+        Width = preset.Width;
         TextSize = preset.TextSize;
         TextWeight = preset.TextWeight;
         DetailSize = preset.DetailSize;
