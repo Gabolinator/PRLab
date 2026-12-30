@@ -5,7 +5,8 @@
     display: flex;
     align-items: center;
     box-sizing: border-box;
-    width: 100%;
+    width: var(--slider-width);
+    max-width: 100%;
     min-height: var(--slider-height);
     padding: var(--slider-inset) var(--slider-inset) var(--slider-inset) calc(var(--slider-handle-size) + var(--slider-inset) + var(--space-8));
     background-color: var(--slider-background);

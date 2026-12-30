@@ -33,6 +33,21 @@
             @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
         </select>
     </label>
+    <label>Label size
+        <select class="form-select" @bind="SelectedTextSize">
+            @foreach (var option in Enum.GetValues<TextSize>()) { <option value="@option">@option</option> }
+        </select>
+    </label>
+    <label>Label weight
+        <select class="form-select" @bind="SelectedTextWeight">
+            @foreach (var option in Enum.GetValues<TextWeight>()) { <option value="@option">@option</option> }
+        </select>
+    </label>
+    <label>Label font
+        <select class="form-select" @bind="SelectedFont">
+            @foreach (var option in Enum.GetValues<TextFont>()) { <option value="@option">@option</option> }
+        </select>
+    </label>
     <label>Handle background
         <select class="form-select" @bind="SelectedHandleBackground">
             <option value="">None</option>
@@ -95,15 +110,9 @@
 </div>
 <label class="disabled-control"><input type="checkbox" @bind="PreviewDisabled" /> Disabled</label>
 <div class="slider-preview">
-    <SliderComponent Label="@PreviewLabel" BackgroundColor="@SelectedBackground" EndBackgroundColor="@SelectedEndBackground" BorderColor="@SelectedBorder"
-                     LabelColor="@SelectedLabelColor" HandleBackgroundColor="@SelectedHandleBackground"
-                     HandleIconColor="@SelectedHandleIconColor" HandleIcon="@SelectedHandleIcon"
-                     HandleHoverTextColor="@SelectedHandleHoverTextColor"
-                     HandleHoverIconColor="@SelectedHandleHoverIconColor"
-                     HandleHoverBackgroundColor="@SelectedHandleHoverBackgroundColor"
-                     HandleClickTextColor="@SelectedHandleClickTextColor"
-                     HandleClickIconColor="@SelectedHandleClickIconColor"
-                     HandleClickBackgroundColor="@SelectedHandleClickBackgroundColor"
+    <SliderComponent Label="@PreviewLabel" Colors="@PreviewColors" Typography="@PreviewTypography" EndBackgroundColor="@SelectedEndBackground"
+                     HandleColors="@PreviewHandleColors" HandleInteractionColors="@PreviewHandleInteractionColors"
+                     HandleIcon="@SelectedHandleIcon"
                      TrailingIcon="@SelectedTrailingIcon" Disabled="@PreviewDisabled" OnCompleted="@(() => RecordCompletion("Preview"))" />
 </div>
 <p role="status" class="completion-status">Completions: @CompletionCount · Last: @LastCompleted</p>
@@ -143,6 +152,7 @@
     <div class="slider-example">
         <span>Progression with a custom label and icon</span>
         <SliderComponent Preset="@SliderPreset.Progression()" Label="Slide to finish rest" HandleIcon="Icon.ArrowRight"
+                         Typography="@(SliderPreset.Default.Typography with { Size = TextSize.Size16 })" TextWeight="TextWeight.Bold"
                          OnCompleted='@(() => RecordCompletion("Finish rest"))' />
     </div>
     <div class="slider-example">

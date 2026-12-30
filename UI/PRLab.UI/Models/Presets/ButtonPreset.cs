@@ -2,34 +2,49 @@ using System.Globalization;
 using PRLab.UI.Models.Enums.Buttons;
 using PRLab.UI.Models.Enums.DesignTokens;
 using IconType = PRLab.UI.Models.Enums.Icon;
+using PRLab.UI.Models.Styles;
 
 namespace PRLab.UI.Models.Presets;
 
 public sealed record ButtonPreset
 {
+    public ComponentTypography Typography { get; init; } = new() { Size = TextSize.Size16, Weight = TextWeight.SemiBold };
+    public ComponentTypography DetailTypography { get; init; } = new() { Size = TextSize.Size10, Weight = TextWeight.Medium };
+    public ComponentColors Colors { get; init; } = new() { TextColor = BaseColor.OnAccent, BackgroundColor = BaseColor.Accent };
+    public InteractionColors InteractionColors { get; init; } = new();
+    public ComponentDimensions Dimensions { get; init; } = new() { Radius = BaseRadius.Radius28, Height = BaseHeight.Height56 };
+
     public string? Text { get; init; } = string.Empty;
     public string? Detail { get; init; }
-    public BaseColor? DetailColor { get; init; }
+    public BaseColor? DetailColor { get => Colors.DetailColor; init => Colors = Colors with { DetailColor = value }; }
     public IconType? Icon { get; init; }
     public ButtonIconPosition IconPosition { get; init; } = ButtonIconPosition.Leading;
-    public BaseColor Color { get; init; } = BaseColor.OnAccent;
-    public BaseColor? IconColor { get; init; }
-    public BaseColor? BackgroundColor { get; init; } = BaseColor.Accent;
-    public BaseColor? HoverTextColor { get; init; }
-    public BaseColor? HoverIconColor { get; init; }
-    public BaseColor? HoverBackgroundColor { get; init; }
-    public BaseColor? ClickTextColor { get; init; }
-    public BaseColor? ClickIconColor { get; init; }
-    public BaseColor? ClickBackgroundColor { get; init; }
-    public BaseColor? BorderColor { get; init; }
-    public BaseRadius Radius { get; init; } = BaseRadius.Radius28;
-    public BaseHeight Height { get; init; } = BaseHeight.Height56;
-    public BaseWidth? Width { get; init; }
-    public TextSize TextSize { get; init; } = TextSize.Size16;
-    public TextWeight TextWeight { get; init; } = TextWeight.SemiBold;
-    public TextSize DetailSize { get; init; } = TextSize.Size10;
-    public TextWeight DetailWeight { get; init; } = TextWeight.Medium;
-    public TextFont Font { get; init; } = TextFont.InterTight;
+    public BaseColor Color { get => Colors.TextColor; init => Colors = Colors with { TextColor = value }; }
+    public BaseColor? IconColor { get => Colors.IconColor; init => Colors = Colors with { IconColor = value }; }
+    public BaseColor? BackgroundColor { get => Colors.BackgroundColor; init => Colors = Colors with { BackgroundColor = value }; }
+    public BaseColor? HoverTextColor { get => InteractionColors.HoverTextColor; init => InteractionColors = InteractionColors with { HoverTextColor = value }; }
+    public BaseColor? HoverIconColor { get => InteractionColors.HoverIconColor; init => InteractionColors = InteractionColors with { HoverIconColor = value }; }
+    public BaseColor? HoverBackgroundColor { get => InteractionColors.HoverBackgroundColor; init => InteractionColors = InteractionColors with { HoverBackgroundColor = value }; }
+    public BaseColor? ClickTextColor { get => InteractionColors.ClickTextColor; init => InteractionColors = InteractionColors with { ClickTextColor = value }; }
+    public BaseColor? ClickIconColor { get => InteractionColors.ClickIconColor; init => InteractionColors = InteractionColors with { ClickIconColor = value }; }
+    public BaseColor? ClickBackgroundColor { get => InteractionColors.ClickBackgroundColor; init => InteractionColors = InteractionColors with { ClickBackgroundColor = value }; }
+    public BaseColor? BorderColor { get => Colors.BorderColor; init => Colors = Colors with { BorderColor = value }; }
+    public BaseRadius Radius { get => Dimensions.Radius; init => Dimensions = Dimensions with { Radius = value }; }
+    public BaseHeight Height { get => Dimensions.Height; init => Dimensions = Dimensions with { Height = value }; }
+    public BaseWidth? Width { get => Dimensions.Width; init => Dimensions = Dimensions with { Width = value }; }
+    public TextSize TextSize { get => Typography.Size; init => Typography = Typography with { Size = value }; }
+    public TextWeight TextWeight { get => Typography.Weight; init => Typography = Typography with { Weight = value }; }
+    public TextSize DetailSize { get => DetailTypography.Size; init => DetailTypography = DetailTypography with { Size = value }; }
+    public TextWeight DetailWeight { get => DetailTypography.Weight; init => DetailTypography = DetailTypography with { Weight = value }; }
+    public TextFont Font
+    {
+        get => Typography.Font;
+        init
+        {
+            Typography = Typography with { Font = value };
+            DetailTypography = DetailTypography with { Font = value };
+        }
+    }
     public bool FullWidth { get; init; }
     public ButtonContentAlignment ContentAlignment { get; init; } = ButtonContentAlignment.Center;
     public ButtonLayout Layout { get; init; } = ButtonLayout.Standard;
@@ -43,86 +58,95 @@ public sealed record ButtonPreset
         FullWidth = true
     };
 
-    public static ButtonPreset PrimaryWithIcon() => Primary() with
+    public static ButtonPreset PrimaryWithIcon()
     {
-        IconColor = BaseColor.Text,
-        TextSize = TextSize.Size24,
-        Radius = BaseRadius.Radius26,
-        Height = BaseHeight.Height52
-    };
+        var preset = Primary();
+        return preset with
+        {
+            Colors = preset.Colors with { IconColor = BaseColor.Text },
+            Dimensions = preset.Dimensions with { Radius = BaseRadius.Radius26, Height = BaseHeight.Height52 },
+            Typography = preset.Typography with { Size = TextSize.Size24 }
+        };
+    }
 
     public static ButtonPreset Secondary() => Default with
     {
-        Color = BaseColor.Text,
-        BackgroundColor = BaseColor.Secondary,
-        Radius = BaseRadius.Radius22,
-        Height = BaseHeight.Height44,
-        FullWidth = true
+        FullWidth = true,
+        Colors = Default.Colors with { TextColor = BaseColor.Text, BackgroundColor = BaseColor.Secondary },
+        Dimensions = Default.Dimensions with { Radius = BaseRadius.Radius22, Height = BaseHeight.Height44 }
     };
 
-    public static ButtonPreset SecondaryCompact() => Secondary() with
+    public static ButtonPreset SecondaryCompact()
     {
-        Radius = BaseRadius.Radius10,
-        TextSize = TextSize.Size15
-    };
+        var preset = Secondary();
+        return preset with
+        {
+            Dimensions = preset.Dimensions with { Radius = BaseRadius.Radius10 },
+            Typography = preset.Typography with { Size = TextSize.Size15 }
+        };
+    }
 
-    public static ButtonPreset DestructiveOutline() => SecondaryCompact() with
+    public static ButtonPreset DestructiveOutline()
     {
-        Color = BaseColor.OnActionDestructive,
-        BackgroundColor = BaseColor.Surface,
-        BorderColor = BaseColor.ActionDestructive
-    };
+        var preset = SecondaryCompact();
+        return preset with
+        {
+            Colors = preset.Colors with { TextColor = BaseColor.OnActionDestructive, BackgroundColor = BaseColor.Surface, BorderColor = BaseColor.ActionDestructive }
+        };
+    }
 
-    public static ButtonPreset Outline() => Secondary() with
+    public static ButtonPreset Outline()
     {
-        BackgroundColor = null,
-        BorderColor = BaseColor.Divider,
-        FullWidth = false
-    };
+        var preset = Secondary();
+        return preset with
+        {
+            FullWidth = false,
+            Colors = preset.Colors with { BackgroundColor = null, BorderColor = BaseColor.Divider }
+        };
+    }
 
     public static ButtonPreset Transparent() => Default with
     {
-        Color = BaseColor.Text,
-        BackgroundColor = null,
-        Radius = BaseRadius.Radius17,
-        Height = BaseHeight.Height34,
-        TextSize = TextSize.Size14,
-        TextWeight = TextWeight.Medium,
-        IconPosition = ButtonIconPosition.Trailing
+        IconPosition = ButtonIconPosition.Trailing,
+        Colors = Default.Colors with { TextColor = BaseColor.Text, BackgroundColor = null },
+        Dimensions = Default.Dimensions with { Radius = BaseRadius.Radius17, Height = BaseHeight.Height34 },
+        Typography = Default.Typography with { Size = TextSize.Size14, Weight = TextWeight.Medium }
     };
 
     public static ButtonPreset IconOnly() => Default with
     {
-        Color = BaseColor.Text,
-        BackgroundColor = BaseColor.Secondary,
-        Radius = BaseRadius.Radius26,
-        Height = BaseHeight.Height52
+        Colors = Default.Colors with { TextColor = BaseColor.Text, BackgroundColor = BaseColor.Secondary },
+        Dimensions = Default.Dimensions with { Radius = BaseRadius.Radius26, Height = BaseHeight.Height52 }
     };
 
     public static ButtonPreset TimeAdjustment() => Default with
     {
-        Color = BaseColor.Secondary,
-        BackgroundColor = null,
-        TextSize = TextSize.Size18,
-        TextWeight = TextWeight.Bold,
-        FullWidth = true
+        FullWidth = true,
+        Colors = Default.Colors with { TextColor = BaseColor.Secondary, BackgroundColor = null },
+        Typography = Default.Typography with { Size = TextSize.Size18, Weight = TextWeight.Bold }
     };
 
-    public static ButtonPreset WorkoutAction() => SecondaryCompact() with
+    public static ButtonPreset WorkoutAction()
     {
-        TextSize = TextSize.Size14
-    };
+        var preset = SecondaryCompact();
+        return preset with
+        {
+            Typography = preset.Typography with { Size = TextSize.Size14 }
+        };
+    }
 
-    public static ButtonPreset QuickAction() => Secondary() with
+    public static ButtonPreset QuickAction()
     {
-        Radius = BaseRadius.Radius20,
-        Height = BaseHeight.Height83,
-        TextSize = TextSize.Size13,
-        DetailSize = TextSize.Size12,
-        DetailWeight = TextWeight.Regular,
-        DetailColor = BaseColor.Muted,
-        Layout = ButtonLayout.QuickAction
-    };
+        var preset = Secondary();
+        return preset with
+        {
+            Layout = ButtonLayout.QuickAction,
+            Dimensions = preset.Dimensions with { Radius = BaseRadius.Radius20, Height = BaseHeight.Height83 },
+            Colors = preset.Colors with { DetailColor = BaseColor.Muted },
+            Typography = preset.Typography with { Size = TextSize.Size13 },
+            DetailTypography = preset.DetailTypography with { Size = TextSize.Size12, Weight = TextWeight.Regular }
+        };
+    }
 
     public static ButtonPreset Start() => PrimaryWithIcon() with
     {
@@ -150,12 +174,9 @@ public sealed record ButtonPreset
     {
         Text = "Back to current step",
         Icon = IconType.ArrowUp,
-        BackgroundColor = BaseColor.Timer,
-        Color = BaseColor.TimerText,
-        TextSize = TextSize.Size14,
-        Radius = BaseRadius.Radius23,
-        Height = BaseHeight.Height46,
-        Width = BaseWidth.Width230
+        Colors = Default.Colors with { BackgroundColor = BaseColor.Timer, TextColor = BaseColor.TimerText },
+        Dimensions = Default.Dimensions with { Radius = BaseRadius.Radius23, Height = BaseHeight.Height46, Width = BaseWidth.Width230 },
+        Typography = Default.Typography with { Size = TextSize.Size14 }
     };
 
     public static ButtonPreset Calendar() => IconOnly() with
@@ -164,21 +185,27 @@ public sealed record ButtonPreset
         AriaLabel = "Calendar"
     };
 
-    public static ButtonPreset Pause() => IconOnly() with
+    public static ButtonPreset Pause()
     {
-        Icon = IconType.Pause,
-        AriaLabel = "Pause workout",
-        Radius = BaseRadius.Radius28,
-        Height = BaseHeight.Height56
-    };
+        var preset = IconOnly();
+        return preset with
+        {
+            Icon = IconType.Pause,
+            AriaLabel = "Pause workout",
+            Dimensions = preset.Dimensions with { Radius = BaseRadius.Radius28, Height = BaseHeight.Height56 }
+        };
+    }
 
-    public static ButtonPreset Close() => IconOnly() with
+    public static ButtonPreset Close()
     {
-        Icon = IconType.Cross,
-        AriaLabel = "Close",
-        Radius = BaseRadius.Radius17,
-        Height = BaseHeight.Height34
-    };
+        var preset = IconOnly();
+        return preset with
+        {
+            Icon = IconType.Cross,
+            AriaLabel = "Close",
+            Dimensions = preset.Dimensions with { Radius = BaseRadius.Radius17, Height = BaseHeight.Height34 }
+        };
+    }
 
     public static ButtonPreset TimeAdjustment(int seconds) => TimeAdjustment() with
     {

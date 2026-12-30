@@ -6,10 +6,72 @@ using PRLab.UI.Models.Enums.Buttons;
 using PRLab.UI.Models.Enums.DesignTokens;
 using PRLab.UI.Models.Presets;
 
+using PRLab.UI.Models.Styles;
+
 namespace PRLab.UI.Tests.Components;
 
 public class ButtonComponentTests : BunitContext
 {
+    [Fact]
+    public void ButtonTypographyUsesPresetGroupsAndExplicitIndividualOverrides()
+    {
+        var preset = ButtonPreset.QuickTraining() with
+        {
+            Typography = new ComponentTypography { Size = TextSize.Size22, Weight = TextWeight.Bold },
+            DetailTypography = new ComponentTypography { Size = TextSize.Size12, Weight = TextWeight.Light, Font = TextFont.SourceSansPro }
+        };
+        var component = Render<ButtonComponent<string>>(parameters => parameters
+            .Add(button => button.TextWeight, TextWeight.Medium)
+            .Add(button => button.Preset, preset)
+            .Add(button => button.Typography, preset.Typography with { Size = TextSize.Size18 }));
+
+        var text = component.FindComponents<TextComponent>();
+        text[0].Instance.Size.Should().Be(TextSize.Size18);
+        text[0].Instance.Weight.Should().Be(TextWeight.Medium);
+        text[1].Instance.Size.Should().Be(TextSize.Size12);
+        text[1].Instance.Font.Should().Be(TextFont.SourceSansPro);
+
+        component.Render(parameters => parameters
+            .Add(button => button.Preset, preset)
+            .Add(button => button.Typography, null)
+            .Add(button => button.DetailTypography, preset.DetailTypography with { Weight = TextWeight.Bold })
+            .Add(button => button.Font, TextFont.InterTight));
+        text = component.FindComponents<TextComponent>();
+        text[0].Instance.Size.Should().Be(TextSize.Size22);
+        text[1].Instance.Weight.Should().Be(TextWeight.Bold);
+        text[1].Instance.Font.Should().Be(TextFont.InterTight);
+        preset.DetailTypography.Font.Should().Be(TextFont.SourceSansPro);
+    }
+
+    [Fact]
+    public void GroupedStylesOverridePresetAndExplicitScalarsWinRegardlessOfOrder()
+    {
+        var preset = ButtonPreset.Start() with
+        {
+            Colors = ButtonPreset.Start().Colors with { BorderColor = BaseColor.Divider },
+            InteractionColors = new() { HoverBackgroundColor = BaseColor.Secondary }
+        };
+        var component = Render<ButtonComponent<string>>(parameters => parameters
+            .Add(button => button.BackgroundColor, null)
+            .Add(button => button.HoverBackgroundColor, null)
+            .Add(button => button.Preset, preset)
+            .Add(button => button.Colors, preset.Colors with { BackgroundColor = BaseColor.Surface })
+            .Add(button => button.InteractionColors, new InteractionColors { HoverBackgroundColor = BaseColor.Accent })
+            .Add(button => button.Dimensions, preset.Dimensions with { Height = BaseHeight.Height34 }));
+
+        component.Instance.BackgroundColor.Should().BeNull();
+        component.Instance.HoverBackgroundColor.Should().BeNull();
+        component.Instance.BorderColor.Should().Be(BaseColor.Divider);
+        component.Instance.Height.Should().Be(BaseHeight.Height34);
+
+        component.Render(parameters => parameters
+            .Add(button => button.Preset, preset)
+            .Add(button => button.Colors, preset.Colors with { BorderColor = null }));
+        component.Instance.BorderColor.Should().BeNull();
+        component.Instance.BackgroundColor.Should().Be(preset.Colors.BackgroundColor);
+        preset.Colors.BorderColor.Should().Be(BaseColor.Divider);
+    }
+
     [Fact]
     public void ClickReturnsTheConfiguredValue()
     {

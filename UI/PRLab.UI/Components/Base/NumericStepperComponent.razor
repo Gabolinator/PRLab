@@ -1,0 +1,20 @@
+@using PRLab.UI.Models.Enums.DesignTokens
+
+<div class="numeric-stepper" style="@TokenStyle">
+    <label for="@_inputId">
+        <TextComponent Text="@Label" Size="TextSize.Size13" Weight="TextWeight.SemiBold" Color="@LabelColor" />
+    </label>
+    <div class="numeric-controls">
+        <ButtonComponent TParam="int" Text="−" Value="-1" OnClick="ChangeByStep"
+                         TextSize="TextSize.Size22" TextWeight="TextWeight.Medium"
+                         Colors="@ButtonColors" Dimensions="@ButtonDimensions" InteractionColors="@ButtonInteractionColors"
+                         Disabled="@(Disabled || Value <= Min)" AriaLabel="@($"Decrease {Label}")" />
+        <input id="@_inputId" type="number" class="numeric-value"
+               min="@Min" max="@Max" step="@InputStep" inputmode="@InputKeyboard" disabled="@Disabled"
+               @bind:get="Value" @bind:set="UpdateValue" />
+        <ButtonComponent TParam="int" Text="+" Value="1" OnClick="ChangeByStep"
+                         TextSize="TextSize.Size22" TextWeight="TextWeight.Medium"
+                         Colors="@ButtonColors" Dimensions="@ButtonDimensions" InteractionColors="@ButtonInteractionColors"
+                         Disabled="@(Disabled || Value >= Max)" AriaLabel="@($"Increase {Label}")" />
+    </div>
+</div>

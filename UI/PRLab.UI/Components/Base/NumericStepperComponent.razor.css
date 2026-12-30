@@ -1,0 +1,55 @@
+.numeric-stepper {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    box-sizing: border-box;
+    width: var(--stepper-width);
+    max-width: 100%;
+    padding: 0.625rem;
+    background: var(--stepper-background);
+    box-shadow: inset 0 0 0 var(--border-width-1) var(--stepper-container-border);
+    border-radius: var(--stepper-radius);
+}
+
+.numeric-controls {
+    display: grid;
+    grid-template-columns: var(--stepper-control-width) minmax(0, 1fr) var(--stepper-control-width);
+    gap: var(--space-5);
+    align-items: stretch;
+}
+
+.numeric-controls ::deep .prlab-button {
+    min-width: 0;
+    width: 100%;
+    padding: 0;
+}
+
+.numeric-value {
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+    height: var(--stepper-height);
+    padding: var(--space-4);
+    border: var(--border-width-1) solid var(--stepper-border);
+    border-radius: var(--stepper-control-radius);
+    background: var(--stepper-control-background);
+    color: var(--stepper-color);
+    font: var(--font-weight-700) var(--font-size-21)/1.2 var(--font-family-inter-tight);
+    text-align: center;
+    appearance: textfield;
+}
+
+.numeric-value::-webkit-inner-spin-button,
+.numeric-value::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+}
+
+.numeric-value:focus-visible {
+    outline: var(--border-width-2) solid var(--color-accent);
+    outline-offset: var(--border-width-2);
+}
+
+.numeric-value:disabled {
+    opacity: 45%;
+}

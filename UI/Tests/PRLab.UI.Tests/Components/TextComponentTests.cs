@@ -4,10 +4,37 @@ using PRLab.UI.Components.Base;
 using PRLab.UI.Mappers;
 using PRLab.UI.Models.Enums.DesignTokens;
 
+using PRLab.UI.Models.Styles;
+
 namespace PRLab.UI.Tests.Components;
 
 public class TextComponentTests : BunitContext
 {
+    [Fact]
+    public void TypographyAppliesBeforeIndividualOverridesAndCanReset()
+    {
+        var typography = new ComponentTypography
+        {
+            Size = TextSize.Size24,
+            Weight = TextWeight.SemiBold,
+            Font = TextFont.SourceSansPro
+        };
+        var component = Render<TextComponent>(parameters => parameters
+            .Add(text => text.Text, "Workout")
+            .Add(text => text.Weight, TextWeight.Bold)
+            .Add(text => text.Typography, typography));
+
+        component.Instance.Size.Should().Be(TextSize.Size24);
+        component.Instance.Weight.Should().Be(TextWeight.Bold);
+        component.Instance.Font.Should().Be(TextFont.SourceSansPro);
+        typography.Weight.Should().Be(TextWeight.SemiBold);
+
+        component.Render(parameters => parameters.Add(text => text.Typography, null));
+        component.Instance.Size.Should().Be(TextSize.Size14);
+        component.Instance.Weight.Should().Be(TextWeight.Regular);
+        component.Instance.Font.Should().Be(TextFont.InterTight);
+    }
+
     [Fact]
     public void TextRendersWithDefaultTokens()
     {

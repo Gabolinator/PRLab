@@ -79,6 +79,21 @@
             @foreach (var buttonLayout in Enum.GetValues<ButtonLayout>()) { <option value="@buttonLayout">@buttonLayout</option> }
         </select>
     </label>
+    <label>Detail size
+        <select class="form-select" @bind="SelectedDetailSize">
+            @foreach (var option in Enum.GetValues<TextSize>()) { <option value="@option">@option</option> }
+        </select>
+    </label>
+    <label>Detail weight
+        <select class="form-select" @bind="SelectedDetailWeight">
+            @foreach (var option in Enum.GetValues<TextWeight>()) { <option value="@option">@option</option> }
+        </select>
+    </label>
+    <label>Detail font
+        <select class="form-select" @bind="SelectedDetailFont">
+            @foreach (var option in Enum.GetValues<TextFont>()) { <option value="@option">@option</option> }
+        </select>
+    </label>
     <label>Font
         <select class="form-select" @bind="SelectedFont">
             @foreach (var font in Enum.GetValues<TextFont>()) { <option value="@font">@font</option> }
@@ -129,12 +144,10 @@
     <label><input type="checkbox" @bind="PreviewNullValue" /> Null callback value</label>
 </div>
 <div class="button-preview">
-    <ButtonComponent TParam="string" Text="@PreviewText" Detail="@PreviewDetail" Color="@SelectedColor" BackgroundColor="@SelectedBackground"
-                     HoverTextColor="@SelectedHoverTextColor" HoverIconColor="@SelectedHoverIconColor" HoverBackgroundColor="@SelectedHoverBackgroundColor"
-                     ClickTextColor="@SelectedClickTextColor" ClickIconColor="@SelectedClickIconColor" ClickBackgroundColor="@SelectedClickBackgroundColor"
-                     BorderColor="@SelectedBorder" Radius="@SelectedRadius" Height="@SelectedHeight" Width="@SelectedWidth"
-                     Icon="@SelectedIcon" IconColor="@SelectedIconColor" IconPosition="@SelectedIconPosition"
-                     TextSize="@SelectedTextSize" TextWeight="@SelectedTextWeight" Font="@SelectedFont" Layout="@SelectedLayout"
+    <ButtonComponent TParam="string" Text="@PreviewText" Detail="@PreviewDetail" Colors="@PreviewColors"
+                     InteractionColors="@PreviewInteractionColors" Dimensions="@PreviewDimensions"
+                     Icon="@SelectedIcon" IconPosition="@SelectedIconPosition"
+                     Typography="@PreviewTypography" DetailTypography="@PreviewDetailTypography" Layout="@SelectedLayout"
                      Disabled="@PreviewDisabled" FullWidth="@PreviewFullWidth" AriaLabel="Preview button"
                      Value="@(PreviewNullValue ? null : "preview")" OnClick="RecordClick" />
 </div>
@@ -231,7 +244,7 @@
 <h2>Preset overrides</h2>
 <div class="button-gallery">
     <div class="button-example"><span>Start preset, custom text</span>
-        <ButtonComponent TParam="string" Preset="@ButtonPreset.Start()" Text="Resume workout" Value='@("resume")' OnClick="RecordClick" />
+        <ButtonComponent TParam="string" Preset="@ButtonPreset.Start()" Text="Resume workout" Typography="@(ButtonPreset.Start().Typography with { Size = TextSize.Size18 })" TextWeight="TextWeight.Bold" Value='@("resume")' OnClick="RecordClick" />
     </div>
     <div class="button-example"><span>Start preset, transparent and no icon</span>
         <ButtonComponent TParam="string" Preset="@ButtonPreset.Start()" BackgroundColor="null" Icon="null" Value='@("transparent-start")' OnClick="RecordClick" />

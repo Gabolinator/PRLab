@@ -5,6 +5,7 @@ using PRLab.UI.Mappers;
 using PRLab.UI.Models.Enums;
 using PRLab.UI.Models.Enums.DesignTokens;
 using PRLab.UI.Models.Presets;
+using PRLab.UI.Models.Styles;
 
 namespace PRLab.UI.Components.Base;
 
@@ -15,6 +16,24 @@ public partial class SliderComponent : IAsyncDisposable
 
     [Parameter]
     public SliderPreset? Preset { get; set; }
+
+    [Parameter]
+    public ComponentColors? Colors { get; set; }
+
+    [Parameter]
+    public ComponentColors? HandleColors { get; set; }
+
+    [Parameter]
+    public InteractionColors? HandleInteractionColors { get; set; }
+
+    [Parameter]
+    public ComponentDimensions? Dimensions { get; set; }
+
+    [Parameter]
+    public ComponentTypography? Typography { get; set; }
+
+    [Parameter]
+    public ComponentDimensions? HandleDimensions { get; set; }
 
     [Parameter]
     public string? Label { get; set; } = SliderPreset.Default.Label;
@@ -94,11 +113,20 @@ public partial class SliderComponent : IAsyncDisposable
     [Parameter]
     public EventCallback OnCompleted { get; set; }
 
+    private BaseWidth? _width;
+    private BaseColor? _handleBorderColor;
     private ElementReference _sliderElement;
     private IJSObjectReference? _module;
     private IJSObjectReference? _interaction;
     private DotNetObjectReference<SliderComponent>? _reference;
     private bool _completing;
+
+    private ComponentTypography EffectiveTypography => new()
+    {
+        Size = TextSize,
+        Weight = TextWeight,
+        Font = Font
+    };
 
     private string AccessibleLabel => AriaLabel ?? Label ?? SliderPreset.Default.Label!;
 
@@ -108,13 +136,46 @@ public partial class SliderComponent : IAsyncDisposable
         ("--slider-border", BaseColorMapper.GetCssValueOrDefault(BorderColor)),
         ("--slider-height", BaseHeightMapper.GetCssValue(Height)),
         ("--slider-handle-size", BaseHeightMapper.GetCssValue(HandleHeight)),
-        ("--slider-radius", BaseRadiusMapper.GetCssValue(Radius)));
+        ("--slider-radius", BaseRadiusMapper.GetCssValue(Radius)),
+        ("--slider-width", _width is { } width ? BaseWidthMapper.GetCssValue(width) : "100%"));
 
     public override Task SetParametersAsync(ParameterView parameters)
     {
+        var effectivePreset = Preset;
         if (parameters.TryGetValue<SliderPreset?>(nameof(Preset), out var preset))
         {
+            effectivePreset = preset;
             ApplyPreset(preset ?? SliderPreset.Default);
+        }
+
+        if (parameters.TryGetValue<ComponentColors?>(nameof(Colors), out var colors))
+        {
+            ApplyColors(colors ?? (effectivePreset ?? SliderPreset.Default).Colors);
+        }
+
+        if (parameters.TryGetValue<ComponentColors?>(nameof(HandleColors), out var handleColors))
+        {
+            ApplyHandleColors(handleColors ?? (effectivePreset ?? SliderPreset.Default).HandleColors);
+        }
+
+        if (parameters.TryGetValue<InteractionColors?>(nameof(HandleInteractionColors), out var handleInteractionColors))
+        {
+            ApplyHandleInteractionColors(handleInteractionColors ?? (effectivePreset ?? SliderPreset.Default).HandleInteractionColors);
+        }
+
+        if (parameters.TryGetValue<ComponentDimensions?>(nameof(Dimensions), out var dimensions))
+        {
+            ApplyDimensions(dimensions ?? (effectivePreset ?? SliderPreset.Default).Dimensions);
+        }
+
+        if (parameters.TryGetValue<ComponentDimensions?>(nameof(HandleDimensions), out var handleDimensions))
+        {
+            ApplyHandleDimensions(handleDimensions ?? (effectivePreset ?? SliderPreset.Default).HandleDimensions);
+        }
+
+        if (parameters.TryGetValue<ComponentTypography?>(nameof(Typography), out var typography))
+        {
+            ApplyTypography(typography ?? (effectivePreset ?? SliderPreset.Default).Typography);
         }
 
         return base.SetParametersAsync(parameters);
@@ -177,30 +238,62 @@ public partial class SliderComponent : IAsyncDisposable
 
     private void ApplyPreset(SliderPreset preset)
     {
+        ApplyColors(preset.Colors);
+        ApplyHandleColors(preset.HandleColors);
+        ApplyHandleInteractionColors(preset.HandleInteractionColors);
+        ApplyDimensions(preset.Dimensions);
+        ApplyHandleDimensions(preset.HandleDimensions);
         Label = preset.Label;
-        BackgroundColor = preset.BackgroundColor;
         EndBackgroundColor = preset.EndBackgroundColor;
-        BorderColor = preset.BorderColor;
-        LabelColor = preset.LabelColor;
-        HandleBackgroundColor = preset.HandleBackgroundColor;
-        HandleIconColor = preset.HandleIconColor;
-        HandleHoverTextColor = preset.HandleHoverTextColor;
-        HandleHoverIconColor = preset.HandleHoverIconColor;
-        HandleHoverBackgroundColor = preset.HandleHoverBackgroundColor;
-        HandleClickTextColor = preset.HandleClickTextColor;
-        HandleClickIconColor = preset.HandleClickIconColor;
-        HandleClickBackgroundColor = preset.HandleClickBackgroundColor;
         HandleIcon = preset.HandleIcon;
         TrailingIcon = preset.TrailingIcon;
-        TrailingIconColor = preset.TrailingIconColor;
-        Height = preset.Height;
-        HandleHeight = preset.HandleHeight;
-        Radius = preset.Radius;
-        HandleRadius = preset.HandleRadius;
-        TextSize = preset.TextSize;
-        TextWeight = preset.TextWeight;
-        Font = preset.Font;
+        ApplyTypography(preset.Typography);
         Disabled = preset.Disabled;
         AriaLabel = preset.AriaLabel;
+    }
+
+    private void ApplyColors(ComponentColors style)
+    {
+        LabelColor = style.TextColor;
+        BackgroundColor = style.BackgroundColor;
+        BorderColor = style.BorderColor;
+        TrailingIconColor = style.IconColor;
+    }
+
+    private void ApplyHandleColors(ComponentColors style)
+    {
+        HandleIconColor = style.IconColor ?? style.TextColor;
+        _handleBorderColor = style.BorderColor;
+        HandleBackgroundColor = style.BackgroundColor;
+    }
+
+    private void ApplyHandleInteractionColors(InteractionColors style)
+    {
+        HandleHoverTextColor = style.HoverTextColor;
+        HandleHoverIconColor = style.HoverIconColor;
+        HandleHoverBackgroundColor = style.HoverBackgroundColor;
+        HandleClickTextColor = style.ClickTextColor;
+        HandleClickIconColor = style.ClickIconColor;
+        HandleClickBackgroundColor = style.ClickBackgroundColor;
+    }
+
+    private void ApplyDimensions(ComponentDimensions style)
+    {
+        Radius = style.Radius;
+        Height = style.Height;
+        _width = style.Width;
+    }
+
+    private void ApplyHandleDimensions(ComponentDimensions style)
+    {
+        HandleRadius = style.Radius;
+        HandleHeight = style.Height;
+    }
+
+    private void ApplyTypography(ComponentTypography typography)
+    {
+        TextSize = typography.Size;
+        TextWeight = typography.Weight;
+        Font = typography.Font;
     }
 }

@@ -6,6 +6,8 @@ using PRLab.UI.Models.Enums;
 using PRLab.UI.Models.Enums.DesignTokens;
 using PRLab.UI.Models.Presets;
 
+using PRLab.UI.Models.Styles;
+
 namespace PRLab.UI.Tests.Components;
 
 public class SliderComponentTests : BunitContext
@@ -14,6 +16,52 @@ public class SliderComponentTests : BunitContext
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
         JSInterop.SetupModule("./_content/PRLab.UI/js/slider.js");
+    }
+
+    [Fact]
+    public void SliderTypographyUsesTheGroupAndScalarOverridesForTheLabel()
+    {
+        var preset = SliderPreset.Resume() with
+        {
+            Typography = new ComponentTypography { Size = TextSize.Size16, Weight = TextWeight.Light }
+        };
+        var component = Render<SliderComponent>(parameters => parameters
+            .Add(slider => slider.TextSize, TextSize.Size20)
+            .Add(slider => slider.Preset, preset)
+            .Add(slider => slider.Typography, preset.Typography with { Font = TextFont.SourceSansPro }));
+
+        var label = component.FindComponent<TextComponent>().Instance;
+        label.Size.Should().Be(TextSize.Size20);
+        label.Weight.Should().Be(TextWeight.Light);
+        label.Font.Should().Be(TextFont.SourceSansPro);
+
+        component.Render(parameters => parameters
+            .Add(slider => slider.Preset, preset)
+            .Add(slider => slider.Typography, null));
+        label = component.FindComponent<TextComponent>().Instance;
+        label.Size.Should().Be(TextSize.Size16);
+        label.Font.Should().Be(TextFont.InterTight);
+    }
+
+    [Fact]
+    public void GroupedHandleStylesReachButtonAndNullOverridesWin()
+    {
+        var preset = SliderPreset.Resume();
+        var component = Render<SliderComponent>(parameters => parameters
+            .Add(slider => slider.HandleBackgroundColor, null)
+            .Add(slider => slider.Preset, preset)
+            .Add(slider => slider.Colors, preset.Colors with { BackgroundColor = null })
+            .Add(slider => slider.HandleColors, preset.HandleColors with { IconColor = BaseColor.Surface })
+            .Add(slider => slider.HandleInteractionColors, preset.HandleInteractionColors with { ClickBackgroundColor = null })
+            .Add(slider => slider.HandleDimensions, preset.HandleDimensions with { Radius = BaseRadius.Radius10 }));
+
+        var handle = component.FindComponent<ButtonComponent<object>>().Instance;
+        handle.Color.Should().Be(BaseColor.Surface);
+        handle.BackgroundColor.Should().BeNull();
+        handle.ClickBackgroundColor.Should().BeNull();
+        handle.HoverBackgroundColor.Should().Be(preset.HandleInteractionColors.HoverBackgroundColor);
+        handle.Radius.Should().Be(BaseRadius.Radius10);
+        component.Instance.BackgroundColor.Should().BeNull();
     }
 
     [Fact]

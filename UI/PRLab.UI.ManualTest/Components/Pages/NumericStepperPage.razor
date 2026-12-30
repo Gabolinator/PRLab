@@ -1,0 +1,39 @@
+@page "/numeric-steppers"
+@using PRLab.UI.Models.Enums
+@using PRLab.UI.Models.Enums.DesignTokens
+@using PRLab.UI.Models.Presets
+@using PRLab.UI.Models.Styles
+
+<PageTitle>Numeric steppers</PageTitle>
+
+<h1>Numeric steppers</h1>
+
+<h2>Integer inputs</h2>
+<div class="stepper-gallery">
+    <NumericStepperComponent Label="Reps (step 1)" @bind-Value="Reps" Preset="@NumericStepperPreset.Repetitions()" Max="30" Disabled="@Disabled" />
+
+    <NumericStepperComponent Label="Rest (step 15)" @bind-Value="Rest" Preset="@NumericStepperPreset.Rest()" Max="600" Disabled="@Disabled" />
+</div>
+<h2>Decimal inputs</h2>
+<div class="stepper-gallery">
+    <NumericStepperComponent Label="Load (step 2.5)" @bind-Value="Load" Preset="@NumericStepperPreset.Load()" Max="300" Disabled="@Disabled" />
+    <NumericStepperComponent Label="Load (step 0.25)" @bind-Value="FineLoad" Preset="@NumericStepperPreset.Load()" Step="0.25m" Max="300" Disabled="@Disabled" />
+</div>
+<label class="disabled-control"><input type="checkbox" @bind="Disabled" /> Disabled</label>
+<p role="status">Reps: @Reps · Load: @Load kg · Fine load: @FineLoad kg · Rest: @Rest seconds</p>
+
+<h2>Bounds and disabled state</h2>
+<div class="stepper-gallery">
+    <NumericStepperComponent Label="Minimum" Value="0" Min="0" Max="10" />
+    <NumericStepperComponent Label="Maximum" Value="10" Min="0" Max="10" />
+    <NumericStepperComponent Label="Disabled" Value="5" Disabled="true" />
+</div>
+
+<h2>Style overrides</h2>
+<div class="stepper-gallery">
+    <NumericStepperComponent Label="Custom surface" Preset="@NumericStepperPreset.Repetitions()" @bind-Value="Reps"
+                             Colors="@(NumericStepperPreset.Default.Colors with { BackgroundColor = BaseColor.AccentTint50 })"
+                             ControlColors="@(NumericStepperPreset.Default.ControlColors with { BackgroundColor = BaseColor.Surface })"
+                             ControlDimensions="@(NumericStepperPreset.Default.ControlDimensions with { Radius = BaseRadius.Radius16 })"
+                             HoverBackgroundColor="null" />
+</div>

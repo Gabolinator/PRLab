@@ -1,4 +1,5 @@
 using PRLab.UI.Models.Enums.DesignTokens;
+using PRLab.UI.Models.Styles;
 
 namespace PRLab.UI.ManualTest.Components.Pages;
 
@@ -9,4 +10,11 @@ public partial class TextPage
     private TextWeight SelectedWeight { get; set; } = TextWeight.Regular;
     private TextFont SelectedFont { get; set; } = TextFont.InterTight;
     private BaseColor SelectedColor { get; set; } = BaseColor.Text;
+
+    private ComponentTypography PreviewTypography => new()
+    {
+        Size = SelectedSize,
+        Weight = SelectedWeight,
+        Font = SelectedFont
+    };
 }

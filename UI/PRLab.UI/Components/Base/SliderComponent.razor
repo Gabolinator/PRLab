@@ -1,8 +1,10 @@
+@using PRLab.UI.Models.Styles
+
 <div class="prlab-slider" style="@TokenStyle" @ref="_sliderElement">
     <span class="slider-content" aria-hidden="true">
         @if (!string.IsNullOrWhiteSpace(Label))
         {
-            <TextComponent Text="@Label" Size="@TextSize" Weight="@TextWeight" Font="@Font" Color="@LabelColor" />
+            <TextComponent Text="@Label" Typography="@EffectiveTypography" Color="@LabelColor" />
         }
         @if (TrailingIcon is { } icon)
         {
@@ -10,14 +12,14 @@
         }
     </span>
     <span class="slider-handle">
-        <ButtonComponent TParam="object" Icon="@HandleIcon" Color="@HandleIconColor"
-                         BackgroundColor="@HandleBackgroundColor" Radius="@HandleRadius" Height="@HandleHeight"
-                         HoverTextColor="@HandleHoverTextColor"
-                         HoverIconColor="@HandleHoverIconColor"
-                         HoverBackgroundColor="@HandleHoverBackgroundColor"
-                         ClickTextColor="@HandleClickTextColor"
-                         ClickIconColor="@HandleClickIconColor"
-                         ClickBackgroundColor="@HandleClickBackgroundColor"
+        <ButtonComponent TParam="object" Icon="@HandleIcon"
+                         Colors="@(new ComponentColors { TextColor = HandleIconColor, BackgroundColor = HandleBackgroundColor, BorderColor = _handleBorderColor })"
+                         Dimensions="@(new ComponentDimensions { Radius = HandleRadius, Height = HandleHeight })"
+                         InteractionColors="@(new InteractionColors
+                         {
+                             HoverTextColor = HandleHoverTextColor, HoverIconColor = HandleHoverIconColor, HoverBackgroundColor = HandleHoverBackgroundColor,
+                             ClickTextColor = HandleClickTextColor, ClickIconColor = HandleClickIconColor, ClickBackgroundColor = HandleClickBackgroundColor
+                         })"
                          FullWidth="true" Disabled="@Disabled" AriaLabel="@AccessibleLabel" />
     </span>
 </div>

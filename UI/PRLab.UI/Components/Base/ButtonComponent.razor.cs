@@ -5,6 +5,7 @@ using PRLab.UI.Models.Enums;
 using PRLab.UI.Models.Enums.Buttons;
 using PRLab.UI.Models.Enums.DesignTokens;
 using PRLab.UI.Models.Presets;
+using PRLab.UI.Models.Styles;
 
 namespace PRLab.UI.Components.Base;
 
@@ -12,6 +13,21 @@ public partial class ButtonComponent<TParam>
 {
     [Parameter]
     public ButtonPreset? Preset { get; set; }
+
+    [Parameter]
+    public ComponentColors? Colors { get; set; }
+
+    [Parameter]
+    public InteractionColors? InteractionColors { get; set; }
+
+    [Parameter]
+    public ComponentDimensions? Dimensions { get; set; }
+
+    [Parameter]
+    public ComponentTypography? Typography { get; set; }
+
+    [Parameter]
+    public ComponentTypography? DetailTypography { get; set; }
 
     [Parameter]
     public string? Text { get; set; } = ButtonPreset.Default.Text;
@@ -83,6 +99,9 @@ public partial class ButtonComponent<TParam>
     public TextFont Font { get; set; } = ButtonPreset.Default.Font;
 
     [Parameter]
+    public TextFont? DetailFont { get; set; }
+
+    [Parameter]
     public bool FullWidth { get; set; }
 
     [Parameter]
@@ -102,6 +121,20 @@ public partial class ButtonComponent<TParam>
 
     [Parameter]
     public EventCallback<TParam?> OnClick { get; set; }
+
+    private ComponentTypography EffectiveTypography => new()
+    {
+        Size = TextSize,
+        Weight = TextWeight,
+        Font = Font
+    };
+
+    private ComponentTypography EffectiveDetailTypography => new()
+    {
+        Size = DetailSize,
+        Weight = DetailWeight,
+        Font = DetailFont ?? Font
+    };
 
     private bool HasText => !string.IsNullOrWhiteSpace(Text) || !string.IsNullOrWhiteSpace(Detail);
 
@@ -130,9 +163,42 @@ public partial class ButtonComponent<TParam>
 
     public override Task SetParametersAsync(ParameterView parameters)
     {
+        var effectivePreset = Preset;
         if (parameters.TryGetValue<ButtonPreset?>(nameof(Preset), out var preset))
         {
+            effectivePreset = preset;
             ApplyPreset(preset ?? ButtonPreset.Default);
+        }
+
+        if (parameters.TryGetValue<ComponentColors?>(nameof(Colors), out var colors))
+        {
+            ApplyColors(colors ?? (effectivePreset ?? ButtonPreset.Default).Colors);
+        }
+
+        if (parameters.TryGetValue<InteractionColors?>(nameof(InteractionColors), out var interactionColors))
+        {
+            ApplyInteractionColors(interactionColors ?? (effectivePreset ?? ButtonPreset.Default).InteractionColors);
+        }
+
+        if (parameters.TryGetValue<ComponentDimensions?>(nameof(Dimensions), out var dimensions))
+        {
+            ApplyDimensions(dimensions ?? (effectivePreset ?? ButtonPreset.Default).Dimensions);
+        }
+
+        if (parameters.TryGetValue<ComponentTypography?>(nameof(Typography), out var typography))
+        {
+            ApplyTypography(typography ?? (effectivePreset ?? ButtonPreset.Default).Typography);
+        }
+
+        if (parameters.TryGetValue<ComponentTypography?>(nameof(DetailTypography), out var detailTypography))
+        {
+            ApplyDetailTypography(detailTypography ?? (effectivePreset ?? ButtonPreset.Default).DetailTypography);
+        }
+
+        // The existing Font parameter applies to both text roles unless DetailFont is explicitly supplied.
+        if (parameters.TryGetValue<TextFont>(nameof(Font), out _))
+        {
+            DetailFont = null;
         }
 
         return base.SetParametersAsync(parameters);
@@ -140,29 +206,15 @@ public partial class ButtonComponent<TParam>
 
     private void ApplyPreset(ButtonPreset preset)
     {
+        ApplyColors(preset.Colors);
+        ApplyInteractionColors(preset.InteractionColors);
+        ApplyDimensions(preset.Dimensions);
         Text = preset.Text;
         Detail = preset.Detail;
-        DetailColor = preset.DetailColor;
         Icon = preset.Icon;
         IconPosition = preset.IconPosition;
-        Color = preset.Color;
-        IconColor = preset.IconColor;
-        BackgroundColor = preset.BackgroundColor;
-        HoverTextColor = preset.HoverTextColor;
-        HoverIconColor = preset.HoverIconColor;
-        HoverBackgroundColor = preset.HoverBackgroundColor;
-        ClickTextColor = preset.ClickTextColor;
-        ClickIconColor = preset.ClickIconColor;
-        ClickBackgroundColor = preset.ClickBackgroundColor;
-        BorderColor = preset.BorderColor;
-        Radius = preset.Radius;
-        Height = preset.Height;
-        Width = preset.Width;
-        TextSize = preset.TextSize;
-        TextWeight = preset.TextWeight;
-        DetailSize = preset.DetailSize;
-        DetailWeight = preset.DetailWeight;
-        Font = preset.Font;
+        ApplyTypography(preset.Typography);
+        ApplyDetailTypography(preset.DetailTypography);
         FullWidth = preset.FullWidth;
         ContentAlignment = preset.ContentAlignment;
         Layout = preset.Layout;
@@ -171,4 +223,44 @@ public partial class ButtonComponent<TParam>
     }
 
     private Task HandleClick() => Disabled ? Task.CompletedTask : OnClick.InvokeAsync(Value);
+
+    private void ApplyColors(ComponentColors style)
+    {
+        Color = style.TextColor;
+        IconColor = style.IconColor;
+        BackgroundColor = style.BackgroundColor;
+        BorderColor = style.BorderColor;
+        DetailColor = style.DetailColor;
+    }
+
+    private void ApplyInteractionColors(InteractionColors style)
+    {
+        HoverTextColor = style.HoverTextColor;
+        HoverIconColor = style.HoverIconColor;
+        HoverBackgroundColor = style.HoverBackgroundColor;
+        ClickTextColor = style.ClickTextColor;
+        ClickIconColor = style.ClickIconColor;
+        ClickBackgroundColor = style.ClickBackgroundColor;
+    }
+
+    private void ApplyDimensions(ComponentDimensions style)
+    {
+        Radius = style.Radius;
+        Height = style.Height;
+        Width = style.Width;
+    }
+
+    private void ApplyTypography(ComponentTypography typography)
+    {
+        TextSize = typography.Size;
+        TextWeight = typography.Weight;
+        Font = typography.Font;
+    }
+
+    private void ApplyDetailTypography(ComponentTypography typography)
+    {
+        DetailSize = typography.Size;
+        DetailWeight = typography.Weight;
+        DetailFont = typography.Font;
+    }
 }

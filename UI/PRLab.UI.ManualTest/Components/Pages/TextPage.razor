@@ -1,5 +1,6 @@
 @page "/text"
 @using PRLab.UI.Models.Enums.DesignTokens
+@using PRLab.UI.Models.Styles
 
 <PageTitle>Text</PageTitle>
 
@@ -51,7 +52,7 @@
     </label>
 </div>
 <div class="preview">
-    <TextComponent Text="@SampleText" Size="@SelectedSize" Weight="@SelectedWeight" Font="@SelectedFont" Color="@SelectedColor" />
+    <TextComponent Text="@SampleText" Typography="@PreviewTypography" Color="@SelectedColor" />
 </div>
 
 <h2>Sizes</h2>
@@ -60,7 +61,7 @@
     {
         <div class="sample">
             <span class="sample-label">@((int)size) px</span>
-            <TextComponent Text="@SampleText" Size="@size" Font="@SelectedFont" />
+            <TextComponent Text="@SampleText" Typography="@(PreviewTypography with { Size = size, Weight = TextWeight.Regular })" />
         </div>
     }
 </div>
@@ -71,7 +72,7 @@
     {
         <div class="sample">
             <span class="sample-label">@weight (@((int)weight))</span>
-            <TextComponent Text="@SampleText" Size="TextSize.Size24" Weight="@weight" Font="@SelectedFont" />
+            <TextComponent Text="@SampleText" Typography="@(PreviewTypography with { Size = TextSize.Size24, Weight = weight })" />
         </div>
     }
 </div>
@@ -82,7 +83,7 @@
     {
         <div class="sample">
             <span class="sample-label">@font</span>
-            <TextComponent Text="@SampleText" Size="TextSize.Size24" Font="@font" />
+            <TextComponent Text="@SampleText" Typography="@(new ComponentTypography { Size = TextSize.Size24, Font = font })" />
         </div>
     }
 </div>
@@ -94,11 +95,17 @@
         <div class="sample color-sample">
             <span class="sample-label">@color</span>
             <div class="light-background">
-                <TextComponent Text="@SampleText" Size="TextSize.Size20" Color="@color" />
+                <TextComponent Text="@SampleText" Typography="@(new ComponentTypography { Size = TextSize.Size20 })" Color="@color" />
             </div>
             <div class="dark-background">
-                <TextComponent Text="@SampleText" Size="TextSize.Size20" Color="@color" />
+                <TextComponent Text="@SampleText" Typography="@(new ComponentTypography { Size = TextSize.Size20 })" Color="@color" />
             </div>
         </div>
     }
+</div>
+
+
+<h2>Typography override</h2>
+<div class="preview">
+    <TextComponent Text="@SampleText" Typography="@PreviewTypography" Weight="TextWeight.Bold" Color="@SelectedColor" />
 </div>

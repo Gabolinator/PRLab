@@ -13,13 +13,13 @@
                 @if (!string.IsNullOrWhiteSpace(Text))
                 {
                     <span class="button-title">
-                        <TextComponent Text="@Text" Size="@TextSize" Weight="@TextWeight" Font="@Font" Color="@Color" />
+                        <TextComponent Text="@Text" Typography="@EffectiveTypography" Color="@Color" />
                     </span>
                 }
                 @if (!string.IsNullOrWhiteSpace(Detail))
                 {
                     <span class="button-detail">
-                        <TextComponent Text="@Detail" Size="@DetailSize" Weight="@DetailWeight" Font="@Font" Color="@(DetailColor ?? Color)" />
+                        <TextComponent Text="@Detail" Typography="@EffectiveDetailTypography" Color="@(DetailColor ?? Color)" />
                     </span>
                 }
             </span>
