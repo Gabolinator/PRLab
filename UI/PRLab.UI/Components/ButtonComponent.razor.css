@@ -1,0 +1,134 @@
+.prlab-button {
+    --button-hover-opacity: 8%;
+    --button-pressed-opacity: 16%;
+    --button-disabled-opacity: 45%;
+    --button-state-opacity: 0%;
+
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--button-height);
+    padding: var(--space-4) var(--space-12);
+    border: 1px solid var(--button-border);
+    border-radius: var(--button-radius);
+    background-color: var(--button-background);
+    background-color: color-mix(in srgb, var(--button-background), currentColor var(--button-state-opacity));
+    color: var(--button-color);
+    cursor: pointer;
+    text-align: center;
+    transition: background-color 120ms ease, transform 120ms ease;
+}
+
+.prlab-button.icon-only {
+    min-width: var(--button-height);
+    padding: var(--space-4);
+}
+
+.prlab-button.full-width {
+    width: 100%;
+}
+
+.prlab-button.align-start {
+    justify-content: flex-start;
+}
+
+.button-content {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-8);
+    min-width: 0;
+    max-width: 100%;
+}
+
+.button-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    line-height: 1.2;
+}
+
+.button-title,
+.button-detail {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+}
+
+.button-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.prlab-button.quick-action {
+    padding: var(--space-12);
+    text-align: left;
+}
+
+.quick-action .button-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    gap: var(--space-4) var(--space-8);
+    width: 100%;
+}
+
+.quick-action .button-content.icon-leading {
+    grid-template-columns: auto minmax(0, 1fr);
+}
+
+.quick-action .button-content.icon-trailing {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.quick-action .button-label {
+    display: contents;
+}
+
+.quick-action .button-title,
+.quick-action .button-icon {
+    grid-row: 1;
+}
+
+.quick-action .button-detail {
+    grid-row: 2;
+    grid-column: 1 / -1;
+}
+
+@media (hover: hover) {
+    .prlab-button:enabled:hover {
+        --button-state-opacity: var(--button-hover-opacity);
+    }
+}
+
+.prlab-button:enabled:active {
+    --button-state-opacity: var(--button-pressed-opacity);
+    transform: translateY(1px);
+}
+
+.prlab-button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+.prlab-button:disabled {
+    opacity: var(--button-disabled-opacity);
+    cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .prlab-button {
+        transition: none;
+    }
+
+    .prlab-button:enabled:active {
+        transform: none;
+    }
+}

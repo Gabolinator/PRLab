@@ -88,9 +88,22 @@
     --space-20: 20px;
     --space-24: 24px;
     --space-32: 32px;
+
+    --height-34: 34px;
+    --height-44: 44px;
+    --height-52: 52px;
+    --height-56: 56px;
+    --height-83: 83px;
+
+    --radius-10: 10px;
     --radius-12: 12px;
     --radius-16: 16px;
+    --radius-17: 17px;
+    --radius-20: 20px;
+    --radius-22: 22px;
     --radius-24: 24px;
+    --radius-26: 26px;
+    --radius-28: 28px;
     --radius-32: 32px;
 }
 

@@ -1,0 +1,34 @@
+using PRLab.UI.Models;
+
+namespace PRLab.UI.ManualTest.Components.Pages;
+
+public partial class ButtonPage
+{
+    private string PreviewText { get; set; } = "Start";
+    private string PreviewDetail { get; set; } = string.Empty;
+    private BaseColor SelectedColor { get; set; } = BaseColor.OnAccent;
+    private BaseColor? SelectedBackground { get; set; } = BaseColor.Accent;
+    private BaseColor? SelectedBorder { get; set; }
+    private BaseRadius SelectedRadius { get; set; } = BaseRadius.Radius26;
+    private BaseHeight SelectedHeight { get; set; } = BaseHeight.Height52;
+    private Icon? SelectedIcon { get; set; } = Icon.Play;
+    private BaseColor? SelectedIconColor { get; set; }
+    private ButtonIconPosition SelectedIconPosition { get; set; } = ButtonIconPosition.Leading;
+    private TextSize SelectedTextSize { get; set; } = TextSize.Size24;
+    private TextWeight SelectedTextWeight { get; set; } = TextWeight.SemiBold;
+    private TextFont SelectedFont { get; set; } = TextFont.InterTight;
+    private ButtonLayout SelectedLayout { get; set; } = ButtonLayout.Standard;
+    private bool PreviewDisabled { get; set; }
+    private bool PreviewFullWidth { get; set; }
+    private bool PreviewNullValue { get; set; }
+    private int ClickCount { get; set; }
+    private string LastValue { get; set; } = "None";
+
+    private void RecordTimeAdjustment(int? value) => RecordClick(value?.ToString());
+
+    private void RecordClick(string? value)
+    {
+        ClickCount++;
+        LastValue = value ?? "null";
+    }
+}

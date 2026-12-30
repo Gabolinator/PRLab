@@ -23,6 +23,10 @@ public static class BaseColorMapper
         BaseColor.AccentTint50 => "var(--color-accent-tint-50)",
         BaseColor.CautionTint50 => "var(--color-caution-tint-50)",
         BaseColor.DestructiveTint50 => "var(--color-destructive-tint-50)",
+        BaseColor.OnActionDestructive => "var(--color-slider-destructive-text)",
         _ => throw new ArgumentOutOfRangeException(nameof(color), color, "Unknown base color.")
     };
+
+    public static string GetCssValueOrDefault(BaseColor? color, string fallback = "transparent") =>
+        color is { } value ? GetCssValue(value) : fallback;
 }

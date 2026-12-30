@@ -1,0 +1,32 @@
+@using PRLab.UI.Models
+@typeparam TParam
+
+<button type="button" class="@ButtonClass" style="@TokenStyle" disabled="@Disabled" aria-label="@AccessibleLabel" @onclick="HandleClick">
+    <span class="@ContentClass">
+        @if (Icon is { } leadingIcon && IconPosition == ButtonIconPosition.Leading)
+        {
+            <span class="button-icon" aria-hidden="true"><IconComponent Value="@leadingIcon" Color="@(IconColor ?? Color)" /></span>
+        }
+        @if (HasText)
+        {
+            <span class="button-label">
+                @if (!string.IsNullOrWhiteSpace(Text))
+                {
+                    <span class="button-title">
+                        <TextComponent Text="@Text" Size="@TextSize" Weight="@TextWeight" Font="@Font" Color="@Color" />
+                    </span>
+                }
+                @if (!string.IsNullOrWhiteSpace(Detail))
+                {
+                    <span class="button-detail">
+                        <TextComponent Text="@Detail" Size="@DetailSize" Weight="@DetailWeight" Font="@Font" Color="@(DetailColor ?? Color)" />
+                    </span>
+                }
+            </span>
+        }
+        @if (Icon is { } trailingIcon && IconPosition == ButtonIconPosition.Trailing)
+        {
+            <span class="button-icon" aria-hidden="true"><IconComponent Value="@trailingIcon" Color="@(IconColor ?? Color)" /></span>
+        }
+    </span>
+</button>

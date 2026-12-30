@@ -18,5 +18,6 @@ public enum BaseColor
     Divider,
     AccentTint50,
     CautionTint50,
-    DestructiveTint50
+    DestructiveTint50,
+    OnActionDestructive
 }

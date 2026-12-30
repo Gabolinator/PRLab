@@ -1,0 +1,179 @@
+@page "/buttons"
+@using PRLab.UI.Components
+@using PRLab.UI.Models
+
+<PageTitle>Buttons</PageTitle>
+
+<h1>Buttons</h1>
+
+<h2>Interactive preview</h2>
+<div class="preview-controls">
+    <label>Text<input class="form-control" @bind="PreviewText" @bind:event="oninput" /></label>
+    <label>Secondary text<input class="form-control" @bind="PreviewDetail" @bind:event="oninput" /></label>
+    <label>Text color
+        <select class="form-select" @bind="SelectedColor">
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Background
+        <select class="form-select" @bind="SelectedBackground">
+            <option value="">None</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Border
+        <select class="form-select" @bind="SelectedBorder">
+            <option value="">None</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Radius
+        <select class="form-select" @bind="SelectedRadius">
+            @foreach (var radius in Enum.GetValues<BaseRadius>()) { <option value="@radius">@((int)radius) px</option> }
+        </select>
+    </label>
+    <label>Height
+        <select class="form-select" @bind="SelectedHeight">
+            @foreach (var height in Enum.GetValues<BaseHeight>()) { <option value="@height">@((int)height) px</option> }
+        </select>
+    </label>
+    <label>Icon
+        <select class="form-select" @bind="SelectedIcon">
+            <option value="">None</option>
+            @foreach (var icon in Enum.GetValues<Icon>()) { <option value="@icon">@icon</option> }
+        </select>
+    </label>
+    <label>Icon color
+        <select class="form-select" @bind="SelectedIconColor">
+            <option value="">Text color</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Icon position
+        <select class="form-select" @bind="SelectedIconPosition">
+            @foreach (var position in Enum.GetValues<ButtonIconPosition>()) { <option value="@position">@position</option> }
+        </select>
+    </label>
+    <label>Text size
+        <select class="form-select" @bind="SelectedTextSize">
+            @foreach (var size in Enum.GetValues<TextSize>()) { <option value="@size">@((int)size) px</option> }
+        </select>
+    </label>
+    <label>Text weight
+        <select class="form-select" @bind="SelectedTextWeight">
+            @foreach (var weight in Enum.GetValues<TextWeight>()) { <option value="@weight">@weight</option> }
+        </select>
+    </label>
+    <label>Layout
+        <select class="form-select" @bind="SelectedLayout">
+            @foreach (var buttonLayout in Enum.GetValues<ButtonLayout>()) { <option value="@buttonLayout">@buttonLayout</option> }
+        </select>
+    </label>
+    <label>Font
+        <select class="form-select" @bind="SelectedFont">
+            @foreach (var font in Enum.GetValues<TextFont>()) { <option value="@font">@font</option> }
+        </select>
+    </label>
+</div>
+<div class="preview-toggles">
+    <label><input type="checkbox" @bind="PreviewDisabled" /> Disabled</label>
+    <label><input type="checkbox" @bind="PreviewFullWidth" /> Full width</label>
+    <label><input type="checkbox" @bind="PreviewNullValue" /> Null callback value</label>
+</div>
+<div class="button-preview">
+    <ButtonComponent TParam="string" Text="@PreviewText" Detail="@PreviewDetail" Color="@SelectedColor" BackgroundColor="@SelectedBackground"
+                     BorderColor="@SelectedBorder" Radius="@SelectedRadius" Height="@SelectedHeight"
+                     Icon="@SelectedIcon" IconColor="@SelectedIconColor" IconPosition="@SelectedIconPosition"
+                     TextSize="@SelectedTextSize" TextWeight="@SelectedTextWeight" Font="@SelectedFont" Layout="@SelectedLayout"
+                     Disabled="@PreviewDisabled" FullWidth="@PreviewFullWidth" AriaLabel="Preview button"
+                     Value="@(PreviewNullValue ? null : "preview")" OnClick="RecordClick" />
+</div>
+<p role="status" class="click-status">Clicks: @ClickCount · Last value: @LastValue</p>
+
+<h2>Base buttons</h2>
+<div class="button-gallery">
+    <div class="button-example"><span>Primary · 52 px</span>
+        <div class="primary-example">
+            <ButtonComponent TParam="string" Text="Start" Icon="Icon.Play" IconColor="BaseColor.Text" TextSize="TextSize.Size24" Radius="BaseRadius.Radius26" Height="BaseHeight.Height52" FullWidth="true" Value='@("primary")' OnClick="RecordClick" />
+        </div>
+    </div>
+    <div class="button-example"><span>Primary text · 56 px</span>
+        <ButtonComponent TParam="string" Text="Save session" Radius="BaseRadius.Radius28" Height="BaseHeight.Height56" FullWidth="true" Value='@("primary-text")' OnClick="RecordClick" />
+    </div>
+    <div class="button-example"><span>Secondary · 44 px</span>
+        <ButtonComponent TParam="string" Text="Continue training" Color="BaseColor.Text" BackgroundColor="BaseColor.Secondary" Radius="BaseRadius.Radius22" Height="BaseHeight.Height44" FullWidth="true" Value='@("secondary")' OnClick="RecordClick" />
+    </div>
+    <div class="button-example"><span>Secondary · compact filled</span>
+        <div class="action-example">
+            <ButtonComponent TParam="string" Text="Cancel" Color="BaseColor.Text" BackgroundColor="BaseColor.Secondary" Radius="BaseRadius.Radius10" Height="BaseHeight.Height44" TextSize="TextSize.Size15" FullWidth="true" Value='@("cancel")' OnClick="RecordClick" />
+        </div>
+    </div>
+    <div class="button-example"><span>Secondary · destructive outline</span>
+        <div class="action-example">
+            <ButtonComponent TParam="string" Text="Skip set" Color="BaseColor.OnActionDestructive" BackgroundColor="BaseColor.Surface" BorderColor="BaseColor.ActionDestructive" Radius="BaseRadius.Radius10" Height="BaseHeight.Height44" TextSize="TextSize.Size15" FullWidth="true" Value='@("skip-set")' OnClick="RecordClick" />
+        </div>
+    </div>
+    <div class="button-example"><span>Outline</span>
+        <ButtonComponent TParam="string" Text="Overview" Color="BaseColor.Text" BackgroundColor="null" BorderColor="BaseColor.Divider" Radius="BaseRadius.Radius22" Height="BaseHeight.Height44" Value='@("outline")' OnClick="RecordClick" />
+    </div>
+    <div class="button-example"><span>Transparent</span>
+        <ButtonComponent TParam="string" Text="View workout" Color="BaseColor.Text" BackgroundColor="null" Icon="Icon.ArrowRight" IconPosition="ButtonIconPosition.Trailing" TextSize="TextSize.Size14" TextWeight="TextWeight.Medium" Radius="BaseRadius.Radius17" Height="BaseHeight.Height34" Value='@("view-workout")' OnClick="RecordClick" />
+    </div>
+    <div class="button-example"><span>Calendar icon · 52 px</span>
+        <ButtonComponent TParam="string" Icon="Icon.Grid" Color="BaseColor.Text" BackgroundColor="BaseColor.Secondary" Radius="BaseRadius.Radius26" Height="BaseHeight.Height52" AriaLabel="Calendar" Value='@("calendar")' OnClick="RecordClick" />
+    </div>
+    <div class="button-example timer-surface"><span>Pause · 56 px</span>
+        <ButtonComponent TParam="string" Icon="Icon.Pause" Color="BaseColor.Text" BackgroundColor="BaseColor.Secondary" Radius="BaseRadius.Radius28" Height="BaseHeight.Height56" AriaLabel="Pause workout" Value='@("pause")' OnClick="RecordClick" />
+    </div>
+    <div class="button-example"><span>Close · 34 px</span>
+        <ButtonComponent TParam="string" Icon="Icon.Cross" Color="BaseColor.Text" BackgroundColor="BaseColor.Secondary" Radius="BaseRadius.Radius17" Height="BaseHeight.Height34" AriaLabel="Close" Value='@("close")' OnClick="RecordClick" />
+    </div>
+    <div class="button-example timer-surface"><span>Time adjustment · 56 px</span>
+        <div class="time-example">
+            <ButtonComponent TParam="int?" Text="−10" Detail="sec" Color="BaseColor.Secondary" BackgroundColor="null" Radius="BaseRadius.Radius28" Height="BaseHeight.Height56" TextSize="TextSize.Size18" TextWeight="TextWeight.Bold" FullWidth="true" Value="-10" OnClick="RecordTimeAdjustment" />
+        </div>
+    </div>
+    <div class="button-example"><span>Workout action · 44 px</span>
+        <div class="action-example">
+            <ButtonComponent TParam="string" Text="Log results" Icon="Icon.Clipboard" Color="BaseColor.Text" BackgroundColor="BaseColor.Secondary" Radius="BaseRadius.Radius10" Height="BaseHeight.Height44" TextSize="TextSize.Size14" FullWidth="true" Value='@("log-results")' OnClick="RecordClick" />
+        </div>
+    </div>
+    <div class="button-example"><span>Workout action · adjust load</span>
+        <div class="action-example">
+            <ButtonComponent TParam="string" Text="Adjust load" Icon="Icon.Dumbbell" Color="BaseColor.Text" BackgroundColor="BaseColor.Secondary" Radius="BaseRadius.Radius10" Height="BaseHeight.Height44" TextSize="TextSize.Size14" FullWidth="true" Value='@("adjust-load")' OnClick="RecordClick" />
+        </div>
+    </div>
+    <div class="button-example"><span>Workout action · adjust rest</span>
+        <div class="action-example">
+            <ButtonComponent TParam="string" Text="Adjust rest" Icon="Icon.Clock" Color="BaseColor.Text" BackgroundColor="BaseColor.Secondary" Radius="BaseRadius.Radius10" Height="BaseHeight.Height44" TextSize="TextSize.Size14" FullWidth="true" Value='@("adjust-rest")' OnClick="RecordClick" />
+        </div>
+    </div>
+    <div class="button-example"><span>Workout action · overview</span>
+        <div class="action-example">
+            <ButtonComponent TParam="string" Text="Overview" Icon="Icon.Document" Color="BaseColor.Text" BackgroundColor="BaseColor.Secondary" Radius="BaseRadius.Radius10" Height="BaseHeight.Height44" TextSize="TextSize.Size14" FullWidth="true" Value='@("overview")' OnClick="RecordClick" />
+        </div>
+    </div>
+    <div class="button-example"><span>Quick action</span>
+        <div class="action-example">
+            <ButtonComponent TParam="string" Text="Quick training" Detail="Templates &amp; favourites" Icon="Icon.LightningBolt" Color="BaseColor.Text" DetailColor="BaseColor.Muted" BackgroundColor="BaseColor.Secondary" Radius="BaseRadius.Radius20" Height="BaseHeight.Height83" TextSize="TextSize.Size13" DetailSize="TextSize.Size12" DetailWeight="TextWeight.Regular" Layout="ButtonLayout.QuickAction" FullWidth="true" Value='@("quick-training")' OnClick="RecordClick" />
+        </div>
+    </div>
+    <div class="button-example"><span>Disabled</span>
+        <ButtonComponent TParam="string" Text="Start workout" Disabled="true" Value='@("disabled")' OnClick="RecordClick" />
+    </div>
+</div>
+<h2>Heights</h2>
+<div class="option-row">
+    @foreach (var height in Enum.GetValues<BaseHeight>())
+    {
+        <ButtonComponent TParam="string" Text="@($"{(int)height} px")" Height="@height" Value="@height.ToString()" OnClick="RecordClick" />
+    }
+</div>
+
+<h2>Radii</h2>
+<div class="option-row">
+    @foreach (var radius in Enum.GetValues<BaseRadius>())
+    {
+        <ButtonComponent TParam="string" Text="@($"{(int)radius} px")" Radius="@radius" Value="@radius.ToString()" OnClick="RecordClick" />
+    }
+</div>

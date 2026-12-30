@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using PRLab.UI.Helpers;
 using PRLab.UI.Mappers;
 using PRLab.UI.Models;
 
@@ -21,9 +22,9 @@ public partial class TextComponent
     [Parameter]
     public BaseColor Color { get; set; } = BaseColor.Text;
 
-    private string TokenStyle =>
-        $"--text-size: {TextSizeMapper.GetCssValue(Size)}; " +
-        $"--text-weight: {TextWeightMapper.GetCssValue(Weight)}; " +
-        $"--text-font: {TextFontMapper.GetCssValue(Font)}; " +
-        $"--text-color: {BaseColorMapper.GetCssValue(Color)};";
+    private string TokenStyle => CssStyleHelper.Build(
+        ("--text-size", TextSizeMapper.GetCssValue(Size)),
+        ("--text-weight", TextWeightMapper.GetCssValue(Weight)),
+        ("--text-font", TextFontMapper.GetCssValue(Font)),
+        ("--text-color", BaseColorMapper.GetCssValue(Color)));
 }

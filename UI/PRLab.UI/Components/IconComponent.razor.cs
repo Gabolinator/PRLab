@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using PRLab.UI.Helpers;
 using PRLab.UI.Mappers;
 using PRLab.UI.Models;
 
@@ -14,6 +15,6 @@ public partial class IconComponent
 
     private MarkupString Svg => new(IconMapper.GetSvg(Value));
 
-    private string TokenStyle =>
-        $"--icon-color: {(Color is { } color ? BaseColorMapper.GetCssValue(color) : "black")};";
+    private string TokenStyle => CssStyleHelper.Build(
+        ("--icon-color", BaseColorMapper.GetCssValueOrDefault(Color, "black")));
 }

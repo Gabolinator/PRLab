@@ -27,5 +27,6 @@ public enum Icon
     Pencil,
     Play,
     Plus,
-    Stopwatch
+    Stopwatch,
+    ArrowRight
 }
