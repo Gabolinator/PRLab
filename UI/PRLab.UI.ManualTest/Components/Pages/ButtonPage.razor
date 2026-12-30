@@ -85,6 +85,44 @@
         </select>
     </label>
 </div>
+<div class="preview-controls">
+    <label>Hover text color
+        <select class="form-select" @bind="SelectedHoverTextColor">
+            <option value="">No change</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Hover icon color
+        <select class="form-select" @bind="SelectedHoverIconColor">
+            <option value="">No change</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Hover background
+        <select class="form-select" @bind="SelectedHoverBackgroundColor">
+            <option value="">No change</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Click text color
+        <select class="form-select" @bind="SelectedClickTextColor">
+            <option value="">No change</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Click icon color
+        <select class="form-select" @bind="SelectedClickIconColor">
+            <option value="">No change</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Click background
+        <select class="form-select" @bind="SelectedClickBackgroundColor">
+            <option value="">No change</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+</div>
 <div class="preview-toggles">
     <label><input type="checkbox" @bind="PreviewDisabled" /> Disabled</label>
     <label><input type="checkbox" @bind="PreviewFullWidth" /> Full width</label>
@@ -92,6 +130,8 @@
 </div>
 <div class="button-preview">
     <ButtonComponent TParam="string" Text="@PreviewText" Detail="@PreviewDetail" Color="@SelectedColor" BackgroundColor="@SelectedBackground"
+                     HoverTextColor="@SelectedHoverTextColor" HoverIconColor="@SelectedHoverIconColor" HoverBackgroundColor="@SelectedHoverBackgroundColor"
+                     ClickTextColor="@SelectedClickTextColor" ClickIconColor="@SelectedClickIconColor" ClickBackgroundColor="@SelectedClickBackgroundColor"
                      BorderColor="@SelectedBorder" Radius="@SelectedRadius" Height="@SelectedHeight" Width="@SelectedWidth"
                      Icon="@SelectedIcon" IconColor="@SelectedIconColor" IconPosition="@SelectedIconPosition"
                      TextSize="@SelectedTextSize" TextWeight="@SelectedTextWeight" Font="@SelectedFont" Layout="@SelectedLayout"
@@ -175,6 +215,19 @@
         <ButtonComponent TParam="string" Preset="@ButtonPreset.Primary()" Text="Start workout" FullWidth="false" Disabled="true" Value='@("disabled")' OnClick="RecordClick" />
     </div>
 </div>
+<h2>Interaction colors</h2>
+<div class="button-gallery">
+    <div class="button-example"><span>Configured hover and click colors</span>
+        <ButtonComponent TParam="string" Preset="@ButtonPreset.Start()" Text="Hover and press"
+                         HoverTextColor="BaseColor.OnAccent" HoverIconColor="BaseColor.ActionDestructive" HoverBackgroundColor="BaseColor.AccentTint50"
+                         ClickTextColor="BaseColor.OnActionDestructive" ClickIconColor="BaseColor.TimerText" ClickBackgroundColor="BaseColor.ActionDestructive"
+                         Value='@("interaction-colors")' OnClick="RecordClick" />
+    </div>
+    <div class="button-example"><span>No interaction colors</span>
+        <ButtonComponent TParam="string" Preset="@ButtonPreset.Start()" Value='@("no-interaction-colors")' OnClick="RecordClick" />
+    </div>
+</div>
+
 <h2>Preset overrides</h2>
 <div class="button-gallery">
     <div class="button-example"><span>Start preset, custom text</span>

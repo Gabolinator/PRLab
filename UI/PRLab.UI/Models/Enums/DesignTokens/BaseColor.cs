@@ -26,5 +26,13 @@ public enum BaseColor
     SliderDisabledTrack,
     SliderDisabledHandle,
     SliderDisabledIcon,
-    SliderDisabledText
+    SliderDisabledText,
+    SliderProgressionHandleHover,
+    SliderProgressionHandleClick,
+    SliderResumeHandleHover,
+    SliderResumeHandleClick,
+    SliderCautionHandleHover,
+    SliderCautionHandleClick,
+    SliderDestructiveHandleHover,
+    SliderDestructiveHandleClick
 }

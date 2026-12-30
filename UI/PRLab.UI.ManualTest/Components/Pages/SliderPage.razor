@@ -39,6 +39,42 @@
             @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
         </select>
     </label>
+    <label>Handle hover text color
+        <select class="form-select" @bind="SelectedHandleHoverTextColor">
+            <option value="">No change</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Handle hover icon color
+        <select class="form-select" @bind="SelectedHandleHoverIconColor">
+            <option value="">No change</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Handle hover background color
+        <select class="form-select" @bind="SelectedHandleHoverBackgroundColor">
+            <option value="">No change</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Handle click text color
+        <select class="form-select" @bind="SelectedHandleClickTextColor">
+            <option value="">No change</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Handle click icon color
+        <select class="form-select" @bind="SelectedHandleClickIconColor">
+            <option value="">No change</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Handle click background color
+        <select class="form-select" @bind="SelectedHandleClickBackgroundColor">
+            <option value="">No change</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
     <label>Handle icon color
         <select class="form-select" @bind="SelectedHandleIconColor">
             @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
@@ -62,6 +98,12 @@
     <SliderComponent Label="@PreviewLabel" BackgroundColor="@SelectedBackground" EndBackgroundColor="@SelectedEndBackground" BorderColor="@SelectedBorder"
                      LabelColor="@SelectedLabelColor" HandleBackgroundColor="@SelectedHandleBackground"
                      HandleIconColor="@SelectedHandleIconColor" HandleIcon="@SelectedHandleIcon"
+                     HandleHoverTextColor="@SelectedHandleHoverTextColor"
+                     HandleHoverIconColor="@SelectedHandleHoverIconColor"
+                     HandleHoverBackgroundColor="@SelectedHandleHoverBackgroundColor"
+                     HandleClickTextColor="@SelectedHandleClickTextColor"
+                     HandleClickIconColor="@SelectedHandleClickIconColor"
+                     HandleClickBackgroundColor="@SelectedHandleClickBackgroundColor"
                      TrailingIcon="@SelectedTrailingIcon" Disabled="@PreviewDisabled" OnCompleted="@(() => RecordCompletion("Preview"))" />
 </div>
 <p role="status" class="completion-status">Completions: @CompletionCount · Last: @LastCompleted</p>

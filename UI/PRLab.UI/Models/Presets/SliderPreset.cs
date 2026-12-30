@@ -12,6 +12,12 @@ public sealed record SliderPreset
     public BaseColor LabelColor { get; init; } = BaseColor.OnAccent;
     public BaseColor? HandleBackgroundColor { get; init; } = BaseColor.OnAccent;
     public BaseColor HandleIconColor { get; init; } = BaseColor.ActionNeutral;
+    public BaseColor? HandleHoverTextColor { get; init; }
+    public BaseColor? HandleHoverIconColor { get; init; }
+    public BaseColor? HandleHoverBackgroundColor { get; init; } = BaseColor.SliderProgressionHandleHover;
+    public BaseColor? HandleClickTextColor { get; init; }
+    public BaseColor? HandleClickIconColor { get; init; }
+    public BaseColor? HandleClickBackgroundColor { get; init; } = BaseColor.SliderProgressionHandleClick;
     public Icon? HandleIcon { get; init; } = Icon.DoubleChevronRight;
     public Icon? TrailingIcon { get; init; }
     public BaseColor? TrailingIconColor { get; init; }
@@ -37,6 +43,8 @@ public sealed record SliderPreset
         Label = "Slide to resume",
         BackgroundColor = BaseColor.ActionNeutral,
         HandleBackgroundColor = BaseColor.SliderResumeHandle,
+        HandleHoverBackgroundColor = BaseColor.SliderResumeHandleHover,
+        HandleClickBackgroundColor = BaseColor.SliderResumeHandleClick,
         HandleIconColor = BaseColor.Accent,
         LabelColor = BaseColor.Text
     };
@@ -46,6 +54,8 @@ public sealed record SliderPreset
         Label = "Slide to finish early",
         BackgroundColor = BaseColor.ActionCaution,
         HandleBackgroundColor = BaseColor.SliderCautionHandle,
+        HandleHoverBackgroundColor = BaseColor.SliderCautionHandleHover,
+        HandleClickBackgroundColor = BaseColor.SliderCautionHandleClick,
         LabelColor = BaseColor.SliderCautionText
     };
 
@@ -54,6 +64,8 @@ public sealed record SliderPreset
         Label = "Slide to discard workout",
         BackgroundColor = BaseColor.ActionDestructive,
         HandleBackgroundColor = BaseColor.OnActionDestructive,
+        HandleHoverBackgroundColor = BaseColor.SliderDestructiveHandleHover,
+        HandleClickBackgroundColor = BaseColor.SliderDestructiveHandleClick,
         LabelColor = BaseColor.OnActionDestructive
     };
 
@@ -62,6 +74,8 @@ public sealed record SliderPreset
         Label = "Slide to save",
         BackgroundColor = BaseColor.SliderDisabledTrack,
         HandleBackgroundColor = BaseColor.SliderDisabledHandle,
+        HandleHoverBackgroundColor = null,
+        HandleClickBackgroundColor = null,
         HandleIconColor = BaseColor.SliderDisabledIcon,
         LabelColor = BaseColor.SliderDisabledText,
         Disabled = true

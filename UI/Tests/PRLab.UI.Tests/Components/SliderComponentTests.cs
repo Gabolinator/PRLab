@@ -79,6 +79,38 @@ public class SliderComponentTests : BunitContext
     }
 
     [Fact]
+    public void HandleInteractionColorsUsePresetAndExplicitOverrides()
+    {
+        var preset = SliderPreset.Resume() with
+        {
+            HandleHoverTextColor = BaseColor.Surface,
+            HandleHoverIconColor = BaseColor.Accent,
+            HandleClickTextColor = BaseColor.Text,
+            HandleClickIconColor = BaseColor.TimerText
+        };
+        var component = Render<SliderComponent>(parameters => parameters
+            .Add(slider => slider.Preset, preset)
+            .Add(slider => slider.HandleHoverIconColor, null)
+            .Add(slider => slider.HandleClickBackgroundColor, BaseColor.Accent));
+
+        var handle = component.FindComponent<ButtonComponent<object>>().Instance;
+        handle.HoverTextColor.Should().Be(BaseColor.Surface);
+        handle.HoverIconColor.Should().BeNull();
+        handle.HoverBackgroundColor.Should().Be(BaseColor.SliderResumeHandleHover);
+        handle.ClickTextColor.Should().Be(BaseColor.Text);
+        handle.ClickIconColor.Should().Be(BaseColor.TimerText);
+        handle.ClickBackgroundColor.Should().Be(BaseColor.Accent);
+
+        component.Render(parameters => parameters
+            .Add(slider => slider.Preset, preset)
+            .Add(slider => slider.HandleHoverBackgroundColor, null)
+            .Add(slider => slider.HandleClickBackgroundColor, null));
+
+        handle.HoverBackgroundColor.Should().BeNull();
+        handle.ClickBackgroundColor.Should().BeNull();
+    }
+
+    [Fact]
     public async Task CompletedSlideInvokesParameterlessCallbackButHandleClickDoesNot()
     {
         var completions = 0;

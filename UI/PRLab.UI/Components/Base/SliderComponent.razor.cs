@@ -38,6 +38,24 @@ public partial class SliderComponent : IAsyncDisposable
     public BaseColor HandleIconColor { get; set; } = SliderPreset.Default.HandleIconColor;
 
     [Parameter]
+    public BaseColor? HandleHoverTextColor { get; set; } = SliderPreset.Default.HandleHoverTextColor;
+
+    [Parameter]
+    public BaseColor? HandleHoverIconColor { get; set; } = SliderPreset.Default.HandleHoverIconColor;
+
+    [Parameter]
+    public BaseColor? HandleHoverBackgroundColor { get; set; } = SliderPreset.Default.HandleHoverBackgroundColor;
+
+    [Parameter]
+    public BaseColor? HandleClickTextColor { get; set; } = SliderPreset.Default.HandleClickTextColor;
+
+    [Parameter]
+    public BaseColor? HandleClickIconColor { get; set; } = SliderPreset.Default.HandleClickIconColor;
+
+    [Parameter]
+    public BaseColor? HandleClickBackgroundColor { get; set; } = SliderPreset.Default.HandleClickBackgroundColor;
+
+    [Parameter]
     public Icon? HandleIcon { get; set; } = SliderPreset.Default.HandleIcon;
 
     [Parameter]
@@ -166,6 +184,12 @@ public partial class SliderComponent : IAsyncDisposable
         LabelColor = preset.LabelColor;
         HandleBackgroundColor = preset.HandleBackgroundColor;
         HandleIconColor = preset.HandleIconColor;
+        HandleHoverTextColor = preset.HandleHoverTextColor;
+        HandleHoverIconColor = preset.HandleHoverIconColor;
+        HandleHoverBackgroundColor = preset.HandleHoverBackgroundColor;
+        HandleClickTextColor = preset.HandleClickTextColor;
+        HandleClickIconColor = preset.HandleClickIconColor;
+        HandleClickBackgroundColor = preset.HandleClickBackgroundColor;
         HandleIcon = preset.HandleIcon;
         TrailingIcon = preset.TrailingIcon;
         TrailingIconColor = preset.TrailingIconColor;

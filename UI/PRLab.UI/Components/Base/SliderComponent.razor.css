@@ -1,7 +1,5 @@
 .prlab-slider {
     --slider-inset: var(--space-5);
-    --slider-handle-hover-opacity: 8%;
-    --slider-handle-pressed-opacity: 16%;
 
     position: relative;
     display: flex;
@@ -45,8 +43,6 @@
 
 .slider-handle ::deep .prlab-button {
     --button-disabled-opacity: 100%;
-    --button-hover-opacity: var(--slider-handle-hover-opacity);
-    --button-pressed-opacity: var(--slider-handle-pressed-opacity);
 
     display: grid;
     place-items: center;
@@ -60,12 +56,11 @@
     touch-action: none;
 }
 
-.slider-handle[data-dragging] ::deep .prlab-button:enabled {
-    --button-state-opacity: var(--slider-handle-pressed-opacity);
-}
-
+.slider-handle[data-dragging] ::deep .prlab-button:enabled,
 .slider-handle ::deep .prlab-button:enabled:active {
-    transform: none;
+    --button-state-click-text: var(--button-click-text-color);
+    --button-state-click-icon: var(--button-click-icon-color);
+    --button-state-click-background: var(--button-click-background-color);
     cursor: grabbing;
 }
 

@@ -44,6 +44,14 @@
     --color-slider-caution-arrow: var(--color-action-neutral);
     --color-slider-destructive-track: var(--color-action-destructive);
     --color-slider-destructive-text: var(--color-slider-destructive-handle);
+    --color-slider-progression-handle-hover: color-mix(in srgb, var(--color-slider-progression-handle), var(--color-slider-progression-arrow) 8%);
+    --color-slider-progression-handle-click: color-mix(in srgb, var(--color-slider-progression-handle), var(--color-slider-progression-arrow) 16%);
+    --color-slider-resume-handle-hover: color-mix(in srgb, var(--color-slider-resume-handle), var(--color-slider-resume-arrow) 8%);
+    --color-slider-resume-handle-click: color-mix(in srgb, var(--color-slider-resume-handle), var(--color-slider-resume-arrow) 16%);
+    --color-slider-caution-handle-hover: color-mix(in srgb, var(--color-slider-caution-handle), var(--color-slider-caution-arrow) 8%);
+    --color-slider-caution-handle-click: color-mix(in srgb, var(--color-slider-caution-handle), var(--color-slider-caution-arrow) 16%);
+    --color-slider-destructive-handle-hover: color-mix(in srgb, var(--color-slider-destructive-handle), var(--color-slider-destructive-arrow) 8%);
+    --color-slider-destructive-handle-click: color-mix(in srgb, var(--color-slider-destructive-handle), var(--color-slider-destructive-arrow) 16%);
     --color-slider-destructive-arrow: var(--color-action-neutral);
     --color-divider: #CDD5C8;
     --color-accent-tint-50: #DCFAA8;

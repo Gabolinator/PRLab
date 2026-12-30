@@ -13,6 +13,12 @@ public partial class SliderPage
     private BaseColor SelectedLabelColor { get; set; } = SliderPreset.Default.LabelColor;
     private BaseColor? SelectedHandleBackground { get; set; } = SliderPreset.Default.HandleBackgroundColor;
     private BaseColor SelectedHandleIconColor { get; set; } = SliderPreset.Default.HandleIconColor;
+    private BaseColor? SelectedHandleHoverTextColor { get; set; } = SliderPreset.Default.HandleHoverTextColor;
+    private BaseColor? SelectedHandleHoverIconColor { get; set; } = SliderPreset.Default.HandleHoverIconColor;
+    private BaseColor? SelectedHandleHoverBackgroundColor { get; set; } = SliderPreset.Default.HandleHoverBackgroundColor;
+    private BaseColor? SelectedHandleClickTextColor { get; set; } = SliderPreset.Default.HandleClickTextColor;
+    private BaseColor? SelectedHandleClickIconColor { get; set; } = SliderPreset.Default.HandleClickIconColor;
+    private BaseColor? SelectedHandleClickBackgroundColor { get; set; } = SliderPreset.Default.HandleClickBackgroundColor;
     private Icon? SelectedHandleIcon { get; set; } = SliderPreset.Default.HandleIcon;
     private Icon? SelectedTrailingIcon { get; set; }
     private bool PreviewDisabled { get; set; }

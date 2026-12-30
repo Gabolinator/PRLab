@@ -31,6 +31,14 @@ public static class BaseColorMapper
         BaseColor.SliderDisabledHandle => "var(--color-slider-disabled-handle)",
         BaseColor.SliderDisabledIcon => "var(--color-slider-disabled-icon)",
         BaseColor.SliderDisabledText => "var(--color-slider-disabled-text)",
+        BaseColor.SliderProgressionHandleHover => "var(--color-slider-progression-handle-hover)",
+        BaseColor.SliderProgressionHandleClick => "var(--color-slider-progression-handle-click)",
+        BaseColor.SliderResumeHandleHover => "var(--color-slider-resume-handle-hover)",
+        BaseColor.SliderResumeHandleClick => "var(--color-slider-resume-handle-click)",
+        BaseColor.SliderCautionHandleHover => "var(--color-slider-caution-handle-hover)",
+        BaseColor.SliderCautionHandleClick => "var(--color-slider-caution-handle-click)",
+        BaseColor.SliderDestructiveHandleHover => "var(--color-slider-destructive-handle-hover)",
+        BaseColor.SliderDestructiveHandleClick => "var(--color-slider-destructive-handle-click)",
         _ => throw new ArgumentOutOfRangeException(nameof(color), color, "Unknown base color.")
     };
 

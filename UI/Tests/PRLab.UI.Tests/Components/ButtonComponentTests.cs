@@ -267,4 +267,42 @@ public class ButtonComponentTests : BunitContext
         component.Render(parameters => parameters.Add(button => button.Preset, preset).Add(button => button.Width, null));
         component.Find("button").GetAttribute("style").Should().Contain("--button-width: auto");
     }
+
+    [Fact]
+    public void InteractionColorsUsePresetValuesAndAcceptExplicitNullOverrides()
+    {
+        var preset = ButtonPreset.Start() with
+        {
+            HoverTextColor = BaseColor.Muted,
+            HoverIconColor = BaseColor.ActionCaution,
+            HoverBackgroundColor = BaseColor.AccentTint50,
+            ClickTextColor = BaseColor.TimerText,
+            ClickIconColor = BaseColor.Surface,
+            ClickBackgroundColor = BaseColor.Timer
+        };
+
+        var component = Render<ButtonComponent<string>>(parameters => parameters
+            .Add(button => button.Preset, preset)
+            .Add(button => button.HoverTextColor, null)
+            .Add(button => button.ClickBackgroundColor, null)
+            .Add(button => button.ClickIconColor, BaseColor.Accent));
+
+        component.Find("button").GetAttribute("style").Should()
+            .Contain("--button-hover-text-color: initial")
+            .And.Contain("--button-hover-icon-color: var(--color-action-caution)")
+            .And.Contain("--button-hover-background-color: var(--color-accent-tint-50)")
+            .And.Contain("--button-click-text-color: var(--color-timer-text)")
+            .And.Contain("--button-click-icon-color: var(--color-accent)")
+            .And.Contain("--button-click-background-color: initial");
+
+        component.Render(parameters => parameters.Add(button => button.Preset, ButtonPreset.Start()));
+        var style = component.Find("button").GetAttribute("style");
+        style.Should()
+            .Contain("--button-hover-text-color: initial")
+            .And.Contain("--button-hover-icon-color: initial")
+            .And.Contain("--button-hover-background-color: initial")
+            .And.Contain("--button-click-text-color: initial")
+            .And.Contain("--button-click-icon-color: initial")
+            .And.Contain("--button-click-background-color: initial");
+    }
 }

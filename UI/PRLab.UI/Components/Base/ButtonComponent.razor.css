@@ -1,8 +1,5 @@
 .prlab-button {
-    --button-hover-opacity: 8%;
-    --button-pressed-opacity: 16%;
     --button-disabled-opacity: 45%;
-    --button-state-opacity: 0%;
 
     box-sizing: border-box;
     display: inline-flex;
@@ -14,12 +11,11 @@
     padding: var(--space-4) var(--space-12);
     border: var(--border-width-1) solid var(--button-border);
     border-radius: var(--button-radius);
-    background-color: var(--button-background);
-    background-color: color-mix(in srgb, var(--button-background), currentColor var(--button-state-opacity));
-    color: var(--button-color);
+    background-color: var(--button-state-click-background, var(--button-state-hover-background, var(--button-background)));
+    color: var(--button-state-click-text, var(--button-state-hover-text, var(--button-color)));
     cursor: pointer;
     text-align: center;
-    transition: background-color 120ms ease, transform 120ms ease;
+    transition: background-color 120ms ease, color 120ms ease;
 }
 
 .prlab-button.icon-only {
@@ -104,15 +100,28 @@
     grid-column: 1 / -1;
 }
 
+.prlab-button ::deep .prlab-text {
+    color: var(--button-state-click-text, var(--button-state-hover-text, var(--text-color)));
+    transition: color 120ms ease;
+}
+
+.prlab-button ::deep .prlab-icon {
+    color: var(--button-state-click-icon, var(--button-state-hover-icon, var(--icon-color)));
+    transition: color 120ms ease;
+}
+
 @media (hover: hover) {
     .prlab-button:enabled:hover {
-        --button-state-opacity: var(--button-hover-opacity);
+        --button-state-hover-text: var(--button-hover-text-color);
+        --button-state-hover-icon: var(--button-hover-icon-color);
+        --button-state-hover-background: var(--button-hover-background-color);
     }
 }
 
 .prlab-button:enabled:active {
-    --button-state-opacity: var(--button-pressed-opacity);
-    transform: translateY(var(--space-1));
+    --button-state-click-text: var(--button-click-text-color);
+    --button-state-click-icon: var(--button-click-icon-color);
+    --button-state-click-background: var(--button-click-background-color);
 }
 
 .prlab-button:focus-visible {
@@ -126,11 +135,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .prlab-button {
+    .prlab-button,
+    .prlab-button ::deep .prlab-text,
+    .prlab-button ::deep .prlab-icon {
         transition: none;
-    }
-
-    .prlab-button:enabled:active {
-        transform: none;
     }
 }

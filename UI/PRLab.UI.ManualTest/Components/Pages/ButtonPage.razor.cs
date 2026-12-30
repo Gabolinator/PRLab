@@ -10,6 +10,12 @@ public partial class ButtonPage
     private string PreviewDetail { get; set; } = string.Empty;
     private BaseColor SelectedColor { get; set; } = BaseColor.OnAccent;
     private BaseColor? SelectedBackground { get; set; } = BaseColor.Accent;
+    private BaseColor? SelectedHoverTextColor { get; set; }
+    private BaseColor? SelectedHoverIconColor { get; set; }
+    private BaseColor? SelectedHoverBackgroundColor { get; set; }
+    private BaseColor? SelectedClickTextColor { get; set; }
+    private BaseColor? SelectedClickIconColor { get; set; }
+    private BaseColor? SelectedClickBackgroundColor { get; set; }
     private BaseColor? SelectedBorder { get; set; }
     private BaseRadius SelectedRadius { get; set; } = BaseRadius.Radius26;
     private BaseHeight SelectedHeight { get; set; } = BaseHeight.Height52;

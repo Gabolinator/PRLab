@@ -15,6 +15,12 @@ public sealed record ButtonPreset
     public BaseColor Color { get; init; } = BaseColor.OnAccent;
     public BaseColor? IconColor { get; init; }
     public BaseColor? BackgroundColor { get; init; } = BaseColor.Accent;
+    public BaseColor? HoverTextColor { get; init; }
+    public BaseColor? HoverIconColor { get; init; }
+    public BaseColor? HoverBackgroundColor { get; init; }
+    public BaseColor? ClickTextColor { get; init; }
+    public BaseColor? ClickIconColor { get; init; }
+    public BaseColor? ClickBackgroundColor { get; init; }
     public BaseColor? BorderColor { get; init; }
     public BaseRadius Radius { get; init; } = BaseRadius.Radius28;
     public BaseHeight Height { get; init; } = BaseHeight.Height56;

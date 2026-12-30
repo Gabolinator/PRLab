@@ -38,6 +38,24 @@ public partial class ButtonComponent<TParam>
     public BaseColor? BackgroundColor { get; set; } = ButtonPreset.Default.BackgroundColor;
 
     [Parameter]
+    public BaseColor? HoverTextColor { get; set; }
+
+    [Parameter]
+    public BaseColor? HoverIconColor { get; set; }
+
+    [Parameter]
+    public BaseColor? HoverBackgroundColor { get; set; }
+
+    [Parameter]
+    public BaseColor? ClickTextColor { get; set; }
+
+    [Parameter]
+    public BaseColor? ClickIconColor { get; set; }
+
+    [Parameter]
+    public BaseColor? ClickBackgroundColor { get; set; }
+
+    [Parameter]
     public BaseColor? BorderColor { get; set; }
 
     [Parameter]
@@ -99,6 +117,12 @@ public partial class ButtonComponent<TParam>
     private string TokenStyle => CssStyleHelper.Build(
         ("--button-color", BaseColorMapper.GetCssValue(Color)),
         ("--button-background", BaseColorMapper.GetCssValueOrDefault(BackgroundColor)),
+        ("--button-hover-text-color", BaseColorMapper.GetCssValueOrDefault(HoverTextColor, "initial")),
+        ("--button-hover-icon-color", BaseColorMapper.GetCssValueOrDefault(HoverIconColor, "initial")),
+        ("--button-hover-background-color", BaseColorMapper.GetCssValueOrDefault(HoverBackgroundColor, "initial")),
+        ("--button-click-text-color", BaseColorMapper.GetCssValueOrDefault(ClickTextColor, "initial")),
+        ("--button-click-icon-color", BaseColorMapper.GetCssValueOrDefault(ClickIconColor, "initial")),
+        ("--button-click-background-color", BaseColorMapper.GetCssValueOrDefault(ClickBackgroundColor, "initial")),
         ("--button-border", BaseColorMapper.GetCssValueOrDefault(BorderColor)),
         ("--button-radius", BaseRadiusMapper.GetCssValue(Radius)),
         ("--button-height", BaseHeightMapper.GetCssValue(Height)),
@@ -124,6 +148,12 @@ public partial class ButtonComponent<TParam>
         Color = preset.Color;
         IconColor = preset.IconColor;
         BackgroundColor = preset.BackgroundColor;
+        HoverTextColor = preset.HoverTextColor;
+        HoverIconColor = preset.HoverIconColor;
+        HoverBackgroundColor = preset.HoverBackgroundColor;
+        ClickTextColor = preset.ClickTextColor;
+        ClickIconColor = preset.ClickIconColor;
+        ClickBackgroundColor = preset.ClickBackgroundColor;
         BorderColor = preset.BorderColor;
         Radius = preset.Radius;
         Height = preset.Height;
