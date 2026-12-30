@@ -2,13 +2,21 @@ export function attach(track, dotNet) {
     const handle = track.querySelector('.slider-handle');
     const button = handle.querySelector('button');
     const listeners = new AbortController();
+    const view = track.ownerDocument.defaultView;
     let pointerId = null;
     let startX = 0;
     let completing = false;
     let disposed = false;
 
     function getTravel() {
-        return Math.max(0, track.clientWidth - handle.offsetWidth - 2 * handle.offsetLeft);
+        const trackWidth = track.getBoundingClientRect().width;
+        const handleWidth = handle.getBoundingClientRect().width;
+        const inset = parseFloat(view.getComputedStyle(handle).left);
+        return Math.max(0, trackWidth - handleWidth - 2 * inset);
+    }
+
+    function getRootFontSize() {
+        return parseFloat(view.getComputedStyle(track.ownerDocument.documentElement).fontSize);
     }
 
     function getOffset(clientX, travel) {
@@ -66,7 +74,7 @@ export function attach(track, dotNet) {
         const travel = getTravel();
         const offset = getOffset(event.clientX, travel);
         const progress = travel > 0 ? offset / travel * 100 : 0;
-        handle.style.setProperty('--slider-offset', `${offset}px`);
+        handle.style.setProperty('--slider-offset', `${offset / getRootFontSize()}rem`);
         track.style.setProperty('--slider-progress', `${progress}%`);
     }
 
@@ -77,7 +85,7 @@ export function attach(track, dotNet) {
 
         const travel = getTravel();
         const offset = getOffset(event.clientX, travel);
-        const tolerance = Math.min(4, travel * 0.05);
+        const tolerance = Math.min(getRootFontSize() * 0.25, travel * 0.05);
         const finished = travel > 0 && offset >= travel - tolerance;
         reset();
 

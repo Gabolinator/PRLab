@@ -12,7 +12,7 @@
     width: var(--button-width, auto);
     max-width: 100%;
     padding: var(--space-4) var(--space-12);
-    border: 1px solid var(--button-border);
+    border: var(--border-width-1) solid var(--button-border);
     border-radius: var(--button-radius);
     background-color: var(--button-background);
     background-color: color-mix(in srgb, var(--button-background), currentColor var(--button-state-opacity));
@@ -112,12 +112,12 @@
 
 .prlab-button:enabled:active {
     --button-state-opacity: var(--button-pressed-opacity);
-    transform: translateY(1px);
+    transform: translateY(var(--space-1));
 }
 
 .prlab-button:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 3px;
+    outline: var(--border-width-2) solid currentColor;
+    outline-offset: var(--space-3);
 }
 
 .prlab-button:disabled {

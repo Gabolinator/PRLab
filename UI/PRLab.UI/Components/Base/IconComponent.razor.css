@@ -1,7 +1,7 @@
 .prlab-icon {
     display: inline-flex;
-    width: 24px;
-    height: 24px;
+    width: var(--icon-size-24);
+    height: var(--icon-size-24);
     flex-shrink: 0;
     color: var(--icon-color);
 }

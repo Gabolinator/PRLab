@@ -53,27 +53,28 @@
     --font-family-inter-tight: "Inter Tight", sans-serif;
     --font-family-source-sans-pro: "Source Sans Pro", sans-serif;
 
-    --font-size-10: 10px;
-    --font-size-11: 11px;
-    --font-size-12: 12px;
-    --font-size-13: 13px;
-    --font-size-14: 14px;
-    --font-size-15: 15px;
-    --font-size-16: 16px;
-    --font-size-18: 18px;
-    --font-size-19: 19px;
-    --font-size-20: 20px;
-    --font-size-21: 21px;
-    --font-size-22: 22px;
-    --font-size-23: 23px;
-    --font-size-24: 24px;
-    --font-size-25: 25px;
-    --font-size-26: 26px;
-    --font-size-28: 28px;
-    --font-size-30: 30px;
-    --font-size-34: 34px;
-    --font-size-36: 36px;
-    --font-size-80: 80px;
+    /* Numeric token suffixes refer to the design at a 16px root size. */
+    --font-size-10: 0.625rem;
+    --font-size-11: 0.7rem;
+    --font-size-12: 0.75rem;
+    --font-size-13: 0.8rem;
+    --font-size-14: 0.875rem;
+    --font-size-15: 0.95rem;
+    --font-size-16: 1rem;
+    --font-size-18: 1.125rem;
+    --font-size-19: 1.2rem;
+    --font-size-20: 1.25rem;
+    --font-size-21: 1.3rem;
+    --font-size-22: 1.375rem;
+    --font-size-23: 1.45rem;
+    --font-size-24: 1.5rem;
+    --font-size-25: 1.55rem;
+    --font-size-26: 1.625rem;
+    --font-size-28: 1.75rem;
+    --font-size-30: 1.875rem;
+    --font-size-34: 2.125rem;
+    --font-size-36: 2.25rem;
+    --font-size-80: 5rem;
 
     --font-weight-100: 100;
     --font-weight-200: 200;
@@ -85,40 +86,47 @@
     --font-weight-800: 800;
     --font-weight-900: 900;
 
-    --space-4: 4px;
-    --space-8: 8px;
-    --space-12: 12px;
-    --space-16: 16px;
-    --space-20: 20px;
-    --space-24: 24px;
-    --space-32: 32px;
+    --space-1: 0.0625rem;
+    --space-3: 0.2rem;
+    --space-4: 0.25rem;
+    --space-5: 0.3rem;
+    --space-8: 0.5rem;
+    --space-12: 0.75rem;
+    --space-16: 1rem;
+    --space-20: 1.25rem;
+    --space-24: 1.5rem;
+    --space-32: 2rem;
 
-    --width-52: 52px;
-    --width-151: 151px;
-    --width-171: 171px;
-    --width-230: 230px;
-    --width-350: 350px;
+    --icon-size-24: 1.5rem;
+    --border-width-1: 0.0625rem;
+    --border-width-2: 0.125rem;
 
-    --height-34: 34px;
-    --height-36: 36px;
-    --height-44: 44px;
-    --height-46: 46px;
-    --height-52: 52px;
-    --height-56: 56px;
-    --height-83: 83px;
+    --width-52: 3.25rem;
+    --width-151: 9.5rem;
+    --width-171: 10.75rem;
+    --width-230: 14.375rem;
+    --width-350: 21.875rem;
 
-    --radius-10: 10px;
-    --radius-12: 12px;
-    --radius-16: 16px;
-    --radius-17: 17px;
-    --radius-18: 18px;
-    --radius-20: 20px;
-    --radius-22: 22px;
-    --radius-23: 23px;
-    --radius-24: 24px;
-    --radius-26: 26px;
-    --radius-28: 28px;
-    --radius-32: 32px;
+    --height-34: 2.125rem;
+    --height-36: 2.25rem;
+    --height-44: 2.75rem;
+    --height-46: 2.875rem;
+    --height-52: 3.25rem;
+    --height-56: 3.5rem;
+    --height-83: 5.2rem;
+
+    --radius-10: 0.625rem;
+    --radius-12: 0.75rem;
+    --radius-16: 1rem;
+    --radius-17: 1.05rem;
+    --radius-18: 1.125rem;
+    --radius-20: 1.25rem;
+    --radius-22: 1.375rem;
+    --radius-23: 1.45rem;
+    --radius-24: 1.5rem;
+    --radius-26: 1.625rem;
+    --radius-28: 1.75rem;
+    --radius-32: 2rem;
 }
 
 [data-prlab-theme="obsidian"] {

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { attach } from '../../../PRLab.UI/wwwroot/js/slider.js';
 
-function setup() {
+function setup(rootFontSize = 16) {
     const button = new EventTarget();
     button.disabled = false;
     button.focus = () => {};
@@ -14,8 +14,7 @@ function setup() {
     let offset = null;
     const attributes = new Map();
     const handle = {
-        offsetWidth: 46,
-        offsetLeft: 5,
+        getBoundingClientRect: () => ({ width: 46 * rootFontSize / 16 }),
         querySelector: () => button,
         setAttribute: (name, value) => attributes.set(name, value),
         removeAttribute: name => attributes.delete(name),
@@ -25,8 +24,17 @@ function setup() {
         }
     };
     let progress = null;
+    const documentElement = {};
     const track = {
-        clientWidth: 350,
+        ownerDocument: {
+            documentElement,
+            defaultView: {
+                getComputedStyle: element => element === documentElement
+                    ? { fontSize: `${rootFontSize}px` }
+                    : { left: `${5 * rootFontSize / 16}px` }
+            }
+        },
+        getBoundingClientRect: () => ({ width: 350 * rootFontSize / 16 }),
         querySelector: () => handle,
         style: {
             setProperty: (_, value) => { progress = value; },
@@ -55,7 +63,7 @@ test('a partial slide resets without completion', () => {
     const slider = setup();
     slider.pointer('pointerdown', 25);
     slider.pointer('pointermove', 150);
-    assert.equal(slider.offset(), '125px');
+    assert.equal(slider.offset(), '7.8125rem');
     assert.equal(slider.dragging(), true);
     slider.pointer('pointerup', 150);
     assert.equal(slider.offset(), null);
@@ -69,7 +77,7 @@ test('a full slide clamps to the end and dispatches exactly once on release', ()
     const slider = setup();
     slider.pointer('pointerdown', 25);
     slider.pointer('pointermove', 500);
-    assert.equal(slider.offset(), '294px');
+    assert.equal(slider.offset(), '18.375rem');
     assert.equal(slider.progress(), '100%');
     assert.deepEqual(slider.calls, []);
     slider.pointer('pointerup', 500);
@@ -137,5 +145,19 @@ test('track interpolation follows normalized drag progress in both directions', 
     slider.pointer('pointerup', 25);
     assert.equal(slider.progress(), null);
     assert.deepEqual(slider.calls, []);
+    slider.interaction.dispose();
+});
+test('drag offset and completion scale with a larger root font size', () => {
+    const slider = setup(20);
+    slider.pointer('pointerdown', 25);
+    slider.pointer('pointermove', 208.75);
+    assert.equal(slider.offset(), '9.1875rem');
+    assert.equal(slider.progress(), '50%');
+    slider.pointer('pointermove', 500);
+    assert.equal(slider.offset(), '18.375rem');
+    assert.equal(slider.progress(), '100%');
+    slider.pointer('pointerup', 500);
+    assert.deepEqual(slider.calls, ['CompleteSlideAsync']);
+    assert.equal(slider.offset(), null);
     slider.interaction.dispose();
 });
