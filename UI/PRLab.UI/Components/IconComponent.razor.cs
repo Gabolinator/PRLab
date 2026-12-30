@@ -1,12 +1,19 @@
 using Microsoft.AspNetCore.Components;
 using PRLab.UI.Mappers;
+using PRLab.UI.Models;
 
 namespace PRLab.UI.Components;
 
 public partial class IconComponent
 {
     [Parameter, EditorRequired]
-    public Models.Icon Value { get; set; }
+    public Icon Value { get; set; }
 
-    private string Path => IconMapper.GetPath(Value);
+    [Parameter]
+    public BaseColor? Color { get; set; }
+
+    private MarkupString Svg => new(IconMapper.GetSvg(Value));
+
+    private string TokenStyle =>
+        $"--icon-color: {(Color is { } color ? BaseColorMapper.GetCssValue(color) : "black")};";
 }

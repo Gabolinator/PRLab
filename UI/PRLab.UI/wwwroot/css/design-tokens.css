@@ -46,6 +46,41 @@
     --color-caution-tint-50: #F9E2B5;
     --color-destructive-tint-50: #F8C5C1;
 
+    --font-family-inter-tight: "Inter Tight", sans-serif;
+    --font-family-source-sans-pro: "Source Sans Pro", sans-serif;
+
+    --font-size-10: 10px;
+    --font-size-11: 11px;
+    --font-size-12: 12px;
+    --font-size-13: 13px;
+    --font-size-14: 14px;
+    --font-size-15: 15px;
+    --font-size-16: 16px;
+    --font-size-18: 18px;
+    --font-size-19: 19px;
+    --font-size-20: 20px;
+    --font-size-21: 21px;
+    --font-size-22: 22px;
+    --font-size-23: 23px;
+    --font-size-24: 24px;
+    --font-size-25: 25px;
+    --font-size-26: 26px;
+    --font-size-28: 28px;
+    --font-size-30: 30px;
+    --font-size-34: 34px;
+    --font-size-36: 36px;
+    --font-size-80: 80px;
+
+    --font-weight-100: 100;
+    --font-weight-200: 200;
+    --font-weight-300: 300;
+    --font-weight-400: 400;
+    --font-weight-500: 500;
+    --font-weight-600: 600;
+    --font-weight-700: 700;
+    --font-weight-800: 800;
+    --font-weight-900: 900;
+
     --space-4: 4px;
     --space-8: 8px;
     --space-12: 12px;

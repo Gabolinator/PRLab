@@ -1,5 +1,13 @@
 .prlab-icon {
+    display: inline-flex;
     width: 24px;
     height: 24px;
-    object-fit: contain;
+    flex-shrink: 0;
+    color: var(--icon-color);
+}
+
+.prlab-icon ::deep svg {
+    display: block;
+    width: 100%;
+    height: 100%;
 }

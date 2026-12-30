@@ -1,0 +1,12 @@
+using PRLab.UI.Models;
+
+namespace PRLab.UI.ManualTest.Components.Pages;
+
+public partial class TextPage
+{
+    private string SampleText { get; set; } = "Ready for your next workout";
+    private TextSize SelectedSize { get; set; } = TextSize.Size24;
+    private TextWeight SelectedWeight { get; set; } = TextWeight.Regular;
+    private TextFont SelectedFont { get; set; } = TextFont.InterTight;
+    private BaseColor SelectedColor { get; set; } = BaseColor.Text;
+}

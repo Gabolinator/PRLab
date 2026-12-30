@@ -1,0 +1,103 @@
+@page "/text"
+@using PRLab.UI.Components
+@using PRLab.UI.Models
+
+<PageTitle>Text</PageTitle>
+
+<h1>Text</h1>
+
+<h2>Preview</h2>
+<div class="preview-controls">
+    <label>
+        Text
+        <input class="form-control" @bind="SampleText" @bind:event="oninput" />
+    </label>
+    <label>
+        Size
+        <select class="form-select" @bind="SelectedSize">
+            @foreach (var size in Enum.GetValues<TextSize>())
+            {
+                <option value="@size">@((int)size) px</option>
+            }
+        </select>
+    </label>
+    <label>
+        Weight
+        <select class="form-select" @bind="SelectedWeight">
+            @foreach (var weight in Enum.GetValues<TextWeight>())
+            {
+                <option value="@weight">@weight (@((int)weight))</option>
+            }
+        </select>
+    </label>
+    <label>
+        Font
+        <select class="form-select" @bind="SelectedFont">
+            @foreach (var font in Enum.GetValues<TextFont>())
+            {
+                <option value="@font">@font</option>
+            }
+        </select>
+    </label>
+    <label>
+        Color
+        <select class="form-select" @bind="SelectedColor">
+            @foreach (var color in Enum.GetValues<BaseColor>())
+            {
+                <option value="@color">@color</option>
+            }
+        </select>
+    </label>
+</div>
+<div class="preview">
+    <TextComponent Text="@SampleText" Size="@SelectedSize" Weight="@SelectedWeight" Font="@SelectedFont" Color="@SelectedColor" />
+</div>
+
+<h2>Sizes</h2>
+<div class="samples">
+    @foreach (var size in Enum.GetValues<TextSize>())
+    {
+        <div class="sample">
+            <span class="sample-label">@((int)size) px</span>
+            <TextComponent Text="@SampleText" Size="@size" Font="@SelectedFont" />
+        </div>
+    }
+</div>
+
+<h2>Weights</h2>
+<div class="samples">
+    @foreach (var weight in Enum.GetValues<TextWeight>())
+    {
+        <div class="sample">
+            <span class="sample-label">@weight (@((int)weight))</span>
+            <TextComponent Text="@SampleText" Size="TextSize.Size24" Weight="@weight" Font="@SelectedFont" />
+        </div>
+    }
+</div>
+
+<h2>Fonts</h2>
+<div class="samples">
+    @foreach (var font in Enum.GetValues<TextFont>())
+    {
+        <div class="sample">
+            <span class="sample-label">@font</span>
+            <TextComponent Text="@SampleText" Size="TextSize.Size24" Font="@font" />
+        </div>
+    }
+</div>
+
+<h2>Colors</h2>
+<div class="samples">
+    @foreach (var color in Enum.GetValues<BaseColor>())
+    {
+        <div class="sample color-sample">
+            <span class="sample-label">@color</span>
+            <div class="light-background">
+                <TextComponent Text="@SampleText" Size="TextSize.Size20" Color="@color" />
+            </div>
+            <div class="dark-background">
+                <TextComponent Text="@SampleText" Size="TextSize.Size20" Color="@color" />
+            </div>
+        </div>
+    }
+</div>

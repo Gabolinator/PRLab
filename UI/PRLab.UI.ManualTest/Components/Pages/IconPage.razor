@@ -1,15 +1,27 @@
 @page "/icons"
+@using PRLab.UI.Components
 @using PRLab.UI.Models
 
 <PageTitle>Icons</PageTitle>
 
 <h1>Icons</h1>
 
+<label class="icon-color-control">
+    Color
+    <select class="form-select" @bind="SelectedColor">
+        <option value="">Default (black)</option>
+        @foreach (var color in Enum.GetValues<BaseColor>())
+        {
+            <option value="@color">@color</option>
+        }
+    </select>
+</label>
+
 <div class="icon-grid">
     @foreach (var icon in Enum.GetValues<Icon>())
     {
         <div class="icon-item">
-            <PRLab.UI.Components.IconComponent Value="@icon" />
+            <IconComponent Value="@icon" Color="@SelectedColor" />
             <span>@icon.ToString()</span>
         </div>
     }

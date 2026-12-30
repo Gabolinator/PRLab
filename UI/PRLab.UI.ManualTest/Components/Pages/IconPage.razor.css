@@ -13,3 +13,9 @@
     border-radius: var(--radius-12);
     overflow-wrap: anywhere;
 }
+
+.icon-color-control {
+    display: block;
+    max-width: 240px;
+    margin-bottom: var(--space-16);
+}

@@ -1,0 +1,6 @@
+.prlab-text {
+    font-size: var(--text-size);
+    font-weight: var(--text-weight);
+    font-family: var(--text-font);
+    color: var(--text-color);
+}
