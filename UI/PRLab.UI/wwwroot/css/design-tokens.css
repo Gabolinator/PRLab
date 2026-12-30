@@ -1,0 +1,79 @@
+/* Penpot design tokens: Mineral, Obsidian and Foundation. */
+:root,
+[data-prlab-theme] {
+    --color-bg: #EAECE9;
+    --color-surface: #F8F9F5;
+    --color-secondary: #E1E7D9;
+    --color-text: #171C18;
+    --color-muted: #525D53;
+    --color-accent: #B8F451;
+    --color-on-accent: #182417;
+    --color-timer: #1D251D;
+    --color-timer-text: #F8F9F5;
+    --color-timer-muted: #B7C3B5;
+    --color-background: var(--color-bg);
+    --color-surface-secondary: var(--color-secondary);
+    --color-primary-text: var(--color-text);
+    --color-secondary-text: var(--color-muted);
+    --color-timer-surface: var(--color-timer);
+    --color-timer-muted-text: var(--color-timer-muted);
+    --color-timer-paused-text: #AEB3AE;
+    --color-workout-progress: var(--color-accent);
+    --color-workout-progress-track: var(--color-secondary);
+    --color-timer-progress: var(--color-accent);
+    --color-timer-progress-track: var(--color-timer-muted);
+    --color-action-neutral: #D6DAD4;
+    --color-action-caution: #F3C46B;
+    --color-action-destructive: #F08B83;
+    --color-slider-resume-handle: #333B35;
+    --color-slider-caution-handle: #3B2916;
+    --color-slider-caution-text: #35250F;
+    --color-slider-destructive-handle: #351B1A;
+    --color-slider-progression-track: var(--color-accent);
+    --color-slider-progression-handle: var(--color-on-accent);
+    --color-slider-progression-text: var(--color-on-accent);
+    --color-slider-progression-arrow: var(--color-action-neutral);
+    --color-slider-resume-track: var(--color-action-neutral);
+    --color-slider-resume-text: var(--color-text);
+    --color-slider-resume-arrow: var(--color-accent);
+    --color-slider-caution-track: var(--color-action-caution);
+    --color-slider-caution-arrow: var(--color-action-neutral);
+    --color-slider-destructive-track: var(--color-action-destructive);
+    --color-slider-destructive-text: var(--color-slider-destructive-handle);
+    --color-slider-destructive-arrow: var(--color-action-neutral);
+    --color-divider: #CDD5C8;
+    --color-accent-tint-50: #DCFAA8;
+    --color-caution-tint-50: #F9E2B5;
+    --color-destructive-tint-50: #F8C5C1;
+
+    --space-4: 4px;
+    --space-8: 8px;
+    --space-12: 12px;
+    --space-16: 16px;
+    --space-20: 20px;
+    --space-24: 24px;
+    --space-32: 32px;
+    --radius-12: 12px;
+    --radius-16: 16px;
+    --radius-24: 24px;
+    --radius-32: 32px;
+}
+
+[data-prlab-theme="obsidian"] {
+    --color-bg: #121212;
+    --color-surface: #1C1C20;
+    --color-secondary: #292830;
+    --color-text: #F7F6FA;
+    --color-muted: #ADA9B6;
+    --color-accent: #B49AFF;
+    --color-on-accent: #1E172B;
+    --color-timer: #1C1C20;
+    --color-timer-text: #F7F6FA;
+    --color-timer-muted: #ADA9B6;
+}
+
+[data-prlab-theme="mineral-amber"] {
+    --color-workout-progress: var(--color-action-caution);
+}
+
+

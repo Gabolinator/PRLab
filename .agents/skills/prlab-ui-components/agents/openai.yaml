@@ -1,0 +1,4 @@
+interface:
+  display_name: "PRLab UI Components"
+  short_description: "Create and modify PRLab Blazor components"
+  default_prompt: "Use $prlab-ui-components to implement or update a PRLab.UI component with an interactive example and relevant tests."
