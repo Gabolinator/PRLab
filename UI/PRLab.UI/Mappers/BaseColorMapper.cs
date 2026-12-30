@@ -24,6 +24,13 @@ public static class BaseColorMapper
         BaseColor.CautionTint50 => "var(--color-caution-tint-50)",
         BaseColor.DestructiveTint50 => "var(--color-destructive-tint-50)",
         BaseColor.OnActionDestructive => "var(--color-slider-destructive-text)",
+        BaseColor.SliderResumeHandle => "var(--color-slider-resume-handle)",
+        BaseColor.SliderCautionHandle => "var(--color-slider-caution-handle)",
+        BaseColor.SliderCautionText => "var(--color-slider-caution-text)",
+        BaseColor.SliderDisabledTrack => "var(--color-slider-disabled-track)",
+        BaseColor.SliderDisabledHandle => "var(--color-slider-disabled-handle)",
+        BaseColor.SliderDisabledIcon => "var(--color-slider-disabled-icon)",
+        BaseColor.SliderDisabledText => "var(--color-slider-disabled-text)",
         _ => throw new ArgumentOutOfRangeException(nameof(color), color, "Unknown base color.")
     };
 

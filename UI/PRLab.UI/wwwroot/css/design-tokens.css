@@ -29,6 +29,10 @@
     --color-slider-caution-handle: #3B2916;
     --color-slider-caution-text: #35250F;
     --color-slider-destructive-handle: #351B1A;
+    --color-slider-disabled-track: #DFE4DA;
+    --color-slider-disabled-handle: #C4CBC1;
+    --color-slider-disabled-icon: #7E897D;
+    --color-slider-disabled-text: #69756A;
     --color-slider-progression-track: var(--color-accent);
     --color-slider-progression-handle: var(--color-on-accent);
     --color-slider-progression-text: var(--color-on-accent);
@@ -90,7 +94,9 @@
     --space-32: 32px;
 
     --height-34: 34px;
+    --height-36: 36px;
     --height-44: 44px;
+    --height-46: 46px;
     --height-52: 52px;
     --height-56: 56px;
     --height-83: 83px;
@@ -99,8 +105,10 @@
     --radius-12: 12px;
     --radius-16: 16px;
     --radius-17: 17px;
+    --radius-18: 18px;
     --radius-20: 20px;
     --radius-22: 22px;
+    --radius-23: 23px;
     --radius-24: 24px;
     --radius-26: 26px;
     --radius-28: 28px;

@@ -1,0 +1,17 @@
+<div class="prlab-slider" style="@TokenStyle" @ref="_sliderElement">
+    <span class="slider-content" aria-hidden="true">
+        @if (!string.IsNullOrWhiteSpace(Label))
+        {
+            <TextComponent Text="@Label" Size="@TextSize" Weight="@TextWeight" Font="@Font" Color="@LabelColor" />
+        }
+        @if (TrailingIcon is { } icon)
+        {
+            <IconComponent Value="@icon" Color="@(TrailingIconColor ?? LabelColor)" />
+        }
+    </span>
+    <span class="slider-handle">
+        <ButtonComponent TParam="object" Icon="@HandleIcon" Color="@HandleIconColor"
+                         BackgroundColor="@HandleBackgroundColor" Radius="@HandleRadius" Height="@HandleHeight"
+                         FullWidth="true" Disabled="@Disabled" AriaLabel="@AccessibleLabel" />
+    </span>
+</div>

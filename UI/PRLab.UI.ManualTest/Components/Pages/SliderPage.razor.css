@@ -1,0 +1,44 @@
+.preview-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: var(--space-12);
+    margin-bottom: var(--space-16);
+}
+
+.disabled-control {
+    display: block;
+    margin-bottom: var(--space-16);
+}
+
+.slider-preview,
+.slider-example {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    padding: var(--space-16);
+    background: var(--color-surface);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-12);
+}
+
+.slider-preview ::deep .prlab-slider,
+.slider-example ::deep .prlab-slider {
+    max-width: 350px;
+}
+
+.slider-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    gap: var(--space-12);
+    margin-bottom: var(--space-24);
+}
+
+.compact-slider {
+    width: 170px;
+    max-width: 100%;
+}
+
+.completion-status {
+    margin-top: var(--space-8);
+    margin-bottom: var(--space-24);
+}

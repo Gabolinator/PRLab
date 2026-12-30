@@ -1,0 +1,117 @@
+@page "/sliders"
+@using PRLab.UI.Models.Enums
+@using PRLab.UI.Models.Enums.DesignTokens
+@using PRLab.UI.Models.Presets
+
+<PageTitle>Sliders</PageTitle>
+
+<h1>Sliders</h1>
+
+<h2>Interactive preview</h2>
+<div class="preview-controls">
+    <label>Label <input class="form-control" @bind="PreviewLabel" @bind:event="oninput" /></label>
+    <label>Background
+        <select class="form-select" @bind="SelectedBackground">
+            <option value="">None</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>End background
+        <select class="form-select" @bind="SelectedEndBackground">
+            <option value="">No color interpolation</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Border
+        <select class="form-select" @bind="SelectedBorder">
+            <option value="">None</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Label color
+        <select class="form-select" @bind="SelectedLabelColor">
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Handle background
+        <select class="form-select" @bind="SelectedHandleBackground">
+            <option value="">None</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Handle icon color
+        <select class="form-select" @bind="SelectedHandleIconColor">
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Handle icon
+        <select class="form-select" @bind="SelectedHandleIcon">
+            <option value="">None</option>
+            @foreach (var icon in Enum.GetValues<Icon>()) { <option value="@icon">@icon</option> }
+        </select>
+    </label>
+    <label>Trailing icon
+        <select class="form-select" @bind="SelectedTrailingIcon">
+            <option value="">None</option>
+            @foreach (var icon in Enum.GetValues<Icon>()) { <option value="@icon">@icon</option> }
+        </select>
+    </label>
+</div>
+<label class="disabled-control"><input type="checkbox" @bind="PreviewDisabled" /> Disabled</label>
+<div class="slider-preview">
+    <SliderComponent Label="@PreviewLabel" BackgroundColor="@SelectedBackground" EndBackgroundColor="@SelectedEndBackground" BorderColor="@SelectedBorder"
+                     LabelColor="@SelectedLabelColor" HandleBackgroundColor="@SelectedHandleBackground"
+                     HandleIconColor="@SelectedHandleIconColor" HandleIcon="@SelectedHandleIcon"
+                     TrailingIcon="@SelectedTrailingIcon" Disabled="@PreviewDisabled" OnCompleted="@(() => RecordCompletion("Preview"))" />
+</div>
+<p role="status" class="completion-status">Completions: @CompletionCount · Last: @LastCompleted</p>
+
+<h2>Penpot slider presets</h2>
+<div class="slider-gallery">
+    <div class="slider-example">
+        <span>Progression</span>
+        <SliderComponent Preset="@SliderPreset.Progression()" OnCompleted='@(() => RecordCompletion("Progression"))' />
+    </div>
+    <div class="slider-example">
+        <span>Resume / navigate</span>
+        <SliderComponent Preset="@SliderPreset.Resume()" OnCompleted='@(() => RecordCompletion("Resume"))' />
+    </div>
+    <div class="slider-example">
+        <span>Caution</span>
+        <SliderComponent Preset="@SliderPreset.Caution()" OnCompleted='@(() => RecordCompletion("Caution"))' />
+    </div>
+    <div class="slider-example">
+        <span>Destructive</span>
+        <SliderComponent Preset="@SliderPreset.Destructive()" OnCompleted='@(() => RecordCompletion("Destructive"))' />
+    </div>
+    <div class="slider-example">
+        <span>Disabled</span>
+        <SliderComponent Preset="@SliderPreset.DisabledSlider()" OnCompleted='@(() => RecordCompletion("Disabled"))' />
+    </div>
+    <div class="slider-example">
+        <span>Go To</span>
+        <div class="compact-slider">
+            <SliderComponent Preset="@SliderPreset.GoTo()" OnCompleted='@(() => RecordCompletion("Go To"))' />
+        </div>
+    </div>
+</div>
+
+<h2>Preset overrides</h2>
+<div class="slider-gallery">
+    <div class="slider-example">
+        <span>Progression with a custom label and icon</span>
+        <SliderComponent Preset="@SliderPreset.Progression()" Label="Slide to finish rest" HandleIcon="Icon.ArrowRight"
+                         OnCompleted='@(() => RecordCompletion("Finish rest"))' />
+    </div>
+    <div class="slider-example">
+        <span>Resume with background color interpolation</span>
+        <SliderComponent Preset="@SliderPreset.Resume()" EndBackgroundColor="BaseColor.Accent"
+                         OnCompleted='@(() => RecordCompletion("Resume with interpolation"))' />
+    </div>
+    <div class="slider-example">
+        <span>Go To with no border</span>
+        <div class="compact-slider">
+            <SliderComponent Preset="@SliderPreset.GoTo()" BorderColor="null" OnCompleted='@(() => RecordCompletion("Borderless Go To"))' />
+        </div>
+    </div>
+</div>

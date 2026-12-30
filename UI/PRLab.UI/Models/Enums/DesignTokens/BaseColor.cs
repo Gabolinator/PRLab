@@ -19,5 +19,12 @@ public enum BaseColor
     AccentTint50,
     CautionTint50,
     DestructiveTint50,
-    OnActionDestructive
+    OnActionDestructive,
+    SliderResumeHandle,
+    SliderCautionHandle,
+    SliderCautionText,
+    SliderDisabledTrack,
+    SliderDisabledHandle,
+    SliderDisabledIcon,
+    SliderDisabledText
 }
