@@ -25,6 +25,9 @@ Follow the repository's AGENTS.md and the prlab-coding-guidelines skill, includi
 ## Styling and behavior
 
 - Reuse the existing design tokens, CSS variables and icons. Inspect UI/PRLab.UI/wwwroot/css/design-tokens.css, wwwroot/icons, and the existing icon model and mapper.
+- Use `rem` for authored component and preview layout dimensions, including font sizes, widths, heights, spacing, border radii, border widths and icon sizes. Use a 16px reference root font size when translating Penpot measurements or defining design tokens.
+- Keep enum values and token names as their 16px reference measurements. Prefer simple rounded `rem` values such as `0.875rem`, `1rem`, `1.125rem`, `1.25rem` and `1.5rem`. Small differences from Penpot measurements are acceptable where they simplify the scale and preserve distinct options.
+- Reuse existing `rem` tokens wherever possible. Use responsive limits such as `max-width: 100%` and avoid fixed pixel dimensions or fixed root font sizes. Keep SVG artwork coordinates in its viewBox units so the icon scales with its `rem` container. Where pointer interaction uses measured browser coordinates, calculate movement and thresholds from responsive geometry and convert rendered offsets to `rem`.
 - Prefer supported MudBlazor theming, parameters and styling hooks over brittle internal CSS overrides. Account for CSS isolation when styling composed children, using scoped ancestor selectors and ::deep where necessary.
 - Provide accessible labels, keyboard interaction, visible focus indicators and appropriate disabled states.
 - Accept presentation data through parameters and expose user actions through EventCallback. Keep visual components independent of API clients, persistence and platform-specific implementations. Keep application rules and workout execution logic outside visual components.
