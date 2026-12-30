@@ -1,0 +1,16 @@
+@page "/icons"
+@using PRLab.UI.Models
+
+<PageTitle>Icons</PageTitle>
+
+<h1>Icons</h1>
+
+<div class="icon-grid">
+    @foreach (var icon in Enum.GetValues<Icon>())
+    {
+        <div class="icon-item">
+            <PRLab.UI.Components.IconComponent Value="@icon" />
+            <span>@icon.ToString()</span>
+        </div>
+    }
+</div>

@@ -18,6 +18,7 @@ Follow the repository's AGENTS.md and the prlab-coding-guidelines skill, includi
 ## Component structure
 
 - Place components in the appropriate UI/PRLab.UI folder and follow existing namespace conventions.
+- Name new reusable components with the Component suffix, for example IconComponent. Use the same name for the Razor file, matching partial class and companion files.
 - Use ComponentName.razor for markup, ComponentName.razor.cs for C# logic in a matching partial class, and ComponentName.razor.css for Blazor CSS isolation.
 - Keep C# logic out of @code blocks and avoid inline styles. Create companion files only when needed, and never add empty files.
 
@@ -31,6 +32,7 @@ Follow the repository's AGENTS.md and the prlab-coding-guidelines skill, includi
 ## Manual examples and validation
 
 - Every new component must have an interactive example in UI/PRLab.UI.ManualTest. Reuse a test page for the same component family or purpose. Otherwise, create a page and add its navigation entry.
+- Name new manual test pages with the Page suffix, for example IconPage. Use the same name for the Razor file, matching partial class and companion files.
 - Demonstrate relevant variants, states and interactions with mock data and no backend dependencies. Apply the same Razor, code-behind and scoped CSS conventions to test pages. Update existing examples whenever modifying a component.
 - Add focused bUnit tests in UI/Tests/PRLab.UI.Tests for meaningful PRLab behavior, including changed behavior and regressions when applicable. Avoid tests that merely mirror markup or repeat MudBlazor's internal tests.
 - Build UI/PRLab.UI.sln and run the relevant tests. Verify the affected behavior through the interactive example when practical. Report validation results and unresolved failures, and follow AGENTS.md for process cleanup.
