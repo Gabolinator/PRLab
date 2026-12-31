@@ -34,5 +34,9 @@ public enum BaseColor
     SliderCautionHandleHover,
     SliderCautionHandleClick,
     SliderDestructiveHandleHover,
-    SliderDestructiveHandleClick
+    SliderDestructiveHandleClick,
+    WorkoutProgress,
+    WorkoutProgressTrack,
+    TimerProgress,
+    TimerProgressTrack
 }

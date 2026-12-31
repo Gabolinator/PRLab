@@ -1,0 +1,87 @@
+@page "/progress-bars"
+@using PRLab.UI.Models.Enums.DesignTokens
+@using PRLab.UI.Models.Presets
+
+<PageTitle>Progress bars</PageTitle>
+
+<h1>Progress bars</h1>
+
+<h2>Interactive preview</h2>
+<div class="preview-controls">
+    <label>Progress (@Value.ToString("0.#")%)
+        <input type="range" class="form-range" min="0" max="100" step="1" @bind="Value" @bind:event="oninput" />
+    </label>
+    <label>Track color
+        <select class="form-select" @bind="SelectedBackground">
+            <option value="">None</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Progress color
+        <select class="form-select" @bind="SelectedProgressColor">
+            <option value="">None</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Height
+        <select class="form-select" @bind="SelectedHeight">
+            @foreach (var height in Enum.GetValues<BaseHeight>()) { <option value="@height">@((int)height) px</option> }
+        </select>
+    </label>
+    <label>Track radius
+        <select class="form-select" @bind="SelectedRadius">
+            @foreach (var radius in Enum.GetValues<BaseRadius>()) { <option value="@radius">@((int)radius) px</option> }
+        </select>
+    </label>
+    <label>Progress radius
+        <select class="form-select" @bind="SelectedProgressRadius">
+            <option value="">Same as track</option>
+            @foreach (var radius in Enum.GetValues<BaseRadius>()) { <option value="@radius">@((int)radius) px</option> }
+        </select>
+    </label>
+</div>
+<div class="progress-preview">
+    <ProgressBarComponent Value="@Value" Colors="@PreviewColors" ProgressColors="@PreviewProgressColors"
+                          Dimensions="@PreviewDimensions" ProgressRadius="@SelectedProgressRadius" AriaLabel="Preview progress" />
+</div>
+
+<h2>Presets</h2>
+<div class="progress-gallery">
+    <div class="progress-example">
+        <span>Workout block</span>
+        <ProgressBarComponent Preset="@ProgressBarPreset.WorkoutBlock()" Value="50" AriaLabel="Workout block progress" />
+    </div>
+    <div class="progress-example timer-example">
+        <span>Timer</span>
+        <ProgressBarComponent Preset="@ProgressBarPreset.Timer()" Value="65" AriaLabel="Timer progress" />
+    </div>
+    <div class="progress-example">
+        <span>Empty</span>
+        <ProgressBarComponent Preset="@ProgressBarPreset.WorkoutBlock()" Value="0" AriaLabel="Empty progress" />
+    </div>
+    <div class="progress-example">
+        <span>Complete</span>
+        <ProgressBarComponent Preset="@ProgressBarPreset.WorkoutBlock()" Value="100" AriaLabel="Complete progress" />
+    </div>
+</div>
+
+<h2>Independent progress bars</h2>
+<div class="progress-segments">
+    <ProgressBarComponent Preset="@ProgressBarPreset.WorkoutBlock()" Value="50" AriaLabel="Workout block 1" />
+    <ProgressBarComponent Preset="@ProgressBarPreset.WorkoutBlock()" Value="0" AriaLabel="Workout block 2" />
+    <ProgressBarComponent Preset="@ProgressBarPreset.WorkoutBlock()" Value="0" AriaLabel="Workout block 3" />
+</div>
+
+<h2>Preset overrides</h2>
+<div class="progress-gallery">
+    <div class="progress-example">
+        <span>Square progress with rounded track</span>
+        <ProgressBarComponent Preset="@ProgressBarPreset.WorkoutBlock()" Value="65"
+                              ProgressRadius="BaseRadius.Radius0" AriaLabel="Square progress" />
+    </div>
+    <div class="progress-example">
+        <span>Transparent track</span>
+        <ProgressBarComponent Preset="@ProgressBarPreset.WorkoutBlock()" Value="65"
+                              BackgroundColor="null" AriaLabel="Transparent track progress" />
+    </div>
+</div>

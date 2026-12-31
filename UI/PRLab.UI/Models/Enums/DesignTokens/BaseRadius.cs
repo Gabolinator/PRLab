@@ -2,6 +2,11 @@ namespace PRLab.UI.Models.Enums.DesignTokens;
 
 public enum BaseRadius
 {
+    Radius0 = 0,
+    Radius2 = 2,
+    Radius3 = 3,
+    Radius4 = 4,
+    Radius6 = 6,
     Radius10 = 10,
     Radius12 = 12,
     Radius16 = 16,

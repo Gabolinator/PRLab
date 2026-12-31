@@ -27,6 +27,11 @@ public class DesignTokenMapperTests
     }
 
     [Theory]
+    [InlineData(BaseRadius.Radius0, "var(--radius-0)")]
+    [InlineData(BaseRadius.Radius2, "var(--radius-2)")]
+    [InlineData(BaseRadius.Radius3, "var(--radius-3)")]
+    [InlineData(BaseRadius.Radius4, "var(--radius-4)")]
+    [InlineData(BaseRadius.Radius6, "var(--radius-6)")]
     [InlineData(BaseRadius.Radius10, "var(--radius-10)")]
     [InlineData(BaseRadius.Radius12, "var(--radius-12)")]
     [InlineData(BaseRadius.Radius16, "var(--radius-16)")]

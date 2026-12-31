@@ -1,0 +1,18 @@
+.prlab-progress-bar {
+    box-sizing: border-box;
+    display: block;
+    width: var(--progress-width);
+    max-width: 100%;
+    height: var(--progress-height);
+    overflow: hidden;
+    background-color: var(--progress-background);
+    border-radius: var(--progress-radius);
+}
+
+.progress-fill {
+    display: block;
+    width: var(--progress-value);
+    height: 100%;
+    background-color: var(--progress-fill);
+    border-radius: var(--progress-fill-radius);
+}
