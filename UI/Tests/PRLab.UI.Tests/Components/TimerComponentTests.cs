@@ -234,6 +234,84 @@ public class TimerComponentTests : BunitContext
     }
 
     [Fact]
+    public void StateControlPresetsIndependentlyConfigureButtonsAndDispatchStateCallbacks()
+    {
+        var baseline = TimerPreset.ResumeWithButton();
+        var preset = baseline with
+        {
+            StartControlPreset = baseline.StartControlPreset with { BackgroundColor = SemanticColor.Primary, IconColor = SemanticColor.OnPrimary },
+            PauseControlPreset = baseline.PauseControlPreset with { BackgroundColor = SemanticColor.Warning, IconColor = SemanticColor.OnWarning },
+            ResumeControlPreset = baseline.ResumeControlPreset with { BackgroundColor = SemanticColor.SurfaceNeutral, IconColor = SemanticColor.OnSurfaceNeutral },
+            RestartControlPreset = baseline.RestartControlPreset with { BackgroundColor = SemanticColor.Error, IconColor = SemanticColor.OnError },
+            RestartPreset = baseline.RestartPreset with { BackgroundColor = SemanticColor.Surface }
+        };
+        var actions = new List<TimerStatus>();
+        var component = Render<TimerComponent>(parameters => parameters
+            .Add(timer => timer.Preset, preset)
+            .Add(timer => timer.State, RunningState)
+            .Add(timer => timer.OnStartClicked, () => actions.Add(TimerStatus.NotStarted))
+            .Add(timer => timer.OnPauseClicked, () => actions.Add(TimerStatus.Running))
+            .Add(timer => timer.OnResumeClicked, () => actions.Add(TimerStatus.Paused))
+            .Add(timer => timer.OnRestartClicked, () => actions.Add(TimerStatus.Completed)));
+
+        var expectedControls = new[]
+        {
+            (TimerStatus.NotStarted, Icon.Play, "Start timer", SemanticColor.Primary, SemanticColor.OnPrimary),
+            (TimerStatus.Running, Icon.Pause, "Pause timer", SemanticColor.Warning, SemanticColor.OnWarning),
+            (TimerStatus.Paused, Icon.Play, "Resume timer", SemanticColor.SurfaceNeutral, SemanticColor.OnSurfaceNeutral),
+            (TimerStatus.Completed, Icon.CircularArrowClockwise, "Restart timer", SemanticColor.Error, SemanticColor.OnError)
+        };
+
+        foreach (var (status, icon, label, backgroundColor, iconColor) in expectedControls)
+        {
+            var state = RunningState with { Status = status };
+            component.Render(parameters => parameters.Add(timer => timer.State, state));
+
+            var control = component.FindComponents<ButtonComponent<object>>()
+                .Single(button => button.Instance.AriaLabel == label);
+            control.Instance.Icon.Should().Be(icon);
+            control.Instance.BackgroundColor.Should().Be((ColorToken)backgroundColor);
+            control.Instance.IconColor.Should().Be((ColorToken)iconColor);
+            component.Find(".timer-controls > button").Click();
+            component.Instance.State.Should().BeSameAs(state);
+
+            if (status == TimerStatus.Running)
+            {
+                component.FindComponent<ButtonComponent<object>>().Instance.BackgroundColor.Should().Be((ColorToken)SemanticColor.Surface);
+                component.Find(".timer-restart button").GetAttribute("aria-label").Should().Be("Restart timer");
+            }
+        }
+
+        actions.Should().Equal(expectedControls.Select(control => control.Item1));
+        baseline.StartControlPreset.BackgroundColor.Should().Be(TimerPreset.Default.StartControlPreset.BackgroundColor);
+    }
+
+    [Fact]
+    public void IndividualControlOverridesTakePrecedenceAndResetWithPreset()
+    {
+        var baseline = TimerPreset.Default;
+        var preset = baseline with { StartControlPreset = baseline.StartControlPreset with { BackgroundColor = SemanticColor.Primary } };
+        var individual = baseline.StartControlPreset with { BackgroundColor = null, IconColor = SemanticColor.Warning };
+        var component = Render<TimerComponent>(parameters => parameters
+            .Add(timer => timer.StartControlPreset, individual)
+            .Add(timer => timer.Preset, preset)
+            .Add(timer => timer.State, RunningState with { Status = TimerStatus.NotStarted }));
+
+        component.FindComponent<ButtonComponent<object>>().Instance.BackgroundColor.Should().BeNull();
+        component.FindComponent<ButtonComponent<object>>().Instance.IconColor.Should().Be((ColorToken)SemanticColor.Warning);
+
+        component.Render(parameters => parameters.Add(timer => timer.State, RunningState));
+        component.FindComponents<ButtonComponent<object>>().Single(button => button.Instance.AriaLabel == "Pause timer")
+            .Instance.BackgroundColor.Should().Be(preset.PauseControlPreset.BackgroundColor);
+
+        component.Render(parameters => parameters
+            .Add(timer => timer.Preset, preset)
+            .Add(timer => timer.State, RunningState with { Status = TimerStatus.NotStarted }));
+        component.FindComponent<ButtonComponent<object>>().Instance.BackgroundColor.Should().Be((ColorToken)SemanticColor.Primary);
+        component.FindComponent<ButtonComponent<object>>().Instance.IconColor.Should().Be(preset.StartControlPreset.IconColor);
+    }
+
+    [Fact]
     public void ExplicitVisualOverridesWinOverPresetIncludingNulls()
     {
         var preset = TimerPreset.WithAdjustments();

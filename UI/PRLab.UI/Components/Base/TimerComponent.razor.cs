@@ -50,7 +50,16 @@ public partial class TimerComponent
     public ProgressBarPreset? PausedProgressPreset { get; set; } = TimerPreset.Default.PausedProgressPreset;
 
     [Parameter]
-    public ButtonPreset ControlPreset { get; set; } = TimerPreset.Default.ControlPreset;
+    public ButtonPreset StartControlPreset { get; set; } = TimerPreset.Default.StartControlPreset;
+
+    [Parameter]
+    public ButtonPreset PauseControlPreset { get; set; } = TimerPreset.Default.PauseControlPreset;
+
+    [Parameter]
+    public ButtonPreset ResumeControlPreset { get; set; } = TimerPreset.Default.ResumeControlPreset;
+
+    [Parameter]
+    public ButtonPreset RestartControlPreset { get; set; } = TimerPreset.Default.RestartControlPreset;
 
     [Parameter]
     public ButtonPreset AdjustmentPreset { get; set; } = TimerPreset.Default.AdjustmentPreset;
@@ -176,11 +185,12 @@ public partial class TimerComponent
         _ => OnSlideCompleted
     };
 
-    private Icon ControlIcon => State.Status switch
+    private ButtonPreset CurrentControlPreset => State.Status switch
     {
-        TimerStatus.Running => Icon.Pause,
-        TimerStatus.Completed => Icon.CircularArrowClockwise,
-        _ => Icon.Play
+        TimerStatus.Running => PauseControlPreset,
+        TimerStatus.Paused => ResumeControlPreset,
+        TimerStatus.Completed => RestartControlPreset,
+        _ => StartControlPreset
     };
 
     private string ControlLabel => State.Status switch
@@ -270,7 +280,10 @@ public partial class TimerComponent
         Dimensions = null;
         ProgressPreset = preset.ProgressPreset;
         PausedProgressPreset = preset.PausedProgressPreset;
-        ControlPreset = preset.ControlPreset;
+        StartControlPreset = preset.StartControlPreset;
+        PauseControlPreset = preset.PauseControlPreset;
+        ResumeControlPreset = preset.ResumeControlPreset;
+        RestartControlPreset = preset.RestartControlPreset;
         AdjustmentPreset = preset.AdjustmentPreset;
         RestartPreset = preset.RestartPreset;
         SliderPreset = preset.SliderPreset;

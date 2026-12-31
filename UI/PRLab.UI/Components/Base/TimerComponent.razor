@@ -45,7 +45,7 @@
         <div class="timer-controls">
             @if (ShowControlButton)
             {
-                <ButtonComponent TParam="object" Preset="@ControlPreset" Text="@((string?)null)" Icon="@ControlIcon"
+                <ButtonComponent TParam="object" Preset="@CurrentControlPreset" Text="@((string?)null)"
                                  AriaLabel="@ControlLabel" OnClick="@(_ => HandleControlClick())" />
             }
             @if (ShowSlider && EffectiveSliderPreset is { } sliderPreset)

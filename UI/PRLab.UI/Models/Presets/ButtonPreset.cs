@@ -186,14 +186,32 @@ public sealed record ButtonPreset
         Texts = texts ?? new ButtonTexts { AriaLabel = UIDefaultTexts.Button.Calendar }
     };
 
-    public static ButtonPreset Pause(ButtonTexts? texts = null)
+    public static ButtonPreset TimerControl(ButtonTexts? texts = null)
     {
         var preset = IconOnly();
         return preset with
         {
+            Dimensions = preset.Dimensions with { Radius = BaseRadius.Full, Height = BaseSize.Size14 }
+        };
+    }
+    
+    public static ButtonPreset Pause(ButtonTexts? texts = null)
+    {
+        var preset = TimerControl();
+        return preset with
+        {
             Icon = IconType.Pause,
             Texts = texts ?? new ButtonTexts { AriaLabel = UIDefaultTexts.Button.PauseWorkout },
-            Dimensions = preset.Dimensions with { Radius = BaseRadius.Full, Height = BaseSize.Size14 }
+        };
+    }
+    
+    public static ButtonPreset Play(ButtonTexts? texts = null)
+    {
+        var preset = TimerControl();
+        return preset with
+        {
+            Icon = IconType.Play,
+            Texts = texts ?? new ButtonTexts { AriaLabel = UIDefaultTexts.Button.StartWorkout },
         };
     }
 

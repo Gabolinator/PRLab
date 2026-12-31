@@ -45,6 +45,7 @@ internal static class TimerPreviewPresetFactory
             ["Restart with slider"] = TimerPreset.RestartWithSlider(),
             ["Time display only"] = TimerPreset.RunningTimeOnly(),
             ["Paused with light text"] = TimerPreset.LightPausedText(),
+            ["State-specific control colors"] = StateControlColors(),
             ["Custom typography and colors"] = CustomTypography(),
             ["French content"] = LocalizedFrench()
         });
@@ -67,4 +68,32 @@ internal static class TimerPreviewPresetFactory
     }
 
     public static TimerPreset LocalizedFrench() => TimerPreset.Running(FrenchTexts);
+
+    public static TimerPreset StateControlColors()
+    {
+        var preset = TimerPreset.ResumeWithButton();
+        return preset with
+        {
+            StartControlPreset = preset.StartControlPreset with
+            {
+                BackgroundColor = SemanticColor.Primary,
+                IconColor = SemanticColor.OnPrimary
+            },
+            PauseControlPreset = preset.PauseControlPreset with
+            {
+                BackgroundColor = SemanticColor.Warning,
+                IconColor = SemanticColor.OnWarning
+            },
+            ResumeControlPreset = preset.ResumeControlPreset with
+            {
+                BackgroundColor = SemanticColor.SurfaceNeutral,
+                IconColor = SemanticColor.OnSurfaceNeutral
+            },
+            RestartControlPreset = preset.RestartControlPreset with
+            {
+                BackgroundColor = SemanticColor.Error,
+                IconColor = SemanticColor.OnError
+            }
+        };
+    }
 }

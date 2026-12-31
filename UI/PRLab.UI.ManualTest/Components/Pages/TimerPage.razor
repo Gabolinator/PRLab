@@ -115,6 +115,26 @@
     </div>
 </div>
 
+<h2>State-specific control colors</h2>
+<div class="timer-gallery">
+    <div class="timer-example">
+        <span>Play</span>
+        <TimerComponent State="@ReadyState" Preset="@TimerPreviewPresetFactory.StateControlColors()" />
+    </div>
+    <div class="timer-example">
+        <span>Pause</span>
+        <TimerComponent State="@RunningState" Preset="@TimerPreviewPresetFactory.StateControlColors()" OnRestartClicked="RecordRestart" />
+    </div>
+    <div class="timer-example">
+        <span>Resume</span>
+        <TimerComponent State="@PausedState" Preset="@TimerPreviewPresetFactory.StateControlColors()" />
+    </div>
+    <div class="timer-example">
+        <span>Restart</span>
+        <TimerComponent State="@CompletedState" Preset="@TimerPreviewPresetFactory.StateControlColors()" />
+    </div>
+</div>
+
 <h2>Visual arrangements</h2>
 <div class="timer-gallery">
     <div class="timer-example">

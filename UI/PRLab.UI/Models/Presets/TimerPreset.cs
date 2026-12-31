@@ -32,12 +32,16 @@ public sealed record TimerPreset
 
     public ProgressBarPreset? ProgressPreset { get; init; } = ProgressBarPreset.Timer();
     public ProgressBarPreset? PausedProgressPreset { get; init; } = ProgressBarPreset.Timer() with { ProgressColor = SemanticColor.Warning };
-    public ButtonPreset ControlPreset { get; init; } = ButtonPreset.Pause();
+    public ButtonPreset StartControlPreset { get; init; } = ButtonPreset.Play();
+    public ButtonPreset PauseControlPreset { get; init; } = ButtonPreset.Pause();
+    public ButtonPreset ResumeControlPreset { get; init; } = ButtonPreset.Pause() with { Icon = Icon.Play };
+    public ButtonPreset RestartControlPreset { get; init; } = ButtonPreset.Pause() with { Icon = Icon.CircularArrowClockwise };
     public ButtonPreset AdjustmentPreset { get; init; } = ButtonPreset.TimeAdjustment() with
     {
         FullWidth = false,
         Dimensions = ButtonPreset.Default.Dimensions with { Width = BaseSize.Size13 }
     };
+    // The header restart action uses its own presentation, independently of the completed-state control.
     public ButtonPreset RestartPreset { get; init; } = ButtonPreset.Transparent() with
     {
         Icon = Icon.CircularArrowClockwise,
