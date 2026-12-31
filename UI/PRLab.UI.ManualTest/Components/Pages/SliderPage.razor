@@ -12,6 +12,16 @@
 <h2>Interactive preview</h2>
 <div class="preview-controls">
     <label>Label <input class="form-control" @bind="PreviewLabel" @bind:event="oninput" /></label>
+    <label><input type="checkbox" @bind="UseUnlockedLabel" /> Use unlocked label</label>
+    <label>Unlocked label text
+        <input class="form-control" @bind="PreviewUnlockedLabel" @bind:event="oninput" disabled="@(!UseUnlockedLabel)" />
+    </label>
+    <label>Unlocked handle icon
+        <select class="form-select" @bind="SelectedUnlockedIcon">
+            <option value="">Keep original icon</option>
+            @foreach (var icon in Enum.GetValues<IconType>()) { <option value="@icon">@icon</option> }
+        </select>
+    </label>
     <label>Background
         <select class="form-select" @bind="SelectedBackground">
             <option value="">None</option>
@@ -21,6 +31,36 @@
     <label>End background
         <select class="form-select" @bind="SelectedEndBackground">
             <option value="">No color interpolation</option>
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Unlocked background
+        <select class="form-select" @bind="SelectedUnlockedBackground">
+            <option value="">No unlocked color</option>
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Unlocked label color
+        <select class="form-select" @bind="SelectedUnlockedLabel">
+            <option value="">No change</option>
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Unlocked handle background
+        <select class="form-select" @bind="SelectedUnlockedHandleBackground">
+            <option value="">No change</option>
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Unlocked handle icon color
+        <select class="form-select" @bind="SelectedUnlockedHandleIcon">
+            <option value="">No change</option>
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Unlocked handle border
+        <select class="form-select" @bind="SelectedUnlockedHandleBorder">
+            <option value="">No change</option>
             @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
@@ -111,9 +151,26 @@
         </select>
     </label>
 </div>
+<h3>Drag inertia</h3>
+<div class="preview-controls">
+    <label><input type="checkbox" @bind="EnableInertia" /> Enable inertia</label>
+    <label>Deceleration (rem/s²)
+        <input class="form-control" type="number" min="1" step="1" @bind="InertiaDeceleration" disabled="@(!EnableInertia)" />
+    </label>
+    <label>Minimum swipe velocity (rem/s)
+        <input class="form-control" type="number" min="0" step="1" @bind="MinimumInertiaVelocity" disabled="@(!EnableInertia)" />
+    </label>
+    <label>Velocity sample window (ms)
+        <input class="form-control" type="number" min="1" step="1" @bind="VelocitySampleWindowMilliseconds" disabled="@(!EnableInertia)" />
+    </label>
+</div>
 <label class="disabled-control"><input type="checkbox" @bind="PreviewDisabled" /> Disabled</label>
 <div class="slider-preview">
-    <SliderComponent Label="@PreviewLabel" Colors="@PreviewColors" Typography="@PreviewTypography" EndBackgroundColor="@SelectedEndBackground"
+    <SliderComponent Label="@PreviewLabel" UnlockedLabel="@(UseUnlockedLabel ? PreviewUnlockedLabel : null)"
+                     UnlockedHandleIcon="@SelectedUnlockedIcon" Colors="@PreviewColors" Typography="@PreviewTypography" EndBackgroundColor="@SelectedEndBackground"
+                     UnlockedBackgroundColor="@SelectedUnlockedBackground" UnlockedLabelColor="@SelectedUnlockedLabel"
+                     UnlockedHandleBackgroundColor="@SelectedUnlockedHandleBackground" UnlockedHandleIconColor="@SelectedUnlockedHandleIcon"
+                     UnlockedHandleBorderColor="@SelectedUnlockedHandleBorder" DragOptions="@PreviewDragOptions" EnableInertia="@EnableInertia"
                      HandleColors="@PreviewHandleColors" HandleInteractionColors="@PreviewHandleInteractionColors"
                      HandleIcon="@SelectedHandleIcon"
                      TrailingIcon="@SelectedTrailingIcon" Disabled="@PreviewDisabled" OnCompleted="@(() => RecordCompletion("Preview"))" />

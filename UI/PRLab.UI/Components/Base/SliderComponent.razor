@@ -1,10 +1,25 @@
+@using System.Globalization
 @using PRLab.UI.Models.Styles
 
-<div class="prlab-slider" style="@TokenStyle" @ref="_sliderElement">
+<div class="prlab-slider" style="@TokenStyle" data-unlocked-color="@(UnlockedBackgroundColor is not null ? "true" : null)"
+     data-unlocked-label="@(UnlockedLabelColor is not null ? "true" : null)"
+     data-unlocked-handle-background="@(UnlockedHandleBackgroundColor is not null ? "true" : null)"
+     data-unlocked-handle-icon="@(UnlockedHandleIconColor is not null ? "true" : null)"
+     data-unlocked-handle-border="@(UnlockedHandleBorderColor is not null ? "true" : null)"
+     data-has-unlocked-label="@(UnlockedLabel is not null ? "true" : null)"
+     data-has-unlocked-icon="@(UnlockedHandleIcon is not null ? "true" : null)"
+     data-inertia-enabled="@(EnableInertia ? "true" : null)"
+     data-inertia-deceleration="@EffectiveDragOptions.InertiaDeceleration.ToString(CultureInfo.InvariantCulture)"
+     data-inertia-minimum-velocity="@EffectiveDragOptions.MinimumInertiaVelocity.ToString(CultureInfo.InvariantCulture)"
+     data-inertia-sample-window="@EffectiveDragOptions.VelocitySampleWindowMilliseconds.ToString(CultureInfo.InvariantCulture)" @ref="_sliderElement">
     <span class="slider-content" aria-hidden="true">
         @if (!string.IsNullOrWhiteSpace(Label))
         {
-            <TextComponent Text="@Label" Typography="@EffectiveTypography" Color="@LabelColor" />
+            <span class="slider-label"><TextComponent Text="@Label" Typography="@EffectiveTypography" Color="@LabelColor" /></span>
+        }
+        @if (UnlockedLabel is { } unlockedLabel)
+        {
+            <span class="slider-unlocked-label"><TextComponent Text="@unlockedLabel" Typography="@EffectiveTypography" Color="@LabelColor" /></span>
         }
         @if (TrailingIcon is { } icon)
         {
@@ -22,5 +37,11 @@
                              ClickTextColor = HandleClickTextColor, ClickIconColor = HandleClickIconColor, ClickBackgroundColor = HandleClickBackgroundColor
                          })"
                          FullWidth="true" Disabled="@Disabled" AriaLabel="@AccessibleLabel" />
+        @if (UnlockedHandleIcon is { } unlockedIcon)
+        {
+            <span class="slider-unlocked-icon" aria-hidden="true">
+                <IconComponent Value="@unlockedIcon" Color="@HandleIconColor" />
+            </span>
+        }
     </span>
 </div>

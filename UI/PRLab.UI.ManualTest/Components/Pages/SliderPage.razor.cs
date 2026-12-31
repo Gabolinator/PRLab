@@ -2,6 +2,7 @@ using PRLab.UI.Models.Enums;
 using PRLab.UI.Models.Enums.DesignTokens;
 using PRLab.UI.Models.DesignTokens;
 using PRLab.UI.Models.Presets;
+using PRLab.UI.Models.Sliders;
 
 using PRLab.UI.Models.Styles;
 
@@ -10,8 +11,20 @@ namespace PRLab.UI.ManualTest.Components.Pages;
 public partial class SliderPage
 {
     private string? PreviewLabel { get; set; } = SliderPreset.Default.Label;
+    private string PreviewUnlockedLabel { get; set; } = "Unlocked";
+    private bool UseUnlockedLabel { get; set; } = true;
+    private IconType? SelectedUnlockedIcon { get; set; } = IconType.Checkmark;
     private ColorToken? SelectedBackground { get; set; } = SliderPreset.Default.BackgroundColor;
     private ColorToken? SelectedEndBackground { get; set; } = SemanticColor.PrimarySubtle;
+    private ColorToken? SelectedUnlockedBackground { get; set; } = SemanticColor.Warning;
+    private ColorToken? SelectedUnlockedLabel { get; set; } = SemanticColor.OnWarning;
+    private ColorToken? SelectedUnlockedHandleBackground { get; set; } = SemanticColor.OnWarning;
+    private ColorToken? SelectedUnlockedHandleIcon { get; set; } = SemanticColor.Warning;
+    private ColorToken? SelectedUnlockedHandleBorder { get; set; }
+    private bool EnableInertia { get; set; } = SliderPreset.Default.EnableInertia;
+    private double InertiaDeceleration { get; set; } = SliderPreset.Default.DragOptions.InertiaDeceleration;
+    private double MinimumInertiaVelocity { get; set; } = SliderPreset.Default.DragOptions.MinimumInertiaVelocity;
+    private int VelocitySampleWindowMilliseconds { get; set; } = SliderPreset.Default.DragOptions.VelocitySampleWindowMilliseconds;
     private ColorToken? SelectedBorder { get; set; }
     private ColorToken SelectedLabelColor { get; set; } = SliderPreset.Default.LabelColor;
     private ColorToken? SelectedHandleBackground { get; set; } = SliderPreset.Default.HandleBackgroundColor;
@@ -36,6 +49,13 @@ public partial class SliderPage
         Size = SelectedTextSize,
         Weight = SelectedTextWeight,
         Font = SelectedFont
+    };
+
+    private SliderDragOptions PreviewDragOptions => new()
+    {
+        InertiaDeceleration = Math.Max(1, InertiaDeceleration),
+        MinimumInertiaVelocity = Math.Max(0, MinimumInertiaVelocity),
+        VelocitySampleWindowMilliseconds = Math.Max(1, VelocitySampleWindowMilliseconds)
     };
 
     private ComponentColors PreviewColors => SliderPreset.Default.Colors with

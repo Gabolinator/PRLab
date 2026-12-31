@@ -2,6 +2,7 @@ using PRLab.UI.Content;
 using PRLab.UI.Models.Enums;
 using PRLab.UI.Models.Enums.DesignTokens;
 using PRLab.UI.Models.DesignTokens;
+using PRLab.UI.Models.Sliders;
 using PRLab.UI.Models.Styles;
 
 namespace PRLab.UI.Models.Presets;
@@ -30,8 +31,16 @@ public sealed record SliderPreset
     public ComponentDimensions HandleDimensions { get; init; } = new() { Radius = BaseRadius.Full, Height = BaseSize.Size12 };
 
     public string? Label { get; init; } = UIDefaultTexts.Slider.Confirm;
+    public string? UnlockedLabel { get; init; }
     public ColorToken? BackgroundColor { get => Colors.BackgroundColor; init => Colors = Colors with { BackgroundColor = value }; }
     public ColorToken? EndBackgroundColor { get; init; }
+    public ColorToken? UnlockedBackgroundColor { get; init; }
+    public ColorToken? UnlockedLabelColor { get; init; }
+    public ColorToken? UnlockedHandleBackgroundColor { get; init; }
+    public ColorToken? UnlockedHandleIconColor { get; init; }
+    public ColorToken? UnlockedHandleBorderColor { get; init; }
+    public SliderDragOptions DragOptions { get; init; } = new();
+    public bool EnableInertia { get; init; } = true;
     public ColorToken? BorderColor { get => Colors.BorderColor; init => Colors = Colors with { BorderColor = value }; }
     public ColorToken LabelColor { get => Colors.TextColor; init => Colors = Colors with { TextColor = value }; }
     public ColorToken? HandleBackgroundColor { get => HandleColors.BackgroundColor; init => HandleColors = HandleColors with { BackgroundColor = value }; }
@@ -59,6 +68,7 @@ public sealed record SliderPreset
         }
     }
     public IconType? HandleIcon { get; init; } = IconType.DoubleChevronRight;
+    public IconType? UnlockedHandleIcon { get; init; }
     public IconType? TrailingIcon { get; init; }
     public ColorToken? TrailingIconColor { get => Colors.IconColor; init => Colors = Colors with { IconColor = value }; }
     public BaseSize Height { get => Dimensions.Height; init => Dimensions = Dimensions with { Height = value }; }

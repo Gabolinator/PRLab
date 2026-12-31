@@ -22,7 +22,7 @@ public class ButtonPresetTests
         ButtonPreset.ViewWorkout().Should().Be(ButtonPreset.Transparent() with { Texts = new ButtonTexts { Text = "View workout" }, Icon = IconType.ArrowRight });
         ButtonPreset.Calendar().Should().Be(ButtonPreset.IconOnly() with { Icon = IconType.Grid, Texts = new ButtonTexts { AriaLabel = "Calendar" } });
         ButtonPreset.Pause().Should().Be(ButtonPreset.IconOnly() with { Icon = IconType.Pause, Texts = new ButtonTexts { AriaLabel = "Pause workout" }, Height = BaseSize.Size14, Radius = BaseRadius.Full });
-        ButtonPreset.Play().Should().Be(ButtonPreset.IconOnly() with { Icon = IconType.Play, Texts = new ButtonTexts { AriaLabel = "Start workout" }, Height = BaseSize.Size14, Radius = BaseRadius.Full });
+        ButtonPreset.Play().Should().Be(ButtonPreset.IconOnly() with { Icon = IconType.Play, Texts = new ButtonTexts { AriaLabel = "Start workout" }, Height = BaseSize.Size14, Radius = BaseRadius.Full, BackgroundColor = PaletteColor.Primary500 });
         ButtonPreset.Close().Should().Be(ButtonPreset.IconOnly() with { Icon = IconType.Cross, Texts = new ButtonTexts { AriaLabel = "Close" }, Height = BaseSize.Size8, Radius = BaseRadius.Full });
         ButtonPreset.LogResults().Should().Be(ButtonPreset.WorkoutAction() with { Texts = new ButtonTexts { Text = "Log results" }, Icon = IconType.Clipboard });
         ButtonPreset.AdjustLoad().Should().Be(ButtonPreset.WorkoutAction() with { Texts = new ButtonTexts { Text = "Adjust load" }, Icon = IconType.Dumbbell });
@@ -75,7 +75,7 @@ public class ButtonPresetTests
     {
         var texts = new ButtonTexts { Text = null, Detail = string.Empty, AriaLabel = "Action personnalisée" };
 
-        ButtonPreset.Play(texts).Should().Be(ButtonPreset.TimerControl(IconType.Play, texts));
+        ButtonPreset.Play(texts).Should().Be(ButtonPreset.TimerControl(IconType.Play, texts) with { BackgroundColor = PaletteColor.Primary500 });
         ButtonPreset.Pause(texts).Should().Be(ButtonPreset.TimerControl(IconType.Pause, texts));
         ButtonPreset.LogResults(texts).Should().Be(ButtonPreset.WorkoutAction(IconType.Clipboard, texts));
         ButtonPreset.AdjustLoad(texts).Should().Be(ButtonPreset.WorkoutAction(IconType.Dumbbell, texts));

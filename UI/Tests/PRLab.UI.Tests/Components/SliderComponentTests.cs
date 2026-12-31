@@ -6,6 +6,7 @@ using PRLab.UI.Models.Enums;
 using PRLab.UI.Models.Enums.DesignTokens;
 using PRLab.UI.Models.DesignTokens;
 using PRLab.UI.Models.Presets;
+using PRLab.UI.Models.Sliders;
 
 using PRLab.UI.Models.Styles;
 
@@ -125,6 +126,167 @@ public class SliderComponentTests : BunitContext
         component.Find(".prlab-slider").GetAttribute("style").Should()
             .Contain("--slider-end-background: var(--slider-background)");
         component.FindComponent<ButtonComponent<object>>().Instance.BackgroundColor.Should().Be((ColorToken)PaletteColor.Neutral800);
+    }
+
+    [Fact]
+    public void UnlockedBackgroundIsOptionalAndIndependentOfInterpolation()
+    {
+        var preset = SliderPreset.Resume() with
+        {
+            EndBackgroundColor = SemanticColor.Primary,
+            UnlockedBackgroundColor = SemanticColor.Warning
+        };
+        var component = Render<SliderComponent>(parameters => parameters.Add(slider => slider.Preset, preset));
+
+        var slider = component.Find(".prlab-slider");
+        slider.GetAttribute("style").Should()
+            .Contain("--slider-end-background: var(--semantic-primary)")
+            .And.Contain("--slider-unlocked-background: var(--semantic-warning)");
+        slider.HasAttribute("data-unlocked-color").Should().BeTrue();
+        slider.HasAttribute("data-unlocked").Should().BeFalse();
+
+        component.Render(parameters => parameters
+            .Add(slider => slider.UnlockedBackgroundColor, PaletteColor.Red500)
+            .Add(slider => slider.Preset, preset));
+        component.Find(".prlab-slider").GetAttribute("style").Should().Contain("--slider-unlocked-background: var(--palette-red-500)");
+
+        component.Render(parameters => parameters
+            .Add(slider => slider.UnlockedBackgroundColor, null)
+            .Add(slider => slider.Preset, preset));
+        slider = component.Find(".prlab-slider");
+        slider.HasAttribute("data-unlocked-color").Should().BeFalse();
+        slider.GetAttribute("style").Should()
+            .Contain("--slider-end-background: var(--semantic-primary)")
+            .And.Contain("--slider-unlocked-background: initial");
+
+        component.Render(parameters => parameters.Add(slider => slider.Preset, preset));
+        component.Find(".prlab-slider").HasAttribute("data-unlocked-color").Should().BeTrue();
+
+        component.Render(parameters => parameters.Add(slider => slider.Preset, SliderPreset.Default));
+        component.Find(".prlab-slider").HasAttribute("data-unlocked-color").Should().BeFalse();
+        SliderPreset.Default.UnlockedBackgroundColor.Should().BeNull();
+    }
+
+    [Fact]
+    public void UnlockedLabelAndHandleColorsAreOptionalAndIndependentlyOverridable()
+    {
+        var preset = SliderPreset.Resume() with
+        {
+            UnlockedLabelColor = SemanticColor.OnWarning,
+            UnlockedHandleBackgroundColor = SemanticColor.Warning,
+            UnlockedHandleIconColor = SemanticColor.OnWarning,
+            UnlockedHandleBorderColor = SemanticColor.Border
+        };
+        var component = Render<SliderComponent>(parameters => parameters
+            .Add(slider => slider.UnlockedLabelColor, null)
+            .Add(slider => slider.UnlockedHandleIconColor, PaletteColor.Primary500)
+            .Add(slider => slider.Preset, preset));
+
+        var track = component.Find(".prlab-slider");
+        track.HasAttribute("data-unlocked-color").Should().BeFalse();
+        track.HasAttribute("data-unlocked-label").Should().BeFalse();
+        track.HasAttribute("data-unlocked-handle-background").Should().BeTrue();
+        track.HasAttribute("data-unlocked-handle-icon").Should().BeTrue();
+        track.HasAttribute("data-unlocked-handle-border").Should().BeTrue();
+        track.GetAttribute("style").Should()
+            .Contain("--slider-unlocked-label: initial")
+            .And.Contain("--slider-unlocked-handle-background: var(--semantic-warning)")
+            .And.Contain("--slider-unlocked-handle-icon: var(--palette-primary-500)")
+            .And.Contain("--slider-unlocked-handle-border: var(--semantic-border)");
+        component.FindComponent<TextComponent>().Instance.Color.Should().Be(preset.LabelColor);
+        component.FindComponent<ButtonComponent<object>>().Instance.BackgroundColor.Should().Be(preset.HandleBackgroundColor);
+
+        component.Render(parameters => parameters.Add(slider => slider.Preset, preset));
+        component.Find(".prlab-slider").HasAttribute("data-unlocked-label").Should().BeTrue();
+
+        component.Render(parameters => parameters.Add(slider => slider.Preset, SliderPreset.Default));
+        track = component.Find(".prlab-slider");
+        track.HasAttribute("data-unlocked-label").Should().BeFalse();
+        track.HasAttribute("data-unlocked-handle-background").Should().BeFalse();
+        track.HasAttribute("data-unlocked-handle-icon").Should().BeFalse();
+        track.HasAttribute("data-unlocked-handle-border").Should().BeFalse();
+    }
+
+    [Fact]
+    public void UnlockedLabelAndIconAreIndependentAndKeepOriginalContentAvailable()
+    {
+        var preset = SliderPreset.Resume() with
+        {
+            Label = "Slide to resume",
+            HandleIcon = IconType.DoubleChevronRight,
+            UnlockedLabel = "Unlocked",
+            UnlockedHandleIcon = IconType.Checkmark
+        };
+        var component = Render<SliderComponent>(parameters => parameters.Add(slider => slider.Preset, preset));
+
+        component.Find(".slider-label").TextContent.Should().Be("Slide to resume");
+        component.Find(".slider-unlocked-label").TextContent.Should().Be("Unlocked");
+        component.FindComponent<ButtonComponent<object>>().Instance.Icon.Should().Be(IconType.DoubleChevronRight);
+        component.Find(".slider-unlocked-icon [role=img]").GetAttribute("aria-label").Should().Be("Checkmark");
+        component.Find(".slider-unlocked-icon").GetAttribute("aria-hidden").Should().Be("true");
+        component.Find(".prlab-slider").HasAttribute("data-unlocked").Should().BeFalse();
+
+        component.Render(parameters => parameters
+            .Add(slider => slider.UnlockedLabel, "Ready")
+            .Add(slider => slider.UnlockedHandleIcon, null)
+            .Add(slider => slider.Preset, preset));
+        component.Find(".slider-unlocked-label").TextContent.Should().Be("Ready");
+        component.FindAll(".slider-unlocked-icon").Should().BeEmpty();
+        component.FindComponent<ButtonComponent<object>>().Instance.Icon.Should().Be(preset.HandleIcon);
+
+        component.Render(parameters => parameters
+            .Add(slider => slider.Preset, preset)
+            .Add(slider => slider.UnlockedLabel, null)
+            .Add(slider => slider.UnlockedHandleIcon, IconType.ArrowRight));
+        component.FindAll(".slider-unlocked-label").Should().BeEmpty();
+        component.Find(".slider-unlocked-icon [role=img]").GetAttribute("aria-label").Should().Be("ArrowRight");
+
+        component.Render(parameters => parameters.Add(slider => slider.Preset, SliderPreset.Default));
+        component.FindAll(".slider-unlocked-label, .slider-unlocked-icon").Should().BeEmpty();
+        component.Find(".slider-label").TextContent.Should().Be(SliderPreset.Default.Label);
+    }
+
+    [Fact]
+    public void UnlockedContentCanBeShownWithoutAnOriginalLabelOrIcon()
+    {
+        var component = Render<SliderComponent>(parameters => parameters
+            .Add(slider => slider.Label, null)
+            .Add(slider => slider.HandleIcon, null)
+            .Add(slider => slider.UnlockedLabel, "Ready")
+            .Add(slider => slider.UnlockedHandleIcon, IconType.Checkmark));
+
+        component.FindAll(".slider-label").Should().BeEmpty();
+        component.FindComponent<ButtonComponent<object>>().Instance.Icon.Should().BeNull();
+        component.Find(".slider-unlocked-label").TextContent.Should().Be("Ready");
+        component.Find(".slider-unlocked-icon [role=img]").GetAttribute("aria-label").Should().Be("Checkmark");
+    }
+
+    [Fact]
+    public void DragOptionsAndInertiaFlagFollowPresetAndExplicitParameterPrecedence()
+    {
+        var preset = SliderPreset.Default with
+        {
+            EnableInertia = true,
+            DragOptions = new SliderDragOptions { InertiaDeceleration = 50, MinimumInertiaVelocity = 12, VelocitySampleWindowMilliseconds = 140 }
+        };
+        var options = new SliderDragOptions { InertiaDeceleration = 100, MinimumInertiaVelocity = 20, VelocitySampleWindowMilliseconds = 80 };
+        var component = Render<SliderComponent>(parameters => parameters
+            .Add(slider => slider.EnableInertia, false)
+            .Add(slider => slider.DragOptions, options)
+            .Add(slider => slider.Preset, preset));
+
+        var track = component.Find(".prlab-slider");
+        track.HasAttribute("data-inertia-enabled").Should().BeFalse();
+        track.GetAttribute("data-inertia-deceleration").Should().Be("100");
+        track.GetAttribute("data-inertia-minimum-velocity").Should().Be("20");
+        track.GetAttribute("data-inertia-sample-window").Should().Be("80");
+
+        component.Render(parameters => parameters.Add(slider => slider.Preset, preset).Add(slider => slider.DragOptions, null));
+        track = component.Find(".prlab-slider");
+        track.HasAttribute("data-inertia-enabled").Should().BeTrue();
+        track.GetAttribute("data-inertia-deceleration").Should().Be("50");
+        track.GetAttribute("data-inertia-minimum-velocity").Should().Be("12");
+        track.GetAttribute("data-inertia-sample-window").Should().Be("140");
     }
 
     [Fact]

@@ -7,6 +7,7 @@ using PRLab.UI.Models.Enums;
 using PRLab.UI.Models.Enums.DesignTokens;
 using PRLab.UI.Models.DesignTokens;
 using PRLab.UI.Models.Presets;
+using PRLab.UI.Models.Sliders;
 using PRLab.UI.Models.Styles;
 
 namespace PRLab.UI.Components.Base;
@@ -41,10 +42,34 @@ public partial class SliderComponent : IAsyncDisposable
     public string? Label { get; set; } = SliderPreset.Default.Label;
 
     [Parameter]
+    public string? UnlockedLabel { get; set; }
+
+    [Parameter]
     public ColorToken? BackgroundColor { get; set; } = SliderPreset.Default.BackgroundColor;
 
     [Parameter]
     public ColorToken? EndBackgroundColor { get; set; }
+
+    [Parameter]
+    public ColorToken? UnlockedBackgroundColor { get; set; }
+
+    [Parameter]
+    public ColorToken? UnlockedLabelColor { get; set; }
+
+    [Parameter]
+    public ColorToken? UnlockedHandleBackgroundColor { get; set; }
+
+    [Parameter]
+    public ColorToken? UnlockedHandleIconColor { get; set; }
+
+    [Parameter]
+    public ColorToken? UnlockedHandleBorderColor { get; set; }
+
+    [Parameter]
+    public SliderDragOptions? DragOptions { get; set; }
+
+    [Parameter]
+    public bool EnableInertia { get; set; } = SliderPreset.Default.EnableInertia;
 
     [Parameter]
     public ColorToken? BorderColor { get; set; }
@@ -78,6 +103,9 @@ public partial class SliderComponent : IAsyncDisposable
 
     [Parameter]
     public IconType? HandleIcon { get; set; } = SliderPreset.Default.HandleIcon;
+
+    [Parameter]
+    public IconType? UnlockedHandleIcon { get; set; }
 
     [Parameter]
     public IconType? TrailingIcon { get; set; }
@@ -134,9 +162,18 @@ public partial class SliderComponent : IAsyncDisposable
 
     private string AccessibleLabel => AriaLabel ?? Label ?? UIDefaultTexts.Slider.Confirm;
 
+    private SliderDragOptions EffectiveDragOptions => DragOptions ?? (Preset ?? SliderPreset.Default).DragOptions;
+
     private string TokenStyle => CssStyleHelper.Build(
         ("--slider-background", ColorTokenMapper.GetCssValueOrDefault(BackgroundColor)),
         ("--slider-end-background", ColorTokenMapper.GetCssValueOrDefault(EndBackgroundColor, "var(--slider-background)")),
+        ("--slider-unlocked-background", ColorTokenMapper.GetCssValueOrDefault(UnlockedBackgroundColor, "initial")),
+        ("--slider-unlocked-label", ColorTokenMapper.GetCssValueOrDefault(UnlockedLabelColor, "initial")),
+        ("--slider-unlocked-handle-background", ColorTokenMapper.GetCssValueOrDefault(UnlockedHandleBackgroundColor, "initial")),
+        ("--slider-unlocked-handle-icon", ColorTokenMapper.GetCssValueOrDefault(UnlockedHandleIconColor, "initial")),
+        ("--slider-unlocked-handle-border", ColorTokenMapper.GetCssValueOrDefault(UnlockedHandleBorderColor, "initial")),
+        ("--slider-handle-hover-icon", ColorTokenMapper.GetCssValueOrDefault(HandleHoverIconColor, "initial")),
+        ("--slider-handle-click-icon", ColorTokenMapper.GetCssValueOrDefault(HandleClickIconColor, "initial")),
         ("--slider-border", ColorTokenMapper.GetCssValueOrDefault(BorderColor)),
         ("--slider-height", BaseSizeMapper.GetCssValue(Height)),
         ("--slider-handle-size", BaseSizeMapper.GetCssValue(HandleHeight)),
@@ -253,6 +290,22 @@ public partial class SliderComponent : IAsyncDisposable
         _interaction = await _module.InvokeAsync<IJSObjectReference>("attach", _sliderElement, _reference);
     }
 
+    protected override void OnParametersSet()
+    {
+        var options = EffectiveDragOptions;
+        if (!double.IsFinite(options.InertiaDeceleration) || options.InertiaDeceleration <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(DragOptions), "Inertia deceleration must be finite and positive.");
+        }
+
+        if (!double.IsFinite(options.MinimumInertiaVelocity) || options.MinimumInertiaVelocity < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(DragOptions), "Minimum inertia velocity must be finite and nonnegative.");
+        }
+
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(options.VelocitySampleWindowMilliseconds, nameof(DragOptions));
+    }
+
     private void ApplyPreset(SliderPreset preset)
     {
         ApplyColors(preset.Colors);
@@ -263,8 +316,17 @@ public partial class SliderComponent : IAsyncDisposable
         ApplyDimensions(preset.Dimensions);
         ApplyHandleDimensions(preset.HandleDimensions);
         Label = preset.Label;
+        UnlockedLabel = preset.UnlockedLabel;
         EndBackgroundColor = preset.EndBackgroundColor;
+        UnlockedBackgroundColor = preset.UnlockedBackgroundColor;
+        UnlockedLabelColor = preset.UnlockedLabelColor;
+        UnlockedHandleBackgroundColor = preset.UnlockedHandleBackgroundColor;
+        UnlockedHandleIconColor = preset.UnlockedHandleIconColor;
+        UnlockedHandleBorderColor = preset.UnlockedHandleBorderColor;
+        DragOptions = null;
+        EnableInertia = preset.EnableInertia;
         HandleIcon = preset.HandleIcon;
+        UnlockedHandleIcon = preset.UnlockedHandleIcon;
         TrailingIcon = preset.TrailingIcon;
         ApplyTypography(preset.Typography);
         Disabled = preset.Disabled;
