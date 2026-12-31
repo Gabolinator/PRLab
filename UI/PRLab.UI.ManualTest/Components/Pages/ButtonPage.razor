@@ -2,6 +2,7 @@
 @using PRLab.UI.Models.Enums
 @using PRLab.UI.Models.Enums.Buttons
 @using PRLab.UI.Models.Enums.DesignTokens
+@using PRLab.UI.Models.DesignTokens
 @using PRLab.UI.Models.Presets
 
 <PageTitle>Buttons</PageTitle>
@@ -16,19 +17,19 @@
     <label>Secondary text<input class="form-control" @bind="PreviewDetail" @bind:event="oninput" /></label>
     <label>Text color
         <select class="form-select" @bind="SelectedColor">
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Background
         <select class="form-select" @bind="SelectedBackground">
             <option value="">None</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Border
         <select class="form-select" @bind="SelectedBorder">
             <option value="">None</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Radius
@@ -56,7 +57,7 @@
     <label>Icon color
         <select class="form-select" @bind="SelectedIconColor">
             <option value="">Text color</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Icon position
@@ -104,37 +105,37 @@
     <label>Hover text color
         <select class="form-select" @bind="SelectedHoverTextColor">
             <option value="">No change</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Hover icon color
         <select class="form-select" @bind="SelectedHoverIconColor">
             <option value="">No change</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Hover background
         <select class="form-select" @bind="SelectedHoverBackgroundColor">
             <option value="">No change</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Click text color
         <select class="form-select" @bind="SelectedClickTextColor">
             <option value="">No change</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Click icon color
         <select class="form-select" @bind="SelectedClickIconColor">
             <option value="">No change</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Click background
         <select class="form-select" @bind="SelectedClickBackgroundColor">
             <option value="">No change</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
 </div>
@@ -232,8 +233,8 @@
 <div class="button-gallery">
     <div class="button-example"><span>Configured hover and click colors</span>
         <ButtonComponent TParam="string" Preset="@ButtonPreset.Start()" Text="Hover and press"
-                         HoverTextColor="BaseColor.OnAccent" HoverIconColor="BaseColor.ActionDestructive" HoverBackgroundColor="BaseColor.AccentTint50"
-                         ClickTextColor="BaseColor.OnActionDestructive" ClickIconColor="BaseColor.TimerText" ClickBackgroundColor="BaseColor.ActionDestructive"
+                         HoverTextColor="SemanticColor.OnPrimary" HoverIconColor="SemanticColor.Error" HoverBackgroundColor="SemanticColor.PrimarySubtle"
+                         ClickTextColor="SemanticColor.OnError" ClickIconColor="SemanticColor.ForegroundInverse" ClickBackgroundColor="SemanticColor.Error"
                          Value='@("interaction-colors")' OnClick="RecordClick" />
     </div>
     <div class="button-example"><span>No interaction colors</span>

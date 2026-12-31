@@ -46,7 +46,7 @@ public class TextComponentTests : BunitContext
             .Contain("--text-size: var(--font-size-14)")
             .And.Contain("--text-weight: var(--font-weight-400)")
             .And.Contain("--text-font: var(--font-family-inter-tight)")
-            .And.Contain("--text-color: var(--color-text)");
+            .And.Contain("--text-color: var(--semantic-foreground)");
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public class TextComponentTests : BunitContext
             .Add(item => item.Size, TextSize.Size36)
             .Add(item => item.Weight, TextWeight.Bold)
             .Add(item => item.Font, TextFont.SourceSansPro)
-            .Add(item => item.Color, BaseColor.Accent));
+            .Add(item => item.Color, SemanticColor.Primary));
 
         var text = component.Find("span");
         text.TextContent.Should().Be("<Updated>");
@@ -68,6 +68,6 @@ public class TextComponentTests : BunitContext
             .Contain($"--text-size: {TextSizeMapper.GetCssValue(TextSize.Size36)}")
             .And.Contain($"--text-weight: {TextWeightMapper.GetCssValue(TextWeight.Bold)}")
             .And.Contain($"--text-font: {TextFontMapper.GetCssValue(TextFont.SourceSansPro)}")
-            .And.Contain($"--text-color: {BaseColorMapper.GetCssValue(BaseColor.Accent)}");
+            .And.Contain($"--text-color: {ColorTokenMapper.GetCssValue(SemanticColor.Primary)}");
     }
 }

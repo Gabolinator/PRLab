@@ -3,6 +3,7 @@ using PRLab.UI.Helpers;
 using PRLab.UI.Mappers;
 using PRLab.UI.Models.Enums;
 using PRLab.UI.Models.Enums.DesignTokens;
+using PRLab.UI.Models.DesignTokens;
 
 namespace PRLab.UI.Components.Base;
 
@@ -12,10 +13,10 @@ public partial class IconComponent
     public Icon Value { get; set; }
 
     [Parameter]
-    public BaseColor? Color { get; set; }
+    public ColorToken? Color { get; set; }
 
     private MarkupString Svg => new(IconMapper.GetSvg(Value));
 
     private string TokenStyle => CssStyleHelper.Build(
-        ("--icon-color", BaseColorMapper.GetCssValueOrDefault(Color, "black")));
+        ("--icon-color", ColorTokenMapper.GetCssValueOrDefault(Color, "black")));
 }

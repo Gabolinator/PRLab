@@ -4,6 +4,7 @@ using PRLab.UI.Mappers;
 using PRLab.UI.Models.Enums;
 using PRLab.UI.Models.Enums.Buttons;
 using PRLab.UI.Models.Enums.DesignTokens;
+using PRLab.UI.Models.DesignTokens;
 using PRLab.UI.Models.Presets;
 using PRLab.UI.Models.Styles;
 
@@ -36,7 +37,7 @@ public partial class ButtonComponent<TParam>
     public string? Detail { get; set; }
 
     [Parameter]
-    public BaseColor? DetailColor { get; set; }
+    public ColorToken? DetailColor { get; set; }
 
     [Parameter]
     public Icon? Icon { get; set; }
@@ -45,34 +46,34 @@ public partial class ButtonComponent<TParam>
     public ButtonIconPosition IconPosition { get; set; } = ButtonPreset.Default.IconPosition;
 
     [Parameter]
-    public BaseColor Color { get; set; } = ButtonPreset.Default.Color;
+    public ColorToken Color { get; set; } = ButtonPreset.Default.Color;
 
     [Parameter]
-    public BaseColor? IconColor { get; set; }
+    public ColorToken? IconColor { get; set; }
 
     [Parameter]
-    public BaseColor? BackgroundColor { get; set; } = ButtonPreset.Default.BackgroundColor;
+    public ColorToken? BackgroundColor { get; set; } = ButtonPreset.Default.BackgroundColor;
 
     [Parameter]
-    public BaseColor? HoverTextColor { get; set; }
+    public ColorToken? HoverTextColor { get; set; }
 
     [Parameter]
-    public BaseColor? HoverIconColor { get; set; }
+    public ColorToken? HoverIconColor { get; set; }
 
     [Parameter]
-    public BaseColor? HoverBackgroundColor { get; set; }
+    public ColorToken? HoverBackgroundColor { get; set; }
 
     [Parameter]
-    public BaseColor? ClickTextColor { get; set; }
+    public ColorToken? ClickTextColor { get; set; }
 
     [Parameter]
-    public BaseColor? ClickIconColor { get; set; }
+    public ColorToken? ClickIconColor { get; set; }
 
     [Parameter]
-    public BaseColor? ClickBackgroundColor { get; set; }
+    public ColorToken? ClickBackgroundColor { get; set; }
 
     [Parameter]
-    public BaseColor? BorderColor { get; set; }
+    public ColorToken? BorderColor { get; set; }
 
     [Parameter]
     public BaseRadius Radius { get; set; } = ButtonPreset.Default.Radius;
@@ -148,15 +149,15 @@ public partial class ButtonComponent<TParam>
         $"button-content{(IconPosition == ButtonIconPosition.Leading ? " icon-leading" : " icon-trailing")}";
 
     private string TokenStyle => CssStyleHelper.Build(
-        ("--button-color", BaseColorMapper.GetCssValue(Color)),
-        ("--button-background", BaseColorMapper.GetCssValueOrDefault(BackgroundColor)),
-        ("--button-hover-text-color", BaseColorMapper.GetCssValueOrDefault(HoverTextColor, "initial")),
-        ("--button-hover-icon-color", BaseColorMapper.GetCssValueOrDefault(HoverIconColor, "initial")),
-        ("--button-hover-background-color", BaseColorMapper.GetCssValueOrDefault(HoverBackgroundColor, "initial")),
-        ("--button-click-text-color", BaseColorMapper.GetCssValueOrDefault(ClickTextColor, "initial")),
-        ("--button-click-icon-color", BaseColorMapper.GetCssValueOrDefault(ClickIconColor, "initial")),
-        ("--button-click-background-color", BaseColorMapper.GetCssValueOrDefault(ClickBackgroundColor, "initial")),
-        ("--button-border", BaseColorMapper.GetCssValueOrDefault(BorderColor)),
+        ("--button-color", ColorTokenMapper.GetCssValue(Color)),
+        ("--button-background", ColorTokenMapper.GetCssValueOrDefault(BackgroundColor)),
+        ("--button-hover-text-color", ColorTokenMapper.GetCssValueOrDefault(HoverTextColor, "initial")),
+        ("--button-hover-icon-color", ColorTokenMapper.GetCssValueOrDefault(HoverIconColor, "initial")),
+        ("--button-hover-background-color", ColorTokenMapper.GetCssValueOrDefault(HoverBackgroundColor, "initial")),
+        ("--button-click-text-color", ColorTokenMapper.GetCssValueOrDefault(ClickTextColor, "initial")),
+        ("--button-click-icon-color", ColorTokenMapper.GetCssValueOrDefault(ClickIconColor, "initial")),
+        ("--button-click-background-color", ColorTokenMapper.GetCssValueOrDefault(ClickBackgroundColor, "initial")),
+        ("--button-border", ColorTokenMapper.GetCssValueOrDefault(BorderColor)),
         ("--button-radius", BaseRadiusMapper.GetCssValue(Radius)),
         ("--button-height", BaseHeightMapper.GetCssValue(Height)),
         ("--button-width", Width is { } width ? BaseWidthMapper.GetCssValue(width) : "auto"));

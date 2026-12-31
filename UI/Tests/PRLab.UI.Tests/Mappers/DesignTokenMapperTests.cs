@@ -1,29 +1,46 @@
+using System.ComponentModel;
 using FluentAssertions;
 using PRLab.UI.Mappers;
 using PRLab.UI.Models.Enums.DesignTokens;
+using PRLab.UI.Models.DesignTokens;
 
 namespace PRLab.UI.Tests.Mappers;
 
 public class DesignTokenMapperTests
 {
     [Fact]
-    public void EveryBaseColorMapsToAUniqueCssVariable()
+    public void EveryPaletteAndSemanticColorMapsToAUniqueCssVariable()
     {
-        var values = Enum.GetValues<BaseColor>().Select(BaseColorMapper.GetCssValue).ToList();
+        var palette = Enum.GetValues<PaletteColor>().Select(PaletteColorMapper.GetCssValue).ToList();
+        var semantic = Enum.GetValues<SemanticColor>().Select(SemanticColorMapper.GetCssValue).ToList();
 
-        values.Should().OnlyHaveUniqueItems();
-        values.Should().AllSatisfy(value => value.Should().StartWith("var(--color-").And.EndWith(")"));
-        BaseColorMapper.GetCssValue(BaseColor.Background).Should().Be("var(--color-bg)");
-        BaseColorMapper.GetCssValue(BaseColor.AccentTint50).Should().Be("var(--color-accent-tint-50)");
+        palette.Should().OnlyHaveUniqueItems();
+        semantic.Should().OnlyHaveUniqueItems();
+        palette.Should().AllSatisfy(value => value.Should().StartWith("var(--palette-").And.EndWith(")"));
+        semantic.Should().AllSatisfy(value => value.Should().StartWith("var(--semantic-").And.EndWith(")"));
+        palette.Concat(semantic).Should().OnlyHaveUniqueItems();
+        ColorTokenMapper.GetCssValue(SemanticColor.Background).Should().Be("var(--semantic-background)");
+        ColorTokenMapper.GetCssValue(PaletteColor.Primary500).Should().Be("var(--palette-primary-500)");
+    }
+
+    [Fact]
+    public void AllColorTokensRoundTripThroughTheSelectionConverter()
+    {
+        var converter = TypeDescriptor.GetConverter(typeof(ColorToken));
+        foreach (var color in ColorToken.All)
+        {
+            converter.ConvertFromInvariantString(color.ToString()).Should().Be(color);
+            converter.ConvertToInvariantString(color).Should().Be(color.ToString());
+        }
     }
 
     [Fact]
     public void NullableColorsCanUseDefaultOrExplicitFallback()
     {
-        BaseColorMapper.GetCssValueOrDefault(BaseColor.Accent).Should().Be("var(--color-accent)");
-        BaseColorMapper.GetCssValueOrDefault(BaseColor.Accent, "black").Should().Be("var(--color-accent)");
-        BaseColorMapper.GetCssValueOrDefault(null).Should().Be("transparent");
-        BaseColorMapper.GetCssValueOrDefault(null, "black").Should().Be("black");
+        ColorTokenMapper.GetCssValueOrDefault(SemanticColor.Primary).Should().Be("var(--semantic-primary)");
+        ColorTokenMapper.GetCssValueOrDefault(SemanticColor.Primary, "black").Should().Be("var(--semantic-primary)");
+        ColorTokenMapper.GetCssValueOrDefault(null).Should().Be("transparent");
+        ColorTokenMapper.GetCssValueOrDefault(null, "black").Should().Be("black");
     }
 
     [Theory]
@@ -52,10 +69,12 @@ public class DesignTokenMapperTests
     [Fact]
     public void UndefinedTokensThrow()
     {
-        Action getColor = () => BaseColorMapper.GetCssValue((BaseColor)int.MaxValue);
+        Action getPalette = () => PaletteColorMapper.GetCssValue((PaletteColor)int.MaxValue);
+        Action getSemantic = () => SemanticColorMapper.GetCssValue((SemanticColor)int.MaxValue);
         Action getRadius = () => BaseRadiusMapper.GetCssValue((BaseRadius)int.MaxValue);
 
-        getColor.Should().Throw<ArgumentOutOfRangeException>();
+        getPalette.Should().Throw<ArgumentOutOfRangeException>();
+        getSemantic.Should().Throw<ArgumentOutOfRangeException>();
         getRadius.Should().Throw<ArgumentOutOfRangeException>();
     }
 }

@@ -9,7 +9,7 @@
     align-items: center;
     gap: var(--space-12);
     padding: var(--space-16);
-    border: var(--border-width-1) solid var(--color-divider);
+    border: var(--border-width-1) solid var(--semantic-border);
     border-radius: var(--radius-12);
     overflow-wrap: anywhere;
 }

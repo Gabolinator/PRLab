@@ -12,8 +12,8 @@
     min-width: 0;
     padding: var(--space-16);
     margin-bottom: var(--space-16);
-    background: var(--color-surface);
-    border: var(--border-width-1) solid var(--color-divider);
+    background: var(--semantic-surface);
+    border: var(--border-width-1) solid var(--semantic-border);
     border-radius: var(--radius-12);
 }
 

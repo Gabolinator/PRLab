@@ -1,6 +1,7 @@
 using System.Globalization;
 using PRLab.UI.Models.Enums.Buttons;
 using PRLab.UI.Models.Enums.DesignTokens;
+using PRLab.UI.Models.DesignTokens;
 using IconType = PRLab.UI.Models.Enums.Icon;
 using PRLab.UI.Models.Styles;
 
@@ -10,25 +11,25 @@ public sealed record ButtonPreset
 {
     public ComponentTypography Typography { get; init; } = new() { Size = TextSize.Size16, Weight = TextWeight.SemiBold };
     public ComponentTypography DetailTypography { get; init; } = new() { Size = TextSize.Size10, Weight = TextWeight.Medium };
-    public ComponentColors Colors { get; init; } = new() { TextColor = BaseColor.OnAccent, BackgroundColor = BaseColor.Accent };
+    public ComponentColors Colors { get; init; } = new() { TextColor = SemanticColor.OnPrimary, BackgroundColor = SemanticColor.Primary };
     public InteractionColors InteractionColors { get; init; } = new();
     public ComponentDimensions Dimensions { get; init; } = new() { Radius = BaseRadius.Radius28, Height = BaseHeight.Height56 };
 
     public string? Text { get; init; } = string.Empty;
     public string? Detail { get; init; }
-    public BaseColor? DetailColor { get => Colors.DetailColor; init => Colors = Colors with { DetailColor = value }; }
+    public ColorToken? DetailColor { get => Colors.DetailColor; init => Colors = Colors with { DetailColor = value }; }
     public IconType? Icon { get; init; }
     public ButtonIconPosition IconPosition { get; init; } = ButtonIconPosition.Leading;
-    public BaseColor Color { get => Colors.TextColor; init => Colors = Colors with { TextColor = value }; }
-    public BaseColor? IconColor { get => Colors.IconColor; init => Colors = Colors with { IconColor = value }; }
-    public BaseColor? BackgroundColor { get => Colors.BackgroundColor; init => Colors = Colors with { BackgroundColor = value }; }
-    public BaseColor? HoverTextColor { get => InteractionColors.HoverTextColor; init => InteractionColors = InteractionColors with { HoverTextColor = value }; }
-    public BaseColor? HoverIconColor { get => InteractionColors.HoverIconColor; init => InteractionColors = InteractionColors with { HoverIconColor = value }; }
-    public BaseColor? HoverBackgroundColor { get => InteractionColors.HoverBackgroundColor; init => InteractionColors = InteractionColors with { HoverBackgroundColor = value }; }
-    public BaseColor? ClickTextColor { get => InteractionColors.ClickTextColor; init => InteractionColors = InteractionColors with { ClickTextColor = value }; }
-    public BaseColor? ClickIconColor { get => InteractionColors.ClickIconColor; init => InteractionColors = InteractionColors with { ClickIconColor = value }; }
-    public BaseColor? ClickBackgroundColor { get => InteractionColors.ClickBackgroundColor; init => InteractionColors = InteractionColors with { ClickBackgroundColor = value }; }
-    public BaseColor? BorderColor { get => Colors.BorderColor; init => Colors = Colors with { BorderColor = value }; }
+    public ColorToken Color { get => Colors.TextColor; init => Colors = Colors with { TextColor = value }; }
+    public ColorToken? IconColor { get => Colors.IconColor; init => Colors = Colors with { IconColor = value }; }
+    public ColorToken? BackgroundColor { get => Colors.BackgroundColor; init => Colors = Colors with { BackgroundColor = value }; }
+    public ColorToken? HoverTextColor { get => InteractionColors.HoverTextColor; init => InteractionColors = InteractionColors with { HoverTextColor = value }; }
+    public ColorToken? HoverIconColor { get => InteractionColors.HoverIconColor; init => InteractionColors = InteractionColors with { HoverIconColor = value }; }
+    public ColorToken? HoverBackgroundColor { get => InteractionColors.HoverBackgroundColor; init => InteractionColors = InteractionColors with { HoverBackgroundColor = value }; }
+    public ColorToken? ClickTextColor { get => InteractionColors.ClickTextColor; init => InteractionColors = InteractionColors with { ClickTextColor = value }; }
+    public ColorToken? ClickIconColor { get => InteractionColors.ClickIconColor; init => InteractionColors = InteractionColors with { ClickIconColor = value }; }
+    public ColorToken? ClickBackgroundColor { get => InteractionColors.ClickBackgroundColor; init => InteractionColors = InteractionColors with { ClickBackgroundColor = value }; }
+    public ColorToken? BorderColor { get => Colors.BorderColor; init => Colors = Colors with { BorderColor = value }; }
     public BaseRadius Radius { get => Dimensions.Radius; init => Dimensions = Dimensions with { Radius = value }; }
     public BaseHeight Height { get => Dimensions.Height; init => Dimensions = Dimensions with { Height = value }; }
     public BaseWidth? Width { get => Dimensions.Width; init => Dimensions = Dimensions with { Width = value }; }
@@ -63,7 +64,7 @@ public sealed record ButtonPreset
         var preset = Primary();
         return preset with
         {
-            Colors = preset.Colors with { IconColor = BaseColor.Text },
+            Colors = preset.Colors with { IconColor = SemanticColor.Foreground },
             Dimensions = preset.Dimensions with { Radius = BaseRadius.Radius26, Height = BaseHeight.Height52 },
             Typography = preset.Typography with { Size = TextSize.Size24 }
         };
@@ -72,7 +73,7 @@ public sealed record ButtonPreset
     public static ButtonPreset Secondary() => Default with
     {
         FullWidth = true,
-        Colors = Default.Colors with { TextColor = BaseColor.Text, BackgroundColor = BaseColor.Secondary },
+        Colors = Default.Colors with { TextColor = SemanticColor.Foreground, BackgroundColor = SemanticColor.SurfaceSecondary },
         Dimensions = Default.Dimensions with { Radius = BaseRadius.Radius22, Height = BaseHeight.Height44 }
     };
 
@@ -91,7 +92,7 @@ public sealed record ButtonPreset
         var preset = SecondaryCompact();
         return preset with
         {
-            Colors = preset.Colors with { TextColor = BaseColor.OnActionDestructive, BackgroundColor = BaseColor.Surface, BorderColor = BaseColor.ActionDestructive }
+            Colors = preset.Colors with { TextColor = SemanticColor.ForegroundError, BackgroundColor = SemanticColor.Surface, BorderColor = SemanticColor.Error }
         };
     }
 
@@ -101,28 +102,28 @@ public sealed record ButtonPreset
         return preset with
         {
             FullWidth = false,
-            Colors = preset.Colors with { BackgroundColor = null, BorderColor = BaseColor.Divider }
+            Colors = preset.Colors with { BackgroundColor = null, BorderColor = SemanticColor.Border }
         };
     }
 
     public static ButtonPreset Transparent() => Default with
     {
         IconPosition = ButtonIconPosition.Trailing,
-        Colors = Default.Colors with { TextColor = BaseColor.Text, BackgroundColor = null },
+        Colors = Default.Colors with { TextColor = SemanticColor.Foreground, BackgroundColor = null },
         Dimensions = Default.Dimensions with { Radius = BaseRadius.Radius17, Height = BaseHeight.Height34 },
         Typography = Default.Typography with { Size = TextSize.Size14, Weight = TextWeight.Medium }
     };
 
     public static ButtonPreset IconOnly() => Default with
     {
-        Colors = Default.Colors with { TextColor = BaseColor.Text, BackgroundColor = BaseColor.Secondary },
+        Colors = Default.Colors with { TextColor = SemanticColor.Foreground, BackgroundColor = SemanticColor.SurfaceSecondary },
         Dimensions = Default.Dimensions with { Radius = BaseRadius.Radius26, Height = BaseHeight.Height52 }
     };
 
     public static ButtonPreset TimeAdjustment() => Default with
     {
         FullWidth = true,
-        Colors = Default.Colors with { TextColor = BaseColor.Secondary, BackgroundColor = null },
+        Colors = Default.Colors with { TextColor = SemanticColor.ForegroundInverseSecondary, BackgroundColor = null },
         Typography = Default.Typography with { Size = TextSize.Size18, Weight = TextWeight.Bold }
     };
 
@@ -142,7 +143,7 @@ public sealed record ButtonPreset
         {
             Layout = ButtonLayout.QuickAction,
             Dimensions = preset.Dimensions with { Radius = BaseRadius.Radius20, Height = BaseHeight.Height83 },
-            Colors = preset.Colors with { DetailColor = BaseColor.Muted },
+            Colors = preset.Colors with { DetailColor = SemanticColor.ForegroundMuted },
             Typography = preset.Typography with { Size = TextSize.Size13 },
             DetailTypography = preset.DetailTypography with { Size = TextSize.Size12, Weight = TextWeight.Regular }
         };
@@ -174,7 +175,7 @@ public sealed record ButtonPreset
     {
         Text = "Back to current step",
         Icon = IconType.ArrowUp,
-        Colors = Default.Colors with { BackgroundColor = BaseColor.Timer, TextColor = BaseColor.TimerText },
+        Colors = Default.Colors with { BackgroundColor = SemanticColor.SurfaceInverse, TextColor = SemanticColor.ForegroundInverse },
         Dimensions = Default.Dimensions with { Radius = BaseRadius.Radius23, Height = BaseHeight.Height46, Width = BaseWidth.Width230 },
         Typography = Default.Typography with { Size = TextSize.Size14 }
     };

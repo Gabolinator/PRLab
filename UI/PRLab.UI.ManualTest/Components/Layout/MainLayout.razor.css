@@ -96,3 +96,20 @@ main {
         right: 0.75rem;
         top: 0.5rem;
     }
+
+.theme-control {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    color: var(--semantic-foreground);
+}
+
+main[data-prlab-theme="obsidian"] {
+    background-color: var(--semantic-background);
+    color: var(--semantic-foreground);
+}
+
+main[data-prlab-theme="obsidian"] .top-row {
+    background-color: var(--semantic-surface);
+    border-color: var(--semantic-border);
+}

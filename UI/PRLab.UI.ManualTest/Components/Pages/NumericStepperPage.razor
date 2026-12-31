@@ -1,6 +1,7 @@
 @page "/numeric-steppers"
 @using PRLab.UI.Models.Enums
 @using PRLab.UI.Models.Enums.DesignTokens
+@using PRLab.UI.Models.DesignTokens
 @using PRLab.UI.Models.Presets
 @using PRLab.UI.Models.Styles
 
@@ -32,9 +33,9 @@
 <h2>Style overrides</h2>
 <div class="stepper-gallery">
     <NumericStepperComponent Label="Custom surface" Preset="@NumericStepperPreset.Repetitions()" @bind-Value="Reps"
-                             Colors="@(NumericStepperPreset.Default.Colors with { BackgroundColor = BaseColor.AccentTint50 })"
-                             InputColors="@(NumericStepperPreset.Default.InputColors with { BackgroundColor = BaseColor.Surface })"
-                             ButtonColors="@(NumericStepperPreset.Default.ButtonColors with { BackgroundColor = BaseColor.Accent, BorderColor = null })"
+                             Colors="@(NumericStepperPreset.Default.Colors with { BackgroundColor = SemanticColor.PrimarySubtle })"
+                             InputColors="@(NumericStepperPreset.Default.InputColors with { BackgroundColor = SemanticColor.Surface })"
+                             ButtonColors="@(NumericStepperPreset.Default.ButtonColors with { BackgroundColor = SemanticColor.Primary, BorderColor = null })"
                              ControlDimensions="@(NumericStepperPreset.Default.ControlDimensions with { Radius = BaseRadius.Radius16 })"
                              HoverBackgroundColor="null" />
 </div>
@@ -99,36 +100,36 @@
 <div class="preview-controls">
     <label>Input text color
         <select class="form-select" @bind="InputTextColor">
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Input background color
         <select class="form-select" @bind="InputBackgroundColor">
             <option value="">None</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Input border color
         <select class="form-select" @bind="InputBorderColor">
             <option value="">None</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Button text color
         <select class="form-select" @bind="ButtonTextColor">
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Button background color
         <select class="form-select" @bind="ButtonBackgroundColor">
             <option value="">None</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Button border color
         <select class="form-select" @bind="ButtonBorderColor">
             <option value="">None</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
 </div>

@@ -1,4 +1,6 @@
 .prlab-progress-bar {
+    --progress-default-fill: var(--workout-progress-theme-fill, var(--semantic-primary));
+
     box-sizing: border-box;
     display: block;
     width: var(--progress-width);
@@ -15,4 +17,9 @@
     height: 100%;
     background-color: var(--progress-fill);
     border-radius: var(--progress-fill-radius);
+}
+
+
+.prlab-progress-bar.timer-progress-bar {
+    --progress-default-fill: var(--semantic-primary);
 }

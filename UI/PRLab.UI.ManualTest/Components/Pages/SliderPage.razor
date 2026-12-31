@@ -1,6 +1,7 @@
 @page "/sliders"
 @using PRLab.UI.Models.Enums
 @using PRLab.UI.Models.Enums.DesignTokens
+@using PRLab.UI.Models.DesignTokens
 @using PRLab.UI.Models.Presets
 
 <PageTitle>Sliders</PageTitle>
@@ -13,24 +14,24 @@
     <label>Background
         <select class="form-select" @bind="SelectedBackground">
             <option value="">None</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>End background
         <select class="form-select" @bind="SelectedEndBackground">
             <option value="">No color interpolation</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Border
         <select class="form-select" @bind="SelectedBorder">
             <option value="">None</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Label color
         <select class="form-select" @bind="SelectedLabelColor">
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Label size
@@ -51,48 +52,49 @@
     <label>Handle background
         <select class="form-select" @bind="SelectedHandleBackground">
             <option value="">None</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
+    <label><input type="checkbox" @bind="UseDefaultHandleFeedback" /> Use preset handle feedback</label>
     <label>Handle hover text color
-        <select class="form-select" @bind="SelectedHandleHoverTextColor">
+        <select class="form-select" @bind="SelectedHandleHoverTextColor" disabled="@UseDefaultHandleFeedback">
             <option value="">No change</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Handle hover icon color
-        <select class="form-select" @bind="SelectedHandleHoverIconColor">
+        <select class="form-select" @bind="SelectedHandleHoverIconColor" disabled="@UseDefaultHandleFeedback">
             <option value="">No change</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Handle hover background color
-        <select class="form-select" @bind="SelectedHandleHoverBackgroundColor">
+        <select class="form-select" @bind="SelectedHandleHoverBackgroundColor" disabled="@UseDefaultHandleFeedback">
             <option value="">No change</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Handle click text color
-        <select class="form-select" @bind="SelectedHandleClickTextColor">
+        <select class="form-select" @bind="SelectedHandleClickTextColor" disabled="@UseDefaultHandleFeedback">
             <option value="">No change</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Handle click icon color
-        <select class="form-select" @bind="SelectedHandleClickIconColor">
+        <select class="form-select" @bind="SelectedHandleClickIconColor" disabled="@UseDefaultHandleFeedback">
             <option value="">No change</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Handle click background color
-        <select class="form-select" @bind="SelectedHandleClickBackgroundColor">
+        <select class="form-select" @bind="SelectedHandleClickBackgroundColor" disabled="@UseDefaultHandleFeedback">
             <option value="">No change</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Handle icon color
         <select class="form-select" @bind="SelectedHandleIconColor">
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Handle icon
@@ -157,7 +159,7 @@
     </div>
     <div class="slider-example">
         <span>Resume with background color interpolation</span>
-        <SliderComponent Preset="@SliderPreset.Resume()" EndBackgroundColor="BaseColor.Accent"
+        <SliderComponent Preset="@SliderPreset.Resume()" EndBackgroundColor="SemanticColor.Primary"
                          OnCompleted='@(() => RecordCompletion("Resume with interpolation"))' />
     </div>
     <div class="slider-example">

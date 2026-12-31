@@ -2,6 +2,7 @@ using FluentAssertions;
 using PRLab.UI.Models.Enums;
 using PRLab.UI.Models.Enums.Buttons;
 using PRLab.UI.Models.Enums.DesignTokens;
+using PRLab.UI.Models.DesignTokens;
 using PRLab.UI.Models.Presets;
 
 namespace PRLab.UI.Tests.Models.Presets;
@@ -33,13 +34,13 @@ public class ButtonPresetTests
     {
         ButtonPreset.PrimaryWithIcon().Height.Should().Be(BaseHeight.Height52);
         ButtonPreset.PrimaryWithIcon().Radius.Should().Be(BaseRadius.Radius26);
-        ButtonPreset.DestructiveOutline().BorderColor.Should().Be(BaseColor.ActionDestructive);
+        ButtonPreset.DestructiveOutline().BorderColor.Should().Be((ColorToken)SemanticColor.Error);
         ButtonPreset.Transparent().BackgroundColor.Should().BeNull();
         ButtonPreset.Transparent().IconPosition.Should().Be(ButtonIconPosition.Trailing);
         ButtonPreset.WorkoutAction().ContentAlignment.Should().Be(ButtonContentAlignment.Center);
         ButtonPreset.QuickAction().Layout.Should().Be(ButtonLayout.QuickAction);
         ButtonPreset.QuickAction().Height.Should().Be(BaseHeight.Height83);
-        ButtonPreset.QuickAction().DetailColor.Should().Be(BaseColor.Muted);
+        ButtonPreset.QuickAction().DetailColor.Should().Be((ColorToken)SemanticColor.ForegroundMuted);
     }
 
     [Fact]
@@ -50,8 +51,8 @@ public class ButtonPresetTests
         preset.Text.Should().Be("Back to current step");
         preset.Icon.Should().Be(Icon.ArrowUp);
         preset.IconPosition.Should().Be(ButtonIconPosition.Leading);
-        preset.BackgroundColor.Should().Be(BaseColor.Timer);
-        preset.Color.Should().Be(BaseColor.TimerText);
+        preset.BackgroundColor.Should().Be((ColorToken)SemanticColor.SurfaceInverse);
+        preset.Color.Should().Be((ColorToken)SemanticColor.ForegroundInverse);
         preset.Width.Should().Be(BaseWidth.Width230);
         preset.Height.Should().Be(BaseHeight.Height46);
         preset.Radius.Should().Be(BaseRadius.Radius23);

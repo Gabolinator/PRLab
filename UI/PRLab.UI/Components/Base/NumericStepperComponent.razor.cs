@@ -3,6 +3,7 @@ using PRLab.UI.Helpers;
 using PRLab.UI.Mappers;
 using PRLab.UI.Models.Enums;
 using PRLab.UI.Models.Enums.DesignTokens;
+using PRLab.UI.Models.DesignTokens;
 using PRLab.UI.Models.Presets;
 using PRLab.UI.Models.Styles;
 
@@ -68,25 +69,25 @@ public partial class NumericStepperComponent
     public bool Disabled { get; set; }
 
     [Parameter]
-    public BaseColor? BackgroundColor { get; set; } = BaseColor.Secondary;
+    public ColorToken? BackgroundColor { get; set; } = SemanticColor.SurfaceSecondary;
 
     [Parameter]
-    public BaseColor? ControlBackgroundColor { get; set; } = BaseColor.Surface;
+    public ColorToken? ControlBackgroundColor { get; set; } = SemanticColor.Surface;
 
     [Parameter]
-    public BaseColor Color { get; set; } = BaseColor.Text;
+    public ColorToken Color { get; set; } = SemanticColor.Foreground;
 
     [Parameter]
-    public BaseColor LabelColor { get; set; } = BaseColor.Muted;
+    public ColorToken LabelColor { get; set; } = SemanticColor.ForegroundMuted;
 
     [Parameter]
-    public BaseColor? BorderColor { get; set; } = BaseColor.Divider;
+    public ColorToken? BorderColor { get; set; } = SemanticColor.Border;
 
     [Parameter]
-    public BaseColor? HoverBackgroundColor { get; set; } = BaseColor.ActionNeutral;
+    public ColorToken? HoverBackgroundColor { get; set; } = SemanticColor.SurfaceNeutral;
 
     [Parameter]
-    public BaseColor? ClickBackgroundColor { get; set; } = BaseColor.AccentTint50;
+    public ColorToken? ClickBackgroundColor { get; set; } = SemanticColor.PrimarySubtle;
 
     [Parameter]
     public BaseRadius Radius { get; set; } = BaseRadius.Radius16;
@@ -99,7 +100,7 @@ public partial class NumericStepperComponent
 
     private BaseWidth? _width = BaseWidth.Width171;
     private BaseWidth? _controlWidth;
-    private BaseColor? _containerBorder;
+    private ColorToken? _containerBorder;
     private InteractionColors _controlInteraction = NumericStepperPreset.Default.InteractionColors;
 
     private ComponentTypography EffectiveLabelTypography =>
@@ -133,16 +134,16 @@ public partial class NumericStepperComponent
     private string InputKeyboard => IsInteger ? "numeric" : "decimal";
 
     private string TokenStyle => CssStyleHelper.Build(
-        ("--stepper-background", BaseColorMapper.GetCssValueOrDefault(BackgroundColor)),
-        ("--stepper-control-background", BaseColorMapper.GetCssValueOrDefault(ControlBackgroundColor)),
-        ("--stepper-color", BaseColorMapper.GetCssValue(Color)),
-        ("--stepper-border", BaseColorMapper.GetCssValueOrDefault(BorderColor)),
+        ("--stepper-background", ColorTokenMapper.GetCssValueOrDefault(BackgroundColor)),
+        ("--stepper-control-background", ColorTokenMapper.GetCssValueOrDefault(ControlBackgroundColor)),
+        ("--stepper-color", ColorTokenMapper.GetCssValue(Color)),
+        ("--stepper-border", ColorTokenMapper.GetCssValueOrDefault(BorderColor)),
         ("--stepper-radius", BaseRadiusMapper.GetCssValue(Radius)),
         ("--stepper-control-radius", BaseRadiusMapper.GetCssValue(ControlRadius)),
         ("--stepper-height", BaseHeightMapper.GetCssValue(Height)),
         ("--stepper-width", _width is { } width ? BaseWidthMapper.GetCssValue(width) : "100%"),
         ("--stepper-control-width", _controlWidth is { } controlWidth ? BaseWidthMapper.GetCssValue(controlWidth) : "2.25rem"),
-        ("--stepper-container-border", BaseColorMapper.GetCssValueOrDefault(_containerBorder)),
+        ("--stepper-container-border", ColorTokenMapper.GetCssValueOrDefault(_containerBorder)),
         ("--stepper-input-size", TextSizeMapper.GetCssValue(EffectiveInputTypography.Size)),
         ("--stepper-input-weight", TextWeightMapper.GetCssValue(EffectiveInputTypography.Weight)),
         ("--stepper-input-font", TextFontMapper.GetCssValue(EffectiveInputTypography.Font)));
@@ -200,12 +201,12 @@ public partial class NumericStepperComponent
         }
 
         // Preserve the existing shared scalar overrides for both controls.
-        if (parameters.TryGetValue<BaseColor>(nameof(Color), out var color))
+        if (parameters.TryGetValue<ColorToken>(nameof(Color), out var color))
         {
             _buttonColors = _buttonColors with { TextColor = color };
         }
 
-        if (parameters.TryGetValue<BaseColor?>(nameof(ControlBackgroundColor), out var backgroundColor))
+        if (parameters.TryGetValue<ColorToken?>(nameof(ControlBackgroundColor), out var backgroundColor))
         {
             _buttonColors = _buttonColors with { BackgroundColor = backgroundColor };
         }

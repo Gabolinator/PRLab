@@ -2,7 +2,9 @@ using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using PRLab.UI.Helpers;
 using PRLab.UI.Mappers;
+using PRLab.UI.Models.Enums;
 using PRLab.UI.Models.Enums.DesignTokens;
+using PRLab.UI.Models.DesignTokens;
 using PRLab.UI.Models.Presets;
 using PRLab.UI.Models.Styles;
 
@@ -29,10 +31,10 @@ public partial class ProgressBarComponent
     public string AriaLabel { get; set; } = "Progress";
 
     [Parameter]
-    public BaseColor? BackgroundColor { get; set; } = ProgressBarPreset.Default.BackgroundColor;
+    public ColorToken? BackgroundColor { get; set; } = ProgressBarPreset.Default.BackgroundColor;
 
     [Parameter]
-    public BaseColor? ProgressColor { get; set; } = ProgressBarPreset.Default.ProgressColor;
+    public ColorToken? ProgressColor { get; set; } = ProgressBarPreset.Default.ProgressColor;
 
     [Parameter]
     public BaseHeight Height { get; set; } = ProgressBarPreset.Default.Height;
@@ -46,14 +48,18 @@ public partial class ProgressBarComponent
     [Parameter]
     public BaseWidth? Width { get; set; }
 
+    private bool _useVariantProgressColor = true;
+
+    private string VariantClass => (Preset ?? ProgressBarPreset.Default).Variant == ProgressBarVariant.Timer ? " timer-progress-bar" : string.Empty;
+
     private double ClampedValue => double.IsNaN(Value) ? 0 : Math.Clamp(Value, 0, 100);
 
     private string FormattedValue => ClampedValue.ToString("0.###", CultureInfo.InvariantCulture);
 
     private string TokenStyle => CssStyleHelper.Build(
         ("--progress-value", FormattedValue + "%"),
-        ("--progress-background", BaseColorMapper.GetCssValueOrDefault(BackgroundColor)),
-        ("--progress-fill", BaseColorMapper.GetCssValueOrDefault(ProgressColor)),
+        ("--progress-background", ColorTokenMapper.GetCssValueOrDefault(BackgroundColor)),
+        ("--progress-fill", _useVariantProgressColor ? "var(--progress-default-fill)" : ColorTokenMapper.GetCssValueOrDefault(ProgressColor)),
         ("--progress-height", BaseHeightMapper.GetCssValue(Height)),
         ("--progress-radius", BaseRadiusMapper.GetCssValue(Radius)),
         ("--progress-fill-radius", BaseRadiusMapper.GetCssValue(ProgressRadius ?? Radius)),
@@ -77,12 +83,19 @@ public partial class ProgressBarComponent
 
         if (parameters.TryGetValue<ComponentColors?>(nameof(ProgressColors), out var progressColors))
         {
-            ProgressColor = (progressColors ?? fallback.ProgressColors).BackgroundColor;
+            var style = progressColors ?? fallback.ProgressColors;
+            _useVariantProgressColor = style is null;
+            ProgressColor = style?.BackgroundColor;
         }
 
         if (parameters.TryGetValue<ComponentDimensions?>(nameof(Dimensions), out var dimensions))
         {
             ApplyDimensions(dimensions ?? fallback.Dimensions);
+        }
+
+        if (parameters.TryGetValue<ColorToken?>(nameof(ProgressColor), out _))
+        {
+            _useVariantProgressColor = false;
         }
 
         return base.SetParametersAsync(parameters);
@@ -91,7 +104,8 @@ public partial class ProgressBarComponent
     private void ApplyPreset(ProgressBarPreset preset)
     {
         BackgroundColor = preset.Colors.BackgroundColor;
-        ProgressColor = preset.ProgressColors.BackgroundColor;
+        _useVariantProgressColor = preset.ProgressColors is null;
+        ProgressColor = preset.ProgressColors?.BackgroundColor;
         ProgressRadius = preset.ProgressRadius;
         ApplyDimensions(preset.Dimensions);
     }

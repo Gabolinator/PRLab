@@ -10,13 +10,23 @@
         <NavMenu />
     </div>
 
-    <main>
+    <main data-prlab-theme="@SelectedTheme">
         <div class="top-row px-4">
+            <label class="theme-control">
+                Theme
+                <select class="form-select form-select-sm" @bind="SelectedTheme">
+                    <option value="mineral">Mineral</option>
+                    <option value="obsidian">Obsidian</option>
+                    <option value="mineral-amber">Mineral Amber</option>
+                </select>
+            </label>
             <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
         </div>
 
         <article class="content px-4">
-            @Body
+            <CascadingValue Name="PRLabTheme" Value="@SelectedTheme">
+                @Body
+            </CascadingValue>
         </article>
     </main>
 </div>

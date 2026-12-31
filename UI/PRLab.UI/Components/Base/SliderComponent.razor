@@ -11,7 +11,8 @@
             <IconComponent Value="@icon" Color="@(TrailingIconColor ?? LabelColor)" />
         }
     </span>
-    <span class="slider-handle">
+    <span class="slider-handle" data-default-hover="@(_useDefaultHandleHoverBackground ? "true" : null)"
+          data-default-click="@(_useDefaultHandleClickBackground ? "true" : null)">
         <ButtonComponent TParam="object" Icon="@HandleIcon"
                          Colors="@(new ComponentColors { TextColor = HandleIconColor, BackgroundColor = HandleBackgroundColor, BorderColor = _handleBorderColor })"
                          Dimensions="@(new ComponentDimensions { Radius = HandleRadius, Height = HandleHeight })"

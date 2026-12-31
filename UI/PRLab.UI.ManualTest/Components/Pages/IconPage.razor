@@ -1,6 +1,7 @@
 @page "/icons"
 @using PRLab.UI.Models.Enums
 @using PRLab.UI.Models.Enums.DesignTokens
+@using PRLab.UI.Models.DesignTokens
 
 <PageTitle>Icons</PageTitle>
 
@@ -10,7 +11,7 @@
     Color
     <select class="form-select" @bind="SelectedColor">
         <option value="">Default (black)</option>
-        @foreach (var color in Enum.GetValues<BaseColor>())
+        @foreach (var color in ColorToken.All)
         {
             <option value="@color">@color</option>
         }

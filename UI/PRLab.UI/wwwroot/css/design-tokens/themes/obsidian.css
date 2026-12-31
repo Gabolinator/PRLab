@@ -1,0 +1,15 @@
+[data-prlab-theme="obsidian"] {
+    --semantic-background: var(--palette-slate-950);
+    --semantic-surface: var(--palette-slate-900);
+    --semantic-surface-secondary: var(--palette-slate-800);
+    --semantic-foreground: var(--palette-slate-50);
+    --semantic-foreground-muted: var(--palette-slate-400);
+    --semantic-primary: var(--palette-purple-500);
+    --semantic-on-primary: var(--palette-purple-950);
+    --semantic-surface-inverse: var(--palette-slate-900);
+    --semantic-foreground-inverse: var(--palette-slate-50);
+    --semantic-foreground-inverse-muted: var(--palette-slate-400);
+    --semantic-foreground-error: var(--palette-red-500);
+    --semantic-foreground-inverse-secondary: var(--palette-slate-400);
+    --semantic-surface-inverse-muted: var(--palette-slate-400);
+}

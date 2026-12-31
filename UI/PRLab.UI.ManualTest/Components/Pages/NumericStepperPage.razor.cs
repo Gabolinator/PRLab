@@ -1,4 +1,5 @@
 using PRLab.UI.Models.Enums.DesignTokens;
+using PRLab.UI.Models.DesignTokens;
 using PRLab.UI.Models.Presets;
 using PRLab.UI.Models.Styles;
 
@@ -47,13 +48,13 @@ public partial class NumericStepperPage
 
     private decimal TypographyValue { get; set; } = 5;
 
-    private BaseColor InputTextColor { get; set; } = NumericStepperPreset.Default.InputColors.TextColor;
-    private BaseColor? InputBackgroundColor { get; set; } = NumericStepperPreset.Default.InputColors.BackgroundColor;
-    private BaseColor? InputBorderColor { get; set; } = NumericStepperPreset.Default.InputColors.BorderColor;
+    private ColorToken InputTextColor { get; set; } = NumericStepperPreset.Default.InputColors.TextColor;
+    private ColorToken? InputBackgroundColor { get; set; } = NumericStepperPreset.Default.InputColors.BackgroundColor;
+    private ColorToken? InputBorderColor { get; set; } = NumericStepperPreset.Default.InputColors.BorderColor;
 
-    private BaseColor ButtonTextColor { get; set; } = NumericStepperPreset.Default.ButtonColors.TextColor;
-    private BaseColor? ButtonBackgroundColor { get; set; } = NumericStepperPreset.Default.ButtonColors.BackgroundColor;
-    private BaseColor? ButtonBorderColor { get; set; } = NumericStepperPreset.Default.ButtonColors.BorderColor;
+    private ColorToken ButtonTextColor { get; set; } = NumericStepperPreset.Default.ButtonColors.TextColor;
+    private ColorToken? ButtonBackgroundColor { get; set; } = NumericStepperPreset.Default.ButtonColors.BackgroundColor;
+    private ColorToken? ButtonBorderColor { get; set; } = NumericStepperPreset.Default.ButtonColors.BorderColor;
 
     private ComponentColors PreviewInputColors => new()
     {

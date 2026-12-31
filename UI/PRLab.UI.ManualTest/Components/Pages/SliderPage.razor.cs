@@ -1,5 +1,6 @@
 using PRLab.UI.Models.Enums;
 using PRLab.UI.Models.Enums.DesignTokens;
+using PRLab.UI.Models.DesignTokens;
 using PRLab.UI.Models.Presets;
 
 using PRLab.UI.Models.Styles;
@@ -9,18 +10,18 @@ namespace PRLab.UI.ManualTest.Components.Pages;
 public partial class SliderPage
 {
     private string? PreviewLabel { get; set; } = SliderPreset.Default.Label;
-    private BaseColor? SelectedBackground { get; set; } = SliderPreset.Default.BackgroundColor;
-    private BaseColor? SelectedEndBackground { get; set; } = BaseColor.AccentTint50;
-    private BaseColor? SelectedBorder { get; set; }
-    private BaseColor SelectedLabelColor { get; set; } = SliderPreset.Default.LabelColor;
-    private BaseColor? SelectedHandleBackground { get; set; } = SliderPreset.Default.HandleBackgroundColor;
-    private BaseColor SelectedHandleIconColor { get; set; } = SliderPreset.Default.HandleIconColor;
-    private BaseColor? SelectedHandleHoverTextColor { get; set; } = SliderPreset.Default.HandleHoverTextColor;
-    private BaseColor? SelectedHandleHoverIconColor { get; set; } = SliderPreset.Default.HandleHoverIconColor;
-    private BaseColor? SelectedHandleHoverBackgroundColor { get; set; } = SliderPreset.Default.HandleHoverBackgroundColor;
-    private BaseColor? SelectedHandleClickTextColor { get; set; } = SliderPreset.Default.HandleClickTextColor;
-    private BaseColor? SelectedHandleClickIconColor { get; set; } = SliderPreset.Default.HandleClickIconColor;
-    private BaseColor? SelectedHandleClickBackgroundColor { get; set; } = SliderPreset.Default.HandleClickBackgroundColor;
+    private ColorToken? SelectedBackground { get; set; } = SliderPreset.Default.BackgroundColor;
+    private ColorToken? SelectedEndBackground { get; set; } = SemanticColor.PrimarySubtle;
+    private ColorToken? SelectedBorder { get; set; }
+    private ColorToken SelectedLabelColor { get; set; } = SliderPreset.Default.LabelColor;
+    private ColorToken? SelectedHandleBackground { get; set; } = SliderPreset.Default.HandleBackgroundColor;
+    private ColorToken SelectedHandleIconColor { get; set; } = SliderPreset.Default.HandleIconColor;
+    private ColorToken? SelectedHandleHoverTextColor { get; set; } = SliderPreset.Default.HandleHoverTextColor;
+    private ColorToken? SelectedHandleHoverIconColor { get; set; } = SliderPreset.Default.HandleHoverIconColor;
+    private ColorToken? SelectedHandleHoverBackgroundColor { get; set; } = SliderPreset.Default.HandleHoverBackgroundColor;
+    private ColorToken? SelectedHandleClickTextColor { get; set; } = SliderPreset.Default.HandleClickTextColor;
+    private ColorToken? SelectedHandleClickIconColor { get; set; } = SliderPreset.Default.HandleClickIconColor;
+    private ColorToken? SelectedHandleClickBackgroundColor { get; set; } = SliderPreset.Default.HandleClickBackgroundColor;
     private Icon? SelectedHandleIcon { get; set; } = SliderPreset.Default.HandleIcon;
     private Icon? SelectedTrailingIcon { get; set; }
     private TextSize SelectedTextSize { get; set; } = SliderPreset.Default.Typography.Size;
@@ -50,7 +51,9 @@ public partial class SliderPage
         IconColor = SelectedHandleIconColor
     };
 
-    private InteractionColors PreviewHandleInteractionColors => new()
+    private bool UseDefaultHandleFeedback { get; set; } = true;
+
+    private InteractionColors? PreviewHandleInteractionColors => UseDefaultHandleFeedback ? null : new()
     {
         HoverTextColor = SelectedHandleHoverTextColor,
         HoverIconColor = SelectedHandleHoverIconColor,

@@ -1,6 +1,7 @@
 using PRLab.UI.Models.Enums;
 using PRLab.UI.Models.Enums.Buttons;
 using PRLab.UI.Models.Enums.DesignTokens;
+using PRLab.UI.Models.DesignTokens;
 
 using PRLab.UI.Models.Styles;
 
@@ -10,20 +11,20 @@ public partial class ButtonPage
 {
     private string PreviewText { get; set; } = "Start";
     private string PreviewDetail { get; set; } = string.Empty;
-    private BaseColor SelectedColor { get; set; } = BaseColor.OnAccent;
-    private BaseColor? SelectedBackground { get; set; } = BaseColor.Accent;
-    private BaseColor? SelectedHoverTextColor { get; set; }
-    private BaseColor? SelectedHoverIconColor { get; set; }
-    private BaseColor? SelectedHoverBackgroundColor { get; set; }
-    private BaseColor? SelectedClickTextColor { get; set; }
-    private BaseColor? SelectedClickIconColor { get; set; }
-    private BaseColor? SelectedClickBackgroundColor { get; set; }
-    private BaseColor? SelectedBorder { get; set; }
+    private ColorToken SelectedColor { get; set; } = SemanticColor.OnPrimary;
+    private ColorToken? SelectedBackground { get; set; } = SemanticColor.Primary;
+    private ColorToken? SelectedHoverTextColor { get; set; }
+    private ColorToken? SelectedHoverIconColor { get; set; }
+    private ColorToken? SelectedHoverBackgroundColor { get; set; }
+    private ColorToken? SelectedClickTextColor { get; set; }
+    private ColorToken? SelectedClickIconColor { get; set; }
+    private ColorToken? SelectedClickBackgroundColor { get; set; }
+    private ColorToken? SelectedBorder { get; set; }
     private BaseRadius SelectedRadius { get; set; } = BaseRadius.Radius26;
     private BaseHeight SelectedHeight { get; set; } = BaseHeight.Height52;
     private BaseWidth? SelectedWidth { get; set; }
     private Icon? SelectedIcon { get; set; } = Icon.Play;
-    private BaseColor? SelectedIconColor { get; set; }
+    private ColorToken? SelectedIconColor { get; set; }
     private ButtonIconPosition SelectedIconPosition { get; set; } = ButtonIconPosition.Leading;
     private TextSize SelectedTextSize { get; set; } = TextSize.Size24;
     private TextWeight SelectedTextWeight { get; set; } = TextWeight.SemiBold;

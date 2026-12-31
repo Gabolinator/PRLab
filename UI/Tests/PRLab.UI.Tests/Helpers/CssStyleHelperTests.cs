@@ -9,9 +9,9 @@ public class CssStyleHelperTests
     public void BuildsOrderedCssDeclarations()
     {
         CssStyleHelper.Build(
-            ("--color", "var(--color-accent)"),
+            ("--color", "var(--semantic-primary)"),
             ("--radius", "var(--radius-12)"))
-            .Should().Be("--color: var(--color-accent); --radius: var(--radius-12);");
+            .Should().Be("--color: var(--semantic-primary); --radius: var(--radius-12);");
     }
 
     [Fact]

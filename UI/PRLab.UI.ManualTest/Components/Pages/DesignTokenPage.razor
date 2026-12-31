@@ -1,0 +1,40 @@
+@page "/design-tokens"
+@using PRLab.UI.Models.DesignTokens
+@using PRLab.UI.Models.Enums.DesignTokens
+
+<PageTitle>Design tokens</PageTitle>
+
+<div @ref="_scope" class="token-page">
+    <h1>Design tokens</h1>
+    <p>Current theme: @ThemeName</p>
+
+    <h2>Palette</h2>
+    @foreach (var family in PaletteFamilies)
+    {
+        <h3>@family.Key</h3>
+        <div class="token-grid">
+            @foreach (var color in family)
+            {
+                <div class="token-card">
+                    <div class="swatch" style="@SwatchStyle(color)"></div>
+                    <strong>@color</strong>
+                    <span class="token-name">@TokenName(color)</span>
+                    <span>@ResolvedValue(color)</span>
+                </div>
+            }
+        </div>
+    }
+
+    <h2>Semantic colors</h2>
+    <div class="token-grid">
+        @foreach (var color in Enum.GetValues<SemanticColor>())
+        {
+            <div class="token-card">
+                <div class="swatch" style="@SwatchStyle(color)"></div>
+                <strong>@color</strong>
+                <span class="token-name">@TokenName(color)</span>
+                <span>@ResolvedValue(color)</span>
+            </div>
+        }
+    </div>
+</div>

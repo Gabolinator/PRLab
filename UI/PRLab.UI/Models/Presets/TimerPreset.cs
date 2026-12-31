@@ -13,16 +13,16 @@ public sealed record TimerPreset
 
     public ComponentColors Colors { get; init; } = new()
     {
-        BackgroundColor = BaseColor.Timer,
-        TextColor = BaseColor.TimerText,
-        DetailColor = BaseColor.TimerMuted
+        BackgroundColor = SemanticColor.SurfaceInverse,
+        TextColor = SemanticColor.ForegroundInverse,
+        DetailColor = SemanticColor.ForegroundInverseMuted
     };
 
     public ComponentColors PausedColors { get; init; } = new()
     {
-        BackgroundColor = BaseColor.Timer,
-        TextColor = BaseColor.Muted,
-        DetailColor = BaseColor.TimerMuted
+        BackgroundColor = SemanticColor.SurfaceInverse,
+        TextColor = SemanticColor.ForegroundMuted,
+        DetailColor = SemanticColor.ForegroundInverseMuted
     };
 
     public ComponentTypography LabelTypography { get; init; } = new() { Size = TextSize.Size13, Weight = TextWeight.SemiBold };
@@ -30,7 +30,7 @@ public sealed record TimerPreset
     public ComponentDimensions Dimensions { get; init; } = new() { Width = BaseWidth.Width350, Height = BaseHeight.Height259, Radius = BaseRadius.Radius30 };
 
     public ProgressBarPreset? ProgressPreset { get; init; } = ProgressBarPreset.Timer();
-    public ProgressBarPreset? PausedProgressPreset { get; init; } = ProgressBarPreset.Timer() with { ProgressColor = BaseColor.ActionCaution };
+    public ProgressBarPreset? PausedProgressPreset { get; init; } = ProgressBarPreset.Timer() with { ProgressColor = SemanticColor.Warning };
     public ButtonPreset ControlPreset { get; init; } = ButtonPreset.Pause() with { AriaLabel = "Pause timer" };
     public ButtonPreset AdjustmentPreset { get; init; } = ButtonPreset.TimeAdjustment() with
     {
@@ -40,7 +40,7 @@ public sealed record TimerPreset
     public ButtonPreset RestartPreset { get; init; } = ButtonPreset.Transparent() with
     {
         Icon = Icon.CircularArrowClockwise,
-        Color = BaseColor.TimerMuted
+        Color = SemanticColor.ForegroundInverseMuted
     };
 
     public SliderPreset? SliderPreset { get; init; } = SliderStylePreset.Progression() with { Label = "Slide to complete" };
@@ -96,6 +96,6 @@ public sealed record TimerPreset
 
     public static TimerPreset LightPausedText() => Default with
     {
-        PausedColors = Default.PausedColors with { TextColor = BaseColor.TimerPausedText }
+        PausedColors = Default.PausedColors with { TextColor = PaletteColor.Neutral450 }
     };
 }

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components;
 using PRLab.UI.Helpers;
 using PRLab.UI.Mappers;
 using PRLab.UI.Models.Enums.DesignTokens;
+using PRLab.UI.Models.DesignTokens;
 using PRLab.UI.Models.Styles;
 
 namespace PRLab.UI.Components.Base;
@@ -24,13 +25,13 @@ public partial class TextComponent
     public TextFont Font { get; set; } = TextFont.InterTight;
 
     [Parameter]
-    public BaseColor Color { get; set; } = BaseColor.Text;
+    public ColorToken Color { get; set; } = SemanticColor.Foreground;
 
     private string TokenStyle => CssStyleHelper.Build(
         ("--text-size", TextSizeMapper.GetCssValue(Size)),
         ("--text-weight", TextWeightMapper.GetCssValue(Weight)),
         ("--text-font", TextFontMapper.GetCssValue(Font)),
-        ("--text-color", BaseColorMapper.GetCssValue(Color)));
+        ("--text-color", ColorTokenMapper.GetCssValue(Color)));
 
     public override Task SetParametersAsync(ParameterView parameters)
     {

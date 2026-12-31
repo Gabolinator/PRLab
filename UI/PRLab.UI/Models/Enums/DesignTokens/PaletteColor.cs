@@ -1,0 +1,37 @@
+namespace PRLab.UI.Models.Enums.DesignTokens;
+
+public enum PaletteColor
+{
+    Primary100,
+    Primary500,
+    Neutral50,
+    Neutral100,
+    Neutral150,
+    Neutral200,
+    Neutral250,
+    Neutral300,
+    Neutral350,
+    Neutral400,
+    Neutral450,
+    Neutral500,
+    Neutral600,
+    Neutral700,
+    Neutral800,
+    Neutral850,
+    Neutral900,
+    Neutral950,
+    Slate50,
+    Slate400,
+    Slate800,
+    Slate900,
+    Slate950,
+    Purple500,
+    Purple950,
+    Amber100,
+    Amber500,
+    Amber900,
+    Amber950,
+    Red100,
+    Red500,
+    Red950
+}

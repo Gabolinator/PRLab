@@ -4,6 +4,7 @@ using PRLab.UI.Components.Base;
 using PRLab.UI.Mappers;
 using PRLab.UI.Models.Enums;
 using PRLab.UI.Models.Enums.DesignTokens;
+using PRLab.UI.Models.DesignTokens;
 
 namespace PRLab.UI.Tests.Components;
 
@@ -24,16 +25,16 @@ public class IconComponentTests : BunitContext
     }
 
     [Fact]
-    public void EveryBaseColorCanBeAppliedToAnIcon()
+    public void EveryColorTokenCanBeAppliedToAnIcon()
     {
         var component = Render<IconComponent>(parameters => parameters.Add(item => item.Value, Icon.Checkmark));
 
-        foreach (var color in Enum.GetValues<BaseColor>())
+        foreach (var color in ColorToken.All)
         {
             component.Render(parameters => parameters.Add(item => item.Color, color));
 
             component.Find("[role=img]").GetAttribute("style").Should()
-                .Contain($"--icon-color: {BaseColorMapper.GetCssValue(color)}");
+                .Contain($"--icon-color: {ColorTokenMapper.GetCssValue(color)}");
         }
 
         component.Render(parameters => parameters.Add(item => item.Color, null));

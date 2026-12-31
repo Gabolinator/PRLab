@@ -1,3 +1,4 @@
+@using PRLab.UI.Models.Styles
 @page "/workout-block-progress"
 @using PRLab.UI.Models.Enums.DesignTokens
 @using PRLab.UI.Models.Presets
@@ -61,7 +62,7 @@
     <div class="progress-preview">
         <span>Custom section styling</span>
         <WorkoutBlockProgressComponent SectionCount="4" OverallProgress="65"
-                                       ProgressColors="@(ProgressBarPreset.Default.ProgressColors with { BackgroundColor = BaseColor.ActionCaution })"
+                                       ProgressColors="@(new ComponentColors { BackgroundColor = SemanticColor.Warning })"
                                        Dimensions="@(ProgressBarPreset.Default.Dimensions with { Height = BaseHeight.Height12, Radius = BaseRadius.Radius6 })"
                                        AriaLabel="Custom workout block" />
     </div>

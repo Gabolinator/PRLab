@@ -4,6 +4,7 @@ using PRLab.UI.Components.Base;
 using PRLab.UI.Models.Enums;
 using PRLab.UI.Models.Enums.Buttons;
 using PRLab.UI.Models.Enums.DesignTokens;
+using PRLab.UI.Models.DesignTokens;
 using PRLab.UI.Models.Presets;
 
 using PRLab.UI.Models.Styles;
@@ -48,20 +49,20 @@ public class ButtonComponentTests : BunitContext
     {
         var preset = ButtonPreset.Start() with
         {
-            Colors = ButtonPreset.Start().Colors with { BorderColor = BaseColor.Divider },
-            InteractionColors = new() { HoverBackgroundColor = BaseColor.Secondary }
+            Colors = ButtonPreset.Start().Colors with { BorderColor = SemanticColor.Border },
+            InteractionColors = new() { HoverBackgroundColor = SemanticColor.SurfaceSecondary }
         };
         var component = Render<ButtonComponent<string>>(parameters => parameters
             .Add(button => button.BackgroundColor, null)
             .Add(button => button.HoverBackgroundColor, null)
             .Add(button => button.Preset, preset)
-            .Add(button => button.Colors, preset.Colors with { BackgroundColor = BaseColor.Surface })
-            .Add(button => button.InteractionColors, new InteractionColors { HoverBackgroundColor = BaseColor.Accent })
+            .Add(button => button.Colors, preset.Colors with { BackgroundColor = SemanticColor.Surface })
+            .Add(button => button.InteractionColors, new InteractionColors { HoverBackgroundColor = SemanticColor.Primary })
             .Add(button => button.Dimensions, preset.Dimensions with { Height = BaseHeight.Height34 }));
 
         component.Instance.BackgroundColor.Should().BeNull();
         component.Instance.HoverBackgroundColor.Should().BeNull();
-        component.Instance.BorderColor.Should().Be(BaseColor.Divider);
+        component.Instance.BorderColor.Should().Be((ColorToken)SemanticColor.Border);
         component.Instance.Height.Should().Be(BaseHeight.Height34);
 
         component.Render(parameters => parameters
@@ -69,7 +70,7 @@ public class ButtonComponentTests : BunitContext
             .Add(button => button.Colors, preset.Colors with { BorderColor = null }));
         component.Instance.BorderColor.Should().BeNull();
         component.Instance.BackgroundColor.Should().Be(preset.Colors.BackgroundColor);
-        preset.Colors.BorderColor.Should().Be(BaseColor.Divider);
+        preset.Colors.BorderColor.Should().Be((ColorToken)SemanticColor.Border);
     }
 
     [Fact]
@@ -116,21 +117,21 @@ public class ButtonComponentTests : BunitContext
             .Add(button => button.Text, "Log results")
             .Add(button => button.Icon, Icon.Clipboard)
             .Add(button => button.IconPosition, ButtonIconPosition.Trailing)
-            .Add(button => button.Color, BaseColor.Text)
-            .Add(button => button.IconColor, BaseColor.Accent)
+            .Add(button => button.Color, SemanticColor.Foreground)
+            .Add(button => button.IconColor, SemanticColor.Primary)
             .Add(button => button.BackgroundColor, null)
-            .Add(button => button.BorderColor, BaseColor.Divider)
+            .Add(button => button.BorderColor, SemanticColor.Border)
             .Add(button => button.Radius, BaseRadius.Radius24)
             .Add(button => button.Height, BaseHeight.Height56));
 
         var button = component.Find("button");
         button.GetAttribute("style").Should()
             .Contain("--button-background: transparent")
-            .And.Contain("--button-border: var(--color-divider)")
+            .And.Contain("--button-border: var(--semantic-border)")
             .And.Contain("--button-radius: var(--radius-24)")
             .And.Contain("--button-height: var(--height-56)");
-        component.FindComponent<TextComponent>().Instance.Color.Should().Be(BaseColor.Text);
-        component.FindComponent<IconComponent>().Instance.Color.Should().Be(BaseColor.Accent);
+        component.FindComponent<TextComponent>().Instance.Color.Should().Be((ColorToken)SemanticColor.Foreground);
+        component.FindComponent<IconComponent>().Instance.Color.Should().Be((ColorToken)SemanticColor.Primary);
         var group = component.Find(".button-content");
         group.Children[0].TextContent.Should().Be("Log results");
         group.Children[1].QuerySelector("svg").Should().NotBeNull();
@@ -142,11 +143,11 @@ public class ButtonComponentTests : BunitContext
         var component = Render<ButtonComponent<string>>(parameters => parameters
             .Add(button => button.Icon, Icon.Pause)
             .Add(button => button.AriaLabel, "Pause workout")
-            .Add(button => button.Color, BaseColor.TimerText));
+            .Add(button => button.Color, SemanticColor.ForegroundInverse));
 
         component.Find("button").GetAttribute("aria-label").Should().Be("Pause workout");
         component.FindComponents<TextComponent>().Should().BeEmpty();
-        component.FindComponent<IconComponent>().Instance.Color.Should().Be(BaseColor.TimerText);
+        component.FindComponent<IconComponent>().Instance.Color.Should().Be((ColorToken)SemanticColor.ForegroundInverse);
 
         component.Render(parameters => parameters.Add(button => button.AriaLabel, null));
         component.Find("button").GetAttribute("aria-label").Should().Be("Pause");
@@ -182,8 +183,8 @@ public class ButtonComponentTests : BunitContext
             .Add(button => button.Detail, "Templates & favourites")
             .Add(button => button.Icon, Icon.LightningBolt)
             .Add(button => button.Layout, ButtonLayout.QuickAction)
-            .Add(button => button.Color, BaseColor.Text)
-            .Add(button => button.DetailColor, BaseColor.Muted)
+            .Add(button => button.Color, SemanticColor.Foreground)
+            .Add(button => button.DetailColor, SemanticColor.ForegroundMuted)
             .Add(button => button.Value, "quick-training")
             .Add(button => button.OnClick, value => returnedValue = value));
 
@@ -192,7 +193,7 @@ public class ButtonComponentTests : BunitContext
         group.Children[0].QuerySelector("svg").Should().NotBeNull();
         group.QuerySelector(".button-title")!.TextContent.Should().Be("Quick training");
         group.QuerySelector(".button-detail")!.TextContent.Should().Be("Templates & favourites");
-        component.FindComponents<TextComponent>()[1].Instance.Color.Should().Be(BaseColor.Muted);
+        component.FindComponents<TextComponent>()[1].Instance.Color.Should().Be((ColorToken)SemanticColor.ForegroundMuted);
         component.Find("button").Click();
         returnedValue.Should().Be("quick-training");
     }
@@ -219,9 +220,9 @@ public class ButtonComponentTests : BunitContext
         component.FindComponent<TextComponent>().Instance.Text.Should().Be("Resume workout");
         component.FindComponent<TextComponent>().Instance.Size.Should().Be(TextSize.Size24);
         component.FindComponent<IconComponent>().Instance.Value.Should().Be(Icon.Play);
-        component.FindComponent<IconComponent>().Instance.Color.Should().Be(BaseColor.Text);
+        component.FindComponent<IconComponent>().Instance.Color.Should().Be((ColorToken)SemanticColor.Foreground);
         component.Find("button").GetAttribute("style").Should()
-            .Contain("--button-background: var(--color-accent)")
+            .Contain("--button-background: var(--semantic-primary)")
             .And.Contain("--button-height: var(--height-52)")
             .And.Contain("--button-radius: var(--radius-12)");
         component.Find("button").ClassList.Should().NotContain("full-width");
@@ -234,8 +235,8 @@ public class ButtonComponentTests : BunitContext
     {
         var preset = ButtonPreset.QuickTraining() with
         {
-            IconColor = BaseColor.Accent,
-            BorderColor = BaseColor.Divider,
+            IconColor = SemanticColor.Primary,
+            BorderColor = SemanticColor.Border,
             AriaLabel = "Quick training"
         };
 
@@ -320,7 +321,7 @@ public class ButtonComponentTests : BunitContext
         component.Find("button").GetAttribute("style").Should()
             .Contain("--button-width: var(--width-230)")
             .And.Contain("--button-height: var(--height-46)")
-            .And.Contain("--button-background: var(--color-timer)");
+            .And.Contain("--button-background: var(--semantic-surface-inverse)");
         component.FindComponent<IconComponent>().Instance.Value.Should().Be(Icon.ArrowUp);
 
         component.Render(parameters => parameters.Add(button => button.Preset, preset).Add(button => button.Width, BaseWidth.Width171));
@@ -335,26 +336,26 @@ public class ButtonComponentTests : BunitContext
     {
         var preset = ButtonPreset.Start() with
         {
-            HoverTextColor = BaseColor.Muted,
-            HoverIconColor = BaseColor.ActionCaution,
-            HoverBackgroundColor = BaseColor.AccentTint50,
-            ClickTextColor = BaseColor.TimerText,
-            ClickIconColor = BaseColor.Surface,
-            ClickBackgroundColor = BaseColor.Timer
+            HoverTextColor = SemanticColor.ForegroundMuted,
+            HoverIconColor = SemanticColor.Warning,
+            HoverBackgroundColor = SemanticColor.PrimarySubtle,
+            ClickTextColor = SemanticColor.ForegroundInverse,
+            ClickIconColor = SemanticColor.Surface,
+            ClickBackgroundColor = SemanticColor.SurfaceInverse
         };
 
         var component = Render<ButtonComponent<string>>(parameters => parameters
             .Add(button => button.Preset, preset)
             .Add(button => button.HoverTextColor, null)
             .Add(button => button.ClickBackgroundColor, null)
-            .Add(button => button.ClickIconColor, BaseColor.Accent));
+            .Add(button => button.ClickIconColor, SemanticColor.Primary));
 
         component.Find("button").GetAttribute("style").Should()
             .Contain("--button-hover-text-color: initial")
-            .And.Contain("--button-hover-icon-color: var(--color-action-caution)")
-            .And.Contain("--button-hover-background-color: var(--color-accent-tint-50)")
-            .And.Contain("--button-click-text-color: var(--color-timer-text)")
-            .And.Contain("--button-click-icon-color: var(--color-accent)")
+            .And.Contain("--button-hover-icon-color: var(--semantic-warning)")
+            .And.Contain("--button-hover-background-color: var(--semantic-primary-subtle)")
+            .And.Contain("--button-click-text-color: var(--semantic-foreground-inverse)")
+            .And.Contain("--button-click-icon-color: var(--semantic-primary)")
             .And.Contain("--button-click-background-color: initial");
 
         component.Render(parameters => parameters.Add(button => button.Preset, ButtonPreset.Start()));

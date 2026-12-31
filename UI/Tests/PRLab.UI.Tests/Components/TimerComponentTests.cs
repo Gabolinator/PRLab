@@ -3,6 +3,7 @@ using FluentAssertions;
 using PRLab.UI.Components.Base;
 using PRLab.UI.Models.Enums;
 using PRLab.UI.Models.Enums.DesignTokens;
+using PRLab.UI.Models.DesignTokens;
 using PRLab.UI.Models.Enums.Timers;
 using PRLab.UI.Models.Presets;
 using PRLab.UI.Models.Timers;
@@ -207,7 +208,7 @@ public class TimerComponentTests : BunitContext
             .Add(timer => timer.OnSlideCompleted, () => completed++));
 
         component.Find(".timer-header").TextContent.Should().Contain("PAUSED");
-        component.FindComponent<ProgressBarComponent>().Instance.ProgressColor.Should().Be(BaseColor.ActionCaution);
+        component.FindComponent<ProgressBarComponent>().Instance.ProgressColor.Should().Be((ColorToken)SemanticColor.Warning);
         component.FindComponents<ButtonComponent<TimeSpan>>().Should().BeEmpty();
         var slider = component.FindComponent<SliderComponent>().Instance;
         slider.Label.Should().Be("Continue timer");
@@ -250,7 +251,7 @@ public class TimerComponentTests : BunitContext
             .Add(timer => timer.Label, null)
             .Add(timer => timer.Preset, preset)
             .Add(timer => timer.State, RunningState)
-            .Add(timer => timer.Colors, preset.Colors with { BackgroundColor = null, TextColor = BaseColor.Text })
+            .Add(timer => timer.Colors, preset.Colors with { BackgroundColor = null, TextColor = SemanticColor.Foreground })
             .Add(timer => timer.TimeTypography, preset.TimeTypography with { Size = TextSize.Size36 }));
 
         component.Find(".prlab-timer").GetAttribute("style").Should().Contain("--timer-background: transparent");
@@ -258,12 +259,12 @@ public class TimerComponentTests : BunitContext
         component.FindComponents<SliderComponent>().Should().BeEmpty();
         component.FindComponents<ButtonComponent<TimeSpan>>().Should().BeEmpty();
         component.FindComponent<TextComponent>().Instance.Size.Should().Be(TextSize.Size36);
-        component.FindComponent<TextComponent>().Instance.Color.Should().Be(BaseColor.Text);
+        component.FindComponent<TextComponent>().Instance.Color.Should().Be((ColorToken)SemanticColor.Foreground);
 
         component.Render(parameters => parameters.Add(timer => timer.Preset, preset));
         component.FindComponents<SliderComponent>().Should().HaveCount(1);
         component.FindComponents<ProgressBarComponent>().Should().HaveCount(1);
         component.FindComponents<ButtonComponent<TimeSpan>>().Should().HaveCount(2);
-        preset.Colors.BackgroundColor.Should().Be(BaseColor.Timer);
+        preset.Colors.BackgroundColor.Should().Be((ColorToken)SemanticColor.SurfaceInverse);
     }
 }

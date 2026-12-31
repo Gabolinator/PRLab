@@ -1,0 +1,4 @@
+/* The amber theme changes workout progress independently of the primary accent. */
+[data-prlab-theme="mineral-amber"] {
+    --workout-progress-theme-fill: var(--semantic-warning);
+}

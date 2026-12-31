@@ -1,0 +1,27 @@
+:root,
+[data-prlab-theme] {
+    --semantic-background: var(--palette-neutral-100);
+    --semantic-surface: var(--palette-neutral-50);
+    --semantic-surface-secondary: var(--palette-neutral-150);
+    --semantic-foreground: var(--palette-neutral-950);
+    --semantic-foreground-muted: var(--palette-neutral-700);
+    --semantic-border: var(--palette-neutral-300);
+    --semantic-primary: var(--palette-primary-500);
+    --semantic-on-primary: var(--palette-neutral-900);
+    --semantic-warning: var(--palette-amber-500);
+    --semantic-on-warning: var(--palette-amber-950);
+    --semantic-error: var(--palette-red-500);
+    --semantic-on-error: var(--palette-red-950);
+    --semantic-surface-inverse: var(--palette-neutral-850);
+    --semantic-foreground-inverse: var(--palette-neutral-50);
+    --semantic-foreground-inverse-muted: var(--palette-neutral-400);
+    --semantic-surface-neutral: var(--palette-neutral-250);
+    --semantic-primary-subtle: var(--palette-primary-100);
+    --semantic-warning-subtle: var(--palette-amber-100);
+    --semantic-error-subtle: var(--palette-red-100);
+    --semantic-on-surface-neutral: var(--palette-neutral-950);
+    --semantic-on-primary-subtle: var(--palette-neutral-950);
+    --semantic-foreground-error: var(--palette-red-950);
+    --semantic-foreground-inverse-secondary: var(--palette-neutral-150);
+    --semantic-surface-inverse-muted: var(--palette-neutral-400);
+}

@@ -5,6 +5,7 @@ using PRLab.UI.Models.Enums;
 
 using PRLab.UI.Models.Styles;
 using PRLab.UI.Models.Enums.DesignTokens;
+using PRLab.UI.Models.DesignTokens;
 using PRLab.UI.Models.Presets;
 
 namespace PRLab.UI.Tests.Components;
@@ -18,15 +19,15 @@ public class NumericStepperComponentTests : BunitContext
         {
             InputColors = new ComponentColors
             {
-                TextColor = BaseColor.TimerText,
-                BackgroundColor = BaseColor.Timer,
-                BorderColor = BaseColor.Accent
+                TextColor = SemanticColor.ForegroundInverse,
+                BackgroundColor = SemanticColor.SurfaceInverse,
+                BorderColor = SemanticColor.Primary
             },
             ButtonColors = new ComponentColors
             {
-                TextColor = BaseColor.OnAccent,
-                BackgroundColor = BaseColor.Accent,
-                BorderColor = BaseColor.Divider
+                TextColor = SemanticColor.OnPrimary,
+                BackgroundColor = SemanticColor.Primary,
+                BorderColor = SemanticColor.Border
             }
         };
 
@@ -35,23 +36,23 @@ public class NumericStepperComponentTests : BunitContext
             .Add(stepper => stepper.Preset, preset));
 
         component.Find(".numeric-stepper").GetAttribute("style").Should()
-            .Contain("--stepper-color: var(--color-timer-text)")
-            .And.Contain("--stepper-control-background: var(--color-timer)")
-            .And.Contain("--stepper-border: var(--color-accent)");
+            .Contain("--stepper-color: var(--semantic-foreground-inverse)")
+            .And.Contain("--stepper-control-background: var(--semantic-surface-inverse)")
+            .And.Contain("--stepper-border: var(--semantic-primary)");
         component.FindComponents<ButtonComponent<int>>().Should().OnlyContain(button =>
-            button.Instance.Color == BaseColor.OnAccent &&
-            button.Instance.BackgroundColor == BaseColor.Accent &&
-            button.Instance.BorderColor == BaseColor.Divider);
+            button.Instance.Color == SemanticColor.OnPrimary &&
+            button.Instance.BackgroundColor == SemanticColor.Primary &&
+            button.Instance.BorderColor == SemanticColor.Border);
 
         component.Render(parameters => parameters
             .Add(stepper => stepper.InputColors, preset.InputColors with { BackgroundColor = null, BorderColor = null })
-            .Add(stepper => stepper.ButtonColors, preset.ButtonColors with { BackgroundColor = BaseColor.Surface, BorderColor = null }));
+            .Add(stepper => stepper.ButtonColors, preset.ButtonColors with { BackgroundColor = SemanticColor.Surface, BorderColor = null }));
 
         component.Find(".numeric-stepper").GetAttribute("style").Should()
             .Contain("--stepper-control-background: transparent")
             .And.Contain("--stepper-border: transparent");
         component.FindComponents<ButtonComponent<int>>().Should().OnlyContain(button =>
-            button.Instance.BackgroundColor == BaseColor.Surface &&
+            button.Instance.BackgroundColor == SemanticColor.Surface &&
             button.Instance.BorderColor == null);
 
         component.Render(parameters => parameters
@@ -59,11 +60,11 @@ public class NumericStepperComponentTests : BunitContext
             .Add(stepper => stepper.ButtonColors, null));
 
         component.Find(".numeric-stepper").GetAttribute("style").Should()
-            .Contain("--stepper-control-background: var(--color-timer)");
+            .Contain("--stepper-control-background: var(--semantic-surface-inverse)");
         component.FindComponents<ButtonComponent<int>>().Should().OnlyContain(button =>
-            button.Instance.BackgroundColor == BaseColor.Accent &&
-            button.Instance.BorderColor == BaseColor.Divider);
-        preset.InputColors.BackgroundColor.Should().Be(BaseColor.Timer);
+            button.Instance.BackgroundColor == SemanticColor.Primary &&
+            button.Instance.BorderColor == SemanticColor.Border);
+        preset.InputColors.BackgroundColor.Should().Be((ColorToken)SemanticColor.SurfaceInverse);
     }
 
     [Fact]
@@ -71,38 +72,38 @@ public class NumericStepperComponentTests : BunitContext
     {
         var preset = NumericStepperPreset.Default with
         {
-            ControlColors = NumericStepperPreset.Default.ControlColors with { BackgroundColor = BaseColor.Timer }
+            ControlColors = NumericStepperPreset.Default.ControlColors with { BackgroundColor = SemanticColor.SurfaceInverse }
         };
-        preset.InputColors.BackgroundColor.Should().Be(BaseColor.Timer);
-        preset.ButtonColors.BackgroundColor.Should().Be(BaseColor.Timer);
+        preset.InputColors.BackgroundColor.Should().Be((ColorToken)SemanticColor.SurfaceInverse);
+        preset.ButtonColors.BackgroundColor.Should().Be((ColorToken)SemanticColor.SurfaceInverse);
         preset.ButtonColors.BorderColor.Should().BeNull();
 
         var component = Render<NumericStepperComponent>(parameters => parameters
-            .Add(stepper => stepper.Color, BaseColor.Text)
+            .Add(stepper => stepper.Color, SemanticColor.Foreground)
             .Add(stepper => stepper.ControlBackgroundColor, null)
-            .Add(stepper => stepper.InputColors, preset.InputColors with { BackgroundColor = BaseColor.Surface, BorderColor = BaseColor.Accent })
-            .Add(stepper => stepper.ButtonColors, preset.ButtonColors with { BackgroundColor = BaseColor.Secondary, BorderColor = BaseColor.Accent })
+            .Add(stepper => stepper.InputColors, preset.InputColors with { BackgroundColor = SemanticColor.Surface, BorderColor = SemanticColor.Primary })
+            .Add(stepper => stepper.ButtonColors, preset.ButtonColors with { BackgroundColor = SemanticColor.SurfaceSecondary, BorderColor = SemanticColor.Primary })
             .Add(stepper => stepper.ControlColors, preset.ControlColors)
             .Add(stepper => stepper.Preset, preset)
             .Add(stepper => stepper.Label, "Load"));
 
         component.Find(".numeric-stepper").GetAttribute("style").Should()
             .Contain("--stepper-control-background: transparent")
-            .And.Contain("--stepper-border: var(--color-accent)");
+            .And.Contain("--stepper-border: var(--semantic-primary)");
         component.FindComponents<ButtonComponent<int>>().Should().OnlyContain(button =>
             button.Instance.BackgroundColor == null &&
-            button.Instance.BorderColor == BaseColor.Accent);
+            button.Instance.BorderColor == SemanticColor.Primary);
 
         component.Render(parameters => parameters
             .Add(stepper => stepper.Preset, preset)
             .Add(stepper => stepper.ControlColors, preset.ControlColors)
-            .Add(stepper => stepper.InputColors, preset.InputColors with { BackgroundColor = BaseColor.Surface })
-            .Add(stepper => stepper.ButtonColors, preset.ButtonColors with { BackgroundColor = BaseColor.Accent }));
+            .Add(stepper => stepper.InputColors, preset.InputColors with { BackgroundColor = SemanticColor.Surface })
+            .Add(stepper => stepper.ButtonColors, preset.ButtonColors with { BackgroundColor = SemanticColor.Primary }));
 
         component.Find(".numeric-stepper").GetAttribute("style").Should()
-            .Contain("--stepper-control-background: var(--color-surface)");
+            .Contain("--stepper-control-background: var(--semantic-surface)");
         component.FindComponents<ButtonComponent<int>>().Should().OnlyContain(button =>
-            button.Instance.BackgroundColor == BaseColor.Accent);
+            button.Instance.BackgroundColor == SemanticColor.Primary);
     }
 
     [Fact]
@@ -180,14 +181,14 @@ public class NumericStepperComponentTests : BunitContext
             .Add(stepper => stepper.Preset, preset)
             .Add(stepper => stepper.Step, 0.25m)
             .Add(stepper => stepper.ControlColors, preset.ControlColors with { BackgroundColor = null })
-            .Add(stepper => stepper.InteractionColors, preset.InteractionColors with { HoverBackgroundColor = BaseColor.Accent, ClickTextColor = BaseColor.Accent })
+            .Add(stepper => stepper.InteractionColors, preset.InteractionColors with { HoverBackgroundColor = SemanticColor.Primary, ClickTextColor = SemanticColor.Primary })
             .Add(stepper => stepper.ControlDimensions, preset.ControlDimensions with { Height = BaseHeight.Height52 }));
 
         component.Instance.Step.Should().Be(0.25m);
         component.FindComponents<ButtonComponent<int>>().Should().OnlyContain(button =>
             button.Instance.BackgroundColor == null &&
             button.Instance.HoverBackgroundColor == null &&
-            button.Instance.ClickTextColor == BaseColor.Accent &&
+            button.Instance.ClickTextColor == SemanticColor.Primary &&
             button.Instance.Height == BaseHeight.Height52);
         component.Find(".numeric-stepper").GetAttribute("style").Should().Contain("--stepper-control-background: transparent");
     }

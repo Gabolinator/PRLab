@@ -6,9 +6,9 @@ namespace PRLab.UI.Models.Presets;
 
 public sealed record NumericStepperPreset
 {
-    public ComponentColors Colors { get; init; } = new() { TextColor = BaseColor.Muted, BackgroundColor = BaseColor.Secondary };
-    public ComponentColors InputColors { get; init; } = new() { TextColor = BaseColor.Text, BackgroundColor = BaseColor.Surface, BorderColor = BaseColor.Divider };
-    public ComponentColors ButtonColors { get; init; } = new() { TextColor = BaseColor.Text, BackgroundColor = BaseColor.Surface };
+    public ComponentColors Colors { get; init; } = new() { TextColor = SemanticColor.ForegroundMuted, BackgroundColor = SemanticColor.SurfaceSecondary };
+    public ComponentColors InputColors { get; init; } = new() { TextColor = SemanticColor.Foreground, BackgroundColor = SemanticColor.Surface, BorderColor = SemanticColor.Border };
+    public ComponentColors ButtonColors { get; init; } = new() { TextColor = SemanticColor.Foreground, BackgroundColor = SemanticColor.Surface };
 
     public ComponentColors ControlColors
     {
@@ -23,7 +23,13 @@ public sealed record NumericStepperPreset
             };
         }
     }
-    public InteractionColors InteractionColors { get; init; } = new() { HoverBackgroundColor = BaseColor.ActionNeutral, ClickBackgroundColor = BaseColor.AccentTint50 };
+    public InteractionColors InteractionColors { get; init; } = new()
+    {
+        HoverBackgroundColor = SemanticColor.SurfaceNeutral,
+        HoverTextColor = SemanticColor.OnSurfaceNeutral,
+        ClickBackgroundColor = SemanticColor.PrimarySubtle,
+        ClickTextColor = SemanticColor.OnPrimarySubtle
+    };
     public ComponentDimensions Dimensions { get; init; } = new() { Radius = BaseRadius.Radius16, Width = BaseWidth.Width171 };
     public ComponentDimensions ControlDimensions { get; init; } = new() { Radius = BaseRadius.Radius10, Height = BaseHeight.Height44 };
     public ComponentTypography LabelTypography { get; init; } = new() { Size = TextSize.Size13, Weight = TextWeight.SemiBold };

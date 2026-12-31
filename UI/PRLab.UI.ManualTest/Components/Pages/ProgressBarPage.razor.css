@@ -14,8 +14,8 @@
     min-width: 0;
     padding: var(--space-16);
     border-radius: var(--radius-12);
-    background: var(--color-surface);
-    border: var(--border-width-1) solid var(--color-divider);
+    background: var(--semantic-surface);
+    border: var(--border-width-1) solid var(--semantic-border);
 }
 
 .progress-preview,
@@ -31,6 +31,6 @@
 }
 
 .timer-example {
-    background: var(--color-timer);
-    color: var(--color-timer-text);
+    background: var(--semantic-surface-inverse);
+    color: var(--semantic-foreground-inverse);
 }

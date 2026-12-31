@@ -1,0 +1,34 @@
+:root {
+    --palette-primary-100: #DCFAA8;
+    --palette-primary-500: #B8F451;
+    --palette-neutral-50: #F8F9F5;
+    --palette-neutral-100: #EAECE9;
+    --palette-neutral-150: #E1E7D9;
+    --palette-neutral-200: #DFE4DA;
+    --palette-neutral-250: #D6DAD4;
+    --palette-neutral-300: #CDD5C8;
+    --palette-neutral-350: #C4CBC1;
+    --palette-neutral-400: #B7C3B5;
+    --palette-neutral-450: #AEB3AE;
+    --palette-neutral-500: #7E897D;
+    --palette-neutral-600: #69756A;
+    --palette-neutral-700: #525D53;
+    --palette-neutral-800: #333B35;
+    --palette-neutral-850: #1D251D;
+    --palette-neutral-900: #182417;
+    --palette-neutral-950: #171C18;
+    --palette-slate-50: #F7F6FA;
+    --palette-slate-400: #ADA9B6;
+    --palette-slate-800: #292830;
+    --palette-slate-900: #1C1C20;
+    --palette-slate-950: #121212;
+    --palette-purple-500: #B49AFF;
+    --palette-purple-950: #1E172B;
+    --palette-amber-100: #F9E2B5;
+    --palette-amber-500: #F3C46B;
+    --palette-amber-900: #3B2916;
+    --palette-amber-950: #35250F;
+    --palette-red-100: #F8C5C1;
+    --palette-red-500: #F08B83;
+    --palette-red-950: #351B1A;
+}

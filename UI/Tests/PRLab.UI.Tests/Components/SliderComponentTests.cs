@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Components;
 using PRLab.UI.Components.Base;
 using PRLab.UI.Models.Enums;
 using PRLab.UI.Models.Enums.DesignTokens;
+using PRLab.UI.Models.DesignTokens;
 using PRLab.UI.Models.Presets;
 
 using PRLab.UI.Models.Styles;
@@ -51,12 +52,12 @@ public class SliderComponentTests : BunitContext
             .Add(slider => slider.HandleBackgroundColor, null)
             .Add(slider => slider.Preset, preset)
             .Add(slider => slider.Colors, preset.Colors with { BackgroundColor = null })
-            .Add(slider => slider.HandleColors, preset.HandleColors with { IconColor = BaseColor.Surface })
+            .Add(slider => slider.HandleColors, preset.HandleColors with { IconColor = SemanticColor.Surface })
             .Add(slider => slider.HandleInteractionColors, preset.HandleInteractionColors with { ClickBackgroundColor = null })
             .Add(slider => slider.HandleDimensions, preset.HandleDimensions with { Radius = BaseRadius.Radius10 }));
 
         var handle = component.FindComponent<ButtonComponent<object>>().Instance;
-        handle.Color.Should().Be(BaseColor.Surface);
+        handle.Color.Should().Be((ColorToken)SemanticColor.Surface);
         handle.BackgroundColor.Should().BeNull();
         handle.ClickBackgroundColor.Should().BeNull();
         handle.HoverBackgroundColor.Should().Be(preset.HandleInteractionColors.HoverBackgroundColor);
@@ -71,9 +72,9 @@ public class SliderComponentTests : BunitContext
         var handle = component.FindComponent<ButtonComponent<object>>();
 
         handle.Instance.Icon.Should().Be(Icon.DoubleChevronRight);
-        handle.Instance.BackgroundColor.Should().Be(BaseColor.OnAccent);
+        handle.Instance.BackgroundColor.Should().Be((ColorToken)SemanticColor.OnPrimary);
         handle.Instance.IconColor.Should().BeNull();
-        handle.Instance.Color.Should().Be(BaseColor.ActionNeutral);
+        handle.Instance.Color.Should().Be((ColorToken)SemanticColor.SurfaceNeutral);
         handle.Instance.Height.Should().Be(BaseHeight.Height46);
         handle.Instance.Radius.Should().Be(BaseRadius.Radius23);
         handle.Find("button").GetAttribute("aria-label").Should().Be("Slide to confirm");
@@ -91,7 +92,7 @@ public class SliderComponentTests : BunitContext
             .Add(slider => slider.TrailingIcon, Icon.Checkmark));
 
         component.Find(".prlab-slider").GetAttribute("style").Should()
-            .Contain("--slider-background: var(--color-action-neutral)")
+            .Contain("--slider-background: var(--semantic-surface-neutral)")
             .And.Contain("--slider-border: transparent")
             .And.Contain("--slider-height: var(--height-46)");
         component.FindComponent<ButtonComponent<object>>().Instance.BackgroundColor.Should().BeNull();
@@ -102,28 +103,28 @@ public class SliderComponentTests : BunitContext
         component.Render(parameters => parameters.Add(slider => slider.Preset, SliderPreset.Caution()));
         component.FindComponent<ButtonComponent<object>>().Instance.Icon.Should().Be(Icon.DoubleChevronRight);
         component.Instance.TrailingIcon.Should().BeNull();
-        component.Instance.BackgroundColor.Should().Be(BaseColor.ActionCaution);
+        component.Instance.BackgroundColor.Should().Be((ColorToken)SemanticColor.Warning);
     }
 
     [Fact]
     public void BackgroundInterpolationUsesPresetTargetAndSupportsOverrides()
     {
-        var preset = SliderPreset.Resume() with { EndBackgroundColor = BaseColor.Accent };
+        var preset = SliderPreset.Resume() with { EndBackgroundColor = SemanticColor.Primary };
         var component = Render<SliderComponent>(parameters => parameters.Add(slider => slider.Preset, preset));
 
         component.Find(".prlab-slider").GetAttribute("style").Should()
-            .Contain("--slider-background: var(--color-action-neutral)")
-            .And.Contain("--slider-end-background: var(--color-accent)");
-        component.FindComponent<ButtonComponent<object>>().Instance.BackgroundColor.Should().Be(BaseColor.SliderResumeHandle);
+            .Contain("--slider-background: var(--semantic-surface-neutral)")
+            .And.Contain("--slider-end-background: var(--semantic-primary)");
+        component.FindComponent<ButtonComponent<object>>().Instance.BackgroundColor.Should().Be((ColorToken)PaletteColor.Neutral800);
 
-        component.Render(parameters => parameters.Add(slider => slider.EndBackgroundColor, BaseColor.ActionCaution));
+        component.Render(parameters => parameters.Add(slider => slider.EndBackgroundColor, SemanticColor.Warning));
         component.Find(".prlab-slider").GetAttribute("style").Should()
-            .Contain("--slider-end-background: var(--color-action-caution)");
+            .Contain("--slider-end-background: var(--semantic-warning)");
 
         component.Render(parameters => parameters.Add(slider => slider.Preset, preset).Add(slider => slider.EndBackgroundColor, null));
         component.Find(".prlab-slider").GetAttribute("style").Should()
             .Contain("--slider-end-background: var(--slider-background)");
-        component.FindComponent<ButtonComponent<object>>().Instance.BackgroundColor.Should().Be(BaseColor.SliderResumeHandle);
+        component.FindComponent<ButtonComponent<object>>().Instance.BackgroundColor.Should().Be((ColorToken)PaletteColor.Neutral800);
     }
 
     [Fact]
@@ -131,23 +132,25 @@ public class SliderComponentTests : BunitContext
     {
         var preset = SliderPreset.Resume() with
         {
-            HandleHoverTextColor = BaseColor.Surface,
-            HandleHoverIconColor = BaseColor.Accent,
-            HandleClickTextColor = BaseColor.Text,
-            HandleClickIconColor = BaseColor.TimerText
+            HandleHoverTextColor = SemanticColor.Surface,
+            HandleHoverIconColor = SemanticColor.Primary,
+            HandleClickTextColor = SemanticColor.Foreground,
+            HandleClickIconColor = SemanticColor.ForegroundInverse
         };
         var component = Render<SliderComponent>(parameters => parameters
             .Add(slider => slider.Preset, preset)
             .Add(slider => slider.HandleHoverIconColor, null)
-            .Add(slider => slider.HandleClickBackgroundColor, BaseColor.Accent));
+            .Add(slider => slider.HandleClickBackgroundColor, SemanticColor.Primary));
 
         var handle = component.FindComponent<ButtonComponent<object>>().Instance;
-        handle.HoverTextColor.Should().Be(BaseColor.Surface);
+        handle.HoverTextColor.Should().Be((ColorToken)SemanticColor.Surface);
         handle.HoverIconColor.Should().BeNull();
-        handle.HoverBackgroundColor.Should().Be(BaseColor.SliderResumeHandleHover);
-        handle.ClickTextColor.Should().Be(BaseColor.Text);
-        handle.ClickIconColor.Should().Be(BaseColor.TimerText);
-        handle.ClickBackgroundColor.Should().Be(BaseColor.Accent);
+        handle.HoverBackgroundColor.Should().BeNull();
+        component.Find(".slider-handle").HasAttribute("data-default-hover").Should().BeTrue();
+        component.Find(".slider-handle").HasAttribute("data-default-click").Should().BeFalse();
+        handle.ClickTextColor.Should().Be((ColorToken)SemanticColor.Foreground);
+        handle.ClickIconColor.Should().Be((ColorToken)SemanticColor.ForegroundInverse);
+        handle.ClickBackgroundColor.Should().Be((ColorToken)SemanticColor.Primary);
 
         component.Render(parameters => parameters
             .Add(slider => slider.Preset, preset)
@@ -156,6 +159,8 @@ public class SliderComponentTests : BunitContext
 
         handle.HoverBackgroundColor.Should().BeNull();
         handle.ClickBackgroundColor.Should().BeNull();
+        component.Find(".slider-handle").HasAttribute("data-default-hover").Should().BeFalse();
+        component.Find(".slider-handle").HasAttribute("data-default-click").Should().BeFalse();
     }
 
     [Fact]

@@ -194,8 +194,8 @@ public partial class TimerComponent
     }
 
     private string TokenStyle => CssStyleHelper.Build(
-        ("--timer-background", BaseColorMapper.GetCssValueOrDefault(EffectiveColors.BackgroundColor)),
-        ("--timer-border", BaseColorMapper.GetCssValueOrDefault(EffectiveColors.BorderColor)),
+        ("--timer-background", ColorTokenMapper.GetCssValueOrDefault(EffectiveColors.BackgroundColor)),
+        ("--timer-border", ColorTokenMapper.GetCssValueOrDefault(EffectiveColors.BorderColor)),
         ("--timer-width", EffectiveDimensions.Width is { } width ? BaseWidthMapper.GetCssValue(width) : "100%"),
         ("--timer-height", BaseHeightMapper.GetCssValue(EffectiveDimensions.Height)),
         ("--timer-radius", BaseRadiusMapper.GetCssValue(EffectiveDimensions.Radius)));

@@ -4,6 +4,7 @@ using PRLab.UI.Helpers;
 using PRLab.UI.Mappers;
 using PRLab.UI.Models.Enums;
 using PRLab.UI.Models.Enums.DesignTokens;
+using PRLab.UI.Models.DesignTokens;
 using PRLab.UI.Models.Presets;
 using PRLab.UI.Models.Styles;
 
@@ -39,40 +40,40 @@ public partial class SliderComponent : IAsyncDisposable
     public string? Label { get; set; } = SliderPreset.Default.Label;
 
     [Parameter]
-    public BaseColor? BackgroundColor { get; set; } = SliderPreset.Default.BackgroundColor;
+    public ColorToken? BackgroundColor { get; set; } = SliderPreset.Default.BackgroundColor;
 
     [Parameter]
-    public BaseColor? EndBackgroundColor { get; set; }
+    public ColorToken? EndBackgroundColor { get; set; }
 
     [Parameter]
-    public BaseColor? BorderColor { get; set; }
+    public ColorToken? BorderColor { get; set; }
 
     [Parameter]
-    public BaseColor LabelColor { get; set; } = SliderPreset.Default.LabelColor;
+    public ColorToken LabelColor { get; set; } = SliderPreset.Default.LabelColor;
 
     [Parameter]
-    public BaseColor? HandleBackgroundColor { get; set; } = SliderPreset.Default.HandleBackgroundColor;
+    public ColorToken? HandleBackgroundColor { get; set; } = SliderPreset.Default.HandleBackgroundColor;
 
     [Parameter]
-    public BaseColor HandleIconColor { get; set; } = SliderPreset.Default.HandleIconColor;
+    public ColorToken HandleIconColor { get; set; } = SliderPreset.Default.HandleIconColor;
 
     [Parameter]
-    public BaseColor? HandleHoverTextColor { get; set; } = SliderPreset.Default.HandleHoverTextColor;
+    public ColorToken? HandleHoverTextColor { get; set; } = SliderPreset.Default.HandleHoverTextColor;
 
     [Parameter]
-    public BaseColor? HandleHoverIconColor { get; set; } = SliderPreset.Default.HandleHoverIconColor;
+    public ColorToken? HandleHoverIconColor { get; set; } = SliderPreset.Default.HandleHoverIconColor;
 
     [Parameter]
-    public BaseColor? HandleHoverBackgroundColor { get; set; } = SliderPreset.Default.HandleHoverBackgroundColor;
+    public ColorToken? HandleHoverBackgroundColor { get; set; } = SliderPreset.Default.HandleHoverBackgroundColor;
 
     [Parameter]
-    public BaseColor? HandleClickTextColor { get; set; } = SliderPreset.Default.HandleClickTextColor;
+    public ColorToken? HandleClickTextColor { get; set; } = SliderPreset.Default.HandleClickTextColor;
 
     [Parameter]
-    public BaseColor? HandleClickIconColor { get; set; } = SliderPreset.Default.HandleClickIconColor;
+    public ColorToken? HandleClickIconColor { get; set; } = SliderPreset.Default.HandleClickIconColor;
 
     [Parameter]
-    public BaseColor? HandleClickBackgroundColor { get; set; } = SliderPreset.Default.HandleClickBackgroundColor;
+    public ColorToken? HandleClickBackgroundColor { get; set; } = SliderPreset.Default.HandleClickBackgroundColor;
 
     [Parameter]
     public Icon? HandleIcon { get; set; } = SliderPreset.Default.HandleIcon;
@@ -81,7 +82,7 @@ public partial class SliderComponent : IAsyncDisposable
     public Icon? TrailingIcon { get; set; }
 
     [Parameter]
-    public BaseColor? TrailingIconColor { get; set; }
+    public ColorToken? TrailingIconColor { get; set; }
 
     [Parameter]
     public BaseHeight Height { get; set; } = SliderPreset.Default.Height;
@@ -113,8 +114,10 @@ public partial class SliderComponent : IAsyncDisposable
     [Parameter]
     public EventCallback OnCompleted { get; set; }
 
+    private bool _useDefaultHandleHoverBackground = true;
+    private bool _useDefaultHandleClickBackground = true;
     private BaseWidth? _width;
-    private BaseColor? _handleBorderColor;
+    private ColorToken? _handleBorderColor;
     private ElementReference _sliderElement;
     private IJSObjectReference? _module;
     private IJSObjectReference? _interaction;
@@ -131,9 +134,9 @@ public partial class SliderComponent : IAsyncDisposable
     private string AccessibleLabel => AriaLabel ?? Label ?? SliderPreset.Default.Label!;
 
     private string TokenStyle => CssStyleHelper.Build(
-        ("--slider-background", BaseColorMapper.GetCssValueOrDefault(BackgroundColor)),
-        ("--slider-end-background", BaseColorMapper.GetCssValueOrDefault(EndBackgroundColor, "var(--slider-background)")),
-        ("--slider-border", BaseColorMapper.GetCssValueOrDefault(BorderColor)),
+        ("--slider-background", ColorTokenMapper.GetCssValueOrDefault(BackgroundColor)),
+        ("--slider-end-background", ColorTokenMapper.GetCssValueOrDefault(EndBackgroundColor, "var(--slider-background)")),
+        ("--slider-border", ColorTokenMapper.GetCssValueOrDefault(BorderColor)),
         ("--slider-height", BaseHeightMapper.GetCssValue(Height)),
         ("--slider-handle-size", BaseHeightMapper.GetCssValue(HandleHeight)),
         ("--slider-radius", BaseRadiusMapper.GetCssValue(Radius)),
@@ -160,7 +163,10 @@ public partial class SliderComponent : IAsyncDisposable
 
         if (parameters.TryGetValue<InteractionColors?>(nameof(HandleInteractionColors), out var handleInteractionColors))
         {
-            ApplyHandleInteractionColors(handleInteractionColors ?? (effectivePreset ?? SliderPreset.Default).HandleInteractionColors);
+            var fallback = effectivePreset ?? SliderPreset.Default;
+            ApplyHandleInteractionColors(handleInteractionColors ?? fallback.HandleInteractionColors);
+            _useDefaultHandleHoverBackground = handleInteractionColors is null && fallback.UseDefaultHandleHoverBackground;
+            _useDefaultHandleClickBackground = handleInteractionColors is null && fallback.UseDefaultHandleClickBackground;
         }
 
         if (parameters.TryGetValue<ComponentDimensions?>(nameof(Dimensions), out var dimensions))
@@ -176,6 +182,16 @@ public partial class SliderComponent : IAsyncDisposable
         if (parameters.TryGetValue<ComponentTypography?>(nameof(Typography), out var typography))
         {
             ApplyTypography(typography ?? (effectivePreset ?? SliderPreset.Default).Typography);
+        }
+
+        if (parameters.TryGetValue<ColorToken?>(nameof(HandleHoverBackgroundColor), out _))
+        {
+            _useDefaultHandleHoverBackground = false;
+        }
+
+        if (parameters.TryGetValue<ColorToken?>(nameof(HandleClickBackgroundColor), out _))
+        {
+            _useDefaultHandleClickBackground = false;
         }
 
         return base.SetParametersAsync(parameters);
@@ -241,6 +257,8 @@ public partial class SliderComponent : IAsyncDisposable
         ApplyColors(preset.Colors);
         ApplyHandleColors(preset.HandleColors);
         ApplyHandleInteractionColors(preset.HandleInteractionColors);
+        _useDefaultHandleHoverBackground = preset.UseDefaultHandleHoverBackground;
+        _useDefaultHandleClickBackground = preset.UseDefaultHandleClickBackground;
         ApplyDimensions(preset.Dimensions);
         ApplyHandleDimensions(preset.HandleDimensions);
         Label = preset.Label;

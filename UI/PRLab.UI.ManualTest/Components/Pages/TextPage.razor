@@ -1,5 +1,6 @@
 @page "/text"
 @using PRLab.UI.Models.Enums.DesignTokens
+@using PRLab.UI.Models.DesignTokens
 @using PRLab.UI.Models.Styles
 
 <PageTitle>Text</PageTitle>
@@ -44,7 +45,7 @@
     <label>
         Color
         <select class="form-select" @bind="SelectedColor">
-            @foreach (var color in Enum.GetValues<BaseColor>())
+            @foreach (var color in ColorToken.All)
             {
                 <option value="@color">@color</option>
             }
@@ -90,7 +91,7 @@
 
 <h2>Colors</h2>
 <div class="samples">
-    @foreach (var color in Enum.GetValues<BaseColor>())
+    @foreach (var color in ColorToken.All)
     {
         <div class="sample color-sample">
             <span class="sample-label">@color</span>

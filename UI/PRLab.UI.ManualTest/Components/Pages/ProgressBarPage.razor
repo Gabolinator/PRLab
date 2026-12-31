@@ -1,5 +1,6 @@
 @page "/progress-bars"
 @using PRLab.UI.Models.Enums.DesignTokens
+@using PRLab.UI.Models.DesignTokens
 @using PRLab.UI.Models.Presets
 
 <PageTitle>Progress bars</PageTitle>
@@ -14,13 +15,14 @@
     <label>Track color
         <select class="form-select" @bind="SelectedBackground">
             <option value="">None</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
+    <label><input type="checkbox" @bind="UsePresetProgressColor" /> Use preset progress color</label>
     <label>Progress color
-        <select class="form-select" @bind="SelectedProgressColor">
+        <select class="form-select" @bind="SelectedProgressColor" disabled="@UsePresetProgressColor">
             <option value="">None</option>
-            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+            @foreach (var color in ColorToken.All) { <option value="@color">@color</option> }
         </select>
     </label>
     <label>Height

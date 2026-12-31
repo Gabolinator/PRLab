@@ -68,3 +68,15 @@
 .slider-handle ::deep .prlab-button:disabled {
     cursor: default;
 }
+
+
+@media (hover: hover) {
+    .slider-handle[data-default-hover] ::deep .prlab-button:enabled:hover {
+        --button-state-hover-background: color-mix(in srgb, var(--button-background), var(--button-color) 8%);
+    }
+}
+
+.slider-handle[data-default-click][data-dragging] ::deep .prlab-button:enabled,
+.slider-handle[data-default-click] ::deep .prlab-button:enabled:active {
+    --button-state-click-background: color-mix(in srgb, var(--button-background), var(--button-color) 16%);
+}

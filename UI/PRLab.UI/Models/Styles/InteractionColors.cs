@@ -1,13 +1,14 @@
 using PRLab.UI.Models.Enums.DesignTokens;
+using PRLab.UI.Models.DesignTokens;
 
 namespace PRLab.UI.Models.Styles;
 
 public sealed record InteractionColors
 {
-    public BaseColor? HoverTextColor { get; init; }
-    public BaseColor? HoverIconColor { get; init; }
-    public BaseColor? HoverBackgroundColor { get; init; }
-    public BaseColor? ClickTextColor { get; init; }
-    public BaseColor? ClickIconColor { get; init; }
-    public BaseColor? ClickBackgroundColor { get; init; }
+    public ColorToken? HoverTextColor { get; init; }
+    public ColorToken? HoverIconColor { get; init; }
+    public ColorToken? HoverBackgroundColor { get; init; }
+    public ColorToken? ClickTextColor { get; init; }
+    public ColorToken? ClickIconColor { get; init; }
+    public ColorToken? ClickBackgroundColor { get; init; }
 }
