@@ -6,9 +6,9 @@ namespace PRLab.UI.Mappers;
 [Mapper]
 public static partial class IconMapper
 {
-    public static string GetPath(Icon icon) => $"_content/PRLab.UI/icons/{GetFileName(icon)}.svg";
+    public static string GetPath(IconType icon) => $"_content/PRLab.UI/icons/{GetFileName(icon)}.svg";
 
-    public static string GetSvg(Icon icon)
+    public static string GetSvg(IconType icon)
     {
         var resourceName = $"PRLab.UI.Icons.{GetFileName(icon)}.svg";
         using var stream = typeof(IconMapper).Assembly.GetManifestResourceStream(resourceName)
@@ -17,7 +17,7 @@ public static partial class IconMapper
         return reader.ReadToEnd();
     }
 
-    private static string GetFileName(Icon icon)
+    private static string GetFileName(IconType icon)
     {
         if (!Enum.IsDefined(icon))
         {
@@ -28,6 +28,6 @@ public static partial class IconMapper
     }
 
     [MapEnum(EnumMappingStrategy.ByName, NamingStrategy = EnumNamingStrategy.KebabCase)]
-    private static partial string MapFileName(Icon icon);
+    private static partial string MapFileName(IconType icon);
 }
 

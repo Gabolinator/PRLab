@@ -11,7 +11,7 @@ namespace PRLab.UI.Components.Base;
 public partial class IconComponent
 {
     [Parameter, EditorRequired]
-    public Icon Value { get; set; }
+    public IconType Value { get; set; }
 
     [Parameter]
     public ColorToken? Color { get; set; }

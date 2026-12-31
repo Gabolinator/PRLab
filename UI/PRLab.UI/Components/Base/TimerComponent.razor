@@ -9,7 +9,7 @@
         @if (ShowHeaderRestart)
         {
             <div class="timer-restart">
-                <ButtonComponent TParam="object" Preset="@RestartPreset" Text="@((string?)null)" Icon="Icon.CircularArrowClockwise"
+                <ButtonComponent TParam="object" Preset="@RestartPreset" Text="@((string?)null)" Icon="IconType.CircularArrowClockwise"
                                  AriaLabel="@_effectiveTexts.RestartAriaLabel" OnClick="@(_ => OnRestartClicked.InvokeAsync())" />
             </div>
         }

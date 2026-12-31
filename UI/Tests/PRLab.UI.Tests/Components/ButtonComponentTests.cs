@@ -115,7 +115,7 @@ public class ButtonComponentTests : BunitContext
     {
         var component = Render<ButtonComponent<string>>(parameters => parameters
             .Add(button => button.Text, "Log results")
-            .Add(button => button.Icon, Icon.Clipboard)
+            .Add(button => button.Icon, IconType.Clipboard)
             .Add(button => button.IconPosition, ButtonIconPosition.Trailing)
             .Add(button => button.Color, SemanticColor.Foreground)
             .Add(button => button.IconColor, SemanticColor.Primary)
@@ -141,7 +141,7 @@ public class ButtonComponentTests : BunitContext
     public void IconOnlyButtonHasAccessibleNameAndUsesForegroundColorByDefault()
     {
         var component = Render<ButtonComponent<string>>(parameters => parameters
-            .Add(button => button.Icon, Icon.Pause)
+            .Add(button => button.Icon, IconType.Pause)
             .Add(button => button.AriaLabel, "Pause workout")
             .Add(button => button.Color, SemanticColor.ForegroundInverse));
 
@@ -181,7 +181,7 @@ public class ButtonComponentTests : BunitContext
         var component = Render<ButtonComponent<string>>(parameters => parameters
             .Add(button => button.Text, "Quick training")
             .Add(button => button.Detail, "Templates & favourites")
-            .Add(button => button.Icon, Icon.LightningBolt)
+            .Add(button => button.Icon, IconType.LightningBolt)
             .Add(button => button.Layout, ButtonLayout.QuickAction)
             .Add(button => button.Color, SemanticColor.Foreground)
             .Add(button => button.DetailColor, SemanticColor.ForegroundMuted)
@@ -219,7 +219,7 @@ public class ButtonComponentTests : BunitContext
 
         component.FindComponent<TextComponent>().Instance.Text.Should().Be("Resume workout");
         component.FindComponent<TextComponent>().Instance.Size.Should().Be(TextSize.XXLarge);
-        component.FindComponent<IconComponent>().Instance.Value.Should().Be(Icon.Play);
+        component.FindComponent<IconComponent>().Instance.Value.Should().Be(IconType.Play);
         component.FindComponent<IconComponent>().Instance.Color.Should().Be((ColorToken)SemanticColor.Foreground);
         component.Find("button").GetAttribute("style").Should()
             .Contain("--button-background: var(--semantic-primary)")
@@ -276,12 +276,12 @@ public class ButtonComponentTests : BunitContext
 
         component.FindComponents<IconComponent>().Should().BeEmpty();
         component.Render(parameters => parameters.Add(button => button.Preset, ButtonPreset.Start()));
-        component.FindComponent<IconComponent>().Instance.Value.Should().Be(Icon.Play);
+        component.FindComponent<IconComponent>().Instance.Value.Should().Be(IconType.Play);
         component.FindComponent<TextComponent>().Instance.Text.Should().Be("Start");
 
         component.Render(parameters => parameters.Add(button => button.Preset, ButtonPreset.QuickTraining()));
         component.Find("button").ClassList.Should().Contain("quick-action");
-        component.FindComponent<IconComponent>().Instance.Value.Should().Be(Icon.LightningBolt);
+        component.FindComponent<IconComponent>().Instance.Value.Should().Be(IconType.LightningBolt);
         component.FindComponents<TextComponent>()[1].Instance.Text.Should().Be("Templates & favourites");
 
         component.Render(parameters => parameters.Add(button => button.Preset, null));
@@ -322,7 +322,7 @@ public class ButtonComponentTests : BunitContext
             .Contain("--button-width: var(--size-56)")
             .And.Contain("--button-height: var(--size-12)")
             .And.Contain("--button-background: var(--semantic-surface-inverse)");
-        component.FindComponent<IconComponent>().Instance.Value.Should().Be(Icon.ArrowUp);
+        component.FindComponent<IconComponent>().Instance.Value.Should().Be(IconType.ArrowUp);
 
         component.Render(parameters => parameters.Add(button => button.Preset, preset).Add(button => button.Width, BaseSize.Size44));
         component.Find("button").GetAttribute("style").Should().Contain("--button-width: var(--size-44)");

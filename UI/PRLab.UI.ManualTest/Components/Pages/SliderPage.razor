@@ -101,13 +101,13 @@
     <label>Handle icon
         <select class="form-select" @bind="SelectedHandleIcon">
             <option value="">None</option>
-            @foreach (var icon in Enum.GetValues<Icon>()) { <option value="@icon">@icon</option> }
+            @foreach (var icon in Enum.GetValues<IconType>()) { <option value="@icon">@icon</option> }
         </select>
     </label>
     <label>Trailing icon
         <select class="form-select" @bind="SelectedTrailingIcon">
             <option value="">None</option>
-            @foreach (var icon in Enum.GetValues<Icon>()) { <option value="@icon">@icon</option> }
+            @foreach (var icon in Enum.GetValues<IconType>()) { <option value="@icon">@icon</option> }
         </select>
     </label>
 </div>
@@ -154,7 +154,7 @@
 <div class="slider-gallery">
     <div class="slider-example">
         <span>Progression with a custom label and icon</span>
-        <SliderComponent Preset="@SliderPreset.Progression()" Label="Slide to finish rest" HandleIcon="Icon.ArrowRight"
+        <SliderComponent Preset="@SliderPreset.Progression()" Label="Slide to finish rest" HandleIcon="IconType.ArrowRight"
                          Typography="@(SliderPreset.Default.Typography with { Size = TextSize.Medium })" TextWeight="TextWeight.Bold"
                          OnCompleted='@(() => RecordCompletion("Finish rest"))' />
     </div>

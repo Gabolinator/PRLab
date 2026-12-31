@@ -45,7 +45,7 @@ public partial class ButtonComponent<TParam>
     public ColorToken? DetailColor { get; set; }
 
     [Parameter]
-    public Icon? Icon { get; set; }
+    public IconType? Icon { get; set; }
 
     [Parameter]
     public ButtonIconPosition IconPosition { get; set; } = ButtonPreset.Default.IconPosition;

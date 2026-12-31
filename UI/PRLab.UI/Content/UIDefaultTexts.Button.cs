@@ -15,6 +15,7 @@ public static partial class UIDefaultTexts
         public const string Calendar = "Calendar";
         public const string PauseWorkout = "Pause workout";
         public const string StartWorkout = "Start workout";
+        public const string RestartWorkout = "Restart workout";
         public const string Close = "Close";
         public const string LogResults = "Log results";
         public const string AdjustLoad = "Adjust load";

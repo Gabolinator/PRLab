@@ -10,7 +10,7 @@ public class IconMapperTests
     [Fact]
     public void EveryIconMapsToAUniqueEmbeddedSvg()
     {
-        var icons = Enum.GetValues<Icon>();
+        var icons = Enum.GetValues<IconType>();
         var paths = icons.Select(IconMapper.GetPath).ToList();
         paths.Should().OnlyHaveUniqueItems();
 
@@ -30,13 +30,13 @@ public class IconMapperTests
     [Fact]
     public void MultiwordIconMapsToKebabCaseFileName()
     {
-        IconMapper.GetPath(Icon.LightningBolt).Should().Be("_content/PRLab.UI/icons/lightning-bolt.svg");
+        IconMapper.GetPath(IconType.LightningBolt).Should().Be("_content/PRLab.UI/icons/lightning-bolt.svg");
     }
 
     [Fact]
     public void UndefinedIconThrows()
     {
-        var invalid = (Icon)int.MaxValue;
+        var invalid = (IconType)int.MaxValue;
 
         Action getPath = () => IconMapper.GetPath(invalid);
         Action getSvg = () => IconMapper.GetSvg(invalid);

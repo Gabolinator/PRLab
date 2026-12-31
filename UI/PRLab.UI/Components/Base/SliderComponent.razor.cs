@@ -77,10 +77,10 @@ public partial class SliderComponent : IAsyncDisposable
     public ColorToken? HandleClickBackgroundColor { get; set; } = SliderPreset.Default.HandleClickBackgroundColor;
 
     [Parameter]
-    public Icon? HandleIcon { get; set; } = SliderPreset.Default.HandleIcon;
+    public IconType? HandleIcon { get; set; } = SliderPreset.Default.HandleIcon;
 
     [Parameter]
-    public Icon? TrailingIcon { get; set; }
+    public IconType? TrailingIcon { get; set; }
 
     [Parameter]
     public ColorToken? TrailingIconColor { get; set; }

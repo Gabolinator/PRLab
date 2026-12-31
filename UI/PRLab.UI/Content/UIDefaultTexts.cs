@@ -11,7 +11,7 @@ public static partial class UIDefaultTexts
 
     public static class Icons
     {
-        public static string Label(Icon icon) => icon.ToString();
+        public static string Label(IconType icon) => icon.ToString();
     }
 
     public static class Progress

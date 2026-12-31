@@ -29,7 +29,7 @@ public partial class ButtonPage
     private BaseRadius SelectedRadius { get; set; } = BaseRadius.Full;
     private BaseSize SelectedHeight { get; set; } = BaseSize.Size13;
     private BaseSize? SelectedWidth { get; set; }
-    private Icon? SelectedIcon { get; set; } = Icon.Play;
+    private IconType? SelectedIcon { get; set; } = IconType.Play;
     private ColorToken? SelectedIconColor { get; set; }
     private ButtonIconPosition SelectedIconPosition { get; set; } = ButtonIconPosition.Leading;
     private TextSize SelectedTextSize { get; set; } = TextSize.XXLarge;

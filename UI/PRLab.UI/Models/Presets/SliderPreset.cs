@@ -58,8 +58,8 @@ public sealed record SliderPreset
             UseDefaultHandleClickBackground = false;
         }
     }
-    public Icon? HandleIcon { get; init; } = Icon.DoubleChevronRight;
-    public Icon? TrailingIcon { get; init; }
+    public IconType? HandleIcon { get; init; } = IconType.DoubleChevronRight;
+    public IconType? TrailingIcon { get; init; }
     public ColorToken? TrailingIconColor { get => Colors.IconColor; init => Colors = Colors with { IconColor = value }; }
     public BaseSize Height { get => Dimensions.Height; init => Dimensions = Dimensions with { Height = value }; }
     public BaseSize HandleHeight { get => HandleDimensions.Height; init => HandleDimensions = HandleDimensions with { Height = value }; }

@@ -264,7 +264,7 @@ public class ContentOverrideTests : BunitContext
     public void SimpleComponentsAcceptLocalizedAccessibilityText()
     {
         var icon = Render<IconComponent>(parameters => parameters
-            .Add(item => item.Value, Icon.Checkmark)
+            .Add(item => item.Value, IconType.Checkmark)
             .Add(item => item.AriaLabel, "Terminé"));
         icon.Find("[role=img]").GetAttribute("aria-label").Should().Be("Terminé");
 

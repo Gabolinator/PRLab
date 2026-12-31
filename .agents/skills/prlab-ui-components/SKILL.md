@@ -47,6 +47,9 @@ Follow the repository's AGENTS.md and the prlab-coding-guidelines skill, includi
 - Put fixed experimental layouts, arbitrary styling combinations, localized example content and other test-only preset configurations in internal static factories under PRLab.UI.ManualTest/Factories. Reuse and derive from official presets. Keep interactive state, parameter precedence demonstrations and event callbacks in the pages. Avoid a separate factory for trivial single-parameter examples.
 - Prefer named read-only preset collections for manual selection when an enum and switch merely repeat factory names. Retain enums for actual component concepts. Reuse meaningful state and layout factories for independently constructed scenarios.
 
+- Organize large preset records as public sealed partial records in component-specific folders, preserving their namespace and public API. Keep stored configuration and defaults in the base file, forwarding properties in a Properties partial when warranted, and factory methods in responsibility-specific partials. Keep small cohesive presets in a single file.
+- Compose named design factories from the closest generic visual style or parameterized family factory. Forward all accepted icon and content parameters, preserve established default visual values and named entry points, and avoid redundant assignments of inherited values. Preserve existing call signatures with overloads when introducing reusable family parameters.
+
 ## Content and localization
 
 - Centralize library-owned default English labels, instructions, status text, accessibility text, unit abbreviations and user-visible validation messages in the static partial UIDefaultTexts class under UI/PRLab.UI/Content, grouped by component or functional category. Keep implementation identifiers and developer-facing exceptions in their owning code.

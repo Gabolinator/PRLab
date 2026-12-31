@@ -22,8 +22,8 @@ public partial class SliderPage
     private ColorToken? SelectedHandleClickTextColor { get; set; } = SliderPreset.Default.HandleClickTextColor;
     private ColorToken? SelectedHandleClickIconColor { get; set; } = SliderPreset.Default.HandleClickIconColor;
     private ColorToken? SelectedHandleClickBackgroundColor { get; set; } = SliderPreset.Default.HandleClickBackgroundColor;
-    private Icon? SelectedHandleIcon { get; set; } = SliderPreset.Default.HandleIcon;
-    private Icon? SelectedTrailingIcon { get; set; }
+    private IconType? SelectedHandleIcon { get; set; } = SliderPreset.Default.HandleIcon;
+    private IconType? SelectedTrailingIcon { get; set; }
     private TextSize SelectedTextSize { get; set; } = SliderPreset.Default.Typography.Size;
     private TextWeight SelectedTextWeight { get; set; } = SliderPreset.Default.Typography.Weight;
     private TextFont SelectedFont { get; set; } = SliderPreset.Default.Typography.Font;

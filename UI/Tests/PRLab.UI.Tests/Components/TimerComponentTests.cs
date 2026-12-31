@@ -222,12 +222,12 @@ public class TimerComponentTests : BunitContext
             .Add(timer => timer.OnStartClicked, () => starts++)
             .Add(timer => timer.OnRestartClicked, () => restarts++));
 
-        component.FindComponent<ButtonComponent<object>>().Instance.Icon.Should().Be(Icon.Play);
+        component.FindComponent<ButtonComponent<object>>().Instance.Icon.Should().Be(IconType.Play);
         component.Find("button[aria-label='Start timer']").Click();
         starts.Should().Be(1);
 
         component.Render(parameters => parameters.Add(timer => timer.State, RunningState with { Status = TimerStatus.Completed }));
-        component.FindComponent<ButtonComponent<object>>().Instance.Icon.Should().Be(Icon.CircularArrowClockwise);
+        component.FindComponent<ButtonComponent<object>>().Instance.Icon.Should().Be(IconType.CircularArrowClockwise);
         component.Find("button[aria-label='Restart timer']").Click();
         restarts.Should().Be(1);
         component.FindComponents<SliderComponent>().Should().BeEmpty();
@@ -256,10 +256,10 @@ public class TimerComponentTests : BunitContext
 
         var expectedControls = new[]
         {
-            (TimerStatus.NotStarted, Icon.Play, "Start timer", SemanticColor.Primary, SemanticColor.OnPrimary),
-            (TimerStatus.Running, Icon.Pause, "Pause timer", SemanticColor.Warning, SemanticColor.OnWarning),
-            (TimerStatus.Paused, Icon.Play, "Resume timer", SemanticColor.SurfaceNeutral, SemanticColor.OnSurfaceNeutral),
-            (TimerStatus.Completed, Icon.CircularArrowClockwise, "Restart timer", SemanticColor.Error, SemanticColor.OnError)
+            (TimerStatus.NotStarted, IconType.Play, "Start timer", SemanticColor.Primary, SemanticColor.OnPrimary),
+            (TimerStatus.Running, IconType.Pause, "Pause timer", SemanticColor.Warning, SemanticColor.OnWarning),
+            (TimerStatus.Paused, IconType.Play, "Resume timer", SemanticColor.SurfaceNeutral, SemanticColor.OnSurfaceNeutral),
+            (TimerStatus.Completed, IconType.CircularArrowClockwise, "Restart timer", SemanticColor.Error, SemanticColor.OnError)
         };
 
         foreach (var (status, icon, label, backgroundColor, iconColor) in expectedControls)

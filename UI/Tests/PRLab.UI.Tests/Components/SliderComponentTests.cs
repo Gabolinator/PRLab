@@ -71,7 +71,7 @@ public class SliderComponentTests : BunitContext
         var component = Render<SliderComponent>();
         var handle = component.FindComponent<ButtonComponent<object>>();
 
-        handle.Instance.Icon.Should().Be(Icon.DoubleChevronRight);
+        handle.Instance.Icon.Should().Be(IconType.DoubleChevronRight);
         handle.Instance.BackgroundColor.Should().Be((ColorToken)SemanticColor.OnPrimary);
         handle.Instance.IconColor.Should().BeNull();
         handle.Instance.Color.Should().Be((ColorToken)SemanticColor.SurfaceNeutral);
@@ -88,20 +88,20 @@ public class SliderComponentTests : BunitContext
             .Add(slider => slider.Label, "Next exercise")
             .Add(slider => slider.BorderColor, null)
             .Add(slider => slider.HandleBackgroundColor, null)
-            .Add(slider => slider.HandleIcon, Icon.ArrowRight)
-            .Add(slider => slider.TrailingIcon, Icon.Checkmark));
+            .Add(slider => slider.HandleIcon, IconType.ArrowRight)
+            .Add(slider => slider.TrailingIcon, IconType.Checkmark));
 
         component.Find(".prlab-slider").GetAttribute("style").Should()
             .Contain("--slider-background: var(--semantic-surface-neutral)")
             .And.Contain("--slider-border: transparent")
             .And.Contain("--slider-height: var(--size-12)");
         component.FindComponent<ButtonComponent<object>>().Instance.BackgroundColor.Should().BeNull();
-        component.FindComponent<ButtonComponent<object>>().Instance.Icon.Should().Be(Icon.ArrowRight);
+        component.FindComponent<ButtonComponent<object>>().Instance.Icon.Should().Be(IconType.ArrowRight);
         component.FindComponent<TextComponent>().Instance.Text.Should().Be("Next exercise");
         component.Find(".slider-content [role=img]").GetAttribute("aria-label").Should().Be("Checkmark");
 
         component.Render(parameters => parameters.Add(slider => slider.Preset, SliderPreset.Caution()));
-        component.FindComponent<ButtonComponent<object>>().Instance.Icon.Should().Be(Icon.DoubleChevronRight);
+        component.FindComponent<ButtonComponent<object>>().Instance.Icon.Should().Be(IconType.DoubleChevronRight);
         component.Instance.TrailingIcon.Should().BeNull();
         component.Instance.BackgroundColor.Should().Be((ColorToken)SemanticColor.Warning);
     }

@@ -1,6 +1,6 @@
 namespace PRLab.UI.Models.Enums;
 
-public enum Icon
+public enum IconType
 {
     ArrowUp,
     Checkmark,

@@ -52,7 +52,7 @@
     <label>Icon
         <select class="form-select" @bind="SelectedIcon">
             <option value="">None</option>
-            @foreach (var icon in Enum.GetValues<Icon>()) { <option value="@icon">@icon</option> }
+            @foreach (var icon in Enum.GetValues<IconType>()) { <option value="@icon">@icon</option> }
         </select>
     </label>
     <label>Icon color
@@ -192,6 +192,9 @@
     </div>
     <div class="button-example timer-surface"><span>Pause · Size14</span>
         <ButtonComponent TParam="string" Preset="@ButtonPreset.Pause()" Value='@("pause")' OnClick="RecordClick" />
+    </div>
+    <div class="button-example timer-surface"><span>Play · Size14</span>
+        <ButtonComponent TParam="string" Preset="@ButtonPreset.Play()" Value='@("play")' OnClick="RecordClick" />
     </div>
     <div class="button-example"><span>Close · Size8</span>
         <ButtonComponent TParam="string" Preset="@ButtonPreset.Close()" Value='@("close")' OnClick="RecordClick" />

@@ -19,7 +19,7 @@
 </label>
 
 <div class="icon-grid">
-    @foreach (var icon in Enum.GetValues<Icon>())
+    @foreach (var icon in Enum.GetValues<IconType>())
     {
         <div class="icon-item">
             <IconComponent Value="@icon" Color="@SelectedColor" />
@@ -30,6 +30,6 @@
 
 <h2>Localized icon accessibility label</h2>
 <div class="icon-item">
-    <IconComponent Value="Icon.Checkmark" AriaLabel="Terminé" Color="@SelectedColor" />
+    <IconComponent Value="IconType.Checkmark" AriaLabel="Terminé" Color="@SelectedColor" />
     <span>Terminé</span>
 </div>

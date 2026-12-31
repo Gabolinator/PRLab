@@ -13,7 +13,7 @@ public class IconComponentTests : BunitContext
     [Fact]
     public void EveryIconRendersItsMatchingAssetInBlackByDefault()
     {
-        foreach (var icon in Enum.GetValues<Icon>())
+        foreach (var icon in Enum.GetValues<IconType>())
         {
             var component = Render<IconComponent>(parameters => parameters.Add(item => item.Value, icon));
             var image = component.Find("[role=img]");
@@ -27,7 +27,7 @@ public class IconComponentTests : BunitContext
     [Fact]
     public void EveryColorTokenCanBeAppliedToAnIcon()
     {
-        var component = Render<IconComponent>(parameters => parameters.Add(item => item.Value, Icon.Checkmark));
+        var component = Render<IconComponent>(parameters => parameters.Add(item => item.Value, IconType.Checkmark));
 
         foreach (var color in ColorToken.All)
         {
