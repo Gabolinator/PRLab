@@ -1,5 +1,5 @@
 @page "/timers"
-@using PRLab.UI.Models.Enums.DesignTokens
+@using PRLab.UI.ManualTest.Factories
 @using PRLab.UI.Models.Enums.Timers
 @using PRLab.UI.Models.Presets
 @using PRLab.UI.Models.Timers
@@ -36,7 +36,7 @@
     </label>
     <label>Visual preset
         <select class="form-select" @bind="SelectedPreset">
-            @foreach (var option in Enum.GetValues<PreviewPreset>())
+            @foreach (var option in TimerPreviewPresetFactory.Presets.Keys)
             {
                 <option value="@option">@option</option>
             }
@@ -79,19 +79,19 @@
 <div class="timer-gallery">
     <div class="timer-example">
         <span>Not started</span>
-        <TimerComponent State="@ReadyState" Preset="@TimerPreset.WithAdjustments()" />
+        <TimerComponent State="@ReadyState" Preset="@TimerPreset.NotStarted()" />
     </div>
     <div class="timer-example">
         <span>Running with adjustments</span>
-        <TimerComponent State="@RunningState" Preset="@TimerPreset.WithAdjustments()" OnRestartClicked="RecordRestart" />
+        <TimerComponent State="@RunningState" Preset="@TimerPreset.Running()" OnRestartClicked="RecordRestart" />
     </div>
     <div class="timer-example">
         <span>Paused</span>
-        <TimerComponent State="@PausedState" Preset="@TimerPreset.WithAdjustments()" />
+        <TimerComponent State="@PausedState" Preset="@TimerPreset.Paused()" />
     </div>
     <div class="timer-example">
         <span>Completed</span>
-        <TimerComponent State="@CompletedState" Preset="@TimerPreset.WithoutAdjustments()" />
+        <TimerComponent State="@CompletedState" Preset="@TimerPreset.Completed()" />
     </div>
 </div>
 
@@ -107,13 +107,11 @@
     </div>
     <div class="timer-example">
         <span>Restart with slider</span>
-        <TimerComponent State="@CompletedState"
-                        LayoutPolicy="@(TimerLayoutPolicy.Default with { Completed = TimerLayoutPolicy.Default.Completed with { Controls = TimerControlLayout.Slider } })" />
+        <TimerComponent State="@CompletedState" Preset="@TimerPreset.RestartWithSlider()" />
     </div>
     <div class="timer-example">
         <span>Time display only</span>
-        <TimerComponent State="@RunningState"
-                        LayoutPolicy="@(TimerLayoutPolicy.Default with { Running = new TimerStateLayout { ShowLabel = false, ShowProgress = false, Controls = TimerControlLayout.None } })" />
+        <TimerComponent State="@RunningState" Preset="@TimerPreset.RunningTimeOnly()" />
     </div>
 </div>
 
@@ -142,10 +140,7 @@
     </div>
     <div class="timer-example">
         <span>Custom typography and colors</span>
-        <TimerComponent State="@RunningState" Preset="@TimerPreset.WithoutAdjustments()"
-                        Colors="@(TimerPreset.Default.Colors with { BackgroundColor = SemanticColor.Surface, TextColor = SemanticColor.Foreground, DetailColor = SemanticColor.ForegroundMuted })"
-                        TimeTypography="@(TimerPreset.Default.TimeTypography with { Size = TextSize.Size5XL, Weight = TextWeight.Bold })"
-                        SliderPreset="null" ProgressPreset="null" />
+        <TimerComponent State="@RunningState" Preset="@TimerPreviewPresetFactory.CustomTypography()" />
     </div>
 </div>
 
@@ -153,12 +148,12 @@
 <div class="timer-gallery">
     <div class="timer-example">
         <span>French content supplied by the application</span>
-        <TimerComponent State="@RunningState" Preset="@TimerPreset.WithAdjustments(FrenchTexts)"
+        <TimerComponent State="@RunningState" Preset="@TimerPreviewPresetFactory.LocalizedFrench()"
                         OnRestartClicked="RecordRestart" />
     </div>
     <div class="timer-example">
         <span>Localized paused state with an individual label override</span>
-        <TimerComponent State="@PausedState" Preset="@(TimerPreset.Default with { Texts = FrenchTexts })"
-                        Texts="@(FrenchTexts with { PausedLabel = "EN PAUSE" })" PausedLabel="Temps de récupération en pause" />
+        <TimerComponent State="@PausedState" Preset="@(TimerPreset.Default with { Texts = TimerPreviewPresetFactory.FrenchTexts })"
+                        Texts="@(TimerPreviewPresetFactory.FrenchTexts with { PausedLabel = "EN PAUSE" })" PausedLabel="Temps de récupération en pause" />
     </div>
 </div>

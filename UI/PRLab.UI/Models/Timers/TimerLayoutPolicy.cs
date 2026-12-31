@@ -4,25 +4,10 @@ namespace PRLab.UI.Models.Timers;
 
 public sealed record TimerLayoutPolicy
 {
-    public TimerStateLayout NotStarted { get; init; } = new()
-    {
-        ShowAdjustments = true
-    };
-
-    public TimerStateLayout Running { get; init; } = new()
-    {
-        ShowAdjustments = true,
-        ShowRestart = true,
-        Controls = TimerControlLayout.ButtonAndSlider
-    };
-
-    public TimerStateLayout Paused { get; init; } = new()
-    {
-        ShowRestart = true,
-        Controls = TimerControlLayout.Slider
-    };
-
-    public TimerStateLayout Completed { get; init; } = new();
+    public TimerStateLayout NotStarted { get; init; } = TimerStateLayout.NotStarted();
+    public TimerStateLayout Running { get; init; } = TimerStateLayout.Running();
+    public TimerStateLayout Paused { get; init; } = TimerStateLayout.Paused();
+    public TimerStateLayout Completed { get; init; } = TimerStateLayout.Completed();
 
     public static TimerLayoutPolicy Default { get; } = new();
 

@@ -1,3 +1,4 @@
+@using PRLab.UI.ManualTest.Factories
 @page "/buttons"
 @using PRLab.UI.Models.Enums
 @using PRLab.UI.Models.Enums.Buttons
@@ -274,8 +275,7 @@
 <h2>Localized button content</h2>
 <div class="button-gallery">
     <div class="button-example">
-        <ButtonComponent TParam="string" Preset="@ButtonPreset.Start()"
-                         Texts="@(new PRLab.UI.Models.Content.ButtonTexts { Text = "Commencer la prochaine séance d’entraînement", Detail = "Entraînement du jour", AriaLabel = "Commencer la séance" })"
+        <ButtonComponent TParam="string" Preset="@ComponentPreviewPresetFactory.LocalizedButton()"
                          Value='@("localized")' OnClick="RecordClick" />
     </div>
 </div>
@@ -283,7 +283,7 @@
 <h2>Content precedence</h2>
 <div class="button-gallery">
     <div class="button-example">
-        <ButtonComponent TParam="string" Preset="@(ButtonPreset.Start() with { Texts = new PRLab.UI.Models.Content.ButtonTexts { Text = "Commencer", Detail = "Aujourd’hui" } })"
+        <ButtonComponent TParam="string" Preset="@ComponentPreviewPresetFactory.ButtonContentPrecedence()"
                          Texts="@(new PRLab.UI.Models.Content.ButtonTexts { Text = "Reprendre la séance", Detail = "En cours" })"
                          Detail="@((string?)null)" Value='@("content-precedence")' OnClick="RecordClick" />
     </div>

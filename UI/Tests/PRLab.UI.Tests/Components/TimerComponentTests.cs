@@ -18,14 +18,7 @@ public class TimerComponentTests : BunitContext
         JSInterop.SetupModule("./_content/PRLab.UI/js/slider.js");
     }
 
-    private static TimerState RunningState => new()
-    {
-        Duration = TimeSpan.FromSeconds(120),
-        ElapsedTime = TimeSpan.FromSeconds(36),
-        RemainingTime = TimeSpan.FromSeconds(84),
-        Progress = 30,
-        Status = TimerStatus.Running
-    };
+    private static TimerState RunningState => TimerState.Running(TimeSpan.FromSeconds(120), TimeSpan.FromSeconds(36));
 
     [Theory]
     [InlineData(TimerDisplayMode.Countdown, ProgressDirection.Increasing, "01:24", 30)]

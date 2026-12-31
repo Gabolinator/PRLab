@@ -52,6 +52,14 @@ public sealed record TimerPreset
 
     public static TimerPreset Default { get; } = new();
 
+    public static TimerPreset NotStarted(TimerTexts? texts = null) => WithAdjustments(texts);
+
+    public static TimerPreset Running(TimerTexts? texts = null) => WithAdjustments(texts);
+
+    public static TimerPreset Paused(TimerTexts? texts = null) => WithAdjustments(texts);
+
+    public static TimerPreset Completed(TimerTexts? texts = null) => WithoutAdjustments(texts);
+
     public static TimerPreset WithAdjustments(TimerTexts? texts = null) => Default with { Texts = texts ?? Default.Texts };
 
     public static TimerPreset WithoutAdjustments(TimerTexts? texts = null) => Default with
@@ -88,6 +96,24 @@ public sealed record TimerPreset
         LayoutPolicy = Default.LayoutPolicy with
         {
             Paused = Default.LayoutPolicy.Paused with { Controls = TimerControlLayout.Button }
+        }
+    };
+
+    public static TimerPreset RestartWithSlider(TimerTexts? texts = null) => Default with
+    {
+        Texts = texts ?? Default.Texts,
+        LayoutPolicy = Default.LayoutPolicy with
+        {
+            Completed = TimerStateLayout.Completed() with { Controls = TimerControlLayout.Slider }
+        }
+    };
+
+    public static TimerPreset RunningTimeOnly(TimerTexts? texts = null) => Default with
+    {
+        Texts = texts ?? Default.Texts,
+        LayoutPolicy = Default.LayoutPolicy with
+        {
+            Running = new TimerStateLayout { ShowLabel = false, ShowProgress = false, Controls = TimerControlLayout.None }
         }
     };
 

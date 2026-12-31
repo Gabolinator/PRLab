@@ -1,4 +1,4 @@
-using PRLab.UI.Models.Content;
+using PRLab.UI.ManualTest.Factories;
 using PRLab.UI.Content;
 using PRLab.UI.Models.Enums.Timers;
 using PRLab.UI.Models.Presets;
@@ -8,42 +8,20 @@ namespace PRLab.UI.ManualTest.Components.Pages;
 
 public partial class TimerPage
 {
-    private enum PreviewPreset
-    {
-        WithAdjustments,
-        WithoutAdjustments,
-        WithoutCompletionSlider,
-        LightPausedText,
-        StartWithSlider,
-        ResumeWithButton
-    }
-
-    private static TimerTexts FrenchTexts { get; } = new()
-    {
-        Label = "TEMPS DE RÉCUPÉRATION",
-        PausedLabel = "EN PAUSE",
-        NotStartedLabel = "PRÊT",
-        CompletedLabel = "TERMINÉ",
-        SliderText = "Glisser pour terminer le temps de récupération",
-        ResumeSliderText = "Glisser pour reprendre le chronomètre",
-        StartSliderText = "Glisser pour démarrer",
-        RestartSliderText = "Glisser pour recommencer",
-        AdjustmentUnit = "s",
-        AriaLabel = "Chronomètre",
-        PauseAriaLabel = "Mettre le chronomètre en pause",
-        ResumeAriaLabel = "Reprendre le chronomètre",
-        RestartAriaLabel = "Redémarrer le chronomètre",
-        StartAriaLabel = "Démarrer le chronomètre",
-        DecreaseAriaLabel = "Réduire le temps",
-        IncreaseAriaLabel = "Augmenter le temps",
-        ProgressAriaLabel = "Progression du chronomètre",
-        UnknownTime = "—"
-    };
-
     private TimerStatus Status { get; set; } = TimerStatus.Running;
     private TimerDisplayMode DisplayMode { get; set; } = TimerDisplayMode.Countdown;
     private ProgressDirection Direction { get; set; } = ProgressDirection.Increasing;
-    private PreviewPreset SelectedPreset { get; set; }
+    private string _selectedPreset = "With adjustments";
+    private string SelectedPreset
+    {
+        get => _selectedPreset;
+        set
+        {
+            _selectedPreset = value;
+            Label = VisualPreset.Texts.Label ?? string.Empty;
+            SliderText = VisualPreset.Texts.SliderText ?? string.Empty;
+        }
+    }
     private string Label { get; set; } = UIDefaultTexts.Timer.Label;
     private string SliderText { get; set; } = UIDefaultTexts.Timer.SlideToComplete;
     private int StepSeconds { get; set; } = 10;
@@ -60,15 +38,7 @@ public partial class TimerPage
 
     private int ElapsedLimit => Bounded ? Math.Max(1, DurationSeconds) : Math.Max(300, ElapsedSeconds);
 
-    private TimerPreset VisualPreset => SelectedPreset switch
-    {
-        PreviewPreset.WithoutAdjustments => TimerPreset.WithoutAdjustments(),
-        PreviewPreset.WithoutCompletionSlider => TimerPreset.WithoutCompletionSlider(),
-        PreviewPreset.LightPausedText => TimerPreset.LightPausedText(),
-        PreviewPreset.StartWithSlider => TimerPreset.StartWithSlider(),
-        PreviewPreset.ResumeWithButton => TimerPreset.ResumeWithButton(),
-        _ => TimerPreset.WithAdjustments()
-    };
+    private TimerPreset VisualPreset => TimerPreviewPresetFactory.Presets[SelectedPreset];
 
     private TimerLayoutPolicy? PreviewLayoutPolicy
     {
@@ -104,31 +74,29 @@ public partial class TimerPage
         ? TimeSpan.FromSeconds(StepSeconds)
         : null;
 
-    private TimerState PreviewState => CreateState(Status, ElapsedSeconds, Bounded ? Math.Max(1, DurationSeconds) : null);
-
-    private static TimerState ReadyState => CreateState(TimerStatus.NotStarted, 0, 120);
-    private static TimerState RunningState => CreateState(TimerStatus.Running, 36, 120);
-    private static TimerState PausedState => CreateState(TimerStatus.Paused, 42, 60);
-    private static TimerState CompletedState => CreateState(TimerStatus.Completed, 120, 120);
-    private static TimerState UnlimitedState => CreateState(TimerStatus.Running, 42, null);
-
-    private static TimerState CreateState(TimerStatus status, int elapsed, int? duration)
+    private TimerState PreviewState
     {
-        var elapsedSeconds = status == TimerStatus.NotStarted ? 0 : Math.Max(0, elapsed);
-        if (duration is { } limit)
+        get
         {
-            elapsedSeconds = status == TimerStatus.Completed ? limit : Math.Min(elapsedSeconds, limit);
-        }
+            var duration = Bounded ? TimeSpan.FromSeconds(Math.Max(1, DurationSeconds)) : (TimeSpan?)null;
+            var elapsed = TimeSpan.FromSeconds(ElapsedSeconds);
 
-        return new TimerState
-        {
-            Status = status,
-            Duration = duration is { } total ? TimeSpan.FromSeconds(total) : null,
-            ElapsedTime = TimeSpan.FromSeconds(elapsedSeconds),
-            RemainingTime = duration is { } bounded ? TimeSpan.FromSeconds(bounded - elapsedSeconds) : null,
-            Progress = duration is { } length ? 100d * elapsedSeconds / length : null
-        };
+            return Status switch
+            {
+                TimerStatus.NotStarted => TimerState.NotStarted(duration),
+                TimerStatus.Running => TimerState.Running(duration, elapsed),
+                TimerStatus.Paused => TimerState.Paused(duration, elapsed),
+                TimerStatus.Completed => TimerState.Completed(duration, elapsed),
+                _ => throw new ArgumentOutOfRangeException(nameof(Status))
+            };
+        }
     }
+
+    private static TimerState ReadyState => TimerState.NotStarted(TimeSpan.FromSeconds(120));
+    private static TimerState RunningState => TimerState.Running(TimeSpan.FromSeconds(120), TimeSpan.FromSeconds(36));
+    private static TimerState PausedState => TimerState.Paused(TimeSpan.FromSeconds(60), TimeSpan.FromSeconds(42));
+    private static TimerState CompletedState => TimerState.Completed(TimeSpan.FromSeconds(120));
+    private static TimerState UnlimitedState => TimerState.Running(null, TimeSpan.FromSeconds(42));
 
     private void Start()
     {

@@ -1,3 +1,4 @@
+@using PRLab.UI.ManualTest.Factories
 @page "/sliders"
 @using PRLab.UI.Models.Enums
 @using PRLab.UI.Models.Enums.DesignTokens
@@ -171,4 +172,4 @@
 </div>
 
 <h2>Localized slider</h2>
-<SliderComponent Preset="@(SliderPreset.Progression() with { Label = "Glisser pour terminer la série d’exercices", AriaLabel = "Terminer la série" })" />
+<SliderComponent Preset="@ComponentPreviewPresetFactory.LocalizedSlider()" />

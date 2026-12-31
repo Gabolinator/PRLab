@@ -1,3 +1,4 @@
+@using PRLab.UI.ManualTest.Factories
 @page "/numeric-steppers"
 @using PRLab.UI.Models.Enums
 @using PRLab.UI.Models.Enums.DesignTokens
@@ -32,11 +33,7 @@
 
 <h2>Style overrides</h2>
 <div class="stepper-gallery">
-    <NumericStepperComponent Label="Custom surface" Preset="@NumericStepperPreset.Repetitions()" @bind-Value="Reps"
-                             Colors="@(NumericStepperPreset.Default.Colors with { BackgroundColor = SemanticColor.PrimarySubtle })"
-                             InputColors="@(NumericStepperPreset.Default.InputColors with { BackgroundColor = SemanticColor.Surface })"
-                             ButtonColors="@(NumericStepperPreset.Default.ButtonColors with { BackgroundColor = SemanticColor.Primary, BorderColor = null })"
-                             ControlDimensions="@(NumericStepperPreset.Default.ControlDimensions with { Radius = BaseRadius.Radius4 })"
+    <NumericStepperComponent Label="Custom surface" Preset="@ComponentPreviewPresetFactory.CustomStepperSurface()" @bind-Value="Reps"
                              HoverBackgroundColor="null" />
 </div>
 
@@ -141,10 +138,4 @@
 <h2>Localized numeric stepper</h2>
 <NumericStepperComponent @bind-Value="Reps" Max="30"
                          Label="Nombre de séries à effectuer"
-                         Preset="@(NumericStepperPreset.Repetitions(new PRLab.UI.Models.Content.NumericStepperTexts
-                         {
-                             Label = "Nombre de répétitions à effectuer",
-                             DecreaseAriaLabelFormat = "Diminuer : {0}",
-                             IncreaseAriaLabelFormat = "Augmenter : {0}",
-                             InputAriaLabel = "Nombre de répétitions"
-                         }))" />
+                         Preset="@ComponentPreviewPresetFactory.LocalizedStepper()" />

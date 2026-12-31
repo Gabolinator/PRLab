@@ -1,3 +1,4 @@
+@using PRLab.UI.ManualTest.Factories
 @page "/progress-bars"
 @using PRLab.UI.Models.Enums.DesignTokens
 @using PRLab.UI.Models.DesignTokens
@@ -88,4 +89,4 @@
 </div>
 
 <h2>Localized progress label</h2>
-<ProgressBarComponent Preset="@(ProgressBarPreset.Default with { AriaLabel = "Progression de la séance" })" Value="65" />
+<ProgressBarComponent Preset="@ComponentPreviewPresetFactory.LocalizedProgress()" Value="65" />
