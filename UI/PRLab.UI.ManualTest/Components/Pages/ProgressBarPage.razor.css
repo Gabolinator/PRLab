@@ -34,10 +34,3 @@
     background: var(--color-timer);
     color: var(--color-timer-text);
 }
-
-.progress-segments {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-5);
-    max-width: var(--width-350);
-}

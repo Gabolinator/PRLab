@@ -1,0 +1,8 @@
+.prlab-workout-block-progress {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0.375rem;
+    width: var(--workout-block-progress-width);
+    max-width: 100%;
+}

@@ -1,0 +1,8 @@
+<div class="prlab-workout-block-progress" style="@TokenStyle" role="group" aria-label="@AriaLabel">
+    @for (var index = 0; index < EffectiveSectionCount; index++)
+    {
+        <ProgressBarComponent Preset="@Preset" Value="@GetSectionProgress(index)"
+                              Colors="@Colors" ProgressColors="@ProgressColors" Dimensions="@Dimensions"
+                              Width="null" AriaLabel="@($"{AriaLabel} {index + 1}")" />
+    }
+</div>

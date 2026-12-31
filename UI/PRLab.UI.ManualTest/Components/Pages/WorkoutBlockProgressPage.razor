@@ -1,0 +1,68 @@
+@page "/workout-block-progress"
+@using PRLab.UI.Models.Enums.DesignTokens
+@using PRLab.UI.Models.Presets
+
+<PageTitle>Workout block progress</PageTitle>
+
+<h1>Workout block progress</h1>
+
+<h2>Individual section values</h2>
+<div class="preview-controls">
+    <label>Section 1 (@FirstProgress.ToString("0.#")%)
+        <input type="range" class="form-range" min="0" max="100" @bind="FirstProgress" @bind:event="oninput" />
+    </label>
+    <label>Section 2 (@SecondProgress.ToString("0.#")%)
+        <input type="range" class="form-range" min="0" max="100" @bind="SecondProgress" @bind:event="oninput" />
+    </label>
+    <label>Section 3 (@ThirdProgress.ToString("0.#")%)
+        <input type="range" class="form-range" min="0" max="100" @bind="ThirdProgress" @bind:event="oninput" />
+    </label>
+</div>
+<div class="progress-preview">
+    <WorkoutBlockProgressComponent ProgressValues="@IndividualProgressValues" AriaLabel="Individual workout block" />
+</div>
+
+<h2>Overall progress</h2>
+<div class="preview-controls">
+    <label>Overall progress (@OverallProgress.ToString("0.#")%)
+        <input type="range" class="form-range" min="0" max="100" @bind="OverallProgress" @bind:event="oninput" />
+    </label>
+    <label>Section count
+        <select class="form-select" @bind="SectionCount">
+            @for (var count = 1; count <= 10; count++)
+            {
+                <option value="@count">@count</option>
+            }
+        </select>
+    </label>
+</div>
+<div class="progress-preview">
+    <WorkoutBlockProgressComponent SectionCount="@SectionCount" OverallProgress="@OverallProgress" AriaLabel="Overall workout block" />
+</div>
+
+<h2>Examples</h2>
+<div class="progress-gallery">
+    <div class="progress-preview">
+        <span>Three sections, 50% overall</span>
+        <WorkoutBlockProgressComponent SectionCount="3" OverallProgress="50" AriaLabel="Half-complete workout block" />
+    </div>
+    <div class="progress-preview">
+        <span>Four sections, 25% overall</span>
+        <WorkoutBlockProgressComponent SectionCount="4" OverallProgress="25" AriaLabel="Quarter-complete workout block" />
+    </div>
+    <div class="progress-preview">
+        <span>Five sections, complete</span>
+        <WorkoutBlockProgressComponent SectionCount="5" OverallProgress="100" AriaLabel="Complete workout block" />
+    </div>
+    <div class="progress-preview">
+        <span>Four individual sections</span>
+        <WorkoutBlockProgressComponent ProgressValues="@(new double[] { 30, 60, 90, 0 })" AriaLabel="Independent workout block" />
+    </div>
+    <div class="progress-preview">
+        <span>Custom section styling</span>
+        <WorkoutBlockProgressComponent SectionCount="4" OverallProgress="65"
+                                       ProgressColors="@(ProgressBarPreset.Default.ProgressColors with { BackgroundColor = BaseColor.ActionCaution })"
+                                       Dimensions="@(ProgressBarPreset.Default.Dimensions with { Height = BaseHeight.Height12, Radius = BaseRadius.Radius6 })"
+                                       AriaLabel="Custom workout block" />
+    </div>
+</div>

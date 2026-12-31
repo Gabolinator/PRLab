@@ -67,9 +67,8 @@
 
 <h2>Independent progress bars</h2>
 <div class="progress-segments">
-    <ProgressBarComponent Preset="@ProgressBarPreset.WorkoutBlock()" Value="50" AriaLabel="Workout block 1" />
-    <ProgressBarComponent Preset="@ProgressBarPreset.WorkoutBlock()" Value="0" AriaLabel="Workout block 2" />
-    <ProgressBarComponent Preset="@ProgressBarPreset.WorkoutBlock()" Value="0" AriaLabel="Workout block 3" />
+    <WorkoutBlockProgressComponent ProgressValues="@(new double[] { 50, 0, 0 })"
+                                   Dimensions="@(ProgressBarPreset.Default.Dimensions with { Width = BaseWidth.Width350 })" />
 </div>
 
 <h2>Preset overrides</h2>
