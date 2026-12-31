@@ -20,6 +20,12 @@ public partial class NumericStepperComponent
     public ComponentColors? ControlColors { get; set; }
 
     [Parameter]
+    public ComponentColors? InputColors { get; set; }
+
+    [Parameter]
+    public ComponentColors? ButtonColors { get; set; }
+
+    [Parameter]
     public InteractionColors? InteractionColors { get; set; }
 
     [Parameter]
@@ -27,6 +33,15 @@ public partial class NumericStepperComponent
 
     [Parameter]
     public ComponentDimensions? ControlDimensions { get; set; }
+
+    [Parameter]
+    public ComponentTypography? LabelTypography { get; set; }
+
+    [Parameter]
+    public ComponentTypography? InputTypography { get; set; }
+
+    [Parameter]
+    public ComponentTypography? ButtonTypography { get; set; }
 
     [Parameter, EditorRequired]
     public string Label { get; set; } = "Value";
@@ -87,11 +102,16 @@ public partial class NumericStepperComponent
     private BaseColor? _containerBorder;
     private InteractionColors _controlInteraction = NumericStepperPreset.Default.InteractionColors;
 
-    private ComponentColors ButtonColors => new()
-    {
-        TextColor = Color,
-        BackgroundColor = ControlBackgroundColor
-    };
+    private ComponentTypography EffectiveLabelTypography =>
+        LabelTypography ?? (Preset ?? NumericStepperPreset.Default).LabelTypography;
+
+    private ComponentTypography EffectiveInputTypography =>
+        InputTypography ?? (Preset ?? NumericStepperPreset.Default).InputTypography;
+
+    private ComponentTypography EffectiveButtonTypography =>
+        ButtonTypography ?? (Preset ?? NumericStepperPreset.Default).ButtonTypography;
+
+    private ComponentColors _buttonColors = NumericStepperPreset.Default.ButtonColors;
 
     private ComponentDimensions ButtonDimensions => new()
     {
@@ -122,7 +142,10 @@ public partial class NumericStepperComponent
         ("--stepper-height", BaseHeightMapper.GetCssValue(Height)),
         ("--stepper-width", _width is { } width ? BaseWidthMapper.GetCssValue(width) : "100%"),
         ("--stepper-control-width", _controlWidth is { } controlWidth ? BaseWidthMapper.GetCssValue(controlWidth) : "2.25rem"),
-        ("--stepper-container-border", BaseColorMapper.GetCssValueOrDefault(_containerBorder)));
+        ("--stepper-container-border", BaseColorMapper.GetCssValueOrDefault(_containerBorder)),
+        ("--stepper-input-size", TextSizeMapper.GetCssValue(EffectiveInputTypography.Size)),
+        ("--stepper-input-weight", TextWeightMapper.GetCssValue(EffectiveInputTypography.Weight)),
+        ("--stepper-input-font", TextFontMapper.GetCssValue(EffectiveInputTypography.Font)));
 
     public override Task SetParametersAsync(ParameterView parameters)
     {
@@ -140,7 +163,25 @@ public partial class NumericStepperComponent
 
         if (parameters.TryGetValue<ComponentColors?>(nameof(ControlColors), out var controlColors))
         {
-            ApplyControlColors(controlColors ?? (effectivePreset ?? NumericStepperPreset.Default).ControlColors);
+            if (controlColors is null)
+            {
+                ApplyInputColors((effectivePreset ?? NumericStepperPreset.Default).InputColors);
+                _buttonColors = (effectivePreset ?? NumericStepperPreset.Default).ButtonColors;
+            }
+            else
+            {
+                ApplyControlColors(controlColors);
+            }
+        }
+
+        if (parameters.TryGetValue<ComponentColors?>(nameof(InputColors), out var inputColors))
+        {
+            ApplyInputColors(inputColors ?? (effectivePreset ?? NumericStepperPreset.Default).InputColors);
+        }
+
+        if (parameters.TryGetValue<ComponentColors?>(nameof(ButtonColors), out var buttonColors))
+        {
+            _buttonColors = buttonColors ?? (effectivePreset ?? NumericStepperPreset.Default).ButtonColors;
         }
 
         if (parameters.TryGetValue<InteractionColors?>(nameof(InteractionColors), out var interactionColors))
@@ -156,6 +197,17 @@ public partial class NumericStepperComponent
         if (parameters.TryGetValue<ComponentDimensions?>(nameof(ControlDimensions), out var controlDimensions))
         {
             ApplyControlDimensions(controlDimensions ?? (effectivePreset ?? NumericStepperPreset.Default).ControlDimensions);
+        }
+
+        // Preserve the existing shared scalar overrides for both controls.
+        if (parameters.TryGetValue<BaseColor>(nameof(Color), out var color))
+        {
+            _buttonColors = _buttonColors with { TextColor = color };
+        }
+
+        if (parameters.TryGetValue<BaseColor?>(nameof(ControlBackgroundColor), out var backgroundColor))
+        {
+            _buttonColors = _buttonColors with { BackgroundColor = backgroundColor };
         }
 
         return base.SetParametersAsync(parameters);
@@ -178,10 +230,14 @@ public partial class NumericStepperComponent
     private void ApplyPreset(NumericStepperPreset preset)
     {
         ApplyColors(preset.Colors);
-        ApplyControlColors(preset.ControlColors);
+        ApplyInputColors(preset.InputColors);
+        _buttonColors = preset.ButtonColors;
         ApplyInteractionColors(preset.InteractionColors);
         ApplyDimensions(preset.Dimensions);
         ApplyControlDimensions(preset.ControlDimensions);
+        LabelTypography = null;
+        InputTypography = null;
+        ButtonTypography = null;
         InputMode = preset.InputMode;
         Step = preset.Step;
         Min = preset.Min;
@@ -224,6 +280,16 @@ public partial class NumericStepperComponent
     }
 
     private void ApplyControlColors(ComponentColors style)
+    {
+        ApplyInputColors(style);
+        _buttonColors = _buttonColors with
+        {
+            TextColor = style.TextColor,
+            BackgroundColor = style.BackgroundColor
+        };
+    }
+
+    private void ApplyInputColors(ComponentColors style)
     {
         Color = style.TextColor;
         ControlBackgroundColor = style.BackgroundColor;

@@ -11,3 +11,10 @@
     gap: var(--space-4);
     margin-bottom: var(--space-8);
 }
+
+.preview-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: var(--space-12);
+    margin-bottom: var(--space-16);
+}

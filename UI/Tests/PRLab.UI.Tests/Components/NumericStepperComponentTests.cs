@@ -12,6 +12,165 @@ namespace PRLab.UI.Tests.Components;
 public class NumericStepperComponentTests : BunitContext
 {
     [Fact]
+    public void InputAndButtonsUseIndependentPresetColors()
+    {
+        var preset = NumericStepperPreset.Load() with
+        {
+            InputColors = new ComponentColors
+            {
+                TextColor = BaseColor.TimerText,
+                BackgroundColor = BaseColor.Timer,
+                BorderColor = BaseColor.Accent
+            },
+            ButtonColors = new ComponentColors
+            {
+                TextColor = BaseColor.OnAccent,
+                BackgroundColor = BaseColor.Accent,
+                BorderColor = BaseColor.Divider
+            }
+        };
+
+        var component = Render<NumericStepperComponent>(parameters => parameters
+            .Add(stepper => stepper.Label, "Load")
+            .Add(stepper => stepper.Preset, preset));
+
+        component.Find(".numeric-stepper").GetAttribute("style").Should()
+            .Contain("--stepper-color: var(--color-timer-text)")
+            .And.Contain("--stepper-control-background: var(--color-timer)")
+            .And.Contain("--stepper-border: var(--color-accent)");
+        component.FindComponents<ButtonComponent<int>>().Should().OnlyContain(button =>
+            button.Instance.Color == BaseColor.OnAccent &&
+            button.Instance.BackgroundColor == BaseColor.Accent &&
+            button.Instance.BorderColor == BaseColor.Divider);
+
+        component.Render(parameters => parameters
+            .Add(stepper => stepper.InputColors, preset.InputColors with { BackgroundColor = null, BorderColor = null })
+            .Add(stepper => stepper.ButtonColors, preset.ButtonColors with { BackgroundColor = BaseColor.Surface, BorderColor = null }));
+
+        component.Find(".numeric-stepper").GetAttribute("style").Should()
+            .Contain("--stepper-control-background: transparent")
+            .And.Contain("--stepper-border: transparent");
+        component.FindComponents<ButtonComponent<int>>().Should().OnlyContain(button =>
+            button.Instance.BackgroundColor == BaseColor.Surface &&
+            button.Instance.BorderColor == null);
+
+        component.Render(parameters => parameters
+            .Add(stepper => stepper.InputColors, null)
+            .Add(stepper => stepper.ButtonColors, null));
+
+        component.Find(".numeric-stepper").GetAttribute("style").Should()
+            .Contain("--stepper-control-background: var(--color-timer)");
+        component.FindComponents<ButtonComponent<int>>().Should().OnlyContain(button =>
+            button.Instance.BackgroundColor == BaseColor.Accent &&
+            button.Instance.BorderColor == BaseColor.Divider);
+        preset.InputColors.BackgroundColor.Should().Be(BaseColor.Timer);
+    }
+
+    [Fact]
+    public void SharedColorOverridesRemainCompatibleAndSpecificGroupsTakePrecedence()
+    {
+        var preset = NumericStepperPreset.Default with
+        {
+            ControlColors = NumericStepperPreset.Default.ControlColors with { BackgroundColor = BaseColor.Timer }
+        };
+        preset.InputColors.BackgroundColor.Should().Be(BaseColor.Timer);
+        preset.ButtonColors.BackgroundColor.Should().Be(BaseColor.Timer);
+        preset.ButtonColors.BorderColor.Should().BeNull();
+
+        var component = Render<NumericStepperComponent>(parameters => parameters
+            .Add(stepper => stepper.Color, BaseColor.Text)
+            .Add(stepper => stepper.ControlBackgroundColor, null)
+            .Add(stepper => stepper.InputColors, preset.InputColors with { BackgroundColor = BaseColor.Surface, BorderColor = BaseColor.Accent })
+            .Add(stepper => stepper.ButtonColors, preset.ButtonColors with { BackgroundColor = BaseColor.Secondary, BorderColor = BaseColor.Accent })
+            .Add(stepper => stepper.ControlColors, preset.ControlColors)
+            .Add(stepper => stepper.Preset, preset)
+            .Add(stepper => stepper.Label, "Load"));
+
+        component.Find(".numeric-stepper").GetAttribute("style").Should()
+            .Contain("--stepper-control-background: transparent")
+            .And.Contain("--stepper-border: var(--color-accent)");
+        component.FindComponents<ButtonComponent<int>>().Should().OnlyContain(button =>
+            button.Instance.BackgroundColor == null &&
+            button.Instance.BorderColor == BaseColor.Accent);
+
+        component.Render(parameters => parameters
+            .Add(stepper => stepper.Preset, preset)
+            .Add(stepper => stepper.ControlColors, preset.ControlColors)
+            .Add(stepper => stepper.InputColors, preset.InputColors with { BackgroundColor = BaseColor.Surface })
+            .Add(stepper => stepper.ButtonColors, preset.ButtonColors with { BackgroundColor = BaseColor.Accent }));
+
+        component.Find(".numeric-stepper").GetAttribute("style").Should()
+            .Contain("--stepper-control-background: var(--color-surface)");
+        component.FindComponents<ButtonComponent<int>>().Should().OnlyContain(button =>
+            button.Instance.BackgroundColor == BaseColor.Accent);
+    }
+
+    [Fact]
+    public void TypographyDefaultsMatchTheExistingStepperDesign()
+    {
+        var component = Render<NumericStepperComponent>(parameters => parameters
+            .Add(stepper => stepper.Label, "Reps"));
+
+        var label = component.FindComponents<TextComponent>().First().Instance;
+        label.Size.Should().Be(TextSize.Size13);
+        label.Weight.Should().Be(TextWeight.SemiBold);
+        label.Font.Should().Be(TextFont.InterTight);
+
+        component.FindComponents<ButtonComponent<int>>().Should().OnlyContain(button =>
+            button.Instance.TextSize == TextSize.Size22 &&
+            button.Instance.TextWeight == TextWeight.Medium &&
+            button.Instance.Font == TextFont.InterTight);
+        component.Find(".numeric-stepper").GetAttribute("style").Should()
+            .Contain("--stepper-input-size: var(--font-size-21)")
+            .And.Contain("--stepper-input-weight: var(--font-weight-700)")
+            .And.Contain("--stepper-input-font: var(--font-family-inter-tight)");
+    }
+
+    [Fact]
+    public void TypographyGroupsOverridePresetsIndependentlyAndNullRestoresPreset()
+    {
+        var preset = NumericStepperPreset.Load() with
+        {
+            LabelTypography = new ComponentTypography { Size = TextSize.Size15, Weight = TextWeight.Light },
+            InputTypography = new ComponentTypography { Size = TextSize.Size20, Weight = TextWeight.Medium },
+            ButtonTypography = new ComponentTypography { Size = TextSize.Size18, Weight = TextWeight.Bold }
+        };
+
+        var component = Render<NumericStepperComponent>(parameters => parameters
+            .Add(stepper => stepper.Label, "Load")
+            .Add(stepper => stepper.LabelTypography, preset.LabelTypography with { Font = TextFont.SourceSansPro })
+            .Add(stepper => stepper.InputTypography, preset.InputTypography with { Size = TextSize.Size24, Font = TextFont.SourceSansPro })
+            .Add(stepper => stepper.ButtonTypography, preset.ButtonTypography with { Weight = TextWeight.Regular, Font = TextFont.SourceSansPro })
+            .Add(stepper => stepper.Preset, preset));
+
+        var label = component.FindComponents<TextComponent>().First().Instance;
+        label.Size.Should().Be(TextSize.Size15);
+        label.Weight.Should().Be(TextWeight.Light);
+        label.Font.Should().Be(TextFont.SourceSansPro);
+        component.FindComponents<ButtonComponent<int>>().Should().OnlyContain(button =>
+            button.Instance.TextSize == TextSize.Size18 &&
+            button.Instance.TextWeight == TextWeight.Regular &&
+            button.Instance.Font == TextFont.SourceSansPro);
+        component.Find(".numeric-stepper").GetAttribute("style").Should()
+            .Contain("--stepper-input-size: var(--font-size-24)")
+            .And.Contain("--stepper-input-weight: var(--font-weight-500)")
+            .And.Contain("--stepper-input-font: var(--font-family-source-sans-pro)");
+
+        component.Render(parameters => parameters
+            .Add(stepper => stepper.LabelTypography, null)
+            .Add(stepper => stepper.InputTypography, null)
+            .Add(stepper => stepper.ButtonTypography, null));
+
+        component.FindComponents<TextComponent>().First().Instance.Font.Should().Be(TextFont.InterTight);
+        component.FindComponents<ButtonComponent<int>>().Should().OnlyContain(button =>
+            button.Instance.TextWeight == TextWeight.Bold &&
+            button.Instance.Font == TextFont.InterTight);
+        component.Find(".numeric-stepper").GetAttribute("style").Should()
+            .Contain("--stepper-input-size: var(--font-size-20)");
+        preset.InputTypography.Size.Should().Be(TextSize.Size20);
+    }
+
+    [Fact]
     public void PresetAndGroupedStylesRespectExplicitNullAndStepOverrides()
     {
         var preset = NumericStepperPreset.Load();

@@ -34,7 +34,10 @@
     border-radius: var(--stepper-control-radius);
     background: var(--stepper-control-background);
     color: var(--stepper-color);
-    font: var(--font-weight-700) var(--font-size-21)/1.2 var(--font-family-inter-tight);
+    font-family: var(--stepper-input-font);
+    font-size: var(--stepper-input-size);
+    font-weight: var(--stepper-input-weight);
+    line-height: 1.2;
     text-align: center;
     appearance: textfield;
 }

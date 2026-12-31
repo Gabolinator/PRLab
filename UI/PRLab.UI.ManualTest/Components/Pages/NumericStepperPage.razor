@@ -33,7 +33,106 @@
 <div class="stepper-gallery">
     <NumericStepperComponent Label="Custom surface" Preset="@NumericStepperPreset.Repetitions()" @bind-Value="Reps"
                              Colors="@(NumericStepperPreset.Default.Colors with { BackgroundColor = BaseColor.AccentTint50 })"
-                             ControlColors="@(NumericStepperPreset.Default.ControlColors with { BackgroundColor = BaseColor.Surface })"
+                             InputColors="@(NumericStepperPreset.Default.InputColors with { BackgroundColor = BaseColor.Surface })"
+                             ButtonColors="@(NumericStepperPreset.Default.ButtonColors with { BackgroundColor = BaseColor.Accent, BorderColor = null })"
                              ControlDimensions="@(NumericStepperPreset.Default.ControlDimensions with { Radius = BaseRadius.Radius16 })"
                              HoverBackgroundColor="null" />
+</div>
+
+
+<h2>Typography preview</h2>
+<div class="preview-controls">
+    <label>Label size
+        <select class="form-select" @bind="LabelSize">
+            @foreach (var option in Enum.GetValues<TextSize>()) { <option value="@option">@((int)option) px</option> }
+        </select>
+    </label>
+    <label>Label weight
+        <select class="form-select" @bind="LabelWeight">
+            @foreach (var option in Enum.GetValues<TextWeight>()) { <option value="@option">@option</option> }
+        </select>
+    </label>
+    <label>Label font
+        <select class="form-select" @bind="LabelFont">
+            @foreach (var option in Enum.GetValues<TextFont>()) { <option value="@option">@option</option> }
+        </select>
+    </label>
+    <label>Input size
+        <select class="form-select" @bind="InputSize">
+            @foreach (var option in Enum.GetValues<TextSize>()) { <option value="@option">@((int)option) px</option> }
+        </select>
+    </label>
+    <label>Input weight
+        <select class="form-select" @bind="InputWeight">
+            @foreach (var option in Enum.GetValues<TextWeight>()) { <option value="@option">@option</option> }
+        </select>
+    </label>
+    <label>Input font
+        <select class="form-select" @bind="InputFont">
+            @foreach (var option in Enum.GetValues<TextFont>()) { <option value="@option">@option</option> }
+        </select>
+    </label>
+    <label>Button size
+        <select class="form-select" @bind="ButtonSize">
+            @foreach (var option in Enum.GetValues<TextSize>()) { <option value="@option">@((int)option) px</option> }
+        </select>
+    </label>
+    <label>Button weight
+        <select class="form-select" @bind="ButtonWeight">
+            @foreach (var option in Enum.GetValues<TextWeight>()) { <option value="@option">@option</option> }
+        </select>
+    </label>
+    <label>Button font
+        <select class="form-select" @bind="ButtonFont">
+            @foreach (var option in Enum.GetValues<TextFont>()) { <option value="@option">@option</option> }
+        </select>
+    </label>
+</div>
+<div class="stepper-gallery">
+    <NumericStepperComponent Label="Typography" Preset="@NumericStepperPreset.Repetitions()" @bind-Value="TypographyValue"
+                             LabelTypography="@PreviewLabelTypography" InputTypography="@PreviewInputTypography"
+                             ButtonTypography="@PreviewButtonTypography" Disabled="@Disabled" />
+</div>
+
+
+<h2>Input and button colors</h2>
+<div class="preview-controls">
+    <label>Input text color
+        <select class="form-select" @bind="InputTextColor">
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Input background color
+        <select class="form-select" @bind="InputBackgroundColor">
+            <option value="">None</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Input border color
+        <select class="form-select" @bind="InputBorderColor">
+            <option value="">None</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Button text color
+        <select class="form-select" @bind="ButtonTextColor">
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Button background color
+        <select class="form-select" @bind="ButtonBackgroundColor">
+            <option value="">None</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+    <label>Button border color
+        <select class="form-select" @bind="ButtonBorderColor">
+            <option value="">None</option>
+            @foreach (var color in Enum.GetValues<BaseColor>()) { <option value="@color">@color</option> }
+        </select>
+    </label>
+</div>
+<div class="stepper-gallery">
+    <NumericStepperComponent Label="Load" Preset="@NumericStepperPreset.Load()" @bind-Value="ColorPreviewValue"
+                             InputColors="@PreviewInputColors" ButtonColors="@PreviewButtonColors" Disabled="@Disabled" />
 </div>
