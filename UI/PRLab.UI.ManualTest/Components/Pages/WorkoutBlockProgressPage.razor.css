@@ -1,24 +1,24 @@
 .preview-controls {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-    gap: var(--space-12);
-    margin-bottom: var(--space-16);
+    gap: var(--size-3);
+    margin-bottom: var(--size-4);
 }
 
 .progress-preview {
     display: flex;
     flex-direction: column;
-    gap: var(--space-12);
+    gap: var(--size-3);
     min-width: 0;
-    padding: var(--space-16);
-    margin-bottom: var(--space-16);
+    padding: var(--size-4);
+    margin-bottom: var(--size-4);
     background: var(--semantic-surface);
     border: var(--border-width-1) solid var(--semantic-border);
-    border-radius: var(--radius-12);
+    border-radius: var(--radius-3);
 }
 
 .progress-gallery {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-    gap: var(--space-12);
+    gap: var(--size-3);
 }

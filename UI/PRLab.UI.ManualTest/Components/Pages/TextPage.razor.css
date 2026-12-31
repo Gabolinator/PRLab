@@ -1,19 +1,19 @@
 .preview-controls {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-    gap: var(--space-12);
-    margin-bottom: var(--space-16);
+    gap: var(--size-3);
+    margin-bottom: var(--size-4);
 }
 
 .preview,
 .samples {
     border: var(--border-width-1) solid var(--semantic-border);
-    border-radius: var(--radius-12);
-    margin-bottom: var(--space-24);
+    border-radius: var(--radius-3);
+    margin-bottom: var(--size-6);
 }
 
 .preview {
-    padding: var(--space-24);
+    padding: var(--size-6);
     background-color: var(--semantic-surface);
     overflow-wrap: anywhere;
 }
@@ -22,8 +22,8 @@
     display: grid;
     grid-template-columns: minmax(6.875rem, 11.25rem) minmax(0, 1fr);
     align-items: center;
-    gap: var(--space-12);
-    padding: var(--space-12) var(--space-16);
+    gap: var(--size-3);
+    padding: var(--size-3) var(--size-4);
     overflow-wrap: anywhere;
 }
 
@@ -32,7 +32,7 @@
 }
 
 .sample-label {
-    font-size: var(--font-size-14);
+    font-size: var(--font-size-sm);
 }
 
 .color-sample {
@@ -41,8 +41,8 @@
 
 .light-background,
 .dark-background {
-    padding: var(--space-12);
-    border-radius: var(--radius-12);
+    padding: var(--size-3);
+    border-radius: var(--radius-3);
 }
 
 .light-background {

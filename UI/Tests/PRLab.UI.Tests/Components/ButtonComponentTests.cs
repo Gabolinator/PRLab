@@ -18,18 +18,18 @@ public class ButtonComponentTests : BunitContext
     {
         var preset = ButtonPreset.QuickTraining() with
         {
-            Typography = new ComponentTypography { Size = TextSize.Size22, Weight = TextWeight.Bold },
-            DetailTypography = new ComponentTypography { Size = TextSize.Size12, Weight = TextWeight.Light, Font = TextFont.SourceSansPro }
+            Typography = new ComponentTypography { Size = TextSize.XXLarge, Weight = TextWeight.Bold },
+            DetailTypography = new ComponentTypography { Size = TextSize.XSmall, Weight = TextWeight.Light, Font = TextFont.SourceSansPro }
         };
         var component = Render<ButtonComponent<string>>(parameters => parameters
             .Add(button => button.TextWeight, TextWeight.Medium)
             .Add(button => button.Preset, preset)
-            .Add(button => button.Typography, preset.Typography with { Size = TextSize.Size18 }));
+            .Add(button => button.Typography, preset.Typography with { Size = TextSize.Large }));
 
         var text = component.FindComponents<TextComponent>();
-        text[0].Instance.Size.Should().Be(TextSize.Size18);
+        text[0].Instance.Size.Should().Be(TextSize.Large);
         text[0].Instance.Weight.Should().Be(TextWeight.Medium);
-        text[1].Instance.Size.Should().Be(TextSize.Size12);
+        text[1].Instance.Size.Should().Be(TextSize.XSmall);
         text[1].Instance.Font.Should().Be(TextFont.SourceSansPro);
 
         component.Render(parameters => parameters
@@ -38,7 +38,7 @@ public class ButtonComponentTests : BunitContext
             .Add(button => button.DetailTypography, preset.DetailTypography with { Weight = TextWeight.Bold })
             .Add(button => button.Font, TextFont.InterTight));
         text = component.FindComponents<TextComponent>();
-        text[0].Instance.Size.Should().Be(TextSize.Size22);
+        text[0].Instance.Size.Should().Be(TextSize.XXLarge);
         text[1].Instance.Weight.Should().Be(TextWeight.Bold);
         text[1].Instance.Font.Should().Be(TextFont.InterTight);
         preset.DetailTypography.Font.Should().Be(TextFont.SourceSansPro);
@@ -58,12 +58,12 @@ public class ButtonComponentTests : BunitContext
             .Add(button => button.Preset, preset)
             .Add(button => button.Colors, preset.Colors with { BackgroundColor = SemanticColor.Surface })
             .Add(button => button.InteractionColors, new InteractionColors { HoverBackgroundColor = SemanticColor.Primary })
-            .Add(button => button.Dimensions, preset.Dimensions with { Height = BaseHeight.Height34 }));
+            .Add(button => button.Dimensions, preset.Dimensions with { Height = BaseSize.Size8 }));
 
         component.Instance.BackgroundColor.Should().BeNull();
         component.Instance.HoverBackgroundColor.Should().BeNull();
         component.Instance.BorderColor.Should().Be((ColorToken)SemanticColor.Border);
-        component.Instance.Height.Should().Be(BaseHeight.Height34);
+        component.Instance.Height.Should().Be(BaseSize.Size8);
 
         component.Render(parameters => parameters
             .Add(button => button.Preset, preset)
@@ -121,15 +121,15 @@ public class ButtonComponentTests : BunitContext
             .Add(button => button.IconColor, SemanticColor.Primary)
             .Add(button => button.BackgroundColor, null)
             .Add(button => button.BorderColor, SemanticColor.Border)
-            .Add(button => button.Radius, BaseRadius.Radius24)
-            .Add(button => button.Height, BaseHeight.Height56));
+            .Add(button => button.Radius, BaseRadius.Radius6)
+            .Add(button => button.Height, BaseSize.Size14));
 
         var button = component.Find("button");
         button.GetAttribute("style").Should()
             .Contain("--button-background: transparent")
             .And.Contain("--button-border: var(--semantic-border)")
-            .And.Contain("--button-radius: var(--radius-24)")
-            .And.Contain("--button-height: var(--height-56)");
+            .And.Contain("--button-radius: var(--radius-6)")
+            .And.Contain("--button-height: var(--size-14)");
         component.FindComponent<TextComponent>().Instance.Color.Should().Be((ColorToken)SemanticColor.Foreground);
         component.FindComponent<IconComponent>().Instance.Color.Should().Be((ColorToken)SemanticColor.Primary);
         var group = component.Find(".button-content");
@@ -160,15 +160,15 @@ public class ButtonComponentTests : BunitContext
         var component = Render<ButtonComponent<int?>>(parameters => parameters
             .Add(button => button.Text, "−10")
             .Add(button => button.Detail, "sec")
-            .Add(button => button.TextSize, TextSize.Size18)
+            .Add(button => button.TextSize, TextSize.Large)
             .Add(button => button.TextWeight, TextWeight.Bold)
             .Add(button => button.Value, -10)
             .Add(button => button.OnClick, value => adjustment = value));
 
         var labels = component.FindComponents<TextComponent>();
         labels.Select(label => label.Instance.Text).Should().Equal("−10", "sec");
-        labels[0].Instance.Size.Should().Be(TextSize.Size18);
-        labels[1].Instance.Size.Should().Be(TextSize.Size10);
+        labels[0].Instance.Size.Should().Be(TextSize.Large);
+        labels[1].Instance.Size.Should().Be(TextSize.XXSmall);
         labels[1].Instance.Weight.Should().Be(TextWeight.Medium);
         component.Find("button").Click();
         adjustment.Should().Be(-10);
@@ -214,20 +214,20 @@ public class ButtonComponentTests : BunitContext
         var component = Render<ButtonComponent<string>>(parameters => parameters
             .Add(button => button.Preset, preset)
             .Add(button => button.Text, "Resume workout")
-            .Add(button => button.Radius, BaseRadius.Radius12)
+            .Add(button => button.Radius, BaseRadius.Radius3)
             .Add(button => button.FullWidth, false));
 
         component.FindComponent<TextComponent>().Instance.Text.Should().Be("Resume workout");
-        component.FindComponent<TextComponent>().Instance.Size.Should().Be(TextSize.Size24);
+        component.FindComponent<TextComponent>().Instance.Size.Should().Be(TextSize.XXLarge);
         component.FindComponent<IconComponent>().Instance.Value.Should().Be(Icon.Play);
         component.FindComponent<IconComponent>().Instance.Color.Should().Be((ColorToken)SemanticColor.Foreground);
         component.Find("button").GetAttribute("style").Should()
             .Contain("--button-background: var(--semantic-primary)")
-            .And.Contain("--button-height: var(--height-52)")
-            .And.Contain("--button-radius: var(--radius-12)");
+            .And.Contain("--button-height: var(--size-13)")
+            .And.Contain("--button-radius: var(--radius-3)");
         component.Find("button").ClassList.Should().NotContain("full-width");
         preset.Text.Should().Be("Start");
-        preset.Radius.Should().Be(BaseRadius.Radius26);
+        preset.Radius.Should().Be(BaseRadius.Full);
     }
 
     [Fact]
@@ -288,7 +288,7 @@ public class ButtonComponentTests : BunitContext
         component.FindComponents<IconComponent>().Should().BeEmpty();
         component.FindComponents<TextComponent>().Should().BeEmpty();
         component.Find("button").ClassList.Should().NotContain("quick-action").And.NotContain("full-width");
-        component.Find("button").GetAttribute("style").Should().Contain("--button-height: var(--height-56)");
+        component.Find("button").GetAttribute("style").Should().Contain("--button-height: var(--size-14)");
     }
 
     [Fact]
@@ -319,13 +319,13 @@ public class ButtonComponentTests : BunitContext
         var component = Render<ButtonComponent<string>>(parameters => parameters.Add(button => button.Preset, preset));
 
         component.Find("button").GetAttribute("style").Should()
-            .Contain("--button-width: var(--width-230)")
-            .And.Contain("--button-height: var(--height-46)")
+            .Contain("--button-width: var(--size-56)")
+            .And.Contain("--button-height: var(--size-12)")
             .And.Contain("--button-background: var(--semantic-surface-inverse)");
         component.FindComponent<IconComponent>().Instance.Value.Should().Be(Icon.ArrowUp);
 
-        component.Render(parameters => parameters.Add(button => button.Preset, preset).Add(button => button.Width, BaseWidth.Width171));
-        component.Find("button").GetAttribute("style").Should().Contain("--button-width: var(--width-171)");
+        component.Render(parameters => parameters.Add(button => button.Preset, preset).Add(button => button.Width, BaseSize.Size44));
+        component.Find("button").GetAttribute("style").Should().Contain("--button-width: var(--size-44)");
 
         component.Render(parameters => parameters.Add(button => button.Preset, preset).Add(button => button.Width, null));
         component.Find("button").GetAttribute("style").Should().Contain("--button-width: auto");

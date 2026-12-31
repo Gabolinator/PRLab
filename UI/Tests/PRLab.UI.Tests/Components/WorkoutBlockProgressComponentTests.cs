@@ -90,13 +90,13 @@ public class WorkoutBlockProgressComponentTests : BunitContext
             .Add(block => block.Preset, preset)
             .Add(block => block.Colors, preset.Colors with { BackgroundColor = null })
             .Add(block => block.ProgressColors, new ComponentColors { BackgroundColor = SemanticColor.Warning })
-            .Add(block => block.Dimensions, preset.Dimensions with { Width = BaseWidth.Width350, Height = BaseHeight.Height12 }));
+            .Add(block => block.Dimensions, preset.Dimensions with { Width = BaseSize.Size88, Height = BaseSize.Size3 }));
 
-        component.Find("[role=group]").GetAttribute("style").Should().Contain("--workout-block-progress-width: var(--width-350)");
+        component.Find("[role=group]").GetAttribute("style").Should().Contain("--workout-block-progress-width: var(--size-88)");
         component.FindComponents<ProgressBarComponent>().Should().OnlyContain(bar =>
             bar.Instance.BackgroundColor == null &&
             bar.Instance.ProgressColor == SemanticColor.Warning &&
-            bar.Instance.Height == BaseHeight.Height12 &&
+            bar.Instance.Height == BaseSize.Size3 &&
             bar.Instance.Width == null);
     }
 

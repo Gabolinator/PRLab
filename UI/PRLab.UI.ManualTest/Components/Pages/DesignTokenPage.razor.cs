@@ -59,6 +59,12 @@ public partial class DesignTokenPage : IAsyncDisposable
         StateHasChanged();
     }
 
+    private static string SizeStyle(BaseSize size) =>
+        CssStyleHelper.Build(("width", BaseSizeMapper.GetCssValue(size)));
+
+    private static string RadiusStyle(BaseRadius radius) =>
+        CssStyleHelper.Build(("border-radius", BaseRadiusMapper.GetCssValue(radius)));
+
     private static string SwatchStyle(ColorToken color) =>
         CssStyleHelper.Build(("background-color", ColorTokenMapper.GetCssValue(color)));
 

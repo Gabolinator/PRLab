@@ -9,6 +9,12 @@ namespace PRLab.UI.ManualTest.Components.Pages;
 
 public partial class ButtonPage
 {
+    private static readonly BaseSize[] ButtonHeightExamples =
+    [
+        BaseSize.Size8, BaseSize.Size9, BaseSize.Size11, BaseSize.Size12,
+        BaseSize.Size13, BaseSize.Size14, BaseSize.Size20
+    ];
+
     private string PreviewText { get; set; } = "Start";
     private string PreviewDetail { get; set; } = string.Empty;
     private ColorToken SelectedColor { get; set; } = SemanticColor.OnPrimary;
@@ -20,15 +26,15 @@ public partial class ButtonPage
     private ColorToken? SelectedClickIconColor { get; set; }
     private ColorToken? SelectedClickBackgroundColor { get; set; }
     private ColorToken? SelectedBorder { get; set; }
-    private BaseRadius SelectedRadius { get; set; } = BaseRadius.Radius26;
-    private BaseHeight SelectedHeight { get; set; } = BaseHeight.Height52;
-    private BaseWidth? SelectedWidth { get; set; }
+    private BaseRadius SelectedRadius { get; set; } = BaseRadius.Full;
+    private BaseSize SelectedHeight { get; set; } = BaseSize.Size13;
+    private BaseSize? SelectedWidth { get; set; }
     private Icon? SelectedIcon { get; set; } = Icon.Play;
     private ColorToken? SelectedIconColor { get; set; }
     private ButtonIconPosition SelectedIconPosition { get; set; } = ButtonIconPosition.Leading;
-    private TextSize SelectedTextSize { get; set; } = TextSize.Size24;
+    private TextSize SelectedTextSize { get; set; } = TextSize.XXLarge;
     private TextWeight SelectedTextWeight { get; set; } = TextWeight.SemiBold;
-    private TextSize SelectedDetailSize { get; set; } = TextSize.Size10;
+    private TextSize SelectedDetailSize { get; set; } = TextSize.XXSmall;
     private TextWeight SelectedDetailWeight { get; set; } = TextWeight.Medium;
     private TextFont SelectedDetailFont { get; set; } = TextFont.InterTight;
     private TextFont SelectedFont { get; set; } = TextFont.InterTight;

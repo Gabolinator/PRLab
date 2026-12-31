@@ -6,13 +6,23 @@ namespace PRLab.UI.Tests.Mappers;
 
 public class TypographyMapperTests
 {
-    [Fact]
-    public void EveryTextSizeMapsToItsCssVariable()
+    [Theory]
+    [InlineData(TextSize.XXSmall, "var(--font-size-2xs)")]
+    [InlineData(TextSize.XSmall, "var(--font-size-xs)")]
+    [InlineData(TextSize.Small, "var(--font-size-sm)")]
+    [InlineData(TextSize.Medium, "var(--font-size-md)")]
+    [InlineData(TextSize.Large, "var(--font-size-lg)")]
+    [InlineData(TextSize.XLarge, "var(--font-size-xl)")]
+    [InlineData(TextSize.XXLarge, "var(--font-size-2xl)")]
+    [InlineData(TextSize.XXXLarge, "var(--font-size-3xl)")]
+    [InlineData(TextSize.Size4XL, "var(--font-size-4xl)")]
+    [InlineData(TextSize.Size5XL, "var(--font-size-5xl)")]
+    [InlineData(TextSize.Size6XL, "var(--font-size-6xl)")]
+    [InlineData(TextSize.Size7XL, "var(--font-size-7xl)")]
+    [InlineData(TextSize.Size8XL, "var(--font-size-8xl)")]
+    public void TextSizeMapsToItsCssVariable(TextSize size, string expected)
     {
-        foreach (var size in Enum.GetValues<TextSize>())
-        {
-            TextSizeMapper.GetCssValue(size).Should().Be($"var(--font-size-{(int)size})");
-        }
+        TextSizeMapper.GetCssValue(size).Should().Be(expected);
     }
 
     [Fact]

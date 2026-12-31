@@ -7,7 +7,7 @@ namespace PRLab.UI.Models.Presets;
 
 public sealed record SliderPreset
 {
-    public ComponentTypography Typography { get; init; } = new() { Size = TextSize.Size15, Weight = TextWeight.SemiBold };
+    public ComponentTypography Typography { get; init; } = new() { Size = TextSize.Medium, Weight = TextWeight.SemiBold };
     public ComponentColors Colors { get; init; } = new() { TextColor = SemanticColor.OnPrimary, BackgroundColor = SemanticColor.Primary };
     public ComponentColors HandleColors { get; init; } = new() { TextColor = SemanticColor.SurfaceNeutral, BackgroundColor = SemanticColor.OnPrimary };
     private InteractionColors _handleInteractionColors = new();
@@ -25,8 +25,8 @@ public sealed record SliderPreset
             UseDefaultHandleClickBackground = false;
         }
     }
-    public ComponentDimensions Dimensions { get; init; } = new() { Radius = BaseRadius.Radius28, Height = BaseHeight.Height56 };
-    public ComponentDimensions HandleDimensions { get; init; } = new() { Radius = BaseRadius.Radius23, Height = BaseHeight.Height46 };
+    public ComponentDimensions Dimensions { get; init; } = new() { Radius = BaseRadius.Full, Height = BaseSize.Size14 };
+    public ComponentDimensions HandleDimensions { get; init; } = new() { Radius = BaseRadius.Full, Height = BaseSize.Size12 };
 
     public string? Label { get; init; } = "Slide to confirm";
     public ColorToken? BackgroundColor { get => Colors.BackgroundColor; init => Colors = Colors with { BackgroundColor = value }; }
@@ -60,8 +60,8 @@ public sealed record SliderPreset
     public Icon? HandleIcon { get; init; } = Icon.DoubleChevronRight;
     public Icon? TrailingIcon { get; init; }
     public ColorToken? TrailingIconColor { get => Colors.IconColor; init => Colors = Colors with { IconColor = value }; }
-    public BaseHeight Height { get => Dimensions.Height; init => Dimensions = Dimensions with { Height = value }; }
-    public BaseHeight HandleHeight { get => HandleDimensions.Height; init => HandleDimensions = HandleDimensions with { Height = value }; }
+    public BaseSize Height { get => Dimensions.Height; init => Dimensions = Dimensions with { Height = value }; }
+    public BaseSize HandleHeight { get => HandleDimensions.Height; init => HandleDimensions = HandleDimensions with { Height = value }; }
     public BaseRadius Radius { get => Dimensions.Radius; init => Dimensions = Dimensions with { Radius = value }; }
     public BaseRadius HandleRadius { get => HandleDimensions.Radius; init => HandleDimensions = HandleDimensions with { Radius = value }; }
     public TextSize TextSize { get => Typography.Size; init => Typography = Typography with { Size = value }; }
@@ -114,9 +114,9 @@ public sealed record SliderPreset
         {
             Label = "Go To",
             Colors = preset.Colors with { BorderColor = SemanticColor.Primary },
-            Dimensions = preset.Dimensions with { Height = BaseHeight.Height46, Radius = BaseRadius.Radius23 },
-            HandleDimensions = preset.HandleDimensions with { Height = BaseHeight.Height36, Radius = BaseRadius.Radius18 },
-            Typography = preset.Typography with { Size = TextSize.Size14 }
+            Dimensions = preset.Dimensions with { Height = BaseSize.Size12, Radius = BaseRadius.Full },
+            HandleDimensions = preset.HandleDimensions with { Height = BaseSize.Size9, Radius = BaseRadius.Full },
+            Typography = preset.Typography with { Size = TextSize.Small }
         };
     }
 }

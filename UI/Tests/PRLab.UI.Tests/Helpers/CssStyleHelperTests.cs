@@ -10,8 +10,8 @@ public class CssStyleHelperTests
     {
         CssStyleHelper.Build(
             ("--color", "var(--semantic-primary)"),
-            ("--radius", "var(--radius-12)"))
-            .Should().Be("--color: var(--semantic-primary); --radius: var(--radius-12);");
+            ("--radius", "var(--radius-3)"))
+            .Should().Be("--color: var(--semantic-primary); --radius: var(--radius-3);");
     }
 
     [Fact]

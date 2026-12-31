@@ -7,7 +7,7 @@
 
 <h1>Text</h1>
 
-<p>Size labels refer to Penpot values at a 16px root font size.</p>
+<p>Typography sizes use relative names from XXSmall through Size8XL.</p>
 
 <h2>Preview</h2>
 <div class="preview-controls">
@@ -20,7 +20,7 @@
         <select class="form-select" @bind="SelectedSize">
             @foreach (var size in Enum.GetValues<TextSize>())
             {
-                <option value="@size">@((int)size) px</option>
+                <option value="@size">@size</option>
             }
         </select>
     </label>
@@ -61,7 +61,7 @@
     @foreach (var size in Enum.GetValues<TextSize>())
     {
         <div class="sample">
-            <span class="sample-label">@((int)size) px</span>
+            <span class="sample-label">@size</span>
             <TextComponent Text="@SampleText" Typography="@(PreviewTypography with { Size = size, Weight = TextWeight.Regular })" />
         </div>
     }
@@ -73,7 +73,7 @@
     {
         <div class="sample">
             <span class="sample-label">@weight (@((int)weight))</span>
-            <TextComponent Text="@SampleText" Typography="@(PreviewTypography with { Size = TextSize.Size24, Weight = weight })" />
+            <TextComponent Text="@SampleText" Typography="@(PreviewTypography with { Size = TextSize.XXLarge, Weight = weight })" />
         </div>
     }
 </div>
@@ -84,7 +84,7 @@
     {
         <div class="sample">
             <span class="sample-label">@font</span>
-            <TextComponent Text="@SampleText" Typography="@(new ComponentTypography { Size = TextSize.Size24, Font = font })" />
+            <TextComponent Text="@SampleText" Typography="@(new ComponentTypography { Size = TextSize.XXLarge, Font = font })" />
         </div>
     }
 </div>
@@ -96,10 +96,10 @@
         <div class="sample color-sample">
             <span class="sample-label">@color</span>
             <div class="light-background">
-                <TextComponent Text="@SampleText" Typography="@(new ComponentTypography { Size = TextSize.Size20 })" Color="@color" />
+                <TextComponent Text="@SampleText" Typography="@(new ComponentTypography { Size = TextSize.XLarge })" Color="@color" />
             </div>
             <div class="dark-background">
-                <TextComponent Text="@SampleText" Typography="@(new ComponentTypography { Size = TextSize.Size20 })" Color="@color" />
+                <TextComponent Text="@SampleText" Typography="@(new ComponentTypography { Size = TextSize.XLarge })" Color="@color" />
             </div>
         </div>
     }

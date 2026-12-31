@@ -30,11 +30,11 @@ public sealed record NumericStepperPreset
         ClickBackgroundColor = SemanticColor.PrimarySubtle,
         ClickTextColor = SemanticColor.OnPrimarySubtle
     };
-    public ComponentDimensions Dimensions { get; init; } = new() { Radius = BaseRadius.Radius16, Width = BaseWidth.Width171 };
-    public ComponentDimensions ControlDimensions { get; init; } = new() { Radius = BaseRadius.Radius10, Height = BaseHeight.Height44 };
-    public ComponentTypography LabelTypography { get; init; } = new() { Size = TextSize.Size13, Weight = TextWeight.SemiBold };
-    public ComponentTypography InputTypography { get; init; } = new() { Size = TextSize.Size21, Weight = TextWeight.Bold };
-    public ComponentTypography ButtonTypography { get; init; } = new() { Size = TextSize.Size22, Weight = TextWeight.Medium };
+    public ComponentDimensions Dimensions { get; init; } = new() { Radius = BaseRadius.Radius4, Width = BaseSize.Size44 };
+    public ComponentDimensions ControlDimensions { get; init; } = new() { Radius = BaseRadius.Radius2, Height = BaseSize.Size11 };
+    public ComponentTypography LabelTypography { get; init; } = new() { Size = TextSize.Small, Weight = TextWeight.SemiBold };
+    public ComponentTypography InputTypography { get; init; } = new() { Size = TextSize.XLarge, Weight = TextWeight.Bold };
+    public ComponentTypography ButtonTypography { get; init; } = new() { Size = TextSize.XXLarge, Weight = TextWeight.Medium };
 
     public NumericInputMode InputMode { get; init; } = NumericInputMode.Decimal;
     public decimal Step { get; init; } = 1;

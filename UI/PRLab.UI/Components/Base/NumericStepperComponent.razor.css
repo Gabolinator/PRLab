@@ -1,11 +1,11 @@
 .numeric-stepper {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--size-1);
     box-sizing: border-box;
     width: var(--stepper-width);
     max-width: 100%;
-    padding: 0.625rem;
+    padding: var(--size-2-5);
     background: var(--stepper-background);
     box-shadow: inset 0 0 0 var(--border-width-1) var(--stepper-container-border);
     border-radius: var(--stepper-radius);
@@ -14,7 +14,7 @@
 .numeric-controls {
     display: grid;
     grid-template-columns: var(--stepper-control-width) minmax(0, 1fr) var(--stepper-control-width);
-    gap: var(--space-5);
+    gap: var(--size-1);
     align-items: stretch;
 }
 
@@ -29,7 +29,7 @@
     min-width: 0;
     width: 100%;
     height: var(--stepper-height);
-    padding: var(--space-4);
+    padding: var(--size-1);
     border: var(--border-width-1) solid var(--stepper-border);
     border-radius: var(--stepper-control-radius);
     background: var(--stepper-control-background);

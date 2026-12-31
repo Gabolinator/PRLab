@@ -252,13 +252,13 @@ public class TimerComponentTests : BunitContext
             .Add(timer => timer.Preset, preset)
             .Add(timer => timer.State, RunningState)
             .Add(timer => timer.Colors, preset.Colors with { BackgroundColor = null, TextColor = SemanticColor.Foreground })
-            .Add(timer => timer.TimeTypography, preset.TimeTypography with { Size = TextSize.Size36 }));
+            .Add(timer => timer.TimeTypography, preset.TimeTypography with { Size = TextSize.Size5XL }));
 
         component.Find(".prlab-timer").GetAttribute("style").Should().Contain("--timer-background: transparent");
         component.FindComponents<ProgressBarComponent>().Should().BeEmpty();
         component.FindComponents<SliderComponent>().Should().BeEmpty();
         component.FindComponents<ButtonComponent<TimeSpan>>().Should().BeEmpty();
-        component.FindComponent<TextComponent>().Instance.Size.Should().Be(TextSize.Size36);
+        component.FindComponent<TextComponent>().Instance.Size.Should().Be(TextSize.Size5XL);
         component.FindComponent<TextComponent>().Instance.Color.Should().Be((ColorToken)SemanticColor.Foreground);
 
         component.Render(parameters => parameters.Add(timer => timer.Preset, preset));

@@ -9,7 +9,7 @@
 
 <h1>Buttons</h1>
 
-<p>Size labels refer to Penpot values at a 16px root font size.</p>
+<p>Dimensions use units of 0.25rem. Typography uses relative size names.</p>
 
 <h2>Interactive preview</h2>
 <div class="preview-controls">
@@ -34,18 +34,18 @@
     </label>
     <label>Radius
         <select class="form-select" @bind="SelectedRadius">
-            @foreach (var radius in Enum.GetValues<BaseRadius>()) { <option value="@radius">@((int)radius) px</option> }
+            @foreach (var radius in Enum.GetValues<BaseRadius>()) { <option value="@radius">@radius</option> }
         </select>
     </label>
     <label>Height
         <select class="form-select" @bind="SelectedHeight">
-            @foreach (var height in Enum.GetValues<BaseHeight>()) { <option value="@height">@((int)height) px</option> }
+            @foreach (var height in Enum.GetValues<BaseSize>()) { <option value="@height">@height</option> }
         </select>
     </label>
     <label>Width
         <select class="form-select" @bind="SelectedWidth">
             <option value="">Auto</option>
-            @foreach (var width in Enum.GetValues<BaseWidth>()) { <option value="@width">@((int)width) px</option> }
+            @foreach (var width in Enum.GetValues<BaseSize>()) { <option value="@width">@width</option> }
         </select>
     </label>
     <label>Icon
@@ -67,7 +67,7 @@
     </label>
     <label>Text size
         <select class="form-select" @bind="SelectedTextSize">
-            @foreach (var size in Enum.GetValues<TextSize>()) { <option value="@size">@((int)size) px</option> }
+            @foreach (var size in Enum.GetValues<TextSize>()) { <option value="@size">@size</option> }
         </select>
     </label>
     <label>Text weight
@@ -156,15 +156,15 @@
 
 <h2>Base buttons</h2>
 <div class="button-gallery">
-    <div class="button-example"><span>Primary · 52 px</span>
+    <div class="button-example"><span>Primary · Size13</span>
         <div class="primary-example">
             <ButtonComponent TParam="string" Preset="@ButtonPreset.Start()" Value='@("primary")' OnClick="RecordClick" />
         </div>
     </div>
-    <div class="button-example"><span>Primary text · 56 px</span>
+    <div class="button-example"><span>Primary text · Size14</span>
         <ButtonComponent TParam="string" Preset="@ButtonPreset.SaveSession()" Value='@("primary-text")' OnClick="RecordClick" />
     </div>
-    <div class="button-example"><span>Secondary · 44 px</span>
+    <div class="button-example"><span>Secondary · Size11</span>
         <ButtonComponent TParam="string" Preset="@ButtonPreset.ContinueTraining()" Value='@("secondary")' OnClick="RecordClick" />
     </div>
     <div class="button-example"><span>Secondary · compact filled</span>
@@ -186,21 +186,21 @@
     <div class="button-example"><span>Back to current step</span>
         <ButtonComponent TParam="string" Preset="@ButtonPreset.BackToCurrentStep()" Value='@("back-to-current-step")' OnClick="RecordClick" />
     </div>
-    <div class="button-example"><span>Calendar icon · 52 px</span>
+    <div class="button-example"><span>Calendar icon · Size13</span>
         <ButtonComponent TParam="string" Preset="@ButtonPreset.Calendar()" Value='@("calendar")' OnClick="RecordClick" />
     </div>
-    <div class="button-example timer-surface"><span>Pause · 56 px</span>
+    <div class="button-example timer-surface"><span>Pause · Size14</span>
         <ButtonComponent TParam="string" Preset="@ButtonPreset.Pause()" Value='@("pause")' OnClick="RecordClick" />
     </div>
-    <div class="button-example"><span>Close · 34 px</span>
+    <div class="button-example"><span>Close · Size8</span>
         <ButtonComponent TParam="string" Preset="@ButtonPreset.Close()" Value='@("close")' OnClick="RecordClick" />
     </div>
-    <div class="button-example timer-surface"><span>Time adjustment · 56 px</span>
+    <div class="button-example timer-surface"><span>Time adjustment · Size14</span>
         <div class="time-example">
             <ButtonComponent TParam="int?" Preset="@ButtonPreset.TimeAdjustment(-10)" Value="-10" OnClick="RecordTimeAdjustment" />
         </div>
     </div>
-    <div class="button-example"><span>Workout action · 44 px</span>
+    <div class="button-example"><span>Workout action · Size11</span>
         <div class="action-example">
             <ButtonComponent TParam="string" Preset="@ButtonPreset.LogResults()" Value='@("log-results")' OnClick="RecordClick" />
         </div>
@@ -245,7 +245,7 @@
 <h2>Preset overrides</h2>
 <div class="button-gallery">
     <div class="button-example"><span>Start preset, custom text</span>
-        <ButtonComponent TParam="string" Preset="@ButtonPreset.Start()" Text="Resume workout" Typography="@(ButtonPreset.Start().Typography with { Size = TextSize.Size18 })" TextWeight="TextWeight.Bold" Value='@("resume")' OnClick="RecordClick" />
+        <ButtonComponent TParam="string" Preset="@ButtonPreset.Start()" Text="Resume workout" Typography="@(ButtonPreset.Start().Typography with { Size = TextSize.Large })" TextWeight="TextWeight.Bold" Value='@("resume")' OnClick="RecordClick" />
     </div>
     <div class="button-example"><span>Start preset, transparent and no icon</span>
         <ButtonComponent TParam="string" Preset="@ButtonPreset.Start()" BackgroundColor="null" Icon="null" Value='@("transparent-start")' OnClick="RecordClick" />
@@ -257,9 +257,9 @@
 
 <h2>Heights</h2>
 <div class="option-row">
-    @foreach (var height in Enum.GetValues<BaseHeight>())
+    @foreach (var height in ButtonHeightExamples)
     {
-        <ButtonComponent TParam="string" Preset="@ButtonPreset.Primary()" FullWidth="false" Text="@($"{(int)height} px")" Height="@height" Value="@height.ToString()" OnClick="RecordClick" />
+        <ButtonComponent TParam="string" Preset="@ButtonPreset.Primary()" FullWidth="false" Text="@height.ToString()" Height="@height" Value="@height.ToString()" OnClick="RecordClick" />
     }
 </div>
 
@@ -267,6 +267,6 @@
 <div class="option-row">
     @foreach (var radius in Enum.GetValues<BaseRadius>())
     {
-        <ButtonComponent TParam="string" Preset="@ButtonPreset.Primary()" FullWidth="false" Text="@($"{(int)radius} px")" Radius="@radius" Value="@radius.ToString()" OnClick="RecordClick" />
+        <ButtonComponent TParam="string" Preset="@ButtonPreset.Primary()" FullWidth="false" Text="@radius.ToString()" Radius="@radius" Value="@radius.ToString()" OnClick="RecordClick" />
     }
 </div>

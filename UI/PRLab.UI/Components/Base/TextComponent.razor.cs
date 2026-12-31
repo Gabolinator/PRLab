@@ -16,7 +16,7 @@ public partial class TextComponent
     public ComponentTypography? Typography { get; set; }
 
     [Parameter]
-    public TextSize Size { get; set; } = TextSize.Size14;
+    public TextSize Size { get; set; } = TextSize.Small;
 
     [Parameter]
     public TextWeight Weight { get; set; } = TextWeight.Regular;

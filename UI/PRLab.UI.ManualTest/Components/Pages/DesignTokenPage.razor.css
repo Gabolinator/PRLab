@@ -1,29 +1,54 @@
 .token-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
-    gap: var(--space-12);
-    margin-bottom: var(--space-16);
+    gap: var(--size-3);
+    margin-bottom: var(--size-4);
 }
 
 .token-card {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--size-1);
     min-width: 0;
-    padding: var(--space-8);
+    padding: var(--size-2);
     background: var(--semantic-surface);
     color: var(--semantic-foreground);
     border: var(--border-width-1) solid var(--semantic-border);
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-2);
 }
 
 .swatch {
-    height: 2.5rem;
+    height: var(--size-10);
     border: var(--border-width-1) solid var(--semantic-border);
-    border-radius: var(--radius-4);
+    border-radius: var(--radius-1);
 }
 
 .token-name {
-    font-size: var(--font-size-12);
+    font-size: var(--font-size-xs);
     overflow-wrap: anywhere;
+}
+
+.size-grid {
+    display: grid;
+    gap: var(--size-2);
+    margin-bottom: var(--size-4);
+}
+
+.size-example {
+    display: grid;
+    grid-template-columns: var(--size-20) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--size-2);
+}
+
+.size-swatch {
+    height: var(--size-3);
+    max-width: 100%;
+    background: var(--semantic-primary);
+}
+
+.radius-swatch {
+    height: var(--size-16);
+    width: var(--size-16);
+    background: var(--semantic-primary);
 }

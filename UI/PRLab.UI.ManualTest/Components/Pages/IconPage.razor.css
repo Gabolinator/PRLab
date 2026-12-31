@@ -1,21 +1,21 @@
 .icon-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.75rem), 1fr));
-    gap: var(--space-12);
+    gap: var(--size-3);
 }
 
 .icon-item {
     display: flex;
     align-items: center;
-    gap: var(--space-12);
-    padding: var(--space-16);
+    gap: var(--size-3);
+    padding: var(--size-4);
     border: var(--border-width-1) solid var(--semantic-border);
-    border-radius: var(--radius-12);
+    border-radius: var(--radius-3);
     overflow-wrap: anywhere;
 }
 
 .icon-color-control {
     display: block;
     max-width: 15rem;
-    margin-bottom: var(--space-16);
+    margin-bottom: var(--size-4);
 }

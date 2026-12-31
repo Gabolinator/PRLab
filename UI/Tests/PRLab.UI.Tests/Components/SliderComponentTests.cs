@@ -24,15 +24,15 @@ public class SliderComponentTests : BunitContext
     {
         var preset = SliderPreset.Resume() with
         {
-            Typography = new ComponentTypography { Size = TextSize.Size16, Weight = TextWeight.Light }
+            Typography = new ComponentTypography { Size = TextSize.Medium, Weight = TextWeight.Light }
         };
         var component = Render<SliderComponent>(parameters => parameters
-            .Add(slider => slider.TextSize, TextSize.Size20)
+            .Add(slider => slider.TextSize, TextSize.XLarge)
             .Add(slider => slider.Preset, preset)
             .Add(slider => slider.Typography, preset.Typography with { Font = TextFont.SourceSansPro }));
 
         var label = component.FindComponent<TextComponent>().Instance;
-        label.Size.Should().Be(TextSize.Size20);
+        label.Size.Should().Be(TextSize.XLarge);
         label.Weight.Should().Be(TextWeight.Light);
         label.Font.Should().Be(TextFont.SourceSansPro);
 
@@ -40,7 +40,7 @@ public class SliderComponentTests : BunitContext
             .Add(slider => slider.Preset, preset)
             .Add(slider => slider.Typography, null));
         label = component.FindComponent<TextComponent>().Instance;
-        label.Size.Should().Be(TextSize.Size16);
+        label.Size.Should().Be(TextSize.Medium);
         label.Font.Should().Be(TextFont.InterTight);
     }
 
@@ -54,14 +54,14 @@ public class SliderComponentTests : BunitContext
             .Add(slider => slider.Colors, preset.Colors with { BackgroundColor = null })
             .Add(slider => slider.HandleColors, preset.HandleColors with { IconColor = SemanticColor.Surface })
             .Add(slider => slider.HandleInteractionColors, preset.HandleInteractionColors with { ClickBackgroundColor = null })
-            .Add(slider => slider.HandleDimensions, preset.HandleDimensions with { Radius = BaseRadius.Radius10 }));
+            .Add(slider => slider.HandleDimensions, preset.HandleDimensions with { Radius = BaseRadius.Radius2 }));
 
         var handle = component.FindComponent<ButtonComponent<object>>().Instance;
         handle.Color.Should().Be((ColorToken)SemanticColor.Surface);
         handle.BackgroundColor.Should().BeNull();
         handle.ClickBackgroundColor.Should().BeNull();
         handle.HoverBackgroundColor.Should().Be(preset.HandleInteractionColors.HoverBackgroundColor);
-        handle.Radius.Should().Be(BaseRadius.Radius10);
+        handle.Radius.Should().Be(BaseRadius.Radius2);
         component.Instance.BackgroundColor.Should().BeNull();
     }
 
@@ -75,8 +75,8 @@ public class SliderComponentTests : BunitContext
         handle.Instance.BackgroundColor.Should().Be((ColorToken)SemanticColor.OnPrimary);
         handle.Instance.IconColor.Should().BeNull();
         handle.Instance.Color.Should().Be((ColorToken)SemanticColor.SurfaceNeutral);
-        handle.Instance.Height.Should().Be(BaseHeight.Height46);
-        handle.Instance.Radius.Should().Be(BaseRadius.Radius23);
+        handle.Instance.Height.Should().Be(BaseSize.Size12);
+        handle.Instance.Radius.Should().Be(BaseRadius.Full);
         handle.Find("button").GetAttribute("aria-label").Should().Be("Slide to confirm");
     }
 
@@ -94,7 +94,7 @@ public class SliderComponentTests : BunitContext
         component.Find(".prlab-slider").GetAttribute("style").Should()
             .Contain("--slider-background: var(--semantic-surface-neutral)")
             .And.Contain("--slider-border: transparent")
-            .And.Contain("--slider-height: var(--height-46)");
+            .And.Contain("--slider-height: var(--size-12)");
         component.FindComponent<ButtonComponent<object>>().Instance.BackgroundColor.Should().BeNull();
         component.FindComponent<ButtonComponent<object>>().Instance.Icon.Should().Be(Icon.ArrowRight);
         component.FindComponent<TextComponent>().Instance.Text.Should().Be("Next exercise");

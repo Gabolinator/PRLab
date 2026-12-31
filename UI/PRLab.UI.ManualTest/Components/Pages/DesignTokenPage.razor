@@ -8,6 +8,28 @@
     <h1>Design tokens</h1>
     <p>Current theme: @ThemeName</p>
 
+    <h2>Sizes</h2>
+    <div class="size-grid">
+        @foreach (var size in Enum.GetValues<BaseSize>())
+        {
+            <div class="size-example">
+                <span>@size</span>
+                <div class="size-swatch" style="@SizeStyle(size)"></div>
+            </div>
+        }
+    </div>
+
+    <h2>Radii</h2>
+    <div class="token-grid">
+        @foreach (var radius in Enum.GetValues<BaseRadius>())
+        {
+            <div class="token-card">
+                <div class="radius-swatch" style="@RadiusStyle(radius)"></div>
+                <strong>@radius</strong>
+            </div>
+        }
+    </div>
+
     <h2>Palette</h2>
     @foreach (var family in PaletteFamilies)
     {

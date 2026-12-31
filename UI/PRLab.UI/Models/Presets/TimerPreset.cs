@@ -25,9 +25,9 @@ public sealed record TimerPreset
         DetailColor = SemanticColor.ForegroundInverseMuted
     };
 
-    public ComponentTypography LabelTypography { get; init; } = new() { Size = TextSize.Size13, Weight = TextWeight.SemiBold };
-    public ComponentTypography TimeTypography { get; init; } = new() { Size = TextSize.Size80, Weight = TextWeight.SemiBold };
-    public ComponentDimensions Dimensions { get; init; } = new() { Width = BaseWidth.Width350, Height = BaseHeight.Height259, Radius = BaseRadius.Radius30 };
+    public ComponentTypography LabelTypography { get; init; } = new() { Size = TextSize.Small, Weight = TextWeight.SemiBold };
+    public ComponentTypography TimeTypography { get; init; } = new() { Size = TextSize.Size8XL, Weight = TextWeight.SemiBold };
+    public ComponentDimensions Dimensions { get; init; } = new() { Width = BaseSize.Size88, Height = BaseSize.Size64, Radius = BaseRadius.Radius8 };
 
     public ProgressBarPreset? ProgressPreset { get; init; } = ProgressBarPreset.Timer();
     public ProgressBarPreset? PausedProgressPreset { get; init; } = ProgressBarPreset.Timer() with { ProgressColor = SemanticColor.Warning };
@@ -35,7 +35,7 @@ public sealed record TimerPreset
     public ButtonPreset AdjustmentPreset { get; init; } = ButtonPreset.TimeAdjustment() with
     {
         FullWidth = false,
-        Dimensions = ButtonPreset.Default.Dimensions with { Width = BaseWidth.Width52 }
+        Dimensions = ButtonPreset.Default.Dimensions with { Width = BaseSize.Size13 }
     };
     public ButtonPreset RestartPreset { get; init; } = ButtonPreset.Transparent() with
     {

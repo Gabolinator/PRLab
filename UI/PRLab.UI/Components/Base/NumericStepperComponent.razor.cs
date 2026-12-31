@@ -90,16 +90,16 @@ public partial class NumericStepperComponent
     public ColorToken? ClickBackgroundColor { get; set; } = SemanticColor.PrimarySubtle;
 
     [Parameter]
-    public BaseRadius Radius { get; set; } = BaseRadius.Radius16;
+    public BaseRadius Radius { get; set; } = BaseRadius.Radius4;
 
     [Parameter]
-    public BaseRadius ControlRadius { get; set; } = BaseRadius.Radius10;
+    public BaseRadius ControlRadius { get; set; } = BaseRadius.Radius2;
 
     [Parameter]
-    public BaseHeight Height { get; set; } = BaseHeight.Height44;
+    public BaseSize Height { get; set; } = BaseSize.Size11;
 
-    private BaseWidth? _width = BaseWidth.Width171;
-    private BaseWidth? _controlWidth;
+    private BaseSize? _width = BaseSize.Size44;
+    private BaseSize? _controlWidth;
     private ColorToken? _containerBorder;
     private InteractionColors _controlInteraction = NumericStepperPreset.Default.InteractionColors;
 
@@ -140,9 +140,9 @@ public partial class NumericStepperComponent
         ("--stepper-border", ColorTokenMapper.GetCssValueOrDefault(BorderColor)),
         ("--stepper-radius", BaseRadiusMapper.GetCssValue(Radius)),
         ("--stepper-control-radius", BaseRadiusMapper.GetCssValue(ControlRadius)),
-        ("--stepper-height", BaseHeightMapper.GetCssValue(Height)),
-        ("--stepper-width", _width is { } width ? BaseWidthMapper.GetCssValue(width) : "100%"),
-        ("--stepper-control-width", _controlWidth is { } controlWidth ? BaseWidthMapper.GetCssValue(controlWidth) : "2.25rem"),
+        ("--stepper-height", BaseSizeMapper.GetCssValue(Height)),
+        ("--stepper-width", _width is { } width ? BaseSizeMapper.GetCssValue(width) : "100%"),
+        ("--stepper-control-width", _controlWidth is { } controlWidth ? BaseSizeMapper.GetCssValue(controlWidth) : BaseSizeMapper.GetCssValue(BaseSize.Size9)),
         ("--stepper-container-border", ColorTokenMapper.GetCssValueOrDefault(_containerBorder)),
         ("--stepper-input-size", TextSizeMapper.GetCssValue(EffectiveInputTypography.Size)),
         ("--stepper-input-weight", TextWeightMapper.GetCssValue(EffectiveInputTypography.Weight)),

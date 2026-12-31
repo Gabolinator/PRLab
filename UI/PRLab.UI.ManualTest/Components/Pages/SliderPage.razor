@@ -119,7 +119,7 @@
 </div>
 <p role="status" class="completion-status">Completions: @CompletionCount · Last: @LastCompleted</p>
 
-<h2>Penpot slider presets</h2>
+<h2>Slider presets</h2>
 <div class="slider-gallery">
     <div class="slider-example">
         <span>Progression</span>
@@ -154,7 +154,7 @@
     <div class="slider-example">
         <span>Progression with a custom label and icon</span>
         <SliderComponent Preset="@SliderPreset.Progression()" Label="Slide to finish rest" HandleIcon="Icon.ArrowRight"
-                         Typography="@(SliderPreset.Default.Typography with { Size = TextSize.Size16 })" TextWeight="TextWeight.Bold"
+                         Typography="@(SliderPreset.Default.Typography with { Size = TextSize.Medium })" TextWeight="TextWeight.Bold"
                          OnCompleted='@(() => RecordCompletion("Finish rest"))' />
     </div>
     <div class="slider-example">

@@ -2,7 +2,7 @@
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
-    gap: 0.375rem;
+    gap: var(--size-1-5);
     width: var(--workout-block-progress-width);
     max-width: 100%;
 }

@@ -37,7 +37,7 @@ public partial class ProgressBarComponent
     public ColorToken? ProgressColor { get; set; } = ProgressBarPreset.Default.ProgressColor;
 
     [Parameter]
-    public BaseHeight Height { get; set; } = ProgressBarPreset.Default.Height;
+    public BaseSize Height { get; set; } = ProgressBarPreset.Default.Height;
 
     [Parameter]
     public BaseRadius Radius { get; set; } = ProgressBarPreset.Default.Radius;
@@ -46,7 +46,7 @@ public partial class ProgressBarComponent
     public BaseRadius? ProgressRadius { get; set; }
 
     [Parameter]
-    public BaseWidth? Width { get; set; }
+    public BaseSize? Width { get; set; }
 
     private bool _useVariantProgressColor = true;
 
@@ -60,10 +60,10 @@ public partial class ProgressBarComponent
         ("--progress-value", FormattedValue + "%"),
         ("--progress-background", ColorTokenMapper.GetCssValueOrDefault(BackgroundColor)),
         ("--progress-fill", _useVariantProgressColor ? "var(--progress-default-fill)" : ColorTokenMapper.GetCssValueOrDefault(ProgressColor)),
-        ("--progress-height", BaseHeightMapper.GetCssValue(Height)),
+        ("--progress-height", BaseSizeMapper.GetCssValue(Height)),
         ("--progress-radius", BaseRadiusMapper.GetCssValue(Radius)),
         ("--progress-fill-radius", BaseRadiusMapper.GetCssValue(ProgressRadius ?? Radius)),
-        ("--progress-width", Width is { } width ? BaseWidthMapper.GetCssValue(width) : "100%"));
+        ("--progress-width", Width is { } width ? BaseSizeMapper.GetCssValue(width) : "100%"));
 
     public override Task SetParametersAsync(ParameterView parameters)
     {

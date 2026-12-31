@@ -1,44 +1,44 @@
 .preview-controls {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-    gap: var(--space-12);
-    margin-bottom: var(--space-16);
+    gap: var(--size-3);
+    margin-bottom: var(--size-4);
 }
 
 .disabled-control {
     display: block;
-    margin-bottom: var(--space-16);
+    margin-bottom: var(--size-4);
 }
 
 .slider-preview,
 .slider-example {
     display: flex;
     flex-direction: column;
-    gap: var(--space-12);
-    padding: var(--space-16);
+    gap: var(--size-3);
+    padding: var(--size-4);
     background: var(--semantic-surface);
     border: var(--border-width-1) solid var(--semantic-border);
-    border-radius: var(--radius-12);
+    border-radius: var(--radius-3);
 }
 
 .slider-preview ::deep .prlab-slider,
 .slider-example ::deep .prlab-slider {
-    max-width: var(--width-350);
+    max-width: var(--size-88);
 }
 
 .slider-gallery {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-    gap: var(--space-12);
-    margin-bottom: var(--space-24);
+    gap: var(--size-3);
+    margin-bottom: var(--size-6);
 }
 
 .compact-slider {
-    width: var(--width-171);
+    width: var(--size-44);
     max-width: 100%;
 }
 
 .completion-status {
-    margin-top: var(--space-8);
-    margin-bottom: var(--space-24);
+    margin-top: var(--size-2);
+    margin-bottom: var(--size-6);
 }

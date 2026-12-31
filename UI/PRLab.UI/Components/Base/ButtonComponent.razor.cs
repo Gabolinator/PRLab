@@ -79,10 +79,10 @@ public partial class ButtonComponent<TParam>
     public BaseRadius Radius { get; set; } = ButtonPreset.Default.Radius;
 
     [Parameter]
-    public BaseHeight Height { get; set; } = ButtonPreset.Default.Height;
+    public BaseSize Height { get; set; } = ButtonPreset.Default.Height;
 
     [Parameter]
-    public BaseWidth? Width { get; set; }
+    public BaseSize? Width { get; set; }
 
     [Parameter]
     public TextSize TextSize { get; set; } = ButtonPreset.Default.TextSize;
@@ -159,8 +159,8 @@ public partial class ButtonComponent<TParam>
         ("--button-click-background-color", ColorTokenMapper.GetCssValueOrDefault(ClickBackgroundColor, "initial")),
         ("--button-border", ColorTokenMapper.GetCssValueOrDefault(BorderColor)),
         ("--button-radius", BaseRadiusMapper.GetCssValue(Radius)),
-        ("--button-height", BaseHeightMapper.GetCssValue(Height)),
-        ("--button-width", Width is { } width ? BaseWidthMapper.GetCssValue(width) : "auto"));
+        ("--button-height", BaseSizeMapper.GetCssValue(Height)),
+        ("--button-width", Width is { } width ? BaseSizeMapper.GetCssValue(width) : "auto"));
 
     public override Task SetParametersAsync(ParameterView parameters)
     {

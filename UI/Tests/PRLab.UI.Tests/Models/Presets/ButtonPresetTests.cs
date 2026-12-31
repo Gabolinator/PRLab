@@ -20,8 +20,8 @@ public class ButtonPresetTests
         ButtonPreset.OutlineOverview().Should().Be(ButtonPreset.Outline() with { Text = "Overview" });
         ButtonPreset.ViewWorkout().Should().Be(ButtonPreset.Transparent() with { Text = "View workout", Icon = Icon.ArrowRight });
         ButtonPreset.Calendar().Should().Be(ButtonPreset.IconOnly() with { Icon = Icon.Grid, AriaLabel = "Calendar" });
-        ButtonPreset.Pause().Should().Be(ButtonPreset.IconOnly() with { Icon = Icon.Pause, AriaLabel = "Pause workout", Height = BaseHeight.Height56, Radius = BaseRadius.Radius28 });
-        ButtonPreset.Close().Should().Be(ButtonPreset.IconOnly() with { Icon = Icon.Cross, AriaLabel = "Close", Height = BaseHeight.Height34, Radius = BaseRadius.Radius17 });
+        ButtonPreset.Pause().Should().Be(ButtonPreset.IconOnly() with { Icon = Icon.Pause, AriaLabel = "Pause workout", Height = BaseSize.Size14, Radius = BaseRadius.Full });
+        ButtonPreset.Close().Should().Be(ButtonPreset.IconOnly() with { Icon = Icon.Cross, AriaLabel = "Close", Height = BaseSize.Size8, Radius = BaseRadius.Full });
         ButtonPreset.LogResults().Should().Be(ButtonPreset.WorkoutAction() with { Text = "Log results", Icon = Icon.Clipboard });
         ButtonPreset.AdjustLoad().Should().Be(ButtonPreset.WorkoutAction() with { Text = "Adjust load", Icon = Icon.Dumbbell });
         ButtonPreset.AdjustRest().Should().Be(ButtonPreset.WorkoutAction() with { Text = "Adjust rest", Icon = Icon.Clock });
@@ -32,14 +32,14 @@ public class ButtonPresetTests
     [Fact]
     public void VisualPresetsRetainEstablishedDesignOptions()
     {
-        ButtonPreset.PrimaryWithIcon().Height.Should().Be(BaseHeight.Height52);
-        ButtonPreset.PrimaryWithIcon().Radius.Should().Be(BaseRadius.Radius26);
+        ButtonPreset.PrimaryWithIcon().Height.Should().Be(BaseSize.Size13);
+        ButtonPreset.PrimaryWithIcon().Radius.Should().Be(BaseRadius.Full);
         ButtonPreset.DestructiveOutline().BorderColor.Should().Be((ColorToken)SemanticColor.Error);
         ButtonPreset.Transparent().BackgroundColor.Should().BeNull();
         ButtonPreset.Transparent().IconPosition.Should().Be(ButtonIconPosition.Trailing);
         ButtonPreset.WorkoutAction().ContentAlignment.Should().Be(ButtonContentAlignment.Center);
         ButtonPreset.QuickAction().Layout.Should().Be(ButtonLayout.QuickAction);
-        ButtonPreset.QuickAction().Height.Should().Be(BaseHeight.Height83);
+        ButtonPreset.QuickAction().Height.Should().Be(BaseSize.Size20);
         ButtonPreset.QuickAction().DetailColor.Should().Be((ColorToken)SemanticColor.ForegroundMuted);
     }
 
@@ -53,10 +53,10 @@ public class ButtonPresetTests
         preset.IconPosition.Should().Be(ButtonIconPosition.Leading);
         preset.BackgroundColor.Should().Be((ColorToken)SemanticColor.SurfaceInverse);
         preset.Color.Should().Be((ColorToken)SemanticColor.ForegroundInverse);
-        preset.Width.Should().Be(BaseWidth.Width230);
-        preset.Height.Should().Be(BaseHeight.Height46);
-        preset.Radius.Should().Be(BaseRadius.Radius23);
-        preset.TextSize.Should().Be(TextSize.Size14);
+        preset.Width.Should().Be(BaseSize.Size56);
+        preset.Height.Should().Be(BaseSize.Size12);
+        preset.Radius.Should().Be(BaseRadius.Full);
+        preset.TextSize.Should().Be(TextSize.Small);
         preset.TextWeight.Should().Be(TextWeight.SemiBold);
         preset.ContentAlignment.Should().Be(ButtonContentAlignment.Center);
     }

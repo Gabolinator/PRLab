@@ -113,16 +113,16 @@ public class NumericStepperComponentTests : BunitContext
             .Add(stepper => stepper.Label, "Reps"));
 
         var label = component.FindComponents<TextComponent>().First().Instance;
-        label.Size.Should().Be(TextSize.Size13);
+        label.Size.Should().Be(TextSize.Small);
         label.Weight.Should().Be(TextWeight.SemiBold);
         label.Font.Should().Be(TextFont.InterTight);
 
         component.FindComponents<ButtonComponent<int>>().Should().OnlyContain(button =>
-            button.Instance.TextSize == TextSize.Size22 &&
+            button.Instance.TextSize == TextSize.XXLarge &&
             button.Instance.TextWeight == TextWeight.Medium &&
             button.Instance.Font == TextFont.InterTight);
         component.Find(".numeric-stepper").GetAttribute("style").Should()
-            .Contain("--stepper-input-size: var(--font-size-21)")
+            .Contain("--stepper-input-size: var(--font-size-xl)")
             .And.Contain("--stepper-input-weight: var(--font-weight-700)")
             .And.Contain("--stepper-input-font: var(--font-family-inter-tight)");
     }
@@ -132,28 +132,28 @@ public class NumericStepperComponentTests : BunitContext
     {
         var preset = NumericStepperPreset.Load() with
         {
-            LabelTypography = new ComponentTypography { Size = TextSize.Size15, Weight = TextWeight.Light },
-            InputTypography = new ComponentTypography { Size = TextSize.Size20, Weight = TextWeight.Medium },
-            ButtonTypography = new ComponentTypography { Size = TextSize.Size18, Weight = TextWeight.Bold }
+            LabelTypography = new ComponentTypography { Size = TextSize.Medium, Weight = TextWeight.Light },
+            InputTypography = new ComponentTypography { Size = TextSize.XLarge, Weight = TextWeight.Medium },
+            ButtonTypography = new ComponentTypography { Size = TextSize.Large, Weight = TextWeight.Bold }
         };
 
         var component = Render<NumericStepperComponent>(parameters => parameters
             .Add(stepper => stepper.Label, "Load")
             .Add(stepper => stepper.LabelTypography, preset.LabelTypography with { Font = TextFont.SourceSansPro })
-            .Add(stepper => stepper.InputTypography, preset.InputTypography with { Size = TextSize.Size24, Font = TextFont.SourceSansPro })
+            .Add(stepper => stepper.InputTypography, preset.InputTypography with { Size = TextSize.XXLarge, Font = TextFont.SourceSansPro })
             .Add(stepper => stepper.ButtonTypography, preset.ButtonTypography with { Weight = TextWeight.Regular, Font = TextFont.SourceSansPro })
             .Add(stepper => stepper.Preset, preset));
 
         var label = component.FindComponents<TextComponent>().First().Instance;
-        label.Size.Should().Be(TextSize.Size15);
+        label.Size.Should().Be(TextSize.Medium);
         label.Weight.Should().Be(TextWeight.Light);
         label.Font.Should().Be(TextFont.SourceSansPro);
         component.FindComponents<ButtonComponent<int>>().Should().OnlyContain(button =>
-            button.Instance.TextSize == TextSize.Size18 &&
+            button.Instance.TextSize == TextSize.Large &&
             button.Instance.TextWeight == TextWeight.Regular &&
             button.Instance.Font == TextFont.SourceSansPro);
         component.Find(".numeric-stepper").GetAttribute("style").Should()
-            .Contain("--stepper-input-size: var(--font-size-24)")
+            .Contain("--stepper-input-size: var(--font-size-2xl)")
             .And.Contain("--stepper-input-weight: var(--font-weight-500)")
             .And.Contain("--stepper-input-font: var(--font-family-source-sans-pro)");
 
@@ -167,8 +167,8 @@ public class NumericStepperComponentTests : BunitContext
             button.Instance.TextWeight == TextWeight.Bold &&
             button.Instance.Font == TextFont.InterTight);
         component.Find(".numeric-stepper").GetAttribute("style").Should()
-            .Contain("--stepper-input-size: var(--font-size-20)");
-        preset.InputTypography.Size.Should().Be(TextSize.Size20);
+            .Contain("--stepper-input-size: var(--font-size-xl)");
+        preset.InputTypography.Size.Should().Be(TextSize.XLarge);
     }
 
     [Fact]
@@ -182,14 +182,14 @@ public class NumericStepperComponentTests : BunitContext
             .Add(stepper => stepper.Step, 0.25m)
             .Add(stepper => stepper.ControlColors, preset.ControlColors with { BackgroundColor = null })
             .Add(stepper => stepper.InteractionColors, preset.InteractionColors with { HoverBackgroundColor = SemanticColor.Primary, ClickTextColor = SemanticColor.Primary })
-            .Add(stepper => stepper.ControlDimensions, preset.ControlDimensions with { Height = BaseHeight.Height52 }));
+            .Add(stepper => stepper.ControlDimensions, preset.ControlDimensions with { Height = BaseSize.Size13 }));
 
         component.Instance.Step.Should().Be(0.25m);
         component.FindComponents<ButtonComponent<int>>().Should().OnlyContain(button =>
             button.Instance.BackgroundColor == null &&
             button.Instance.HoverBackgroundColor == null &&
             button.Instance.ClickTextColor == SemanticColor.Primary &&
-            button.Instance.Height == BaseHeight.Height52);
+            button.Instance.Height == BaseSize.Size13);
         component.Find(".numeric-stepper").GetAttribute("style").Should().Contain("--stepper-control-background: transparent");
     }
 

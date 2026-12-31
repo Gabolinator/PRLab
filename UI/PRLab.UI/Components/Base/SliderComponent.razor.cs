@@ -85,10 +85,10 @@ public partial class SliderComponent : IAsyncDisposable
     public ColorToken? TrailingIconColor { get; set; }
 
     [Parameter]
-    public BaseHeight Height { get; set; } = SliderPreset.Default.Height;
+    public BaseSize Height { get; set; } = SliderPreset.Default.Height;
 
     [Parameter]
-    public BaseHeight HandleHeight { get; set; } = SliderPreset.Default.HandleHeight;
+    public BaseSize HandleHeight { get; set; } = SliderPreset.Default.HandleHeight;
 
     [Parameter]
     public BaseRadius Radius { get; set; } = SliderPreset.Default.Radius;
@@ -116,7 +116,7 @@ public partial class SliderComponent : IAsyncDisposable
 
     private bool _useDefaultHandleHoverBackground = true;
     private bool _useDefaultHandleClickBackground = true;
-    private BaseWidth? _width;
+    private BaseSize? _width;
     private ColorToken? _handleBorderColor;
     private ElementReference _sliderElement;
     private IJSObjectReference? _module;
@@ -137,10 +137,10 @@ public partial class SliderComponent : IAsyncDisposable
         ("--slider-background", ColorTokenMapper.GetCssValueOrDefault(BackgroundColor)),
         ("--slider-end-background", ColorTokenMapper.GetCssValueOrDefault(EndBackgroundColor, "var(--slider-background)")),
         ("--slider-border", ColorTokenMapper.GetCssValueOrDefault(BorderColor)),
-        ("--slider-height", BaseHeightMapper.GetCssValue(Height)),
-        ("--slider-handle-size", BaseHeightMapper.GetCssValue(HandleHeight)),
+        ("--slider-height", BaseSizeMapper.GetCssValue(Height)),
+        ("--slider-handle-size", BaseSizeMapper.GetCssValue(HandleHeight)),
         ("--slider-radius", BaseRadiusMapper.GetCssValue(Radius)),
-        ("--slider-width", _width is { } width ? BaseWidthMapper.GetCssValue(width) : "100%"));
+        ("--slider-width", _width is { } width ? BaseSizeMapper.GetCssValue(width) : "100%"));
 
     public override Task SetParametersAsync(ParameterView parameters)
     {

@@ -27,18 +27,18 @@
     </label>
     <label>Height
         <select class="form-select" @bind="SelectedHeight">
-            @foreach (var height in Enum.GetValues<BaseHeight>()) { <option value="@height">@((int)height) px</option> }
+            @foreach (var height in Enum.GetValues<BaseSize>()) { <option value="@height">@height</option> }
         </select>
     </label>
     <label>Track radius
         <select class="form-select" @bind="SelectedRadius">
-            @foreach (var radius in Enum.GetValues<BaseRadius>()) { <option value="@radius">@((int)radius) px</option> }
+            @foreach (var radius in Enum.GetValues<BaseRadius>()) { <option value="@radius">@radius</option> }
         </select>
     </label>
     <label>Progress radius
         <select class="form-select" @bind="SelectedProgressRadius">
             <option value="">Same as track</option>
-            @foreach (var radius in Enum.GetValues<BaseRadius>()) { <option value="@radius">@((int)radius) px</option> }
+            @foreach (var radius in Enum.GetValues<BaseRadius>()) { <option value="@radius">@radius</option> }
         </select>
     </label>
 </div>
@@ -70,7 +70,7 @@
 <h2>Independent progress bars</h2>
 <div class="progress-segments">
     <WorkoutBlockProgressComponent ProgressValues="@(new double[] { 50, 0, 0 })"
-                                   Dimensions="@(ProgressBarPreset.Default.Dimensions with { Width = BaseWidth.Width350 })" />
+                                   Dimensions="@(ProgressBarPreset.Default.Dimensions with { Width = BaseSize.Size88 })" />
 </div>
 
 <h2>Preset overrides</h2>

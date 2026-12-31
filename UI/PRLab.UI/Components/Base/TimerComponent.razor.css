@@ -3,11 +3,11 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: var(--space-8);
+    gap: var(--size-2);
     width: var(--timer-width);
     max-width: 100%;
     min-height: var(--timer-height);
-    padding: 0.875rem;
+    padding: var(--size-3-5);
     background-color: var(--timer-background);
     box-shadow: inset 0 0 0 var(--border-width-1) var(--timer-border);
     border-radius: var(--timer-radius);
@@ -18,8 +18,8 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: 2rem;
-    padding-inline: 2rem;
+    min-height: var(--size-8);
+    padding-inline: var(--size-8);
     text-align: center;
 }
 
@@ -34,12 +34,12 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: center;
-    min-height: 6.5rem;
+    min-height: var(--size-24);
 }
 
 .timer-main.with-adjustments {
     grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: var(--space-4);
+    gap: var(--size-1);
 }
 
 .timer-value {
@@ -63,19 +63,19 @@
 }
 
 .timer-main.with-adjustments ::deep .prlab-button {
-    padding-inline: var(--space-4);
+    padding-inline: var(--size-1);
 }
 
 .timer-progress {
-    padding-inline: 0.625rem;
+    padding-inline: var(--size-2-5);
 }
 
 .timer-controls {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-8);
-    min-height: var(--height-56);
+    gap: var(--size-2);
+    min-height: var(--size-14);
 }
 
 .timer-slider {

@@ -1,8 +1,8 @@
 .preview-controls {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-    gap: var(--space-12);
-    margin-bottom: var(--space-16);
+    gap: var(--size-3);
+    margin-bottom: var(--size-4);
 }
 
 .preview-toggles,
@@ -10,8 +10,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-16);
-    margin-bottom: var(--space-16);
+    gap: var(--size-4);
+    margin-bottom: var(--size-4);
 }
 
 .button-preview,
@@ -20,26 +20,26 @@
     flex-direction: column;
     align-items: flex-start;
     justify-content: space-between;
-    gap: var(--space-12);
-    padding: var(--space-16);
+    gap: var(--size-3);
+    padding: var(--size-4);
     background: var(--semantic-surface);
     border: var(--border-width-1) solid var(--semantic-border);
-    border-radius: var(--radius-12);
+    border-radius: var(--radius-3);
 }
 
 .button-preview {
-    margin-bottom: var(--space-8);
+    margin-bottom: var(--size-2);
 }
 
 .click-status {
-    margin-bottom: var(--space-24);
+    margin-bottom: var(--size-6);
 }
 
 .button-gallery {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.5rem), 1fr));
-    gap: var(--space-12);
-    margin-bottom: var(--space-24);
+    gap: var(--size-3);
+    margin-bottom: var(--size-6);
 }
 
 .timer-surface {
@@ -48,15 +48,15 @@
 }
 
 .primary-example {
-    width: var(--width-151);
+    width: var(--size-36);
     max-width: 100%;
 }
 
 .time-example {
-    width: var(--width-52);
+    width: var(--size-13);
 }
 
 .action-example {
-    width: var(--width-171);
+    width: var(--size-44);
     max-width: 100%;
 }

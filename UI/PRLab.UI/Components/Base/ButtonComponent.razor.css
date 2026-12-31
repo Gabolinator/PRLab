@@ -8,7 +8,7 @@
     min-height: var(--button-height);
     width: var(--button-width, auto);
     max-width: 100%;
-    padding: var(--space-4) var(--space-12);
+    padding: var(--size-1) var(--size-3);
     border: var(--border-width-1) solid var(--button-border);
     border-radius: var(--button-radius);
     background-color: var(--button-state-click-background, var(--button-state-hover-background, var(--button-background)));
@@ -20,7 +20,7 @@
 
 .prlab-button.icon-only {
     min-width: var(--button-height);
-    padding: var(--space-4);
+    padding: var(--size-1);
 }
 
 .prlab-button.full-width {
@@ -35,7 +35,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-8);
+    gap: var(--size-2);
     min-width: 0;
     max-width: 100%;
 }
@@ -65,7 +65,7 @@
 }
 
 .prlab-button.quick-action {
-    padding: var(--space-12);
+    padding: var(--size-3);
     text-align: left;
 }
 
@@ -74,7 +74,7 @@
     grid-template-columns: minmax(0, 1fr);
     align-items: center;
     justify-items: start;
-    gap: var(--space-4) var(--space-8);
+    gap: var(--size-1) var(--size-2);
     width: 100%;
 }
 
@@ -126,7 +126,7 @@
 
 .prlab-button:focus-visible {
     outline: var(--border-width-2) solid currentColor;
-    outline-offset: var(--space-3);
+    outline-offset: var(--size-1);
 }
 
 .prlab-button:disabled {

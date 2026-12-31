@@ -36,7 +36,7 @@ public partial class WorkoutBlockProgressComponent
 
     private string TokenStyle => CssStyleHelper.Build(
         ("--workout-block-progress-width", (Dimensions ?? Preset?.Dimensions ?? ProgressBarPreset.Default.Dimensions).Width is { } width
-            ? BaseWidthMapper.GetCssValue(width)
+            ? BaseSizeMapper.GetCssValue(width)
             : "100%"));
 
     protected override void OnParametersSet() => ArgumentOutOfRangeException.ThrowIfNegative(SectionCount);

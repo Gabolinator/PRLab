@@ -40,9 +40,9 @@ public class ProgressBarComponentTests : BunitContext
             .Add(bar => bar.Value, 40));
 
         component.Find("[role=progressbar]").GetAttribute("style").Should()
-            .Contain("--progress-height: var(--height-6)")
-            .And.Contain("--progress-radius: var(--radius-3)")
-            .And.Contain("--progress-fill-radius: var(--radius-3)")
+            .Contain("--progress-height: var(--size-1-5)")
+            .And.Contain("--progress-radius: var(--radius-1)")
+            .And.Contain("--progress-fill-radius: var(--radius-1)")
             .And.Contain("--progress-background: var(--semantic-surface-inverse-muted)")
             .And.Contain("--progress-fill: var(--progress-default-fill)");
 
@@ -51,8 +51,8 @@ public class ProgressBarComponentTests : BunitContext
             .Add(bar => bar.Value, 75));
 
         component.Find("[role=progressbar]").GetAttribute("style").Should()
-            .Contain("--progress-height: var(--height-8)")
-            .And.Contain("--progress-radius: var(--radius-4)")
+            .Contain("--progress-height: var(--size-2)")
+            .And.Contain("--progress-radius: var(--radius-1)")
             .And.Contain("--progress-background: var(--semantic-surface-secondary)")
             .And.Contain("--progress-fill: var(--progress-default-fill)")
             .And.Contain("--progress-value: 75%");
@@ -61,21 +61,21 @@ public class ProgressBarComponentTests : BunitContext
     [Fact]
     public void ExplicitColorsAndRadiiOverrideGroupsAndPresetIncludingNull()
     {
-        var preset = ProgressBarPreset.WorkoutBlock() with { ProgressRadius = BaseRadius.Radius2 };
+        var preset = ProgressBarPreset.WorkoutBlock() with { ProgressRadius = BaseRadius.Radius0Half };
         var component = Render<ProgressBarComponent>(parameters => parameters
             .Add(bar => bar.BackgroundColor, null)
             .Add(bar => bar.ProgressRadius, null)
             .Add(bar => bar.Colors, preset.Colors with { BackgroundColor = SemanticColor.Surface })
-            .Add(bar => bar.Dimensions, preset.Dimensions with { Radius = BaseRadius.Radius6, Height = BaseHeight.Height12 })
+            .Add(bar => bar.Dimensions, preset.Dimensions with { Radius = BaseRadius.Radius1Half, Height = BaseSize.Size3 })
             .Add(bar => bar.ProgressColors, new ComponentColors { BackgroundColor = null })
             .Add(bar => bar.Preset, preset));
 
         component.Find("[role=progressbar]").GetAttribute("style").Should()
             .Contain("--progress-background: transparent")
             .And.Contain("--progress-fill: transparent")
-            .And.Contain("--progress-height: var(--height-12)")
-            .And.Contain("--progress-radius: var(--radius-6)")
-            .And.Contain("--progress-fill-radius: var(--radius-6)");
+            .And.Contain("--progress-height: var(--size-3)")
+            .And.Contain("--progress-radius: var(--radius-1-5)")
+            .And.Contain("--progress-fill-radius: var(--radius-1-5)");
 
         component.Render(parameters => parameters
             .Add(bar => bar.Preset, preset)
@@ -86,6 +86,6 @@ public class ProgressBarComponentTests : BunitContext
             .Contain("--progress-background: var(--semantic-surface-secondary)")
             .And.Contain("--progress-fill: var(--progress-default-fill)")
             .And.Contain("--progress-fill-radius: var(--radius-0)");
-        preset.ProgressRadius.Should().Be(BaseRadius.Radius2);
+        preset.ProgressRadius.Should().Be(BaseRadius.Radius0Half);
     }
 }
