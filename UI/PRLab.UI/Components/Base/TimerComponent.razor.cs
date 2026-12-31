@@ -1,3 +1,4 @@
+using PRLab.UI.Models.Content;
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using PRLab.UI.Helpers;
@@ -64,37 +65,40 @@ public partial class TimerComponent
     public SliderPreset? ResumeSliderPreset { get; set; } = TimerPreset.Default.ResumeSliderPreset;
 
     [Parameter]
-    public string? Label { get; set; } = TimerPreset.Default.Label;
+    public TimerTexts? Texts { get; set; }
 
     [Parameter]
-    public string? PausedLabel { get; set; } = TimerPreset.Default.PausedLabel;
+    public string? Label { get; set; } = TimerPreset.Default.Texts.Label;
 
     [Parameter]
-    public string? NotStartedLabel { get; set; } = TimerPreset.Default.NotStartedLabel;
+    public string? PausedLabel { get; set; } = TimerPreset.Default.Texts.PausedLabel;
 
     [Parameter]
-    public string? CompletedLabel { get; set; } = TimerPreset.Default.CompletedLabel;
+    public string? NotStartedLabel { get; set; } = TimerPreset.Default.Texts.NotStartedLabel;
 
     [Parameter]
-    public string? SliderText { get; set; } = TimerPreset.Default.SliderText;
+    public string? CompletedLabel { get; set; } = TimerPreset.Default.Texts.CompletedLabel;
 
     [Parameter]
-    public string? ResumeSliderText { get; set; } = TimerPreset.Default.ResumeSliderText;
+    public string? SliderText { get; set; } = TimerPreset.Default.Texts.SliderText;
 
     [Parameter]
-    public string? StartSliderText { get; set; } = TimerPreset.Default.StartSliderText;
+    public string? ResumeSliderText { get; set; } = TimerPreset.Default.Texts.ResumeSliderText;
 
     [Parameter]
-    public string? RestartSliderText { get; set; } = TimerPreset.Default.RestartSliderText;
+    public string? StartSliderText { get; set; } = TimerPreset.Default.Texts.StartSliderText;
 
     [Parameter]
-    public string? AdjustmentUnit { get; set; } = TimerPreset.Default.AdjustmentUnit;
+    public string? RestartSliderText { get; set; } = TimerPreset.Default.Texts.RestartSliderText;
+
+    [Parameter]
+    public string? AdjustmentUnit { get; set; } = TimerPreset.Default.Texts.AdjustmentUnit;
 
     [Parameter]
     public TimeSpan? AdjustmentStep { get; set; } = TimerPreset.Default.AdjustmentStep;
 
     [Parameter]
-    public string AriaLabel { get; set; } = "Timer";
+    public string AriaLabel { get; set; } = TimerPreset.Default.Texts.AriaLabel;
 
     [Parameter]
     public EventCallback OnStartClicked { get; set; }
@@ -113,6 +117,8 @@ public partial class TimerComponent
 
     [Parameter]
     public EventCallback OnSlideCompleted { get; set; }
+
+    private TimerTexts _effectiveTexts = TimerPreset.Default.Texts;
 
     private TimerPreset EffectivePreset => Preset ?? TimerPreset.Default;
     private TimerStateLayout CurrentLayout => (LayoutPolicy ?? EffectivePreset.LayoutPolicy).GetLayout(State.Status);
@@ -154,6 +160,14 @@ public partial class TimerComponent
         _ => SliderText
     };
 
+    private string? CurrentSliderAriaLabel => State.Status switch
+    {
+        TimerStatus.NotStarted => _effectiveTexts.StartSliderAriaLabel,
+        TimerStatus.Paused => _effectiveTexts.ResumeSliderAriaLabel,
+        TimerStatus.Completed => _effectiveTexts.RestartSliderAriaLabel,
+        _ => _effectiveTexts.SliderAriaLabel
+    };
+
     private EventCallback CurrentSliderCallback => State.Status switch
     {
         TimerStatus.NotStarted => OnStartClicked,
@@ -171,10 +185,10 @@ public partial class TimerComponent
 
     private string ControlLabel => State.Status switch
     {
-        TimerStatus.Running => "Pause timer",
-        TimerStatus.Paused => "Resume timer",
-        TimerStatus.Completed => "Restart timer",
-        _ => "Start timer"
+        TimerStatus.Running => _effectiveTexts.PauseAriaLabel,
+        TimerStatus.Paused => _effectiveTexts.ResumeAriaLabel,
+        TimerStatus.Completed => _effectiveTexts.RestartAriaLabel,
+        _ => _effectiveTexts.StartAriaLabel
     };
 
     private string FormattedTime => FormatTime(DisplayMode == TimerDisplayMode.Countdown ? State.RemainingTime : State.ElapsedTime);
@@ -202,9 +216,16 @@ public partial class TimerComponent
 
     public override Task SetParametersAsync(ParameterView parameters)
     {
+        var effectivePreset = Preset;
         if (parameters.TryGetValue<TimerPreset?>(nameof(Preset), out var preset))
         {
+            effectivePreset = preset;
             ApplyPreset(preset ?? TimerPreset.Default);
+        }
+
+        if (parameters.TryGetValue<TimerTexts?>(nameof(Texts), out var texts))
+        {
+            ApplyTexts(texts ?? (effectivePreset ?? TimerPreset.Default).Texts);
         }
 
         return base.SetParametersAsync(parameters);
@@ -217,7 +238,7 @@ public partial class TimerComponent
     {
         if (time is null)
         {
-            return "--:--";
+            return _effectiveTexts.UnknownTime;
         }
 
         var totalSeconds = Math.Max(0, time.Value.TotalSeconds);
@@ -254,15 +275,23 @@ public partial class TimerComponent
         RestartPreset = preset.RestartPreset;
         SliderPreset = preset.SliderPreset;
         ResumeSliderPreset = preset.ResumeSliderPreset;
-        Label = preset.Label;
-        PausedLabel = preset.PausedLabel;
-        NotStartedLabel = preset.NotStartedLabel;
-        CompletedLabel = preset.CompletedLabel;
-        SliderText = preset.SliderText;
-        ResumeSliderText = preset.ResumeSliderText;
-        StartSliderText = preset.StartSliderText;
-        RestartSliderText = preset.RestartSliderText;
-        AdjustmentUnit = preset.AdjustmentUnit;
+        Texts = null;
+        ApplyTexts(preset.Texts);
         AdjustmentStep = preset.AdjustmentStep;
+    }
+
+    private void ApplyTexts(TimerTexts texts)
+    {
+        _effectiveTexts = texts;
+        Label = texts.Label;
+        PausedLabel = texts.PausedLabel;
+        NotStartedLabel = texts.NotStartedLabel;
+        CompletedLabel = texts.CompletedLabel;
+        SliderText = texts.SliderText;
+        ResumeSliderText = texts.ResumeSliderText;
+        StartSliderText = texts.StartSliderText;
+        RestartSliderText = texts.RestartSliderText;
+        AdjustmentUnit = texts.AdjustmentUnit;
+        AriaLabel = texts.AriaLabel;
     }
 }

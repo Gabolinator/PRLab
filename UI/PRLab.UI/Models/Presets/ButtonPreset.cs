@@ -1,3 +1,5 @@
+using PRLab.UI.Content;
+using PRLab.UI.Models.Content;
 using System.Globalization;
 using PRLab.UI.Models.Enums.Buttons;
 using PRLab.UI.Models.Enums.DesignTokens;
@@ -15,8 +17,7 @@ public sealed record ButtonPreset
     public InteractionColors InteractionColors { get; init; } = new();
     public ComponentDimensions Dimensions { get; init; } = new() { Radius = BaseRadius.Full, Height = BaseSize.Size14 };
 
-    public string? Text { get; init; } = string.Empty;
-    public string? Detail { get; init; }
+    public ButtonTexts Texts { get; init; } = new();
     public ColorToken? DetailColor { get => Colors.DetailColor; init => Colors = Colors with { DetailColor = value }; }
     public IconType? Icon { get; init; }
     public ButtonIconPosition IconPosition { get; init; } = ButtonIconPosition.Leading;
@@ -50,7 +51,6 @@ public sealed record ButtonPreset
     public ButtonContentAlignment ContentAlignment { get; init; } = ButtonContentAlignment.Center;
     public ButtonLayout Layout { get; init; } = ButtonLayout.Standard;
     public bool Disabled { get; init; }
-    public string? AriaLabel { get; init; }
 
     public static ButtonPreset Default { get; } = new();
     
@@ -149,99 +149,101 @@ public sealed record ButtonPreset
         };
     }
 
-    public static ButtonPreset Start() => PrimaryWithIcon() with
+    public static ButtonPreset Start(ButtonTexts? texts = null) => PrimaryWithIcon() with
     {
-        Text = "Start",
+        Texts = texts ?? new ButtonTexts { Text = UIDefaultTexts.Button.Start },
         Icon = IconType.Play
     };
 
-    public static ButtonPreset SaveSession() => Primary() with { Text = "Save session" };
+    public static ButtonPreset SaveSession(ButtonTexts? texts = null) => Primary() with { Texts = texts ?? new ButtonTexts { Text = UIDefaultTexts.Button.SaveSession } };
 
-    public static ButtonPreset ContinueTraining() => Secondary() with { Text = "Continue training" };
+    public static ButtonPreset ContinueTraining(ButtonTexts? texts = null) => Secondary() with { Texts = texts ?? new ButtonTexts { Text = UIDefaultTexts.Button.ContinueTraining } };
 
-    public static ButtonPreset Cancel() => SecondaryCompact() with { Text = "Cancel" };
+    public static ButtonPreset Cancel(ButtonTexts? texts = null) => SecondaryCompact() with { Texts = texts ?? new ButtonTexts { Text = UIDefaultTexts.Button.Cancel } };
 
-    public static ButtonPreset SkipSet() => DestructiveOutline() with { Text = "Skip set" };
+    public static ButtonPreset SkipSet(ButtonTexts? texts = null) => DestructiveOutline() with { Texts = texts ?? new ButtonTexts { Text = UIDefaultTexts.Button.SkipSet } };
 
-    public static ButtonPreset OutlineOverview() => Outline() with { Text = "Overview" };
+    public static ButtonPreset OutlineOverview(ButtonTexts? texts = null) => Outline() with { Texts = texts ?? new ButtonTexts { Text = UIDefaultTexts.Button.Overview } };
 
-    public static ButtonPreset ViewWorkout() => Transparent() with
+    public static ButtonPreset ViewWorkout(ButtonTexts? texts = null) => Transparent() with
     {
-        Text = "View workout",
+        Texts = texts ?? new ButtonTexts { Text = UIDefaultTexts.Button.ViewWorkout },
         Icon = IconType.ArrowRight
     };
 
-    public static ButtonPreset BackToCurrentStep() => Default with
+    public static ButtonPreset BackToCurrentStep(ButtonTexts? texts = null) => Default with
     {
-        Text = "Back to current step",
+        Texts = texts ?? new ButtonTexts { Text = UIDefaultTexts.Button.BackToCurrentStep },
         Icon = IconType.ArrowUp,
         Colors = Default.Colors with { BackgroundColor = SemanticColor.SurfaceInverse, TextColor = SemanticColor.ForegroundInverse },
         Dimensions = Default.Dimensions with { Radius = BaseRadius.Full, Height = BaseSize.Size12, Width = BaseSize.Size56 },
         Typography = Default.Typography with { Size = TextSize.Small }
     };
 
-    public static ButtonPreset Calendar() => IconOnly() with
+    public static ButtonPreset Calendar(ButtonTexts? texts = null) => IconOnly() with
     {
         Icon = IconType.Grid,
-        AriaLabel = "Calendar"
+        Texts = texts ?? new ButtonTexts { AriaLabel = UIDefaultTexts.Button.Calendar }
     };
 
-    public static ButtonPreset Pause()
+    public static ButtonPreset Pause(ButtonTexts? texts = null)
     {
         var preset = IconOnly();
         return preset with
         {
             Icon = IconType.Pause,
-            AriaLabel = "Pause workout",
+            Texts = texts ?? new ButtonTexts { AriaLabel = UIDefaultTexts.Button.PauseWorkout },
             Dimensions = preset.Dimensions with { Radius = BaseRadius.Full, Height = BaseSize.Size14 }
         };
     }
 
-    public static ButtonPreset Close()
+    public static ButtonPreset Close(ButtonTexts? texts = null)
     {
         var preset = IconOnly();
         return preset with
         {
             Icon = IconType.Cross,
-            AriaLabel = "Close",
+            Texts = texts ?? new ButtonTexts { AriaLabel = UIDefaultTexts.Button.Close },
             Dimensions = preset.Dimensions with { Radius = BaseRadius.Full, Height = BaseSize.Size8 }
         };
     }
 
-    public static ButtonPreset TimeAdjustment(int seconds) => TimeAdjustment() with
+    public static ButtonPreset TimeAdjustment(int seconds, ButtonTexts? texts = null) => TimeAdjustment() with
     {
-        Text = seconds.ToString("+0;−0;0", CultureInfo.InvariantCulture),
-        Detail = "sec"
+        Texts = texts ?? new ButtonTexts
+        {
+            Text = seconds.ToString("+0;−0;0", CultureInfo.InvariantCulture),
+            Detail = UIDefaultTexts.Units.Seconds
+        }
     };
 
-    public static ButtonPreset LogResults() => WorkoutAction() with
+    public static ButtonPreset LogResults(ButtonTexts? texts = null) => WorkoutAction() with
     {
-        Text = "Log results",
+        Texts = texts ?? new ButtonTexts { Text = UIDefaultTexts.Button.LogResults },
         Icon = IconType.Clipboard
     };
 
-    public static ButtonPreset AdjustLoad() => WorkoutAction() with
+    public static ButtonPreset AdjustLoad(ButtonTexts? texts = null) => WorkoutAction() with
     {
-        Text = "Adjust load",
+        Texts = texts ?? new ButtonTexts { Text = UIDefaultTexts.Button.AdjustLoad },
         Icon = IconType.Dumbbell
     };
 
-    public static ButtonPreset AdjustRest() => WorkoutAction() with
+    public static ButtonPreset AdjustRest(ButtonTexts? texts = null) => WorkoutAction() with
     {
-        Text = "Adjust rest",
+        Texts = texts ?? new ButtonTexts { Text = UIDefaultTexts.Button.AdjustRest },
         Icon = IconType.Clock
     };
 
-    public static ButtonPreset Overview() => WorkoutAction() with
+    public static ButtonPreset Overview(ButtonTexts? texts = null) => WorkoutAction() with
     {
-        Text = "Overview",
+        Texts = texts ?? new ButtonTexts { Text = UIDefaultTexts.Button.Overview },
         Icon = IconType.Document
     };
 
-    public static ButtonPreset QuickTraining() => QuickAction() with
+    public static ButtonPreset QuickTraining(ButtonTexts? texts = null) => QuickAction() with
     {
-        Text = "Quick training",
-        Detail = "Templates & favourites",
+        Texts = texts ?? new ButtonTexts { Text = UIDefaultTexts.Button.QuickTraining, Detail = UIDefaultTexts.Button.TemplatesAndFavourites },
         Icon = IconType.LightningBolt
     };
 }

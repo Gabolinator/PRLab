@@ -1,3 +1,4 @@
+using PRLab.UI.Content;
 using PRLab.UI.Models.Enums;
 using PRLab.UI.Models.Enums.DesignTokens;
 using PRLab.UI.Models.DesignTokens;
@@ -11,6 +12,7 @@ public sealed record ProgressBarPreset
     public ComponentColors? ProgressColors { get; init; }
     public ProgressBarVariant Variant { get; init; } = ProgressBarVariant.WorkoutBlock;
     public ComponentDimensions Dimensions { get; init; } = new() { Height = BaseSize.Size2, Radius = BaseRadius.Radius1 };
+    public string AriaLabel { get; init; } = UIDefaultTexts.Progress.Label;
     public BaseRadius? ProgressRadius { get; init; }
 
     public ColorToken? BackgroundColor { get => Colors.BackgroundColor; init => Colors = Colors with { BackgroundColor = value }; }

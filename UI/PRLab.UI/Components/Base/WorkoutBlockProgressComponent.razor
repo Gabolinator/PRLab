@@ -3,6 +3,6 @@
     {
         <ProgressBarComponent Preset="@Preset" Value="@GetSectionProgress(index)"
                               Colors="@Colors" ProgressColors="@ProgressColors" Dimensions="@Dimensions"
-                              Width="null" AriaLabel="@($"{AriaLabel} {index + 1}")" />
+                              Width="null" AriaLabel="@SectionAriaLabel(index)" />
     }
 </div>

@@ -1,3 +1,4 @@
+using PRLab.UI.Models.Content;
 using PRLab.UI.Models.Enums;
 using PRLab.UI.Models.Enums.DesignTokens;
 using PRLab.UI.Models.Styles;
@@ -36,6 +37,8 @@ public sealed record NumericStepperPreset
     public ComponentTypography InputTypography { get; init; } = new() { Size = TextSize.XLarge, Weight = TextWeight.Bold };
     public ComponentTypography ButtonTypography { get; init; } = new() { Size = TextSize.XXLarge, Weight = TextWeight.Medium };
 
+    public NumericStepperTexts Texts { get; init; } = new();
+
     public NumericInputMode InputMode { get; init; } = NumericInputMode.Decimal;
     public decimal Step { get; init; } = 1;
     public decimal Min { get; init; }
@@ -43,19 +46,22 @@ public sealed record NumericStepperPreset
 
     public static NumericStepperPreset Default { get; } = new();
 
-    public static NumericStepperPreset Repetitions() => Default with
+    public static NumericStepperPreset Repetitions(NumericStepperTexts? texts = null) => Default with
     {
+        Texts = texts ?? Default.Texts,
         InputMode = NumericInputMode.Integer,
         Min = 1
     };
 
-    public static NumericStepperPreset Load() => Default with
+    public static NumericStepperPreset Load(NumericStepperTexts? texts = null) => Default with
     {
+        Texts = texts ?? Default.Texts,
         Step = 2.5m
     };
 
-    public static NumericStepperPreset Rest() => Default with
+    public static NumericStepperPreset Rest(NumericStepperTexts? texts = null) => Default with
     {
+        Texts = texts ?? Default.Texts,
         InputMode = NumericInputMode.Integer,
         Step = 15
     };

@@ -148,3 +148,17 @@
                         SliderPreset="null" ProgressPreset="null" />
     </div>
 </div>
+
+<h2>Localized content</h2>
+<div class="timer-gallery">
+    <div class="timer-example">
+        <span>French content supplied by the application</span>
+        <TimerComponent State="@RunningState" Preset="@TimerPreset.WithAdjustments(FrenchTexts)"
+                        OnRestartClicked="RecordRestart" />
+    </div>
+    <div class="timer-example">
+        <span>Localized paused state with an individual label override</span>
+        <TimerComponent State="@PausedState" Preset="@(TimerPreset.Default with { Texts = FrenchTexts })"
+                        Texts="@(FrenchTexts with { PausedLabel = "EN PAUSE" })" PausedLabel="Temps de récupération en pause" />
+    </div>
+</div>

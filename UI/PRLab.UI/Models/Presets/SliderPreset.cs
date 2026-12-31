@@ -1,3 +1,4 @@
+using PRLab.UI.Content;
 using PRLab.UI.Models.Enums;
 using PRLab.UI.Models.Enums.DesignTokens;
 using PRLab.UI.Models.DesignTokens;
@@ -28,7 +29,7 @@ public sealed record SliderPreset
     public ComponentDimensions Dimensions { get; init; } = new() { Radius = BaseRadius.Full, Height = BaseSize.Size14 };
     public ComponentDimensions HandleDimensions { get; init; } = new() { Radius = BaseRadius.Full, Height = BaseSize.Size12 };
 
-    public string? Label { get; init; } = "Slide to confirm";
+    public string? Label { get; init; } = UIDefaultTexts.Slider.Confirm;
     public ColorToken? BackgroundColor { get => Colors.BackgroundColor; init => Colors = Colors with { BackgroundColor = value }; }
     public ColorToken? EndBackgroundColor { get; init; }
     public ColorToken? BorderColor { get => Colors.BorderColor; init => Colors = Colors with { BorderColor = value }; }
@@ -74,33 +75,33 @@ public sealed record SliderPreset
 
     public static SliderPreset Progression() => Default with
     {
-        Label = "Slide to complete set"
+        Label = UIDefaultTexts.Slider.CompleteSet
     };
 
     public static SliderPreset Resume() => Default with
     {
-        Label = "Slide to resume",
+        Label = UIDefaultTexts.Slider.Resume,
         Colors = Default.Colors with { BackgroundColor = SemanticColor.SurfaceNeutral, TextColor = SemanticColor.OnSurfaceNeutral },
         HandleColors = Default.HandleColors with { BackgroundColor = PaletteColor.Neutral800, IconColor = SemanticColor.Primary }
     };
 
     public static SliderPreset Caution() => Default with
     {
-        Label = "Slide to finish early",
+        Label = UIDefaultTexts.Slider.FinishEarly,
         Colors = Default.Colors with { BackgroundColor = SemanticColor.Warning, TextColor = SemanticColor.OnWarning },
         HandleColors = Default.HandleColors with { BackgroundColor = PaletteColor.Amber900 }
     };
 
     public static SliderPreset Destructive() => Default with
     {
-        Label = "Slide to discard workout",
+        Label = UIDefaultTexts.Slider.DiscardWorkout,
         Colors = Default.Colors with { BackgroundColor = SemanticColor.Error, TextColor = SemanticColor.OnError },
         HandleColors = Default.HandleColors with { BackgroundColor = PaletteColor.Red950 }
     };
 
     public static SliderPreset DisabledSlider() => Default with
     {
-        Label = "Slide to save",
+        Label = UIDefaultTexts.Slider.Save,
         Disabled = true,
         Colors = Default.Colors with { BackgroundColor = PaletteColor.Neutral200, TextColor = PaletteColor.Neutral600 },
         HandleColors = Default.HandleColors with { BackgroundColor = PaletteColor.Neutral350, IconColor = PaletteColor.Neutral500 },
@@ -112,7 +113,7 @@ public sealed record SliderPreset
         var preset = Resume();
         return preset with
         {
-            Label = "Go To",
+            Label = UIDefaultTexts.Slider.GoTo,
             Colors = preset.Colors with { BorderColor = SemanticColor.Primary },
             Dimensions = preset.Dimensions with { Height = BaseSize.Size12, Radius = BaseRadius.Full },
             HandleDimensions = preset.HandleDimensions with { Height = BaseSize.Size9, Radius = BaseRadius.Full },

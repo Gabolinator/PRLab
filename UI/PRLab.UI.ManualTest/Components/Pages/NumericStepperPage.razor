@@ -137,3 +137,14 @@
     <NumericStepperComponent Label="Load" Preset="@NumericStepperPreset.Load()" @bind-Value="ColorPreviewValue"
                              InputColors="@PreviewInputColors" ButtonColors="@PreviewButtonColors" Disabled="@Disabled" />
 </div>
+
+<h2>Localized numeric stepper</h2>
+<NumericStepperComponent @bind-Value="Reps" Max="30"
+                         Label="Nombre de séries à effectuer"
+                         Preset="@(NumericStepperPreset.Repetitions(new PRLab.UI.Models.Content.NumericStepperTexts
+                         {
+                             Label = "Nombre de répétitions à effectuer",
+                             DecreaseAriaLabelFormat = "Diminuer : {0}",
+                             IncreaseAriaLabelFormat = "Augmenter : {0}",
+                             InputAriaLabel = "Nombre de répétitions"
+                         }))" />

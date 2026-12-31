@@ -1,3 +1,4 @@
+using PRLab.UI.Content;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using PRLab.UI.Helpers;
@@ -131,7 +132,7 @@ public partial class SliderComponent : IAsyncDisposable
         Font = Font
     };
 
-    private string AccessibleLabel => AriaLabel ?? Label ?? SliderPreset.Default.Label!;
+    private string AccessibleLabel => AriaLabel ?? Label ?? UIDefaultTexts.Slider.Confirm;
 
     private string TokenStyle => CssStyleHelper.Build(
         ("--slider-background", ColorTokenMapper.GetCssValueOrDefault(BackgroundColor)),

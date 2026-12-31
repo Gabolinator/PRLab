@@ -1,3 +1,5 @@
+using PRLab.UI.Models.Content;
+using PRLab.UI.Content;
 using PRLab.UI.Models.Enums.Timers;
 using PRLab.UI.Models.Presets;
 using PRLab.UI.Models.Timers;
@@ -16,12 +18,34 @@ public partial class TimerPage
         ResumeWithButton
     }
 
+    private static TimerTexts FrenchTexts { get; } = new()
+    {
+        Label = "TEMPS DE RÉCUPÉRATION",
+        PausedLabel = "EN PAUSE",
+        NotStartedLabel = "PRÊT",
+        CompletedLabel = "TERMINÉ",
+        SliderText = "Glisser pour terminer le temps de récupération",
+        ResumeSliderText = "Glisser pour reprendre le chronomètre",
+        StartSliderText = "Glisser pour démarrer",
+        RestartSliderText = "Glisser pour recommencer",
+        AdjustmentUnit = "s",
+        AriaLabel = "Chronomètre",
+        PauseAriaLabel = "Mettre le chronomètre en pause",
+        ResumeAriaLabel = "Reprendre le chronomètre",
+        RestartAriaLabel = "Redémarrer le chronomètre",
+        StartAriaLabel = "Démarrer le chronomètre",
+        DecreaseAriaLabel = "Réduire le temps",
+        IncreaseAriaLabel = "Augmenter le temps",
+        ProgressAriaLabel = "Progression du chronomètre",
+        UnknownTime = "—"
+    };
+
     private TimerStatus Status { get; set; } = TimerStatus.Running;
     private TimerDisplayMode DisplayMode { get; set; } = TimerDisplayMode.Countdown;
     private ProgressDirection Direction { get; set; } = ProgressDirection.Increasing;
     private PreviewPreset SelectedPreset { get; set; }
-    private string Label { get; set; } = "TIMER";
-    private string SliderText { get; set; } = "Slide to complete";
+    private string Label { get; set; } = UIDefaultTexts.Timer.Label;
+    private string SliderText { get; set; } = UIDefaultTexts.Timer.SlideToComplete;
     private int StepSeconds { get; set; } = 10;
     private int DurationSeconds { get; set; } = 120;
     private int ElapsedSeconds { get; set; } = 36;

@@ -1,3 +1,4 @@
+using PRLab.UI.Content;
 using Microsoft.AspNetCore.Components;
 using PRLab.UI.Helpers;
 using PRLab.UI.Mappers;
@@ -14,6 +15,11 @@ public partial class IconComponent
 
     [Parameter]
     public ColorToken? Color { get; set; }
+
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
+    private string AccessibleLabel => AriaLabel ?? UIDefaultTexts.Icons.Label(Value);
 
     private MarkupString Svg => new(IconMapper.GetSvg(Value));
 

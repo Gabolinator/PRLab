@@ -1,3 +1,4 @@
+using PRLab.UI.Content;
 using Microsoft.AspNetCore.Components;
 using PRLab.UI.Helpers;
 using PRLab.UI.Mappers;
@@ -30,7 +31,12 @@ public partial class WorkoutBlockProgressComponent
     public ComponentDimensions? Dimensions { get; set; }
 
     [Parameter]
-    public string AriaLabel { get; set; } = "Workout block progress";
+    public string AriaLabel { get; set; } = UIDefaultTexts.Progress.WorkoutBlockLabel;
+
+    [Parameter]
+    public string SectionAriaLabelFormat { get; set; } = UIDefaultTexts.Progress.SectionLabelFormat;
+
+    private string SectionAriaLabel(int index) => string.Format(SectionAriaLabelFormat, AriaLabel, index + 1);
 
     private int EffectiveSectionCount => ProgressValues?.Count ?? SectionCount;
 

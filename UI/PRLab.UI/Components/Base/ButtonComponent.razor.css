@@ -102,6 +102,7 @@
 
 .prlab-button ::deep .prlab-text {
     color: var(--button-state-click-text, var(--button-state-hover-text, var(--text-color)));
+    overflow-wrap: anywhere;
     transition: color 120ms ease;
 }
 

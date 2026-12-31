@@ -10,7 +10,7 @@
         {
             <div class="timer-restart">
                 <ButtonComponent TParam="object" Preset="@RestartPreset" Text="@((string?)null)" Icon="Icon.CircularArrowClockwise"
-                                 AriaLabel="Restart timer" OnClick="@(_ => OnRestartClicked.InvokeAsync())" />
+                                 AriaLabel="@_effectiveTexts.RestartAriaLabel" OnClick="@(_ => OnRestartClicked.InvokeAsync())" />
             </div>
         }
     </div>
@@ -19,7 +19,7 @@
         @if (ShowAdjustments)
         {
             <ButtonComponent TParam="TimeSpan" Preset="@AdjustmentPreset" Text="@AdjustmentText(-AdjustmentStep!.Value)"
-                             Detail="@AdjustmentUnit" Value="@(-AdjustmentStep.Value)" AriaLabel="Decrease timer"
+                             Detail="@AdjustmentUnit" Value="@(-AdjustmentStep.Value)" AriaLabel="@_effectiveTexts.DecreaseAriaLabel"
                              OnClick="OnTimeAdjustment" />
         }
         <div class="@(FormattedTime.Length > 5 ? "timer-value long-time" : "timer-value")" role="timer">
@@ -28,7 +28,7 @@
         @if (ShowAdjustments)
         {
             <ButtonComponent TParam="TimeSpan" Preset="@AdjustmentPreset" Text="@AdjustmentText(AdjustmentStep!.Value)"
-                             Detail="@AdjustmentUnit" Value="@AdjustmentStep.Value" AriaLabel="Increase timer"
+                             Detail="@AdjustmentUnit" Value="@AdjustmentStep.Value" AriaLabel="@_effectiveTexts.IncreaseAriaLabel"
                              OnClick="OnTimeAdjustment" />
         }
     </div>
@@ -36,7 +36,7 @@
     @if (CurrentLayout.ShowProgress && DisplayedProgress is { } progress && EffectiveProgressPreset is { } progressPreset)
     {
         <div class="timer-progress">
-            <ProgressBarComponent Preset="@progressPreset" Value="@progress" AriaLabel="Timer progress" />
+            <ProgressBarComponent Preset="@progressPreset" Value="@progress" AriaLabel="@_effectiveTexts.ProgressAriaLabel" />
         </div>
     }
 
@@ -51,7 +51,7 @@
             @if (ShowSlider && EffectiveSliderPreset is { } sliderPreset)
             {
                 <div class="timer-slider">
-                    <SliderComponent @key="State.Status" Preset="@sliderPreset" Label="@CurrentSliderText" OnCompleted="@CurrentSliderCallback" />
+                    <SliderComponent @key="State.Status" Preset="@sliderPreset" Label="@CurrentSliderText" AriaLabel="@CurrentSliderAriaLabel" OnCompleted="@CurrentSliderCallback" />
                 </div>
             }
         </div>

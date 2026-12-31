@@ -1,3 +1,4 @@
+using PRLab.UI.Models.Content;
 using FluentAssertions;
 using PRLab.UI.Models.Enums;
 using PRLab.UI.Models.Enums.Buttons;
@@ -12,21 +13,21 @@ public class ButtonPresetTests
     [Fact]
     public void ActionPresetsBuildOnTheirVisualPresets()
     {
-        ButtonPreset.Start().Should().Be(ButtonPreset.PrimaryWithIcon() with { Text = "Start", Icon = Icon.Play });
-        ButtonPreset.SaveSession().Should().Be(ButtonPreset.Primary() with { Text = "Save session" });
-        ButtonPreset.ContinueTraining().Should().Be(ButtonPreset.Secondary() with { Text = "Continue training" });
-        ButtonPreset.Cancel().Should().Be(ButtonPreset.SecondaryCompact() with { Text = "Cancel" });
-        ButtonPreset.SkipSet().Should().Be(ButtonPreset.DestructiveOutline() with { Text = "Skip set" });
-        ButtonPreset.OutlineOverview().Should().Be(ButtonPreset.Outline() with { Text = "Overview" });
-        ButtonPreset.ViewWorkout().Should().Be(ButtonPreset.Transparent() with { Text = "View workout", Icon = Icon.ArrowRight });
-        ButtonPreset.Calendar().Should().Be(ButtonPreset.IconOnly() with { Icon = Icon.Grid, AriaLabel = "Calendar" });
-        ButtonPreset.Pause().Should().Be(ButtonPreset.IconOnly() with { Icon = Icon.Pause, AriaLabel = "Pause workout", Height = BaseSize.Size14, Radius = BaseRadius.Full });
-        ButtonPreset.Close().Should().Be(ButtonPreset.IconOnly() with { Icon = Icon.Cross, AriaLabel = "Close", Height = BaseSize.Size8, Radius = BaseRadius.Full });
-        ButtonPreset.LogResults().Should().Be(ButtonPreset.WorkoutAction() with { Text = "Log results", Icon = Icon.Clipboard });
-        ButtonPreset.AdjustLoad().Should().Be(ButtonPreset.WorkoutAction() with { Text = "Adjust load", Icon = Icon.Dumbbell });
-        ButtonPreset.AdjustRest().Should().Be(ButtonPreset.WorkoutAction() with { Text = "Adjust rest", Icon = Icon.Clock });
-        ButtonPreset.Overview().Should().Be(ButtonPreset.WorkoutAction() with { Text = "Overview", Icon = Icon.Document });
-        ButtonPreset.QuickTraining().Should().Be(ButtonPreset.QuickAction() with { Text = "Quick training", Detail = "Templates & favourites", Icon = Icon.LightningBolt });
+        ButtonPreset.Start().Should().Be(ButtonPreset.PrimaryWithIcon() with { Texts = new ButtonTexts { Text = "Start" }, Icon = Icon.Play });
+        ButtonPreset.SaveSession().Should().Be(ButtonPreset.Primary() with { Texts = new ButtonTexts { Text = "Save session" } });
+        ButtonPreset.ContinueTraining().Should().Be(ButtonPreset.Secondary() with { Texts = new ButtonTexts { Text = "Continue training" } });
+        ButtonPreset.Cancel().Should().Be(ButtonPreset.SecondaryCompact() with { Texts = new ButtonTexts { Text = "Cancel" } });
+        ButtonPreset.SkipSet().Should().Be(ButtonPreset.DestructiveOutline() with { Texts = new ButtonTexts { Text = "Skip set" } });
+        ButtonPreset.OutlineOverview().Should().Be(ButtonPreset.Outline() with { Texts = new ButtonTexts { Text = "Overview" } });
+        ButtonPreset.ViewWorkout().Should().Be(ButtonPreset.Transparent() with { Texts = new ButtonTexts { Text = "View workout" }, Icon = Icon.ArrowRight });
+        ButtonPreset.Calendar().Should().Be(ButtonPreset.IconOnly() with { Icon = Icon.Grid, Texts = new ButtonTexts { AriaLabel = "Calendar" } });
+        ButtonPreset.Pause().Should().Be(ButtonPreset.IconOnly() with { Icon = Icon.Pause, Texts = new ButtonTexts { AriaLabel = "Pause workout" }, Height = BaseSize.Size14, Radius = BaseRadius.Full });
+        ButtonPreset.Close().Should().Be(ButtonPreset.IconOnly() with { Icon = Icon.Cross, Texts = new ButtonTexts { AriaLabel = "Close" }, Height = BaseSize.Size8, Radius = BaseRadius.Full });
+        ButtonPreset.LogResults().Should().Be(ButtonPreset.WorkoutAction() with { Texts = new ButtonTexts { Text = "Log results" }, Icon = Icon.Clipboard });
+        ButtonPreset.AdjustLoad().Should().Be(ButtonPreset.WorkoutAction() with { Texts = new ButtonTexts { Text = "Adjust load" }, Icon = Icon.Dumbbell });
+        ButtonPreset.AdjustRest().Should().Be(ButtonPreset.WorkoutAction() with { Texts = new ButtonTexts { Text = "Adjust rest" }, Icon = Icon.Clock });
+        ButtonPreset.Overview().Should().Be(ButtonPreset.WorkoutAction() with { Texts = new ButtonTexts { Text = "Overview" }, Icon = Icon.Document });
+        ButtonPreset.QuickTraining().Should().Be(ButtonPreset.QuickAction() with { Texts = new ButtonTexts { Text = "Quick training", Detail = "Templates & favourites" }, Icon = Icon.LightningBolt });
     }
 
     [Fact]
@@ -48,7 +49,7 @@ public class ButtonPresetTests
     {
         var preset = ButtonPreset.BackToCurrentStep();
 
-        preset.Text.Should().Be("Back to current step");
+        preset.Texts.Text.Should().Be("Back to current step");
         preset.Icon.Should().Be(Icon.ArrowUp);
         preset.IconPosition.Should().Be(ButtonIconPosition.Leading);
         preset.BackgroundColor.Should().Be((ColorToken)SemanticColor.SurfaceInverse);
@@ -69,8 +70,7 @@ public class ButtonPresetTests
     {
         ButtonPreset.TimeAdjustment(seconds).Should().Be(ButtonPreset.TimeAdjustment() with
         {
-            Text = expected,
-            Detail = "sec"
+            Texts = new ButtonTexts { Text = expected, Detail = "sec" }
         });
     }
 }

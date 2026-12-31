@@ -1,3 +1,4 @@
+using PRLab.UI.Models.Content;
 using Microsoft.AspNetCore.Components;
 using PRLab.UI.Helpers;
 using PRLab.UI.Mappers;
@@ -44,8 +45,11 @@ public partial class NumericStepperComponent
     [Parameter]
     public ComponentTypography? ButtonTypography { get; set; }
 
-    [Parameter, EditorRequired]
-    public string Label { get; set; } = "Value";
+    [Parameter]
+    public NumericStepperTexts? Texts { get; set; }
+
+    [Parameter]
+    public string Label { get; set; } = NumericStepperPreset.Default.Texts.Label;
 
     [Parameter]
     public decimal Value { get; set; }
@@ -97,6 +101,11 @@ public partial class NumericStepperComponent
 
     [Parameter]
     public BaseSize Height { get; set; } = BaseSize.Size11;
+
+    private NumericStepperTexts _effectiveTexts = NumericStepperPreset.Default.Texts;
+
+    private string DecreaseAriaLabel => string.Format(_effectiveTexts.DecreaseAriaLabelFormat, Label);
+    private string IncreaseAriaLabel => string.Format(_effectiveTexts.IncreaseAriaLabelFormat, Label);
 
     private BaseSize? _width = BaseSize.Size44;
     private BaseSize? _controlWidth;
@@ -155,6 +164,11 @@ public partial class NumericStepperComponent
         {
             effectivePreset = preset;
             ApplyPreset(preset ?? NumericStepperPreset.Default);
+        }
+
+        if (parameters.TryGetValue<NumericStepperTexts?>(nameof(Texts), out var texts))
+        {
+            ApplyTexts(texts ?? (effectivePreset ?? NumericStepperPreset.Default).Texts);
         }
 
         if (parameters.TryGetValue<ComponentColors?>(nameof(Colors), out var colors))
@@ -239,10 +253,18 @@ public partial class NumericStepperComponent
         LabelTypography = null;
         InputTypography = null;
         ButtonTypography = null;
+        Texts = null;
+        ApplyTexts(preset.Texts);
         InputMode = preset.InputMode;
         Step = preset.Step;
         Min = preset.Min;
         Max = preset.Max;
+    }
+
+    private void ApplyTexts(NumericStepperTexts texts)
+    {
+        _effectiveTexts = texts;
+        Label = texts.Label;
     }
 
     private Task ChangeByStep(int direction)

@@ -3,16 +3,16 @@
         <TextComponent Text="@Label" Typography="@EffectiveLabelTypography" Color="@LabelColor" />
     </label>
     <div class="numeric-controls">
-        <ButtonComponent TParam="int" Text="−" Value="-1" OnClick="ChangeByStep"
+        <ButtonComponent TParam="int" Text="@_effectiveTexts.DecreaseText" Value="-1" OnClick="ChangeByStep"
                          Typography="@EffectiveButtonTypography"
                          Colors="@_buttonColors" Dimensions="@ButtonDimensions" InteractionColors="@ButtonInteractionColors"
-                         Disabled="@(Disabled || Value <= Min)" AriaLabel="@($"Decrease {Label}")" />
-        <input id="@_inputId" type="number" class="numeric-value"
+                         Disabled="@(Disabled || Value <= Min)" AriaLabel="@DecreaseAriaLabel" />
+        <input id="@_inputId" type="number" class="numeric-value" aria-label="@_effectiveTexts.InputAriaLabel"
                min="@Min" max="@Max" step="@InputStep" inputmode="@InputKeyboard" disabled="@Disabled"
                @bind:get="Value" @bind:set="UpdateValue" />
-        <ButtonComponent TParam="int" Text="+" Value="1" OnClick="ChangeByStep"
+        <ButtonComponent TParam="int" Text="@_effectiveTexts.IncreaseText" Value="1" OnClick="ChangeByStep"
                          Typography="@EffectiveButtonTypography"
                          Colors="@_buttonColors" Dimensions="@ButtonDimensions" InteractionColors="@ButtonInteractionColors"
-                         Disabled="@(Disabled || Value >= Max)" AriaLabel="@($"Increase {Label}")" />
+                         Disabled="@(Disabled || Value >= Max)" AriaLabel="@IncreaseAriaLabel" />
     </div>
 </div>

@@ -11,6 +11,10 @@
     border-radius: var(--stepper-radius);
 }
 
+.numeric-stepper > label {
+    overflow-wrap: anywhere;
+}
+
 .numeric-controls {
     display: grid;
     grid-template-columns: var(--stepper-control-width) minmax(0, 1fr) var(--stepper-control-width);

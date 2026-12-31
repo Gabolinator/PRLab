@@ -1,3 +1,4 @@
+using PRLab.UI.Models.Content;
 using PRLab.UI.Models.Enums;
 using PRLab.UI.Models.Enums.DesignTokens;
 using PRLab.UI.Models.Enums.Timers;
@@ -31,7 +32,7 @@ public sealed record TimerPreset
 
     public ProgressBarPreset? ProgressPreset { get; init; } = ProgressBarPreset.Timer();
     public ProgressBarPreset? PausedProgressPreset { get; init; } = ProgressBarPreset.Timer() with { ProgressColor = SemanticColor.Warning };
-    public ButtonPreset ControlPreset { get; init; } = ButtonPreset.Pause() with { AriaLabel = "Pause timer" };
+    public ButtonPreset ControlPreset { get; init; } = ButtonPreset.Pause();
     public ButtonPreset AdjustmentPreset { get; init; } = ButtonPreset.TimeAdjustment() with
     {
         FullWidth = false,
@@ -43,26 +44,19 @@ public sealed record TimerPreset
         Color = SemanticColor.ForegroundInverseMuted
     };
 
-    public SliderPreset? SliderPreset { get; init; } = SliderStylePreset.Progression() with { Label = "Slide to complete" };
+    public SliderPreset? SliderPreset { get; init; } = SliderStylePreset.Progression();
     public SliderPreset? ResumeSliderPreset { get; init; } = SliderStylePreset.Resume();
 
-    public string? Label { get; init; } = "TIMER";
-    public string? PausedLabel { get; init; } = "PAUSED";
-    public string? NotStartedLabel { get; init; } = "READY";
-    public string? CompletedLabel { get; init; } = "COMPLETED";
-    public string? SliderText { get; init; } = "Slide to complete";
-    public string? ResumeSliderText { get; init; } = "Slide to resume";
-    public string? StartSliderText { get; init; } = "Slide to start";
-    public string? RestartSliderText { get; init; } = "Slide to restart";
-    public string? AdjustmentUnit { get; init; } = "sec";
+    public TimerTexts Texts { get; init; } = new();
     public TimeSpan? AdjustmentStep { get; init; } = TimeSpan.FromSeconds(10);
 
     public static TimerPreset Default { get; } = new();
 
-    public static TimerPreset WithAdjustments() => Default;
+    public static TimerPreset WithAdjustments(TimerTexts? texts = null) => Default with { Texts = texts ?? Default.Texts };
 
-    public static TimerPreset WithoutAdjustments() => Default with
+    public static TimerPreset WithoutAdjustments(TimerTexts? texts = null) => Default with
     {
+        Texts = texts ?? Default.Texts,
         LayoutPolicy = Default.LayoutPolicy with
         {
             NotStarted = Default.LayoutPolicy.NotStarted with { ShowAdjustments = false },
@@ -70,32 +64,36 @@ public sealed record TimerPreset
         }
     };
 
-    public static TimerPreset WithoutCompletionSlider() => Default with
+    public static TimerPreset WithoutCompletionSlider(TimerTexts? texts = null) => Default with
     {
+        Texts = texts ?? Default.Texts,
         LayoutPolicy = Default.LayoutPolicy with
         {
             Running = Default.LayoutPolicy.Running with { Controls = TimerControlLayout.Button }
         }
     };
 
-    public static TimerPreset StartWithSlider() => Default with
+    public static TimerPreset StartWithSlider(TimerTexts? texts = null) => Default with
     {
+        Texts = texts ?? Default.Texts,
         LayoutPolicy = Default.LayoutPolicy with
         {
             NotStarted = Default.LayoutPolicy.NotStarted with { Controls = TimerControlLayout.Slider }
         }
     };
 
-    public static TimerPreset ResumeWithButton() => Default with
+    public static TimerPreset ResumeWithButton(TimerTexts? texts = null) => Default with
     {
+        Texts = texts ?? Default.Texts,
         LayoutPolicy = Default.LayoutPolicy with
         {
             Paused = Default.LayoutPolicy.Paused with { Controls = TimerControlLayout.Button }
         }
     };
 
-    public static TimerPreset LightPausedText() => Default with
+    public static TimerPreset LightPausedText(TimerTexts? texts = null) => Default with
     {
+        Texts = texts ?? Default.Texts,
         PausedColors = Default.PausedColors with { TextColor = PaletteColor.Neutral450 }
     };
 }

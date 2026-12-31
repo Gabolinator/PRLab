@@ -28,7 +28,7 @@ public partial class ProgressBarComponent
     public double Value { get; set; }
 
     [Parameter]
-    public string AriaLabel { get; set; } = "Progress";
+    public string AriaLabel { get; set; } = ProgressBarPreset.Default.AriaLabel;
 
     [Parameter]
     public ColorToken? BackgroundColor { get; set; } = ProgressBarPreset.Default.BackgroundColor;
@@ -107,6 +107,7 @@ public partial class ProgressBarComponent
         _useVariantProgressColor = preset.ProgressColors is null;
         ProgressColor = preset.ProgressColors?.BackgroundColor;
         ProgressRadius = preset.ProgressRadius;
+        AriaLabel = preset.AriaLabel;
         ApplyDimensions(preset.Dimensions);
     }
 

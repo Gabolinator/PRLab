@@ -226,7 +226,7 @@ public class ButtonComponentTests : BunitContext
             .And.Contain("--button-height: var(--size-13)")
             .And.Contain("--button-radius: var(--radius-3)");
         component.Find("button").ClassList.Should().NotContain("full-width");
-        preset.Text.Should().Be("Start");
+        preset.Texts.Text.Should().Be("Start");
         preset.Radius.Should().Be(BaseRadius.Full);
     }
 
@@ -237,7 +237,7 @@ public class ButtonComponentTests : BunitContext
         {
             IconColor = SemanticColor.Primary,
             BorderColor = SemanticColor.Border,
-            AriaLabel = "Quick training"
+            Texts = ButtonPreset.QuickTraining().Texts with { AriaLabel = "Quick training" }
         };
 
         var component = Render<ButtonComponent<string>>(parameters => parameters

@@ -21,6 +21,7 @@
     min-height: var(--size-8);
     padding-inline: var(--size-8);
     text-align: center;
+    overflow-wrap: anywhere;
 }
 
 .timer-restart {

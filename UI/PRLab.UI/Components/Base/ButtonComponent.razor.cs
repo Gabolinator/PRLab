@@ -1,3 +1,5 @@
+using PRLab.UI.Content;
+using PRLab.UI.Models.Content;
 using Microsoft.AspNetCore.Components;
 using PRLab.UI.Helpers;
 using PRLab.UI.Mappers;
@@ -31,10 +33,13 @@ public partial class ButtonComponent<TParam>
     public ComponentTypography? DetailTypography { get; set; }
 
     [Parameter]
-    public string? Text { get; set; } = ButtonPreset.Default.Text;
+    public ButtonTexts? Texts { get; set; }
 
     [Parameter]
-    public string? Detail { get; set; }
+    public string? Text { get; set; } = ButtonPreset.Default.Texts.Text;
+
+    [Parameter]
+    public string? Detail { get; set; } = ButtonPreset.Default.Texts.Detail;
 
     [Parameter]
     public ColorToken? DetailColor { get; set; }
@@ -115,7 +120,7 @@ public partial class ButtonComponent<TParam>
     public bool Disabled { get; set; }
 
     [Parameter]
-    public string? AriaLabel { get; set; }
+    public string? AriaLabel { get; set; } = ButtonPreset.Default.Texts.AriaLabel;
 
     [Parameter]
     public TParam? Value { get; set; }
@@ -139,7 +144,7 @@ public partial class ButtonComponent<TParam>
 
     private bool HasText => !string.IsNullOrWhiteSpace(Text) || !string.IsNullOrWhiteSpace(Detail);
 
-    private string? AccessibleLabel => AriaLabel ?? (HasText ? null : Icon?.ToString());
+    private string? AccessibleLabel => AriaLabel ?? (HasText ? null : Icon is { } icon ? UIDefaultTexts.Icons.Label(icon) : null);
 
     private string ButtonClass =>
         $"prlab-button{(HasText ? "" : " icon-only")}{(FullWidth ? " full-width" : "")}" +
@@ -169,6 +174,11 @@ public partial class ButtonComponent<TParam>
         {
             effectivePreset = preset;
             ApplyPreset(preset ?? ButtonPreset.Default);
+        }
+
+        if (parameters.TryGetValue<ButtonTexts?>(nameof(Texts), out var texts))
+        {
+            ApplyTexts(texts ?? (effectivePreset ?? ButtonPreset.Default).Texts);
         }
 
         if (parameters.TryGetValue<ComponentColors?>(nameof(Colors), out var colors))
@@ -210,8 +220,7 @@ public partial class ButtonComponent<TParam>
         ApplyColors(preset.Colors);
         ApplyInteractionColors(preset.InteractionColors);
         ApplyDimensions(preset.Dimensions);
-        Text = preset.Text;
-        Detail = preset.Detail;
+        ApplyTexts(preset.Texts);
         Icon = preset.Icon;
         IconPosition = preset.IconPosition;
         ApplyTypography(preset.Typography);
@@ -220,7 +229,14 @@ public partial class ButtonComponent<TParam>
         ContentAlignment = preset.ContentAlignment;
         Layout = preset.Layout;
         Disabled = preset.Disabled;
-        AriaLabel = preset.AriaLabel;
+        Texts = null;
+    }
+
+    private void ApplyTexts(ButtonTexts texts)
+    {
+        Text = texts.Text;
+        Detail = texts.Detail;
+        AriaLabel = texts.AriaLabel;
     }
 
     private Task HandleClick() => Disabled ? Task.CompletedTask : OnClick.InvokeAsync(Value);
