@@ -38,5 +38,6 @@ public enum BaseColor
     WorkoutProgress,
     WorkoutProgressTrack,
     TimerProgress,
-    TimerProgressTrack
+    TimerProgressTrack,
+    TimerPausedText
 }

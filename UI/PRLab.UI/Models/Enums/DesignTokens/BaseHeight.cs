@@ -12,5 +12,6 @@ public enum BaseHeight
     Height46 = 46,
     Height52 = 52,
     Height56 = 56,
-    Height83 = 83
+    Height83 = 83,
+    Height259 = 259
 }

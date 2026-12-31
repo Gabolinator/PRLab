@@ -1,0 +1,150 @@
+@page "/timers"
+@using PRLab.UI.Models.Enums.DesignTokens
+@using PRLab.UI.Models.Enums.Timers
+@using PRLab.UI.Models.Presets
+@using PRLab.UI.Models.Timers
+
+<PageTitle>Timers</PageTitle>
+
+<h1>Timers</h1>
+
+<h2>Interactive preview</h2>
+<div class="preview-controls">
+    <label>State
+        <select class="form-select" @bind="Status">
+            @foreach (var status in Enum.GetValues<TimerStatus>())
+            {
+                <option value="@status">@status</option>
+            }
+        </select>
+    </label>
+    <label>Time display
+        <select class="form-select" @bind="DisplayMode">
+            @foreach (var mode in Enum.GetValues<TimerDisplayMode>())
+            {
+                <option value="@mode">@mode</option>
+            }
+        </select>
+    </label>
+    <label>Progress direction
+        <select class="form-select" @bind="Direction">
+            @foreach (var direction in Enum.GetValues<ProgressDirection>())
+            {
+                <option value="@direction">@direction</option>
+            }
+        </select>
+    </label>
+    <label>Visual preset
+        <select class="form-select" @bind="SelectedPreset">
+            @foreach (var option in Enum.GetValues<PreviewPreset>())
+            {
+                <option value="@option">@option</option>
+            }
+        </select>
+    </label>
+    <label>Label <input class="form-control" @bind="Label" @bind:event="oninput" /></label>
+    <label>Slider text <input class="form-control" @bind="SliderText" @bind:event="oninput" /></label>
+    <label>Adjustment step (seconds) <input class="form-control" type="number" min="0" max="120" @bind="StepSeconds" /></label>
+    <label>Duration (seconds) <input class="form-control" type="number" min="1" max="36000" @bind="DurationSeconds" disabled="@(!Bounded)" /></label>
+    <label>Elapsed time (@ElapsedSeconds s)
+        <input class="form-range" type="range" min="0" max="@ElapsedLimit" step="1" @bind="ElapsedSeconds" @bind:event="oninput" />
+    </label>
+    <label class="bounded-control"><input type="checkbox" @bind="Bounded" /> Bounded timer</label>
+</div>
+<h3>Current state layout</h3>
+<div class="preview-controls">
+    <label class="bounded-control"><input type="checkbox" @bind="OverrideLayout" /> Override preset layout</label>
+    <label>Controls
+        <select class="form-select" @bind="SelectedControls" disabled="@(!OverrideLayout)">
+            @foreach (var controlLayout in Enum.GetValues<TimerControlLayout>())
+            {
+                <option value="@controlLayout">@controlLayout</option>
+            }
+        </select>
+    </label>
+    <label class="bounded-control"><input type="checkbox" @bind="ShowLabel" disabled="@(!OverrideLayout)" /> Label</label>
+    <label class="bounded-control"><input type="checkbox" @bind="ShowAdjustments" disabled="@(!OverrideLayout)" /> Adjustments</label>
+    <label class="bounded-control"><input type="checkbox" @bind="ShowProgress" disabled="@(!OverrideLayout)" /> Progress</label>
+    <label class="bounded-control"><input type="checkbox" @bind="ShowRestart" disabled="@(!OverrideLayout)" /> Restart</label>
+</div>
+<div class="timer-preview">
+    <TimerComponent State="@PreviewState" Preset="@VisualPreset" LayoutPolicy="@PreviewLayoutPolicy" DisplayMode="@DisplayMode" ProgressDirection="@Direction"
+                    Label="@Label" SliderText="@SliderText" AdjustmentStep="@PreviewAdjustmentStep"
+                    OnStartClicked="Start" OnPauseClicked="Pause" OnResumeClicked="Resume"
+                    OnRestartClicked="Restart" OnTimeAdjustment="AdjustTime" OnSlideCompleted="Complete" />
+</div>
+<p role="status">Last action: @LastAction</p>
+
+<h2>Timer states</h2>
+<div class="timer-gallery">
+    <div class="timer-example">
+        <span>Not started</span>
+        <TimerComponent State="@ReadyState" Preset="@TimerPreset.WithAdjustments()" />
+    </div>
+    <div class="timer-example">
+        <span>Running with adjustments</span>
+        <TimerComponent State="@RunningState" Preset="@TimerPreset.WithAdjustments()" OnRestartClicked="RecordRestart" />
+    </div>
+    <div class="timer-example">
+        <span>Paused</span>
+        <TimerComponent State="@PausedState" Preset="@TimerPreset.WithAdjustments()" />
+    </div>
+    <div class="timer-example">
+        <span>Completed</span>
+        <TimerComponent State="@CompletedState" Preset="@TimerPreset.WithoutAdjustments()" />
+    </div>
+</div>
+
+<h2>Layout policy examples</h2>
+<div class="timer-gallery">
+    <div class="timer-example">
+        <span>Start with slider</span>
+        <TimerComponent State="@ReadyState" Preset="@TimerPreset.StartWithSlider()" />
+    </div>
+    <div class="timer-example">
+        <span>Resume with button</span>
+        <TimerComponent State="@PausedState" Preset="@TimerPreset.ResumeWithButton()" />
+    </div>
+    <div class="timer-example">
+        <span>Restart with slider</span>
+        <TimerComponent State="@CompletedState"
+                        LayoutPolicy="@(TimerLayoutPolicy.Default with { Completed = TimerLayoutPolicy.Default.Completed with { Controls = TimerControlLayout.Slider } })" />
+    </div>
+    <div class="timer-example">
+        <span>Time display only</span>
+        <TimerComponent State="@RunningState"
+                        LayoutPolicy="@(TimerLayoutPolicy.Default with { Running = new TimerStateLayout { ShowLabel = false, ShowProgress = false, Controls = TimerControlLayout.None } })" />
+    </div>
+</div>
+
+<h2>Visual arrangements</h2>
+<div class="timer-gallery">
+    <div class="timer-example">
+        <span>Unlimited count-up</span>
+        <TimerComponent State="@UnlimitedState" DisplayMode="TimerDisplayMode.CountUp" Preset="@TimerPreset.WithoutAdjustments()" />
+    </div>
+    <div class="timer-example">
+        <span>Adjustments without completion slider</span>
+        <TimerComponent State="@RunningState" Preset="@TimerPreset.WithoutCompletionSlider()" />
+    </div>
+    <div class="timer-example">
+        <span>Countdown, increasing progress</span>
+        <TimerComponent State="@RunningState" Preset="@TimerPreset.WithoutAdjustments()" ProgressDirection="ProgressDirection.Increasing" />
+    </div>
+    <div class="timer-example">
+        <span>Count-up, decreasing progress</span>
+        <TimerComponent State="@RunningState" Preset="@TimerPreset.WithoutAdjustments()"
+                        DisplayMode="TimerDisplayMode.CountUp" ProgressDirection="ProgressDirection.Decreasing" />
+    </div>
+    <div class="timer-example">
+        <span>Paused with light text</span>
+        <TimerComponent State="@PausedState" Preset="@TimerPreset.LightPausedText()" />
+    </div>
+    <div class="timer-example">
+        <span>Custom typography and colors</span>
+        <TimerComponent State="@RunningState" Preset="@TimerPreset.WithoutAdjustments()"
+                        Colors="@(TimerPreset.Default.Colors with { BackgroundColor = BaseColor.Surface, TextColor = BaseColor.Text, DetailColor = BaseColor.Muted })"
+                        TimeTypography="@(TimerPreset.Default.TimeTypography with { Size = TextSize.Size36, Weight = TextWeight.Bold })"
+                        SliderPreset="null" ProgressPreset="null" />
+    </div>
+</div>

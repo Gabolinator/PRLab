@@ -43,6 +43,7 @@ public static class BaseColorMapper
         BaseColor.WorkoutProgressTrack => "var(--color-workout-progress-track)",
         BaseColor.TimerProgress => "var(--color-timer-progress)",
         BaseColor.TimerProgressTrack => "var(--color-timer-progress-track)",
+        BaseColor.TimerPausedText => "var(--color-timer-paused-text)",
         _ => throw new ArgumentOutOfRangeException(nameof(color), color, "Unknown base color.")
     };
 

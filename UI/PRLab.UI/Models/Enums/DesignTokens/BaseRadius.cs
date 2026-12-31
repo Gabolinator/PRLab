@@ -18,5 +18,6 @@ public enum BaseRadius
     Radius24 = 24,
     Radius26 = 26,
     Radius28 = 28,
+    Radius30 = 30,
     Radius32 = 32
 }

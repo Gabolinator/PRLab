@@ -1,0 +1,59 @@
+@using PRLab.UI.Models.Enums
+
+<div class="prlab-timer" style="@TokenStyle" role="group" aria-label="@AriaLabel">
+    <div class="timer-header">
+        @if (CurrentLayout.ShowLabel && CurrentLabel is { } label)
+        {
+            <TextComponent Text="@label" Typography="@EffectiveLabelTypography" Color="@(EffectiveColors.DetailColor ?? EffectiveColors.TextColor)" />
+        }
+        @if (ShowHeaderRestart)
+        {
+            <div class="timer-restart">
+                <ButtonComponent TParam="object" Preset="@RestartPreset" Text="@((string?)null)" Icon="Icon.CircularArrowClockwise"
+                                 AriaLabel="Restart timer" OnClick="@(_ => OnRestartClicked.InvokeAsync())" />
+            </div>
+        }
+    </div>
+
+    <div class="@(ShowAdjustments ? "timer-main with-adjustments" : "timer-main")">
+        @if (ShowAdjustments)
+        {
+            <ButtonComponent TParam="TimeSpan" Preset="@AdjustmentPreset" Text="@AdjustmentText(-AdjustmentStep!.Value)"
+                             Detail="@AdjustmentUnit" Value="@(-AdjustmentStep.Value)" AriaLabel="Decrease timer"
+                             OnClick="OnTimeAdjustment" />
+        }
+        <div class="@(FormattedTime.Length > 5 ? "timer-value long-time" : "timer-value")" role="timer">
+            <TextComponent Text="@FormattedTime" Typography="@EffectiveTimeTypography" Color="@EffectiveColors.TextColor" />
+        </div>
+        @if (ShowAdjustments)
+        {
+            <ButtonComponent TParam="TimeSpan" Preset="@AdjustmentPreset" Text="@AdjustmentText(AdjustmentStep!.Value)"
+                             Detail="@AdjustmentUnit" Value="@AdjustmentStep.Value" AriaLabel="Increase timer"
+                             OnClick="OnTimeAdjustment" />
+        }
+    </div>
+
+    @if (CurrentLayout.ShowProgress && DisplayedProgress is { } progress && EffectiveProgressPreset is { } progressPreset)
+    {
+        <div class="timer-progress">
+            <ProgressBarComponent Preset="@progressPreset" Value="@progress" AriaLabel="Timer progress" />
+        </div>
+    }
+
+    @if (ShowControlButton || ShowSlider)
+    {
+        <div class="timer-controls">
+            @if (ShowControlButton)
+            {
+                <ButtonComponent TParam="object" Preset="@ControlPreset" Text="@((string?)null)" Icon="@ControlIcon"
+                                 AriaLabel="@ControlLabel" OnClick="@(_ => HandleControlClick())" />
+            }
+            @if (ShowSlider && EffectiveSliderPreset is { } sliderPreset)
+            {
+                <div class="timer-slider">
+                    <SliderComponent @key="State.Status" Preset="@sliderPreset" Label="@CurrentSliderText" OnCompleted="@CurrentSliderCallback" />
+                </div>
+            }
+        </div>
+    }
+</div>

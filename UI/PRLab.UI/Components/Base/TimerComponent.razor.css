@@ -1,0 +1,84 @@
+.prlab-timer {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-8);
+    width: var(--timer-width);
+    max-width: 100%;
+    min-height: var(--timer-height);
+    padding: 0.875rem;
+    background-color: var(--timer-background);
+    box-shadow: inset 0 0 0 var(--border-width-1) var(--timer-border);
+    border-radius: var(--timer-radius);
+}
+
+.timer-header {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 2rem;
+    padding-inline: 2rem;
+    text-align: center;
+}
+
+.timer-restart {
+    position: absolute;
+    inset-inline-end: 0;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.timer-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    min-height: 6.5rem;
+}
+
+.timer-main.with-adjustments {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-4);
+}
+
+.timer-value {
+    container-type: inline-size;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    line-height: 1;
+}
+
+.timer-value ::deep .prlab-text {
+    font-size: min(var(--text-size), 40cqw);
+    line-height: 1.15;
+}
+
+.timer-value.long-time ::deep .prlab-text {
+    font-size: min(var(--text-size), 24cqw);
+}
+
+.timer-main.with-adjustments ::deep .prlab-button {
+    padding-inline: var(--space-4);
+}
+
+.timer-progress {
+    padding-inline: 0.625rem;
+}
+
+.timer-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-8);
+    min-height: var(--height-56);
+}
+
+.timer-slider {
+    flex: 1;
+    min-width: 0;
+}
