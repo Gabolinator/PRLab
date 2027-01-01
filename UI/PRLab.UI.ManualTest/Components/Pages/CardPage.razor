@@ -1,0 +1,139 @@
+@page "/cards"
+@using PRLab.UI.Models.Presets
+@using PRLab.UI.Models.Styles
+@using PRLab.UI.Models.Enums.DesignTokens
+@using PRLab.UI.Models.Timers
+
+<PageTitle>Cards</PageTitle>
+<h1>Cards</h1>
+
+<h2>Basic cards</h2>
+<div class="gallery">
+    <CardComponent OnClick="RecordCardClick">Default card — click surface</CardComponent>
+    <CardComponent Style="@ColoredStyle">
+        <strong>Colored surface</strong>
+        <ButtonComponent TParam="string" Text="Example action" />
+    </CardComponent>
+    <CardComponent Preset="@CardPreset.Elevated()">
+        <strong>Elevated card</strong>
+        <TimerComponent State="@ReadyTimer" />
+    </CardComponent>
+    <CardComponent Style="@BorderStyle">Dashed border, larger radius and padding</CardComponent>
+</div>
+
+<p role="status">Card clicks: @_cardClicks</p>
+
+<h2>Standalone collapse</h2>
+<div class="controls">
+    <button class="btn btn-primary" @onclick="ToggleStandalone">Toggle content</button>
+    <button class="btn btn-secondary" @onclick="ToggleLong">Change content height</button>
+    <label><input type="checkbox" @bind="_animate" /> Animate</label>
+</div>
+<CollapseComponent @bind-Expanded="_standalone" Animation="@(new CollapseAnimation { Enabled = _animate })">
+    <p>Short content without a card.</p>
+    @if (_longContent)
+    {
+        @for (var index = 0; index < 8; index++)
+        {
+            <p>Additional dynamically sized content.</p>
+        }
+    }
+</CollapseComponent>
+<p>Content following the collapse.</p>
+
+<h2>Expandable cards and exercise timeline</h2>
+<p>Click the Bench press card header to toggle its details. All cards also have dedicated expansion controls.</p>
+<div class="controls">
+    <button class="btn btn-primary" @onclick="Advance">Collapse current and expand next</button>
+    <span role="status">Header actions: @_headerActions</span>
+</div>
+<div class="timeline">
+    @for (var index = 0; index < _exercises.Length; index++)
+    {
+        var item = index;
+        <ExpandableCardComponent @key="item" @bind-Expanded="_expanded[item]"
+                                 ExpandablePreset="@ExercisePresets[item]" OnClick="RecordCardClick"
+                                 CollapseLabel="@(item == 2 ? "Fermer les détails" : ExercisePresets[item].Indicator.CollapseLabel)">
+            <HeaderContent>
+                <div class="exercise-header">
+                    <strong>@_exercises[item]</strong>
+                    <button class="btn btn-outline-secondary" @onclick="RecordHeaderAction" @onclick:stopPropagation="true">Edit (example action)</button>
+                </div>
+            </HeaderContent>
+            <ChildContent>
+                <div class="exercise-content">
+                    <p>3 sets × 10 repetitions</p>
+                    <label>Notes <input class="form-control" @bind="_notes[item]" @bind:event="oninput" /></label>
+                    <TimerComponent State="@_timers[item]" OnStartClicked="@(() => StartTimer(item))"
+                                    OnPauseClicked="@(() => PauseTimer(item))" OnResumeClicked="@(() => StartTimer(item))" />
+                </div>
+            </ChildContent>
+        </ExpandableCardComponent>
+    }
+</div>
+
+<h2>Reusable expandable card preset</h2>
+<div class="timeline">
+    <ExpandableCardComponent ExpandablePreset="@ExercisePresets[1]" @bind-Expanded="_compositeExpanded">
+        <HeaderContent><strong>Reuse the Bench press preset</strong></HeaderContent>
+        <ChildContent>Elevated surface, colored icons, surface toggling and a 600 ms transition.</ChildContent>
+    </ExpandableCardComponent>
+    <ExpandableCardComponent ExpandablePreset="@ExercisePresets[1]" Preset="@CardPreset.Default" Style="@BorderStyle"
+                             IndicatorPreset="@HiddenIconPreset" Animation="@(new CollapseAnimation { Enabled = false })"
+                             ExpandLabel="Open with overrides" ToggleOnClick="false" @bind-Expanded="_compositeOverrideExpanded">
+        <HeaderContent><strong>Override the composite preset</strong></HeaderContent>
+        <ChildContent>Direct surface, indicator and animation settings with a custom expansion label.</ChildContent>
+    </ExpandableCardComponent>
+</div>
+
+<h2>Surface-only expansion</h2>
+<div class="timeline">
+    <ExpandableCardComponent IndicatorPreset="@SurfaceIndicatorPreset" @bind-Expanded="_surfaceExpanded">
+        <HeaderContent><strong>Click anywhere on this header to show details</strong></HeaderContent>
+        <ChildContent>
+            <label>Surface-only notes <input class="form-control" @bind="_surfaceNotes" @bind:event="oninput" /></label>
+        </ChildContent>
+    </ExpandableCardComponent>
+    <ExpandableCardComponent IndicatorPreset="@ExpansionIndicatorPreset.None()" @bind-Expanded="_emptyExpanded">
+        <HeaderContent>Empty card without expandable content</HeaderContent>
+    </ExpandableCardComponent>
+    <span role="status">Empty card expanded: @_emptyExpanded</span>
+    <ExpandableCardComponent IndicatorPreset="@DisabledSurfacePreset" @bind-Expanded="_disabledSurfaceExpanded">
+        <HeaderContent><strong>Surface toggling disabled by preset</strong></HeaderContent>
+        <ChildContent>These details can be expanded programmatically.</ChildContent>
+    </ExpandableCardComponent>
+    <div class="controls">
+        <button class="btn btn-primary" @onclick="ToggleDisabledSurface">Toggle disabled-surface card</button>
+        <span role="status">Disabled-surface card expanded: @_disabledSurfaceExpanded</span>
+    </div>
+    <ExpandableCardComponent IndicatorPreset="@DisabledSurfacePreset" ToggleOnClick="@((bool?)null)" @bind-Expanded="_automaticOverrideExpanded">
+        <HeaderContent><strong>Explicit null restores automatic surface toggling</strong></HeaderContent>
+        <ChildContent>The same disabled preset is overridden with null.</ChildContent>
+    </ExpandableCardComponent>
+</div>
+
+<h2>Label styling overrides</h2>
+<div class="timeline">
+    <ExpandableCardComponent IndicatorPreset="@ClickableLabelPreset" ToggleOnClick="false" @bind-Expanded="_styledLabelExpanded"
+                             ExpandLabelTypography="@ExpandOverrideTypography" CollapseLabelTypography="@CollapseOverrideTypography"
+                             ExpandLabelColor="@SemanticColor.Error" CollapseLabelColor="@SemanticColor.Primary">
+        <HeaderContent><strong>Override label size, font, weight and color</strong></HeaderContent>
+        <ChildContent>Direct false disables surface toggling from the clickable preset. Compare the styles with the Row card.</ChildContent>
+    </ExpandableCardComponent>
+</div>
+
+<h2>Indicator visibility</h2>
+<div class="timeline">
+    <ExpandableCardComponent IndicatorPreset="@HiddenIconPreset" @bind-Expanded="_hiddenIconExpanded">
+        <HeaderContent><strong>Preset hides icons</strong></HeaderContent>
+        <ChildContent>The configured labels appear in both states.</ChildContent>
+    </ExpandableCardComponent>
+    <ExpandableCardComponent IndicatorPreset="@HiddenIconPreset" ShowIndicator="true" @bind-Expanded="_showIconOverrideExpanded">
+        <HeaderContent><strong>Direct true shows preset icons</strong></HeaderContent>
+        <ChildContent>The same preset now displays its plus and minus icons.</ChildContent>
+    </ExpandableCardComponent>
+    <ExpandableCardComponent IndicatorPreset="@ExpansionIndicatorPreset.PlusMinus()" ShowIndicator="false" @bind-Expanded="_hideIconOverrideExpanded">
+        <HeaderContent><strong>Direct false hides preset icons</strong></HeaderContent>
+        <ChildContent>The default labels replace the icons.</ChildContent>
+    </ExpandableCardComponent>
+</div>

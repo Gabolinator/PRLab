@@ -1,0 +1,20 @@
+.prlab-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--collapse-duration) var(--collapse-easing);
+}
+
+.prlab-collapse.expanded {
+    grid-template-rows: 1fr;
+}
+
+.collapse-content {
+    min-height: 0;
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .prlab-collapse {
+        transition: none;
+    }
+}

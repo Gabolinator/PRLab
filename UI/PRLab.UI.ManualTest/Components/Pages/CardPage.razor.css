@@ -1,0 +1,25 @@
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--size-4);
+}
+
+.timeline, .exercise-content {
+    display: grid;
+    gap: var(--size-3);
+}
+
+.controls, .exercise-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--size-3);
+}
+
+.exercise-header {
+    justify-content: space-between;
+}
+
+h2 {
+    margin-block-start: var(--size-8);
+}

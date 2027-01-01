@@ -1,0 +1,5 @@
+<div class="card-host" style="@TokenStyle" @onclick="OnClick">
+    <MudPaper Class="prlab-card" Elevation="@Math.Clamp(EffectiveStyle.Elevation, 0, 25)">
+        @ChildContent
+    </MudPaper>
+</div>

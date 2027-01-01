@@ -1,0 +1,28 @@
+<CardComponent Preset="@EffectiveCardPreset" Style="@Style" OnClick="HandleCardClickAsync">
+    <div class="expandable-header">
+        <div class="header-content">@HeaderContent</div>
+        @if (HasVisibleIndicator || ChildContent is not null)
+        {
+            <button type="button" class="expansion-trigger @(!HasVisibleIndicator ? "surface-toggle" : null)" aria-label="@AccessibleLabel"
+                    aria-expanded="@(Expanded ? "true" : "false")" aria-controls="@_contentId"
+                    @onclick="ToggleAsync" @onclick:stopPropagation="true">
+                @if (ShowIndicator && CurrentIcon is { } icon)
+                {
+                    <span class="indicator @(RotateIndicator ? "rotated" : null)" aria-hidden="true">
+                        <IconComponent Value="@icon" Color="@CurrentIconColor" />
+                    </span>
+                }
+                else
+                {
+                    <TextComponent Text="@(HasVisibleIndicator ? CurrentLabel! : AccessibleLabel)"
+                                   Typography="@CurrentLabelTypography" Color="@CurrentLabelColor" />
+                }
+            </button>
+        }
+    </div>
+    <CollapseComponent Id="@_contentId" Expanded="@Expanded" ExpandedChanged="@ExpandedChanged" Animation="@EffectiveAnimation">
+        <div @onclick="HandleContentClickAsync" @onclick:stopPropagation="CanToggleFromSurface">
+            @ChildContent
+        </div>
+    </CollapseComponent>
+</CardComponent>
