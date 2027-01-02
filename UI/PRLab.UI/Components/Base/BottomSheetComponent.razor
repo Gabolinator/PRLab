@@ -1,0 +1,34 @@
+<dialog @ref="_element" class="prlab-bottom-sheet" style="@TokenStyle"
+        aria-label="@EffectiveTexts.AriaLabel" aria-modal="@(EffectivePreset.IsModal ? "true" : null)"
+        data-backdrop="@EffectivePreset.ShowBackdrop.ToString().ToLowerInvariant()"
+        data-collapsible="@EffectiveDrag.CanCollapse.ToString().ToLowerInvariant()"
+        data-has-collapsed-content="@(CollapsedContent is null ? null : "true")"
+        data-drag="@DragTarget">
+    <div class="sheet-layout">
+        <button type="button" class="sheet-handle" data-sheet-handle
+                aria-label="@(EffectiveDrag.CanCollapse ? EffectiveTexts.CollapseLabel : EffectiveTexts.DismissLabel)"
+                aria-expanded="@(EffectiveDrag.CanCollapse ? "true" : null)"
+                data-dismiss-label="@EffectiveTexts.DismissLabel"
+                data-collapse-label="@EffectiveTexts.CollapseLabel"
+                data-expand-label="@EffectiveTexts.ExpandLabel">
+            <span aria-hidden="true"></span>
+        </button>
+        <div class="sheet-collapsed-content" data-sheet-collapsed-content inert>
+            @CollapsedContent
+        </div>
+        <div class="sheet-regions" data-sheet-regions>
+            @if (HeaderContent is not null)
+            {
+                <div class="sheet-header" data-sheet-header>@HeaderContent</div>
+            }
+            <div class="sheet-content" data-sheet-content>
+                <div data-sheet-content-inner>@ChildContent</div>
+            </div>
+            @if (FooterContent is not null)
+            {
+                <div class="sheet-footer">@FooterContent</div>
+            }
+        </div>
+    </div>
+</dialog>
+

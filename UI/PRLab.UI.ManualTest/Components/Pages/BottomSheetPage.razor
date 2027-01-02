@@ -1,0 +1,189 @@
+@page "/bottom-sheets"
+@using PRLab.UI.Models.Enums
+@using PRLab.UI.Models.Presets
+@using PRLab.UI.Models.Enums.DesignTokens
+@using PRLab.UI.ManualTest.Factories
+
+<PageTitle>Bottom sheets</PageTitle>
+<h1>Bottom sheets</h1>
+
+<div class="sheet-preview-controls">
+    <label>Height
+        <select class="form-select" @bind="HeightMode">
+            <option>Auto</option><option>Fixed</option><option>Relative</option><option>Full</option>
+        </select>
+    </label>
+    <label>Drag target
+        <select class="form-select" @bind="DragTarget">
+            @foreach (var target in Enum.GetValues<BottomSheetDragTarget>())
+            {
+                <option value="@target">@target</option>
+            }
+        </select>
+    </label>
+    <label>Snap point configuration
+        <select class="form-select" @bind="SnapPointMode">
+            <option value="Single">Single height (legacy)</option>
+            <option value="Viewport">25%, 65%, Full</option>
+            <option value="Mixed">Fixed, Auto, Full</option>
+        </select>
+    </label>
+    @if (!PreviewSnapPoints.IsEmpty)
+    {
+        <label>Default snap point
+            <select class="form-select" @bind="DefaultSnapPointIndex">
+                @if (CanCollapse) { <option value="-1">Collapsed</option> }
+                @for (var index = 0; index < SnapPointLabels.Count; index++)
+                {
+                    <option value="@index">@SnapPointLabels[index]</option>
+                }
+            </select>
+        </label>
+    }
+    <label>Active snap point outside sheet
+        <select class="form-select" @bind="ActiveSnapPointIndex">
+            <option value="">Default on open</option>
+            @if (CanCollapse) { <option value="-1">Collapsed</option> }
+            @for (var index = 0; index < SnapPointLabels.Count; index++)
+            {
+                <option value="@index">@SnapPointLabels[index]</option>
+            }
+        </select>
+    </label>
+    <label><input type="checkbox" @bind="EnableInertia" /> Enable snap inertia</label>
+    <label>Inertia deceleration (rem/s²)
+        <select class="form-select" @bind="InertiaDeceleration">
+            <option value="30">30</option><option value="70">70</option><option value="140">140</option>
+        </select>
+    </label>
+    <label>Minimum inertia speed (rem/s)
+        <select class="form-select" @bind="MinimumInertiaVelocity">
+            <option value="4">4</option><option value="8">8</option><option value="16">16</option>
+        </select>
+    </label>
+    <label>Velocity sample window (ms)
+        <select class="form-select" @bind="VelocitySampleWindowMilliseconds">
+            <option value="50">50</option><option value="100">100</option><option value="200">200</option>
+        </select>
+    </label>
+    <label><input type="checkbox" @bind="Modal" /> Modal</label>
+    <label><input type="checkbox" @bind="ShowBackdrop" /> Dim backdrop</label>
+    <label><input type="checkbox" @bind="Header" /> Header</label>
+    <label><input type="checkbox" @bind="Footer" /> Footer</label>
+    <label><input type="checkbox" @bind="Overflow" /> Overflowing content</label>
+    <label><input type="checkbox" @bind="Custom" /> Custom styling and French accessibility labels</label>
+    <label><input type="checkbox" @bind="OverrideColors" /> Override color record</label>
+    <label><input type="checkbox" @bind="ClearBackground" /> Explicit null background override</label>
+    <label><input type="checkbox" @bind="LimitHeight" /> Limit maximum height to 50%</label>
+    <label><input type="checkbox" @bind="DragEnabled" /> Enable drag</label>
+    <label><input type="checkbox" @bind="DragDismiss" /> Drag dismissal</label>
+    <label><input type="checkbox" @bind="CanCollapse" /> Collapse to handle on drag down</label>
+    <label><input type="checkbox" @bind="ShowExerciseSummary" /> Share exercise summary in header and collapsed state</label>
+    <label>Collapsed height
+        <select class="form-select" @bind="CollapsedHeightMode">
+            <option value="Default">Default (handle or compact content)</option>
+            <option value="Auto">Auto</option>
+            <option value="Fixed">Fixed 8 rem</option>
+            <option value="Relative">25% of viewport</option>
+            <option value="SnapPoint">First snap point</option>
+        </select>
+    </label>
+    <label><input type="checkbox" @bind="BackdropDismiss" /> Backdrop dismissal</label>
+    <label><input type="checkbox" @bind="EscapeDismiss" /> Escape dismissal</label>
+    <label><input type="checkbox" @bind="VetoDismiss" /> Cancel dismissal requests</label>
+</div>
+<div class="sheet-actions">
+    <button class="btn btn-primary" @onclick="() => SetOpen(true)">Open edit-set example</button>
+    <button class="btn btn-secondary" @onclick="() => SetOpen(false)">Close programmatically</button>
+    <button class="btn btn-secondary" @onclick="() => UnderlyingClicks++">Underlying page clicks: @UnderlyingClicks</button>
+</div>
+<p role="status">@LastEvent</p>
+<p>Last dismissal request: @LastRequest</p>
+<p>Drag starts: @DragStarts · Drag updates: @DragUpdates</p>
+@if (LastDrag is { } drag)
+{
+    <p>Last drag: @drag.HeightRem.ToString("F2") rem · @drag.Progress.ToString("P0") · @drag.VelocityRemPerSecond.ToString("F2") rem/s</p>
+}
+@if (LastDestination is { } destination)
+{
+    <p>Last snap point reached: @(destination.IsCollapsed ? "Collapsed" : destination.Index.ToString()) · @destination.HeightRem.ToString("F2") rem</p>
+}
+
+@{
+    RenderFragment exerciseSummary = @<div class="exercise-summary">
+        <div class="exercise-summary-heading">
+            <TextComponent Text="Goblet squat" Size="@TextSize.Medium" Weight="@TextWeight.Medium" />
+            <ButtonComponent TParam="object" Preset="@ButtonPreset.Transparent(IconType.ArrowRight)" Text="View Exercise"
+                             OnClick="@(_ => OpenExerciseSection("Mock exercise viewed"))" />
+        </div>
+        <div class="sheet-paired-actions">
+            <ButtonComponent TParam="object" Preset="@BottomSheetPreviewFactory.SummaryAction(IconType.Eye)" Text="View Targets"
+                             OnClick="@(_ => OpenExerciseSection("Mock targets viewed"))" />
+            <ButtonComponent TParam="object" Preset="@BottomSheetPreviewFactory.SummaryAction(IconType.Pencil)" Text="Edit Results"
+                             OnClick="@(_ => OpenExerciseSection("Mock results opened"))" />
+        </div>
+    </div>;
+    RenderFragment headerFragment = @<div>
+        <div class="sheet-heading">
+            <h2>Edit set 2</h2>
+            <ButtonComponent TParam="object" Preset="@ButtonPreset.Close()" OnClick="@(_ => SetOpen(false))" />
+        </div>
+        <p class="sheet-subtitle">Back squat · Edited - Slide to save</p>
+    </div>;
+    RenderFragment footerFragment = @<div>
+        <SliderComponent Preset="@SliderPreset.Caution()" Label="Slide to save" OnCompleted="@Save" />
+        <div class="sheet-paired-actions">
+            <ButtonComponent TParam="object" Preset="@ButtonPreset.SkipSet()" OnClick="@(_ => SetOpen(false))" />
+            <ButtonComponent TParam="object" Preset="@ButtonPreset.Cancel()" OnClick="@(_ => SetOpen(false))" />
+        </div>
+    </div>;
+}
+
+<BottomSheetComponent IsOpen="@IsOpen" IsOpenChanged="@SetOpen" Preset="@PreviewPreset"
+                      Height="@PreviewHeight" MaximumHeight="@PreviewMaximumHeight" Colors="@PreviewColors" @attributes="StyleOverrides"
+                      @bind-ActiveSnapPointIndex="ActiveSnapPointIndex" OnDragStarted="@DragStarted" OnDragChanged="@DragChanged" OnSnapPointReached="@SnapReached"
+                      DismissOptions="@DismissOptions"
+                      OnDismissRequested="@Dismiss" HeaderContent="@(Header ? (ShowExerciseSummary ? exerciseSummary : headerFragment) : null)"
+                      CollapsedContent="@(ShowExerciseSummary ? exerciseSummary : null)"
+                      FooterContent="@(Footer ? footerFragment : null)">
+    <ChildContent>
+        <div class="sheet-steppers">
+            <NumericStepperComponent Label="Reps" @bind-Value="Reps" Preset="@NumericStepperPreset.Repetitions()" />
+            <NumericStepperComponent Label="Load (kg)" @bind-Value="Load" Preset="@NumericStepperPreset.Load()" />
+        </div>
+        <p>Apply to</p>
+        <div class="sheet-paired-actions">
+            <ButtonComponent TParam="object" Text="This set" Preset="@(ApplyToRemaining ? ButtonPreset.Secondary() : ButtonPreset.Primary())" OnClick="@(_ => ApplyToRemaining = false)" />
+            <ButtonComponent TParam="object" Text="This + remaining" Preset="@(ApplyToRemaining ? ButtonPreset.Primary() : ButtonPreset.Secondary())" OnClick="@(_ => ApplyToRemaining = true)" />
+        </div>
+        <label>Height while open
+            <select class="form-select" @bind="HeightMode">
+                <option>Auto</option><option>Fixed</option><option>Relative</option><option>Full</option>
+            </select>
+        </label>
+        <label>Snap point while open
+            <select class="form-select" @bind="ActiveSnapPointIndex">
+                <option value="">Default on open</option>
+                @if (CanCollapse) { <option value="-1">Collapsed</option> }
+                @for (var index = 0; index < SnapPointLabels.Count; index++)
+                {
+                    <option value="@index">@SnapPointLabels[index]</option>
+                }
+            </select>
+        </label>
+        <label><input type="checkbox" @bind="LimitHeight" /> Limit height while open to 50%</label>
+        @if (Overflow)
+        {
+            <label>Notes <input class="form-control" placeholder="Optional notes" /></label>
+            @for (var index = 1; index <= 30; index++)
+            {
+                <p>Scrollable example row @index</p>
+            }
+        }
+        @if (!Footer)
+        {
+            <SliderComponent Preset="@SliderPreset.Caution()" Label="Slide to save" OnCompleted="@Save" />
+        }
+    </ChildContent>
+</BottomSheetComponent>
+

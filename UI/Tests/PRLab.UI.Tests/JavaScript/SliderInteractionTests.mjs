@@ -24,6 +24,7 @@ function setup(rootFontSize = 16) {
         }
     };
     let progress = null;
+    const trackAttributes = new Map();
     const documentElement = {};
     const track = {
         ownerDocument: {
@@ -36,6 +37,14 @@ function setup(rootFontSize = 16) {
         },
         getBoundingClientRect: () => ({ width: 350 * rootFontSize / 16 }),
         querySelector: () => handle,
+        setAttribute: (name, value) => trackAttributes.set(name, value),
+        removeAttribute: name => trackAttributes.delete(name),
+        hasAttribute: name => trackAttributes.has(name),
+        getAttribute: name => trackAttributes.get(name) ?? null,
+        toggleAttribute(name, enabled) {
+            if (enabled) trackAttributes.set(name, '');
+            else trackAttributes.delete(name);
+        },
         style: {
             setProperty: (_, value) => { progress = value; },
             removeProperty: () => { progress = null; }
